@@ -1,0 +1,23 @@
+{
+ "gracz": "lucario-mega",
+ "rywal": "slowking",
+ "powod": "Mega Lucario vs Slowking – boty grają to mocniej niż turnieje (boty 92%, turnieje 29%) (tej strony jeszcze nie grałeś)",
+ "lista": [
+  {
+   "gracz": "crustle",
+   "rywal": "slowking",
+   "powod": "Crustle vs Slowking – boty grają to mocniej niż turnieje (boty 90%, turnieje 39%) (tej strony jeszcze nie grałeś)"
+  },
+  {
+   "gracz": "crustle",
+   "rywal": "excadrill-mega",
+   "powod": "Crustle vs Mega Excadrill – boty grają to mocniej niż turnieje (boty 80%, turnieje 16%)"
+  },
+  {
+   "gracz": "excadrill-mega",
+   "rywal": "crustle",
+   "powod": "Mega Excadrill vs Crustle – boty grają to słabiej niż turnieje (boty 20%, turnieje 84%)"
+  }
+ ],
+ "macierz": "macierz-2026-12-02-1018.json"
+}
