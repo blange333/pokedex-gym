@@ -382,7 +382,7 @@ body:not(.adv) .incount{top:auto;bottom:8px;right:-5px;transform:rotate(-5deg);b
 /* desktop: compact day/night switch (sun/moon instead of words) so it fits in the header row */
 @media (min-width:761px){.top .tsw{gap:5px}.top .tsw-l{font-size:0;line-height:1}.top .tsw-l::before{font-size:17px}.top .tsw-l:first-child::before{content:"☀"}.top .tsw-l:last-child::before{content:"☾"}}
 /* ---- advanced: list view ---- */
-.adv.vlist .grid{grid-template-columns:minmax(0,1fr);gap:0;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.adv.vlist:not(.arctab):not(.albtab) #grid{grid-template-columns:minmax(0,1fr);gap:0;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 .trow{display:grid;grid-template-columns:34px minmax(0,1.7fr) 100px 62px 58px 64px 74px 100px;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
 .trow:hover{background:var(--bg)}
 .trow .pic{width:34px;border-radius:3px;box-shadow:none}
@@ -521,8 +521,8 @@ body:not(.adv) .tq button{width:48px;height:48px;font-size:25px}
 .mbline .mini{width:30px;aspect-ratio:63/88;border-radius:3px;background-color:var(--surface-2);background-repeat:no-repeat;cursor:zoom-in;border:0;padding:0}
 .mbline .nm{min-width:0;font-size:12.5px;line-height:1.2}.mbline .nm small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:10.5px}
 .mbline .btn{padding:4px 8px;font-size:12px}
-.adv:not(.vlist) .grid{grid-template-columns:repeat(auto-fill,minmax(var(--tile,150px),1fr))}
-body.vlist #sizeR{display:none!important}
+.adv:not(.vlist) .grid,.adv.arctab #arcGrid,.adv.albtab #grid{grid-template-columns:repeat(auto-fill,minmax(min(var(--tile,150px),calc((100% - 14px)/2)),1fr))}
+body.vlist #sizeR,body.albtab #viewSeg{display:none!important}
 #sizeR{width:110px;accent-color:var(--accent)}
 .mf{display:flex;flex-direction:column;gap:6px;margin-top:8px}.mf .lbl2{font-size:12px;color:var(--muted);font-weight:600}
 .mf select,.mf input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);min-width:0}
@@ -781,7 +781,7 @@ body.lab-mode{padding-bottom:30px}
 /* okna jak ramki dialogowe w grze: gruba ramka + wewnętrzna linia */
 :root[data-skin="gb"] :is(.filters,.deck,.mbox,.stage,.wstats,.simbox,.autobar,.tdeck,.advbox,.an,.pev,.toast,#khint),
 :root[data-skin="gb"] body:not(.adv) .grid .tile,
-:root[data-skin="gb"] .adv.vlist .grid{
+:root[data-skin="gb"] .adv.vlist:not(.arctab):not(.albtab) #grid{
   border:3px solid var(--fg)!important;border-radius:6px;background:var(--surface);
   box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 4px var(--fg),4px 4px 0 var(--sh2)}
 :root[data-skin="gb"] .wstats{background:var(--bg)}
@@ -2028,7 +2028,7 @@ function syncChips(){
   $("#themeBtn").setAttribute("aria-checked",THEME==="dark"); gbSyncThemeAria();
   document.querySelectorAll("[data-mf]").forEach(b=>b.setAttribute("aria-pressed",String(!!MF[b.dataset.mf])));
   document.querySelectorAll("#viewSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===VIEW)));
-  document.body.classList.toggle("vlist",VIEW==="list"); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#sizeR")) $("#sizeR").value=TILE;
+  document.body.classList.toggle("vlist",VIEW==="list"&&!S.alb&&!S.arc); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); if($("#sizeR")) $("#sizeR").value=TILE;
   [["#fSub",S.sub],["#fRule",S.rule],["#fType",S.type],["#fMark",S.mark],["#mfAtkT",MF.atkT],["#mfWeak",MF.weak]].forEach(([sel,set])=>document.querySelectorAll(sel+" .chip").forEach(b=>b.setAttribute("aria-pressed",set.has(b.dataset.v))));
   $("#fPrints").setAttribute("aria-pressed",S.prints);$("#fInDeck").setAttribute("aria-pressed",S.inDeck);
   document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; }
@@ -7892,7 +7892,7 @@ function albPaint(){ arcPaint(); const t=document.querySelector("#ctabs [data-al
 const albName=(q,v)=>{ const n=(prompt(q,v)||"").trim().slice(0,60); return n||null; };
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-albtab],[data-albtog],[data-albnew],[data-albren],[data-albdel],[data-arctab],[data-albf],[data-albh],[data-albmam],#arcMore"); if(!t) return;
   if(t.id==="arcMore"){ ARC.shown+=60; arcPaint(); }
-  else if(t.dataset.arctab!=null){ if(!S.arc){ S.arc=true; S.alb=false; refresh(); if(!ARC.q&&(S.q||"").trim().length>=2){ $("#arcQ").value=S.q.trim(); arcSearch(S.q); } else if(!ARC.q) $("#arcQ").focus(); } }
+  else if(t.dataset.arctab!=null){ t.scrollIntoView&&t.scrollIntoView({block:"nearest",inline:"nearest"}); if(!S.arc){ S.arc=true; S.alb=false; refresh(); if(!ARC.q&&(S.q||"").trim().length>=2){ $("#arcQ").value=S.q.trim(); arcSearch(S.q); } else if(!ARC.q) $("#arcQ").focus(); } }
   else if(t.dataset.albf!=null){ S.albF=t.dataset.albf; refresh(); }
   else if(t.dataset.albh!=null){ S.albH=t.dataset.albh; refresh(); }
   else if(t.dataset.albmam){ const id=t.dataset.albmam, on=!albHave().has(id); albDo(albMam(id,on)); toast(on?"📦 Zaznaczone: masz tę kartę.":"Odznaczone: tej karty nie masz."); }
@@ -7944,7 +7944,7 @@ const doResetF=()=>{Object.assign(S,{q:"",cat:"",set:"",hpMin:"",hpMax:"",prints
 $("#resetTop").onclick=$("#resetEmpty").onclick=doResetF;
 $("#gUndo").onclick=undo;
 document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{ VIEW=b.dataset.v; lsSet("ptcg-view",VIEW); syncChips(); rerenderGrid(); });
-$("#sizeR").addEventListener("input",e=>{ TILE=+e.target.value; lsSet("ptcg-tile",TILE); $("#grid").style.setProperty("--tile",TILE+"px"); });
+$("#sizeR").addEventListener("input",e=>{ TILE=+e.target.value; lsSet("ptcg-tile",TILE); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); });
 $("#moreBtn").onclick=renderMore; io.observe($("#more"));
 const toggleDeck=()=>{deckOpen=!deckOpen;deckOpenSet=true;deckCollapsed=false;renderDeck();updateBnav();};
 $("#deckToggle").onclick=toggleDeck; $("#bnDeck").onclick=toggleDeck;
