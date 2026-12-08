@@ -1468,7 +1468,8 @@ body.gym-mode:has(.gb-wrap) .mnav{margin:6px auto}
 :root[data-skin="gb"] .gb-atk,:root[data-skin="gb"] .gb-turn{border-radius:4px}
 
 /* GitHub Pages: funkcje serwera domowego ukryte */
-.srvoff,.gpreport,[data-gpreport],[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],.thart,#viewSeg [data-v="album"],[data-albtog],#albBar,.albbar,[data-albtab],.tmam{display:none!important}
+.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],.thart,#viewSeg [data-v="album"],[data-albtog],#albBar,.albbar,[data-albtab],.tmam{display:none!important}
+html:not(.pg-kod-ok) .gpreport,html:not(.pg-kod-ok) [data-gpreport]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pgwarn{color:#e6a100;font-size:.9em;cursor:help;white-space:nowrap}.pgwarn.part{opacity:.65}
 </style>
@@ -2157,6 +2158,8 @@ function pgWarn(c){ if(!c||c.basicE||!pgEffOk()) return ""; const t=LAB.eff.todo
   return t?` <span class="pgwarn" role="img" tabindex="0" title="Efekt tej karty jeszcze nie działa w Gym – w grze z botem będzie słabsza niż naprawdę." aria-label="Uwaga: efekt tej karty nie działa w Gym">⚠</span>`
     :h?` <span class="pgwarn part" role="img" tabindex="0" title="Część efektów tej karty jeszcze nie działa w Gym." aria-label="Uwaga: część efektów tej karty nie działa w Gym">⚠</span>`:""; }
 const pgAcc=()=>!!(PAGES&&ZBIERACZ_URL&&pgKod()), pgBase=()=>ZBIERACZ_URL.replace(/\/partia\/?$/,"");
+const pgRepOk=()=>!!(PAGES&&ZBIERACZ_URL&&pgKod()&&store==="server");
+function pgSyncRep(){ try{ document.documentElement.classList.toggle("pg-kod-ok",pgRepOk()); }catch(e){} }
 function pgCol(){ const kod=pgKod(), H=x=>({"X-Kod":kod,...x}), u=id=>pgBase()+"/talie/"+encodeURIComponent(id);
   const chk=r=>{ if(!r.ok){ const e=new Error("HTTP "+r.status); if(r.status===507) e.code="quota_exceeded"; throw e; } return r; };
   return { get:async()=>{ const a=await fetch(pgBase()+"/talie",{cache:"no-store",headers:H()}).then(chk).then(r=>r.json()); return {docs:Object.entries(a).map(([id,x])=>({id,data:()=>x}))}; },
@@ -2170,14 +2173,17 @@ function pgAskKod(first){ return new Promise(res=>{ let dl=document.getElementBy
   dl.querySelector("[data-pgkodno]").onclick=()=>dl.close(); dl.querySelector("form").onsubmit=e=>{ e.preventDefault(); ok=true; dl.close(); };
   dl.addEventListener("close",()=>{ const v=inp.value.trim(); dl.remove(); try{ localStorage.setItem(PG_KODQ,"1"); if(ok){ v?localStorage.setItem(PG_KOD,v):localStorage.removeItem(PG_KOD); } }catch(e){} res(ok&&!!v); });
   try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } inp.focus(); }); }
-function pgKodHtml(){ if(!ZBIERACZ_URL) return ""; const k=pgKod();
-  return `<p class="hint pgkod" style="font-size:12px;margin:10px 0 0">Kod od organizatora: ${k?"<b>ustawiony</b> (talie na koncie, partie z botem są wysyłane)":"brak (talie tylko w tej przeglądarce, partie nie są wysyłane)"} <button class="lnk" type="button" data-pgkod>${k?"zmień":"wpisz kod"}</button></p>`; }
+function pgKodHtml(){ if(!ZBIERACZ_URL) return ""; const k=pgKod(), ok=pgRepOk();
+  return `<p class="hint pgkod" style="font-size:12px;margin:10px 0 0">Kod od organizatora: ${ok?"<b>zatwierdzony</b> (talie na koncie, wysyłanie partii i zgłaszanie błędów włączone)":k?"<b>niezatwierdzony</b> (zły kod lub brak połączenia)":"brak (talie tylko w tej przeglądarce, bez wysyłania partii i zgłaszania błędów)"} <button class="lnk" type="button" data-pgkod>${k?"zmień":"wpisz kod"}</button></p>`; }
 const pgDeckList=dk=>!dk||!dk.cards?[]:Object.entries(dk.cards).filter(([id,q])=>q>0).map(([id,q])=>{ const p=PRINTS[id], c=p&&BYKEY[p.k]; return {id,k:p?p.k:null,n:c?c.n:null,ile:q}; });
-function gymSave(d){ if(!ZBIERACZ_URL||!d||d.typ!=="czlowiek"||d.przerwana||d.rywal!=="bot"||GP.replay) return Promise.resolve(false);
-  const kod=pgKod(); if(!kod){ toast("Partia nie została wysłana – brak kodu od organizatora (Gym → Graj → Kod od organizatora)."); return Promise.resolve(false); }
+function gymSave(d){ if(!ZBIERACZ_URL||!d||GP.replay) return Promise.resolve(false);
+  const zgl=d.typ==="zgloszenie";
+  if(zgl){ if(!pgRepOk()) return Promise.resolve(false); }
+  else if(d.typ!=="czlowiek"||d.przerwana||d.rywal!=="bot") return Promise.resolve(false);
+  const kod=pgKod(); if(!kod){ if(!zgl) toast("Partia nie została wysłana – brak kodu od organizatora (Gym → Graj → Kod od organizatora)."); return Promise.resolve(false); }
   try{ const dk=(d.rec||GP.rec||{}).decks||[gpDeckObj(GP.me),gpDeckObj(GP.opp)], mine=pgDeckList(dk[0]), ok=pgEffOk(), nm=new Set(mine.map(x=>x.n)), has=m=>ok?[...nm].filter(n=>n&&m[n]):[];
     const body=JSON.stringify({...d,build:PG_BUILD,dane_kart:PG_DANE,talia_gracza_lista:mine,talia_rywala_lista:pgDeckList(dk[1]),karty_bez_efektu:has(LAB.eff.todo),karty_efekt_czesciowo:has(LAB.eff.czesciowo),rejestr_efektow:ok?LAB.eff.zmieniono:null});
-    return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":kod},body,keepalive:body.length<60000}).then(r=>{ toast(r.ok?"Partia wysłana organizatorowi. Dzięki!":"Nie udało się wysłać partii ("+r.status+")."); return r.ok; }).catch(()=>{ toast("Nie udało się wysłać partii (brak połączenia)."); return false; });
+    return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":kod},body,keepalive:!zgl&&body.length<60000}).then(r=>{ if(!zgl) toast(r.ok?"Partia wysłana organizatorowi. Dzięki!":"Nie udało się wysłać partii ("+r.status+")."); return r.ok; }).catch(()=>{ if(!zgl) toast("Nie udało się wysłać partii (brak połączenia)."); return false; });
   }catch(e){ return Promise.resolve(false); } }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-pgkod]")) { const old=pgKod(); pgAskKod(false).then(async()=>{ if(pgKod()!==old){ DECKS={}; DECK=null; try{ lsSave(); }catch(x){} await initStore(); } try{ renderGym(); }catch(x){} }); } });
 const FILE_MODE=location.protocol==="file:";
@@ -2230,7 +2236,7 @@ function serverCol(){ const u=id=>"api/decks/"+encodeURIComponent(id);
   return { get:async()=>{ const a=await fetch("api/decks",{cache:"no-store"}).then(chk).then(r=>r.json()); return {docs:Object.entries(a).map(([id,x])=>({id,data:()=>x}))}; },
     doc:id=>({ set:o=>fetch(u(id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(async r=>{ if(r.status===409||r.status===410){ const j=await r.json().catch(()=>({})); const e=new Error("HTTP "+r.status); e.code=r.status===409?"conflict":"gone"; e.deck=j.deck; throw e; } chk(r); return r.json().catch(()=>({})); }), delete:()=>fetch(u(id),{method:"DELETE"}).then(chk) }) }; }
 const stripDeck=d=>{const o={name:d.name,cards:d.cards,updated:d.updated||Date.now(),ver:d.ver||0}; for(const k of ["star","atk","notes","log","maybe"]) if(d[k]&&(typeof d[k]!=="object"||Object.keys(d[k]).length)) o[k]=d[k]; return o;};
-function paintStoreNote(){ const el=$("#storeNote"); if(!el) return; if(PAGES&&store==="server"){ el.innerHTML="Talie zapisują się na Twoim koncie (kod), więc są takie same na każdym urządzeniu, na którym wpiszesz ten kod."+pgNoteHtml(); return; } if(PAGES&&store==="local"&&ZBIERACZ_URL){ el.innerHTML="Talie zapisują się w tej przeglądarce."+(pgKod()?" Konto niedostępne (zły kod lub brak połączenia).":"")+pgNoteHtml(); return; }
+function paintStoreNote(){ pgSyncRep(); const el=$("#storeNote"); if(!el) return; if(PAGES&&store==="server"){ el.innerHTML="Talie zapisują się na Twoim koncie (kod), więc są takie same na każdym urządzeniu, na którym wpiszesz ten kod."+pgNoteHtml(); return; } if(PAGES&&store==="local"&&ZBIERACZ_URL){ el.innerHTML="Talie zapisują się w tej przeglądarce."+(pgKod()?" Konto niedostępne (zły kod lub brak połączenia).":"")+pgNoteHtml(); return; }
   el.textContent=store==="db"?"Talie zapisują się na Twoim koncie claude.ai i widzisz je tylko Ty. Gdy zapis na koncie jest niedostępny, zostają w tej przeglądarce.":store==="server"?`Talie zapisują się w programie (${STORE_LBL.server}), więc są takie same na każdym urządzeniu, które go używa.`:FILE_MODE?"Talie zapisują się w tej przeglądarce (Pokédex otwarty z pliku). Nie czyść danych przeglądarki, bo talie znikną.":"Talie zapisują się w tej przeglądarce."; }
 function pickActive(){ const a=activeId(); DECK=DECKS[a]||null; if(DECK&&!deckOpenSet){ deckOpen=innerWidth>760; deckCollapsed=innerWidth<=1100; } $("#app").classList.toggle("nodeck",!deckOpen); }
 /* zapisy talii: jedna kolejka na talię, wersja (ver) chroni przed nadpisaniem zmian z innego urządzenia (409), usunięte talie nie wracają (410) */
@@ -7306,7 +7312,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("#gymMain [data-
     if(d.gpsetup==="go"){ if(S.a==null) return; const bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), pick=me.hand[S.a], bn=gbSuBench(me,S,bi).map(k=>me.hand[k]); GP.su=null; G.setupSide(me,pick,bn); gpAfterSetup(); return; }
     const i=+d.gpsetup; if(S.a===i) S.a=null; else if(S.a==null){ S.a=i; S.off=S.off.filter(x=>x!==i); } else S.off=S.off.includes(i)?S.off.filter(x=>x!==i):S.off.concat(i); renderGym(); }
   else if(d.gpnew!=null){ gpSaveAbort(); GP.G=null; renderGym(); }
-  else if(d.gpreport!=null&&SRV.zapis&&G) gpAskReport(opis=>{ const fx=f=>{ if(!f) return null; const st=G.stOf(f); return {n:f.c.n,etap:f.c.stage,pz:G.hpOf(f)-f.dmg+"/"+G.hpOf(f),energie:f.e.slice(),tool:f.tool?(f.tool.n||f.tool.c&&f.tool.c.n||String(f.tool)):null,
+  else if(d.gpreport!=null&&(SRV.zapis||pgRepOk())&&G) gpAskReport(opis=>{ const fx=f=>{ if(!f) return null; const st=G.stOf(f); return {n:f.c.n,etap:f.c.stage,pz:G.hpOf(f)-f.dmg+"/"+G.hpOf(f),energie:f.e.slice(),tool:f.tool?(f.tool.n||f.tool.c&&f.tool.c.n||String(f.tool)):null,
       stany:[st.sp,st.poison&&"poison",st.burn&&"burn"].filter(Boolean),w_grze_od_tury:f.in,ewolucja_w_turze:f.ev}; };
     Promise.resolve(gymSave({typ:"zgloszenie",opis,tura:G.T,zaczynal:G.first===0?"gracz":"rywal",rywal:GP.who,talie:[G.P[0].name,G.P[1].name],
       stol:G.P.map(q=>({aktywny:fx(q.act),lawka:q.bench.map(fx),reka:q.hand.filter(Boolean).map(c=>c.n+" ("+(c.stage||c.sub)+")"),talia:q.deck.length,nagrody:q.prizes.length,odrzucone:q.discard.filter(Boolean).map(c=>c.n),stadion_tura:q.stad})),
@@ -7601,7 +7607,7 @@ function gbBoardHtml(){ const G=GP.G, me=G.P[0], op=G.P[1], L=gbL(), T=gbTargets
    ${gbSide(me,true,G,T)}
    <div class="gb-hand${gbOpT(G)?" gb-wait":""}" style="--ov:${ov}" aria-label="Twoja ręka, ${n} ${plKart(n)}${gbOpT(G)?" – teraz tura rywala":""}">${hand.map((i,j)=>{ const c=me.hand[i], g=j>0&&GB_CAT[c.c]!==GB_CAT[me.hand[hand[j-1]].c]; return `<button type="button" class="gb-card${g?" gb-grp":""}${my?ok.has(i)?" ok":" no":gbOpT(G)?" wait":""}${GP.sel&&GP.sel.hi===i?" sel":""}" data-gph="${i}" data-gbz="${bestPrint(c)}" style="${gpPic(c)}" aria-label="${esc(c.n)}${my&&ok.has(i)?", można zagrać":""}"><span>${esc(c.n)}</span></button>`; }).join("")||`<span class="hint">Pusta ręka</span>`}</div>
    ${GP.msg?`<p class="hmsg bad">${esc(GP.msg)}</p>`:""}
-   <p class="gpreport"><button class="lnk" type="button" data-gpreport${SRV.zapis?"":SRVD}>⚑ Coś jest nie tak? Zgłoś stan gry</button></p>
+   <p class="gpreport"><button class="lnk" type="button" data-gpreport${(SRV.zapis||pgRepOk())?"":SRVD}>⚑ Coś jest nie tak? Zgłoś stan gry</button></p>
    ${GP.ovHide&&G.over?"":gbOverlay(G)}${ban}
   </div>`; }
 function gbLogHtml(){ const W=GP.logW||[];
