@@ -1468,7 +1468,7 @@ body.gym-mode:has(.gb-wrap) .mnav{margin:6px auto}
 :root[data-skin="gb"] .gb-atk,:root[data-skin="gb"] .gb-turn{border-radius:4px}
 
 /* GitHub Pages: funkcje serwera domowego ukryte */
-.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],.thart,#viewSeg [data-v="album"],[data-albtog],#albBar,.albbar,[data-albtab],.tmam{display:none!important}
+.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"]{display:none!important}
 html:not(.pg-kod-ok) .gpreport,html:not(.pg-kod-ok) [data-gpreport]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pgwarn{color:#e6a100;font-size:.9em;cursor:help;white-space:nowrap}.pgwarn.part{opacity:.65}
@@ -2165,16 +2165,16 @@ function pgCol(){ const kod=pgKod(), H=x=>({"X-Kod":kod,...x}), u=id=>pgBase()+"
   return { get:async()=>{ const a=await fetch(pgBase()+"/talie",{cache:"no-store",headers:H()}).then(chk).then(r=>r.json()); return {docs:Object.entries(a).map(([id,x])=>({id,data:()=>x}))}; },
     doc:id=>({ set:o=>fetch(u(id),{method:"PUT",headers:H({"Content-Type":"application/json"}),body:JSON.stringify(o)}).then(async r=>{ if(r.status===409||r.status===410){ const j=await r.json().catch(()=>({})); const e=new Error("HTTP "+r.status); e.code=r.status===409?"conflict":"gone"; e.deck=j.deck; throw e; } chk(r); return r.json().catch(()=>({})); }), delete:()=>fetch(u(id),{method:"DELETE",headers:H()}).then(chk) }) }; }
 function pgKodSuf(){ let h=0; for(const ch of pgKod()) h=(h*31+ch.charCodeAt(0))|0; return pgAcc()?"-"+(h>>>0).toString(36):""; }
-function pgNoteHtml(){ if(!ZBIERACZ_URL) return ""; const k=pgKod(); return k?` <button class="lnk" type="button" data-pgkod>zmień kod</button>`:` <button class="lnk" type="button" data-pgkod>Wpisz kod, żeby mieć talie na każdym urządzeniu</button>`; }
+function pgNoteHtml(){ if(!ZBIERACZ_URL) return ""; const k=pgKod(); return k?` <button class="lnk" type="button" data-pgkod>zmień kod</button>`:` <button class="lnk" type="button" data-pgkod>Wpisz kod, żeby mieć talie i albumy na każdym urządzeniu</button>`; }
 function pgNeedKod(){ if(!ZBIERACZ_URL||pgKod()) return false; try{ return !localStorage.getItem(PG_KODQ); }catch(e){ return false; } }
 function pgAskKod(first){ return new Promise(res=>{ let dl=document.getElementById("pgKodDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="pgKodDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","pgKodT");
-  dl.innerHTML=`<form class="gprepf"><b id="pgKodT">Kod od organizatora</b><p class="hint">${first?"Jeśli dostałeś kod od organizatora, wpisz go – Twoje talie zapiszą się na koncie i będą na każdym urządzeniu, a po każdej partii z botem wyślemy jej zapis (talie i przebieg), żeby pomóc ulepszać grę. Bez kodu też zagrasz, talie zostają w tej przeglądarce.":"Kod jest zapamiętany w tej przeglądarce. Ten sam kod na innym urządzeniu pokaże Twoje talie. Zostaw puste, żeby wyłączyć konto i wysyłanie partii."}</p><input id="pgKodIn" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kod od organizatora" placeholder="kod" value="${esc(pgKod())}" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"><div class="gprepb"><button type="button" class="btn" data-pgkodno>${first?"Gram bez kodu":"Anuluj"}</button><button type="submit" class="btn primary">Zapisz</button></div></form>`;
+  dl.innerHTML=`<form class="gprepf"><b id="pgKodT">Kod od organizatora</b><p class="hint">${first?"Jeśli dostałeś kod od organizatora, wpisz go – Twoje talie i albumy zapiszą się na koncie i będą na każdym urządzeniu, a po każdej partii z botem wyślemy jej zapis (talie i przebieg), żeby pomóc ulepszać grę. Bez kodu też zagrasz, dane zostają w tej przeglądarce.":"Kod jest zapamiętany w tej przeglądarce. Ten sam kod na innym urządzeniu pokaże Twoje talie i albumy. Zostaw puste, żeby wyłączyć konto i wysyłanie partii."}</p><input id="pgKodIn" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kod od organizatora" placeholder="kod" value="${esc(pgKod())}" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"><div class="gprepb"><button type="button" class="btn" data-pgkodno>${first?"Gram bez kodu":"Anuluj"}</button><button type="submit" class="btn primary">Zapisz</button></div></form>`;
   document.body.append(dl); const inp=dl.querySelector("input"); let ok=false;
   dl.querySelector("[data-pgkodno]").onclick=()=>dl.close(); dl.querySelector("form").onsubmit=e=>{ e.preventDefault(); ok=true; dl.close(); };
   dl.addEventListener("close",()=>{ const v=inp.value.trim(); dl.remove(); try{ localStorage.setItem(PG_KODQ,"1"); if(ok){ v?localStorage.setItem(PG_KOD,v):localStorage.removeItem(PG_KOD); } }catch(e){} res(ok&&!!v); });
   try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } inp.focus(); }); }
 function pgKodHtml(){ if(!ZBIERACZ_URL) return ""; const k=pgKod(), ok=pgRepOk();
-  return `<p class="hint pgkod" style="font-size:12px;margin:10px 0 0">Kod od organizatora: ${ok?"<b>zatwierdzony</b> (talie na koncie, wysyłanie partii i zgłaszanie błędów włączone)":k?"<b>niezatwierdzony</b> (zły kod lub brak połączenia)":"brak (talie tylko w tej przeglądarce, bez wysyłania partii i zgłaszania błędów)"} <button class="lnk" type="button" data-pgkod>${k?"zmień":"wpisz kod"}</button></p>`; }
+  return `<p class="hint pgkod" style="font-size:12px;margin:10px 0 0">Kod od organizatora: ${ok?"<b>zatwierdzony</b> (talie i albumy na koncie, wysyłanie partii i zgłaszanie błędów włączone)":k?"<b>niezatwierdzony</b> (zły kod lub brak połączenia)":"brak (talie i albumy tylko w tej przeglądarce, bez wysyłania partii i zgłaszania błędów)"} <button class="lnk" type="button" data-pgkod>${k?"zmień":"wpisz kod"}</button></p>`; }
 const pgDeckList=dk=>!dk||!dk.cards?[]:Object.entries(dk.cards).filter(([id,q])=>q>0).map(([id,q])=>{ const p=PRINTS[id], c=p&&BYKEY[p.k]; return {id,k:p?p.k:null,n:c?c.n:null,ile:q}; });
 function gymSave(d){ if(!ZBIERACZ_URL||!d||GP.replay) return Promise.resolve(false);
   const zgl=d.typ==="zgloszenie";
@@ -2185,7 +2185,7 @@ function gymSave(d){ if(!ZBIERACZ_URL||!d||GP.replay) return Promise.resolve(fal
     const body=JSON.stringify({...d,build:PG_BUILD,dane_kart:PG_DANE,talia_gracza_lista:mine,talia_rywala_lista:pgDeckList(dk[1]),karty_bez_efektu:has(LAB.eff.todo),karty_efekt_czesciowo:has(LAB.eff.czesciowo),rejestr_efektow:ok?LAB.eff.zmieniono:null});
     return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":kod},body,keepalive:!zgl&&body.length<60000}).then(r=>{ if(!zgl) toast(r.ok?"Partia wysłana organizatorowi. Dzięki!":"Nie udało się wysłać partii ("+r.status+")."); return r.ok; }).catch(()=>{ if(!zgl) toast("Nie udało się wysłać partii (brak połączenia)."); return false; });
   }catch(e){ return Promise.resolve(false); } }
-document.addEventListener("click",e=>{ if(e.target.closest("[data-pgkod]")) { const old=pgKod(); pgAskKod(false).then(async()=>{ if(pgKod()!==old){ DECKS={}; DECK=null; try{ lsSave(); }catch(x){} await initStore(); } try{ renderGym(); }catch(x){} }); } });
+document.addEventListener("click",e=>{ if(e.target.closest("[data-pgkod]")) { const old=pgKod(); pgAskKod(false).then(async()=>{ if(pgKod()!==old){ DECKS={}; DECK=null; try{ lsSave(); }catch(x){} if(old){ ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}; ALBSRV=false; try{ albLocal(); }catch(x){} } await initStore(); await albLoad(); } try{ renderGym(); }catch(x){} }); } });
 const FILE_MODE=location.protocol==="file:";
 let SRV={lab:false,zapis:false}; const SRVT="Działa tylko na serwerze domowym (langesrv).", SRVD=` disabled title="${SRVT}"`;
 const SRVOFF=(h,t,b="")=>`<div class="gres srvoff"><h3>${h}</h3><p class="hint" style="font-size:12px">${t}</p>${b}</div>`;
@@ -7193,7 +7193,7 @@ function gpDeckObj(v){ const d=!v?null:v.startsWith("td")?tdDeck(+v.slice(2)):DE
 function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n]=(...a)=>{ const k=G.rngN();
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
-function gpStart(){ if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok) await initStore(); gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+function gpStart(){ if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
@@ -7854,12 +7854,12 @@ let ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}, ALBSRV=false
 const albCur=()=>ALB.albums.find(a=>a.id===ALB.active)||ALB.albums[0];
 function albSet(){ const a=albCur(); return new Set(a?a.p:[]); }
 const albLocal=()=>lsSet("ptcg-album",JSON.stringify(ALB));
-async function albLoad(){ try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); if(l&&Array.isArray(l.albums)&&l.albums.length) ALB=l; }catch(e){}
-  if(!FILE_MODE&&!PAGES) try{ const r=await fetch("api/album",{cache:"no-store"}); if(r.ok){ const d=await r.json(); ALBSRV=true;
+async function albLoad(){ ALBSRV=false; try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); if(l&&Array.isArray(l.albums)&&l.albums.length) ALB=l; }catch(e){}
+  if(!FILE_MODE&&(!PAGES||pgAcc())) try{ const r=await fetch(PAGES?pgBase()+"/album":"api/album",PAGES?{cache:"no-store",headers:{"X-Kod":pgKod()}}:{cache:"no-store"}); if(r.ok){ const d=await r.json(); ALBSRV=true;
     if(d&&Array.isArray(d.albums)&&d.albums.length){ ALB=d; albLocal(); } else if(ALB.albums.some(a=>a.p.length)){ ALB.ver=0; albPush(null); } } }catch(e){}
   if(READY) albRedraw(); }
 function albPush(fn){ if(!ALBSRV) return; ALBQ=ALBQ.then(async()=>{ for(let k=0;k<3;k++){ try{
-    const r=await fetch("api/album",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
+    const r=await fetch(PAGES?pgBase()+"/album":"api/album",{method:"PUT",headers:PAGES?{"Content-Type":"application/json","X-Kod":pgKod()}:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
     if(r.status===409){ const j=await r.json().catch(()=>({})); if(j.album&&j.album.albums){ ALB=j.album; if(fn) fn(ALB); albLocal(); albRedraw(); continue; } }
     if(!r.ok) throw new Error("HTTP "+r.status); const j=await r.json(); ALB.ver=j.ver; albLocal(); return;
   }catch(e){ break; } } toast("Nie udało się zapisać albumu na serwerze – zostaje w tej przeglądarce."); }); }
