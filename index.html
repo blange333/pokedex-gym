@@ -4550,7 +4550,11 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(!pick) pick=bs.find(c=>li(p,c)<0&&(c._dmg>0||(c.hp||0)>=90))||bs.find(c=>li(p,c)<0)||bs[0]; p.hand.splice(p.hand.indexOf(pick),1); p.act=put(p,pick);
     for(const c of benchC||p.hand.filter(isBasic)){ if(p.bench.length>=5) break; if(!isBasic(c)) continue; p.hand.splice(p.hand.indexOf(c),1); p.bench.push(put(p,c)); }
     p.prizes=p.deck.splice(p.deck.length-6,6); }
-  function finishSetup(){ for(const p of P){ const o=P[1-p.i]; if(o.mull) draw(p,o.mull); } // zasady: za każdy mulligan rywala 1 karta (opcjonalnie – bot i gracz zawsze biorą)
+  function finishSetup(){ let wt=null; for(const p of P){ const o=P[1-p.i]; if(!o.mull) continue; if(H!=null&&p.i===H){ wt={p,k:o.mull}; continue; } draw(p,o.mull); } /* bugi-b2: mulligan – dobranie opcjonalne */
+    if(wt){ const base=wt.p.hand.find(Boolean)||wt.p.deck[wt.p.deck.length-1]; const fin2=()=>{ cur=r()<.5?0:1; first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); };
+      if(base){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n});
+        pick(`Rywal miał mulligan ×${wt.k}: możesz dobrać ${wt.k===1?"1 dodatkową kartę":"do "+wt.k+" dodatkowych kart"}.`,ops,1,1,sel=>{ const n=sel[0].y; if(n) draw(wt.p,n); lg&&lg(n?`Mulligan rywala: dobierasz ${n} ${n===1?"dodatkową kartę":"dodatkowe karty"}.`:"Mulligan rywala: nie dobierasz dodatkowych kart."); fin2(); }); return; }
+      draw(wt.p,wt.k); fin2(); return; } // zasady: za każdy mulligan rywala 1 karta (opcjonalnie – bot i gracz zawsze biorą)
     cur=r()<.5?0:1; first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); }
   const result=(w,why)=>(OVER={w,why,T,prizes:[P[0].taken,P[1].taken],first});
   // --- energia i ataki ---
@@ -4710,7 +4714,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(o&&p&&d===o.act) for(const g of all(p)){ const z=!wtOff(g)&&(g.c._sup||"").match(/^Attacks used by your Pokémon do (\d+) more damage to your opponent's Active/i); if(z) x+=+z[1]; } /* seria 120: Regal Cheer */
     if(f.mash&&p&&p.sr&&f.mash.T===p.sr.T&&f.mash.a===a.n) x+=f.mash.n; // Meteor Mash
     if(fx.riot&&o&&d===o.act) x+=fx.riot; // seria 32: Riotous Blasting (zawsze odrzuca)
-    if(fx.optDE&&f&&o&&d===o.act) x+=fx.optDE.b; /* zgł. 115657: ruling JP Q&A – premia także bez Energii {T} (odrzucasz, ile możesz) */
+    if(fx.optDE&&f&&o&&d===o.act&&!(a._ask&&!a._optY)) x+=fx.optDE.b; /* bugi-b2 */ /* zgł. 115657: ruling JP Q&A – premia także bez Energii {T} (odrzucasz, ile możesz) */
     if(fx.spinE&&f.att.some(e=>e&&e.c==="E"&&(e.t||[]).includes(fx.spinE.type))) x+=fx.spinE.n; // seria 30: Ninja Spinner
     if(f.tool&&toolFx(f.tool).mochi&&stOf(f).poison&&o&&d===o.act) x+=toolFx(f.tool).mochi; // Binding Mochi
     if(o&&d===o.act&&/^Iron |Miraidon/.test(f.c.n)&&f.c.n!=="Iron Crown ex") for(const g of all(p)) if(g.c._S&&g.c._S.cobalt) x+=g.c._S.cobalt; // Cobalt Command
@@ -5162,6 +5166,9 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       const run=a=>{ lg&&lg(`… używa ataku „${esc(a.n)}” (${nm(a._from)}).`); attack(p,o,a); };
       if(p.i===H) return pickOne(`„${b.a.n}”: który atak ${c.n} użyć?`,L.map((a,i)=>({c:Object.assign({},c,{n:`${a.n} – ${c.n}`,k:c.k+"#s"+i}),a})),s1=>run(s1.a));
       let best=L[0],bv=-1; for(const a of L){ const v=dmgOf(f,a,o.act,p,o); if(v>bv){bv=v;best=a;} } return run(best); }
+    { const fq=atkFx(b.a); if(fq.optDE&&!b.a._ask){ const X=fq.optDE; /* bugi-b2: Metallic Hammer – „You may discard” */
+      if(p.i===H&&optDEk(f,X)>0) return ynPick(`${b.a.n}: odrzucić ${Math.min(X.n,optDEk(f,X))} Energii ${X.ty} z ${f.c.n} i zadać o ${X.b} więcej obrażeń?`,f.c,y=>attack(p,o,Object.assign({},b.a,{_ask:1,_optY:y?1:0})));
+      if(p.i!==H){ const a0=Object.assign({},b.a,{_ask:1,_optY:0}), x0=dmgOf(f,a0,o.act,p,o); if(x0>=hpOf(o.act)-o.act.dmg){ b.a=a0; b.x=x0; } } } }
     const fx=atkFx(b.a); p.greedy=!wtOff(f)&&(f.c.ab||[]).some(x=>/^If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card/i.test(x.e||""))?T:0; /* seria 71 */ p.xPrize=/If your opponent's Pokémon is Knocked Out by damage from this attack, take 1 more Prize card/i.test(b.a.e||"")?T:0; /* zgł. 201221, 164653 */ if(o.act&&/At the end of your opponent's next turn, discard the Defending Pokémon and all attached cards/i.test(b.a.e||"")){ o.kiss={f:o.act,c:o.act.c,T:T+1}; lg&&lg(`${nm(o.act.c)}: jeśli zostanie Aktywny do końca następnej tury, trafi na kupkę odrzuconych.`); }
     if(fx.leaf&&o.act){ const h=flip(b.a.n); b.x=dmgOf(f,Object.assign({},b.a,h?{base:b.a.base+b.a.bonus,bonus:0}:{bonus:0}),o.act,p,o); if(h&&f.dmg>0&&!hLock(p,f)){ const hh=Math.min(fx.leaf,f.dmg); f.dmg-=hh; lg&&lg(`… ${nm(f.c)} leczy ${hh}.`); } }
     if(fx.bon&&fx.bon.k==="coin"&&o.act){ let h=0; for(let k=0;k<fx.bon.n;k++) if(flip(b.a.n)) h++; b.x=dmgOf(f,Object.assign({},b.a,{_h:h}),o.act,p,o); }
@@ -5195,7 +5202,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       else if(full&&b.x>0&&d0.dmg>=hpOf(d0)&&d0.tool&&/^If the Pokémon this card is attached to has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10/i.test(d0.tool.e||"")){ d0.dmg=hpOf(d0)-10; lg&&lg(`… ${nm(d0.tool)}: ${nm(d0.c)} zostaje z 10 PŻ, karta odrzucona.`); o.discard.push(d0.tool); d0.tool=null; } /* seria 69: Survival Brace */
       else if(!fx.destiny&&!fx.perplex&&b.x>0&&d0.dmg>=hpOf(d0)&&!wtOff(d0)&&/If this Pokémon would be Knocked Out by damage from an attack, flip a coin\. If heads, this Pokémon is not Knocked Out, and its remaining HP becomes 10/i.test(d0.c._sup||"")&&flip("Durable Body")){ d0.dmg=hpOf(d0)-10; lg&&lg(`… ${nm(d0.c)}: Durable Body – zostaje z 10 PŻ.`); } }
     if(fx.suck&&b.x>0&&f.dmg>0){ const k=Math.min(f.dmg,b.x); f.dmg-=k; lg&&lg(`… ${nm(f.c)} leczy ${k} obrażeń.`); } /* seria 73: Suction */
-    b.e0=f.e.length; if(fx.disc){ let k=Math.min(fx.disc,f.att.length); k=discAtt(p,f,k,fx.discT); f.e=f.att.flatMap(c=>provOn(c,f.c)); } if(fx.optDE){ const k=Math.min(fx.optDE.n,optDEk(f,fx.optDE))?discAtt(p,f,Math.min(fx.optDE.n,optDEk(f,fx.optDE)),fx.optDE.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(k?`… ${nm(f.c)} odrzuca ${k} Energii ${fx.optDE.ty} – atak zadaje ${fx.optDE.b} więcej.`:`… ${nm(f.c)} nie ma Energii ${fx.optDE.ty} do odrzucenia – atak i tak zadaje ${fx.optDE.b} więcej (ruling).`); } /* zgł. 115657 */
+    b.e0=f.e.length; if(fx.disc){ let k=Math.min(fx.disc,f.att.length); k=discAtt(p,f,k,fx.discT); f.e=f.att.flatMap(c=>provOn(c,f.c)); } if(fx.optDE){ const nO=b.a._ask&&!b.a._optY; const k=!nO&&Math.min(fx.optDE.n,optDEk(f,fx.optDE))?discAtt(p,f,Math.min(fx.optDE.n,optDEk(f,fx.optDE)),fx.optDE.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii ${fx.optDE.ty} – atak zadaje ${fx.optDE.b} więcej.`:`… ${nm(f.c)} nie ma Energii ${fx.optDE.ty} do odrzucenia – atak i tak zadaje ${fx.optDE.b} więcej (ruling).`); } /* zgł. 115657 */
     if(fx.discX){ const L=discXL(p,f,fx.discX).slice(0,f._dxk||0); for(const {g,c} of L){ g.att.splice(g.att.indexOf(c),1); g.e=g.att.flatMap(x=>provOn(x,g.c)); p.discard.push(c); } lg&&lg(`… odrzuca ${L.length} ${fx.discX.ty?fx.discX.ty+" ":""}Energii.`); } /* seria 48 */
     if(fx.onyx&&p.prizes.length){ p.hand.push(p.prizes.pop()); p.taken++; lg&&lg(`… ${esc(p.name)} bierze kartę nagrody (Onyx).`); checkWin(); } /* seria 43 */
     b.st0=!!STAD; /* seria 43 */
@@ -5304,7 +5311,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(fx.swipeB) q.push(nx=>{ const L=o.hand.filter(Boolean); if(!L.length) return nx(); const fin=c=>{ o.hand.splice(o.hand.indexOf(c),1); o.deck.unshift(c); lg&&lg(`… ogląda rękę rywala i kładzie ${nm(c)} na spód jego talii.`); nx(); }; // seria 22: Thieving Swipe
       if(hum) return pickOne(`${a.n}: którą kartę z ręki rywala położyć na spód jego talii?`,L.map(c=>({c})),s1=>fin(s1.c)); fin(L.slice().sort((x,y)=>cVal(o,y)-cVal(o,x))[0]); });
     if(fx.volt) q.push(nx=>{ const d=o.act; if(p.act!==f||!d||d.dmg>=hpOf(d)||f.dmg+fx.volt>=hpOf(f)) return nx(); const go=()=>{ f.dmg+=fx.volt; applyCond(d,["paralyzed"]); lg&&lg(`… ${nm(f.c)} zadaje sobie ${fx.volt} obrażeń, ${nm(d.c)}: ${ST_PL.paralyzed}.`); nx(); }; // seria 22: Voltaic Fist
-      if(hum) return pick(`${a.n}: zadać sobie ${fx.volt} obrażeń i sparaliżować ${d.c.n}? (zaznacz = tak)`,[{f,c:f.c}],0,1,sel=>sel.length?go():nx()); if(stOf(d).sp!=="paralyzed") go(); else nx(); });
+      if(hum) return ynPick(`${a.n}: zadać sobie ${fx.volt} obrażeń i sparaliżować ${d.c.n}?`,f.c,y=>y?go():nx()); /* bugi-b2 */ if(stOf(d).sp!=="paralyzed") go(); else nx(); });
     if(fx.drum) q.push(nx=>{ const d=o.act; if(d&&d.dmg<hpOf(d)&&!rocky(d)){ d.drum=T+1; lg&&lg(`… w następnej turze ataki i ucieczka ${nm(d.c)} kosztują {C} więcej.`); } nx(); }); /* seria 51 */
     if(fx.hideI) q.push(nx=>{ const L=o.hand.filter(c=>c&&c.sub==="Item"); if(!L.length){ lg&&lg("… rywal nie ma Itemów na ręce."); return nx(); } /* seria 50: Fetch and Hide */
       const fin=c=>{ o.hand.splice(o.hand.indexOf(c),1); o.deck.unshift(c); lg&&lg(`… ${nm(c)} z ręki rywala idzie na spód jego talii.`); nx(); };
@@ -5670,6 +5677,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   function eCostI(f,ty){ return f.att.findIndex(x=>x&&x.basicE&&x._etype===ty); } /* zgł. 140227 */
 function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return null; const c=d.att.splice(i,1)[0]; o.discard.push(c); d.e=d.att.flatMap(x=>provOn(x,d.c)); lg&&lg(`… ${nm(c)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); return c; }
   const pickOne=(title,opts,then)=>{ if(opts.length===1) then(opts[0]); else pick(title,opts,1,1,sel=>then(sel[0])); };
+  const ynPick=(title,c,then)=>pick(title,[{c:Object.assign({},c,{n:"✓ Tak",k:(c.k||"")+"#yes"}),y:1},{c:Object.assign({},c,{n:"✗ Nie",k:(c.k||"")+"#no"}),y:0}],1,1,sel=>then(!!sel[0].y)); /* bugi-b2 */
   // rzuty monetą w ataku; Backtrack Badge: raz na turę można zignorować wyniki i rzucić jeszcze raz
   function atkCoins(p,f,n,why,then){
     const roll=()=>{ const a=[]; for(let i=0;i<n;i++) a.push(r()<.5); return a; };
@@ -7498,7 +7506,7 @@ function gbReplayStep(step){
   D.step=k; if(GP.replay) GP.replay.krok=k;
   GP.setup=!G.P[0].act&&k===tot; GP.su=null; GP.banT=G.T; GP.seen=G;
   renderGym(); GP.noFx=false; }
-function gpAfterSetup(){ GP.setup=false; GP.G.finishSetup(); gpNext(); }
+function gpAfterSetup(){ GP.setup=false; GP.G.finishSetup(); if(GP.G.pend){ GP.nextAfterPend=true; renderGym(); return; } gpNext(); } /* bugi-b2: pytanie o mulligan przed 1. turą */
 function gpNext(){ const G=GP.G; if(!G||G.over){ renderGym(); return; }
   G.startTurn(); if(G.over){ renderGym(); return; }
   if(G.cur===0){ G.setActor(0); GP.sel=null; renderGym(); return; }
