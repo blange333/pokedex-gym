@@ -1,22 +1,22 @@
 {
- "gracz": "crustle",
- "rywal": "rayquaza-mega",
- "powod": "Crustle vs Mega Rayquaza – boty grają to mocniej niż turnieje (boty 75%, turnieje 40%)",
+ "gracz": "rayquaza-mega",
+ "rywal": "zoroark",
+ "powod": "Mega Rayquaza vs N's Zoroark – boty grają to mocniej niż turnieje (boty 65%, turnieje 31%)",
  "lista": [
   {
-   "gracz": "rayquaza-mega",
-   "rywal": "crustle",
-   "powod": "Mega Rayquaza vs Crustle – boty grają to słabiej niż turnieje (boty 25%, turnieje 60%)"
+   "gracz": "zoroark",
+   "rywal": "rayquaza-mega",
+   "powod": "N's Zoroark vs Mega Rayquaza – boty grają to słabiej niż turnieje (boty 35%, turnieje 69%)"
   },
   {
-   "gracz": "ogerpon",
-   "rywal": "lucario-mega",
-   "powod": "Ogerpon Meganium Hydrapple vs Mega Lucario – boty grają to słabiej niż turnieje (boty 18%, turnieje 53%)"
+   "gracz": "dragapult",
+   "rywal": "zoroark",
+   "powod": "Dragapult vs N's Zoroark – boty grają to mocniej niż turnieje (boty 61%, turnieje 46%) (tej strony jeszcze nie grałeś)"
   },
   {
-   "gracz": "lucario-mega",
-   "rywal": "ogerpon",
-   "powod": "Mega Lucario vs Ogerpon Meganium Hydrapple – boty grają to mocniej niż turnieje (boty 82%, turnieje 47%)"
+   "gracz": "crustle",
+   "rywal": "excadrill-mega",
+   "powod": "Crustle vs Mega Excadrill – boty grają to mocniej niż turnieje (boty 78%, turnieje 20%)"
   }
  ],
  "macierz": "macierz-2026-12-07-0358.json"

@@ -952,6 +952,20 @@ body.gym-mode:has(.gb-wrap) .gtop h1 small{display:none}
 .gb-tgt{animation:gbpulse 1.1s ease-in-out infinite;border-radius:6px}
 .gb-mon.gb-tgt .im,.gb-mon.slot.gb-tgt{box-shadow:0 0 0 3px var(--ok)}
 .gb-mon.slot.gb-tgt{cursor:pointer;border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+/*2B-once*/
+.gb-once{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;height:24px;margin:0 2px;flex:0 1 auto;min-width:0}
+.gb-once .gb-op{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2,var(--surface));color:var(--fg,inherit);font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;cursor:default}
+.gb-once .gb-op i{font-style:normal;font-size:12px}
+.gb-once .gb-op b{font-size:11px}
+.gb-once .gb-op.av{border-color:var(--ok,#2e9e5b);box-shadow:inset 0 0 0 1px var(--ok,#2e9e5b)}
+.gb-once .gb-op.us{opacity:.45}.gb-once .gb-op.us .lbl{text-decoration:line-through}
+.gb-once .gb-op.lk{border:2px solid var(--bad,#d9534f);color:var(--bad,#d9534f)}
+.gb-once .gb-op.wr{border-color:var(--bad,#d9534f);background:transparent;color:var(--bad,#d9534f)}
+.gb-once.opt{opacity:.75}
+@media (max-width:620px){.gb-once{gap:3px;margin:0 0 0 auto;order:3;flex:0 0 auto}.gb-once .gb-op{padding:0 4px;gap:1px}.gb-once .gb-op .lbl{display:none}
+ #gymMain .gb-strip .gb-ctx:not(.gb-ctxsel)>:is(.hint,.gb-play,.gb-think-badge,b){flex:1 1 170px}}
+:root[data-skin="gb"] .gb-once .gb-op{border:2px solid var(--fg);border-radius:3px;background:transparent;box-shadow:none}
+:root[data-skin="gb"] .gb-once .gb-op.lk,:root[data-skin="gb"] .gb-once .gb-op.wr{border-style:dashed}
 .gb-hot{transform:scale(1.06)!important}.gb-hot .im,.gb-mon.slot.gb-hot,.gb-strip.gb-hot{box-shadow:0 0 0 5px var(--ok)!important}
 @keyframes gbpulse{50%{filter:brightness(1.12)}}
 /* pasek środkowy: tura · ruchy · koniec tury */
@@ -993,6 +1007,14 @@ body.gb-drag,body.gb-drag *{cursor:grabbing!important}
 .gb-dlg>b{font-size:17px}
 .gb-dlg .gppick{justify-content:center}
 .gb-dlg .gppick .gpcard{width:calc(var(--cw)*1.15);min-width:64px}
+/*2E-talia*/
+#gpPick .gp-dup{display:none!important}
+#gpPick:not(.gp-all) .gp-ro{display:none!important}
+#gpPick .gp-ro{opacity:.4;filter:grayscale(.85);cursor:default}
+#gpPick .gp-n,#gpPick .gp-s{position:absolute;top:3px;font-style:normal;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:999px;background:var(--pop,#d6452b);color:#fff;z-index:2;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#gpPick .gp-n:empty{display:none}
+#gpPick .gp-n{right:3px}#gpPick .gp-s{left:3px;background:var(--ok,#1f7a52)}#gpPick .gp-s:empty{display:none}
+:root[data-skin="gb"] #gpPick .gp-n,:root[data-skin="gb"] #gpPick .gp-s{border-radius:3px;border:2px solid var(--fg);background:var(--bg,#fff);color:var(--fg);box-shadow:none}
 .gb-dlg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 /* P22: telefon – większe karty, Ławka 6–8 w dwóch rzędach */
 @media (max-width:620px){
@@ -1048,8 +1070,13 @@ body.gym-mode:has(.gb-wrap) .gb-board .gpreport{margin:0;font-size:12px;text-ali
 /* ręka posortowana: odstęp między Pokémonami, Trenerami i Energiami */
 .gb-hand .gb-card.gb-grp{margin-left:calc(var(--cw)*.28 - var(--ov,0px))}
 /* karta zagrana przez rywala */
+/*2D-tip*/
+.gb-tip{position:fixed;z-index:95;max-width:min(320px,calc(100vw - 12px));padding:8px 11px;border-radius:10px;background:var(--surface);color:var(--fg,inherit);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:12.5px;line-height:1.35;pointer-events:none}
+.gb-tip[hidden]{display:none}.gb-tip b{display:block;font-size:13.5px}.gb-tip small{display:block;color:var(--muted);font-weight:700;margin:1px 0 5px}.gb-tip .txt{margin:0;font-size:12.5px}
+:root[data-skin="gb"] .gb-tip{border:3px solid var(--fg);border-radius:4px;box-shadow:none}
 .gb-fly{position:fixed;left:50%;top:42%;z-index:70;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transform:translate(-50%,-50%)}
 .gb-fly.in,.gb-fly.out{display:flex}
+.gb-fly.fl2{display:flex;animation:none}
 .gb-fly.in{animation:gbflyin .225s cubic-bezier(.2,.8,.3,1.15) both}
 .gb-fly.out{animation:gbflyout .15s ease-in both}
 .gb-flyc{display:flex;gap:10px}
@@ -1468,7 +1495,7 @@ body.gym-mode:has(.gb-wrap) .mnav{margin:6px auto}
 :root[data-skin="gb"] .gb-atk,:root[data-skin="gb"] .gb-turn{border-radius:4px}
 
 /* GitHub Pages: funkcje serwera domowego ukryte */
-.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"]{display:none!important}
+.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],#modeNav [data-mn="lab"],a[href^="#lab"],#gymTabs [data-gtab="duel"]{display:none!important}
 html:not(.pg-kod-ok) .gpreport,html:not(.pg-kod-ok) [data-gpreport]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pgwarn{color:#e6a100;font-size:.9em;cursor:help;white-space:nowrap}.pgwarn.part{opacity:.65}
@@ -2148,7 +2175,7 @@ function closeModal(id){ hideTip(); $(id).hidden=true; document.body.classList.t
 
 /* ---------- decks ---------- */
 /* ===== wersja na GitHub Pages (make_pages.py) ===== */
-const PAGES=true, ZBIERACZ_URL="https://gym-zbieracz.blange333.workers.dev/partia", PG_BUILD="2026-12-08", PG_DANE="2026-12-07", PG_LOCAL=new Set(["mee-001", "mee-002", "mee-003", "mee-004", "mee-005", "mee-006", "mee-007", "mee-008", "mep-032", "mep-033", "mep-034", "mep-035", "mep-036", "mep-046", "mep-047", "mep-048", "mep-049", "mep-050", "mep-052", "mep-053", "mep-054", "mep-055", "mep-056", "mep-057", "mep-058", "mep-059", "mep-060", "mep-061", "mep-062", "mep-063", "mep-064", "mep-065", "mep-066", "mep-067", "mep-068", "mep-069", "mep-070", "mep-071", "mep-072", "mep-073", "mep-074", "mep-075", "mep-076", "mep-077", "mep-078", "mep-079", "mep-080", "mep-081", "mep-082", "mep-083", "mep-084", "mep-085", "mep-086", "mep-087", "mep-088", "mep-089", "mep-090", "mep-091", "mep-092", "mep-094", "mep-095", "mep-096", "mep-097", "mep-098", "mep-099", "mep-100", "mep-101", "mep-102", "mep-103", "mep-104", "mep-105", "mep-106", "mep-107", "mep-108", "mep-109", "mep-110", "mep-111", "mep-112", "mep-113", "mep-114", "mep-115", "mep-116", "mep-117", "mep-120", "sv10-028", "sve-001", "sve-002", "sve-003", "sve-004", "sve-005", "sve-006", "sve-007", "sve-008", "sve-009", "sve-010", "sve-011", "sve-012", "sve-013", "sve-014", "sve-015", "sve-016", "sve-017", "sve-018", "sve-019", "sve-020", "sve-021", "sve-022", "sve-023", "sve-024", "svp-175", "svp-176", "svp-208", "svp-209", "svp-210", "svp-211", "svp-212", "svp-219", "svp-220"]), PG_SER={"30th": "me", "me01": "me", "me02": "me", "me02.5": "me", "me03": "me", "me04": "me", "me05": "me", "me06": "me", "mee": "me", "mep": "me", "sv05": "sv", "sv06": "sv", "sv06.5": "sv", "sv07": "sv", "sv08": "sv", "sv08.5": "sv", "sv09": "sv", "sv10": "sv", "sv10.5b": "sv", "sv10.5w": "sv", "sve": "sv", "svp": "sv"};
+const PAGES=true, ZBIERACZ_URL="https://gym-zbieracz.blange333.workers.dev/partia", PG_BUILD="2026-12-10", PG_DANE="2026-12-07", PG_LOCAL=new Set(["mee-001", "mee-002", "mee-003", "mee-004", "mee-005", "mee-006", "mee-007", "mee-008", "mep-032", "mep-033", "mep-034", "mep-035", "mep-036", "mep-046", "mep-047", "mep-048", "mep-049", "mep-050", "mep-052", "mep-053", "mep-054", "mep-055", "mep-056", "mep-057", "mep-058", "mep-059", "mep-060", "mep-061", "mep-062", "mep-063", "mep-064", "mep-065", "mep-066", "mep-067", "mep-068", "mep-069", "mep-070", "mep-071", "mep-072", "mep-073", "mep-074", "mep-075", "mep-076", "mep-077", "mep-078", "mep-079", "mep-080", "mep-081", "mep-082", "mep-083", "mep-084", "mep-085", "mep-086", "mep-087", "mep-088", "mep-089", "mep-090", "mep-091", "mep-092", "mep-094", "mep-095", "mep-096", "mep-097", "mep-098", "mep-099", "mep-100", "mep-101", "mep-102", "mep-103", "mep-104", "mep-105", "mep-106", "mep-107", "mep-108", "mep-109", "mep-110", "mep-111", "mep-112", "mep-113", "mep-114", "mep-115", "mep-116", "mep-117", "mep-120", "sv10-028", "sve-001", "sve-002", "sve-003", "sve-004", "sve-005", "sve-006", "sve-007", "sve-008", "sve-009", "sve-010", "sve-011", "sve-012", "sve-013", "sve-014", "sve-015", "sve-016", "sve-017", "sve-018", "sve-019", "sve-020", "sve-021", "sve-022", "sve-023", "sve-024", "svp-175", "svp-176", "svp-208", "svp-209", "svp-210", "svp-211", "svp-212", "svp-219", "svp-220"]), PG_SER={"30th": "me", "me01": "me", "me02": "me", "me02.5": "me", "me03": "me", "me04": "me", "me05": "me", "me06": "me", "mee": "me", "mep": "me", "sv05": "sv", "sv06": "sv", "sv06.5": "sv", "sv07": "sv", "sv08": "sv", "sv08.5": "sv", "sv09": "sv", "sv10": "sv", "sv10.5b": "sv", "sv10.5w": "sv", "sve": "sv", "svp": "sv"};
 if(/^#lab/.test(location.hash)||/^#gym\/duel/.test(location.hash)) history.replaceState(null,"",location.pathname+location.search+(/^#gym/.test(location.hash)?"#gym":""));
 function pgImg(p,kind){ const l=PG_LOCAL.has(p.id); const s=PG_SER[p.s]||(p.s.slice(0,2)==="me"||p.s==="30th"?"me":"sv"); return l?"img/"+p.id+".webp":"https://assets.tcgdex.net/en/"+s+"/"+p.s+"/"+p.n+"/"+(kind==="l"?"high":"low")+".webp"; }
 const PG_KOD="ptcg-kod-organizatora", PG_KODQ="ptcg-kod-pytany";
@@ -2629,6 +2656,7 @@ function parseSim(c){
   if(c.c==="T"&&(m=t.match(/You can use this card only if your opponent has (\d+) or fewer Prize cards remaining\.\s*Your opponent shuffles their hand and puts it on the bottom of their deck\. If they put any cards on the bottom of their deck in this way, they draw (\d+) cards/i))) return {redCard:{prizes:+m[1],draw:+m[2]}}; // Special Red Card: tylko w prawdziwej grze (Gym), w symulacji solo nie działa
   if((m=t.match(/Attach up to (\d+) Basic Energy cards? from your discard pile to 1 of your (Stage 2|Stage 1|Basic) Pokémon/i))) S.accel={n:+m[1],from:"discard",types:[],only:[],stage:m[2],tera:false,owner:"",cond:false,coin:0,ends:false,often:false,onEvo:false,self:false}; // seria 10: Rosa's Encouragement
   if(S.accel&&S.accel.from==="discard"&&c.c==="T"&&/from your discard pile to 1 of your Benched/i.test(t)) S.accel.bench=1; // Wondrous Patch
+  if(S.accel&&c.c==="T"&&(m=t.match(/Choose up to (\d+) of your Benched (?:\{[A-Z]\} )?Pokémon and attach a Basic Energy card from your discard pile to each of them/i))){ S.accel.bench=1; S.accel.multi=+m[1]; } /* bugi-b1: Glass Trumpet */
   if(S.accel&&c.c==="P"&&S.accel.from==="hand"&&/from your hand to 1 of your Benched/i.test(t)) S.accel.bench=1; // seria 18: Ethan's Ho-Oh ex
   if(S.accel&&S.accel.from==="top"&&/put them on the bottom of your deck/i.test(t)) S.accel.bottom=1; // seria 18: Metang, Mega Rayquaza ex
   if(/You can use this card only if you have more Prize cards remaining than your opponent/i.test(t)) S.behind=1;
@@ -2638,6 +2666,7 @@ function parseSim(c){
   if(c.c==="T"&&(m=t.match(/^Choose up to (\d+) Pokémon Tools attached to Pokémon \(yours or your opponent's\) and discard them/i))) S.scrap=+m[1]; // seria 12: Tool Scrapper
   if(c.c==="T"&&(m=t.match(/^Your opponent reveals their hand, and you discard up to (\d+) Item cards you find there/i))) S.eri=+m[1]; // seria 12: Eri
   if(c.c==="P"){
+    if(S.accel&&S.draw&&S.accel.self&&S.accel.from==="hand"&&/If you attached Energy to a Pokémon in this way, draw a card/i.test(t)) S.accelDraw=1; /* bugi-b1: Teal Dance */
     if(S.accel&&(/attach it to 1 of your Benched/i.test(t)||S.accel.from==="discard"&&/from your discard pile to 1 of your Benched/i.test(t))){ S.accel.benchOnly=true; const cm=t.match(/place (\d+) damage counters on that Pokémon/i); if(cm) S.accel.counters=+cm[1]; } // Toxtricity
     if(S.draw&&(m=t.match(/if you have (\S+) in play, you may discard a Basic \{([GRWLPFDMN])\} Energy card from your hand in order to use this Ability/i))) S.lunar={mon:m[1],type:SYMT[m[2]]}; // Lunatone
     if(S.draw&&(m=t.match(/^Once during your turn, you may discard a Basic (?:\{([GRWLPFDMN])\}|(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal)) Energy card from your hand in order to use this Ability/i))){ S.lunar={mon:null,type:m[1]?SYMT[m[1]]:m[2]}; S.draw.cost=0; S.draw.cond=true; } /* seria 100: Flaring Magic */
@@ -4123,7 +4152,7 @@ function atkFx(a){ if(ATK_FX.has(a)) return ATK_FX.get(a); const t=(a.e||"").rep
   if(fx.bench&&(m=t.match(/^If there are (\d+) or fewer cards in your deck, this attack also does/i))) fx.benchDk=+m[1]; /* seria 128: Hazardous Greed */
   if((m=t.match(/This Pokémon also does (\d+) damage to itself/i))) fx.self=+m[1];
   if((m=t.match(/Discard (all|an?|\d+) (?:\{([A-Z])\} )?Energy from this Pokémon/i))){ fx.disc=m[1]==="all"?99:/^an?$/.test(m[1])?1:+m[1]; if(m[2]) fx.discT=SYMT[m[2]]; } /* seria 42: typ */ if((m=t.match(/^You may discard (\d+) \{([A-Z])\} Energy from this Pokémon and have this attack do (\d+) more damage/i))){ delete fx.disc; delete fx.discT; fx.optDE={n:+m[1],ty:SYMT[m[2]],b:+m[3]}; } /* zgł. 115657: Metallic Hammer */
-  if(/(?:This Pokémon|it) can't (?:use attacks|attack) during your next turn|^During your next turn, this Pokémon can't (?:use attacks|attack)\b/i.test(t)) fx.rest="all"; /* seria 58: g15 */ if(/^Flip a coin\. If tails, during your next turn, this Pokémon can't (?:use attacks|attack)/i.test(t)){ fx.restCoin=1; fx.rest="all"; } /* seria 69: Power Rush */ else if((m=t.match(/this Pokémon can't use ([^.]+?)(?:\.| during)/i))) fx.rest=m[1];
+  if(/(?:This Pokémon|it) can't (?:use attacks|attack) during your next turn|^During your next turn, this Pokémon can't (?:use attacks|attack)\b/i.test(t)) fx.rest="all"; /* seria 58: g15 */ if(/^Flip a coin\. If tails, during your next turn, this Pokémon can't (?:use attacks|attack)/i.test(t)){ fx.restCoin=1; fx.rest="all"; } /* seria 69: Power Rush */ else if((m=t.match(/this Pokémon can't use (?!attacks\b)([^.]+?)(?:\.| during)/i))) fx.rest=m[1]; /* bugi-b1: Rampaging Thunder */
   if((m=t.match(/Place (\d+) damage counters on your opponent's Active Pokémon for each card in your hand/i))) fx.perHand=+m[1]*10;
   if((m=t.match(/does (\d+) damage for each ((?:\{[A-Z]\} Energy(?: and each )?)+) attached to all of your Pokémon/i))) { fx.perEAll=+m[1]; fx.eTypes=[...m[2].matchAll(/\{([A-Z])\}/g)].map(x=>SYMT[x[1]]); }
   if((m=t.match(/does (\d+) more damage for each Energy attached to both Active Pokémon/i))) fx.perEBoth=+m[1];
@@ -4697,6 +4726,12 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
   function attachAny(p,src,f,types){ const i=src.findIndex(c=>c&&c.c==="E"&&c.basicE&&(!types||!types.length||types.includes(c._etype))); if(i<0) return false; const c=src.splice(i,1)[0]; f.att.push(c); f.e.push(...provOn(c,f.c)); return true; }
   function accTg(p,A){ return (A.bench?p.bench:all(p)).filter(f=>(!A.only||!A.only.length||(f.c.t||[]).some(t=>A.only.includes(t)))&&(!A.stage||f.c.stage===A.stage)&&(!A.owner||f.c.n.startsWith(A.owner+" "))); } /* seria 74: owner */
   function eHas(p,A){ return A.from!=="discard"||p.discard.some(x=>x&&x.c==="E"&&x.basicE&&(!A.types||!A.types.length||A.types.includes(x._etype))); }
+  function gongOf(c){ const m=(c.e||"").match(/^Search your deck for a Basic \{([A-Z])\} Energy card or a Basic \{([A-Z])\} Pokémon/i); return m?{e:SYMT[m[1]],p:SYMT[m[2]]}:null; } /* bugi-b1 bot: Fighting Gong */
+  function gongPlan(p,c){ const g=gongOf(c); if(!g) return null; const w=wanted(p), dE=p.deck.filter(x=>x&&x.basicE&&x._etype===g.e), dP=p.deck.filter(x=>x&&x.c==="P"&&x.stage==="Basic"&&(x.t||[]).includes(g.p)).sort((x,y)=>(w.includes(y.n)-w.includes(x.n))||cVal(p,y)-cVal(p,x)||(y.hp||0)-(x.hp||0)), room=benchMax(p)-p.bench.length>0, noBasic=!p.hand.some(x=>x&&x.c==="P"&&x.stage==="Basic");
+    if(dP[0]&&room&&(noBasic||w.includes(dP[0].n))) return {c:dP[0]}; if(dE.length) return {c:dE[0]}; if(dP[0]&&room) return {c:dP[0]}; return null; }
+  function gongDo(p,pl){ p.deck.splice(p.deck.indexOf(pl.c),1); p.hand.push(pl.c); shuffleArr(p.deck,r); lg&&lg(`… bierze ${nm(pl.c)}.`); }
+  function trumpetTg(p,A){ if(A.tera&&!all(p).some(g=>g.c.tera)) return []; const ne=p.discard.filter(x=>x&&x.basicE).length; if(!ne) return []; return accTg(p,A).slice().sort((x,y)=>potential(y)-potential(x)).slice(0,Math.min(A.multi,ne)); } /* bugi-b1 bot: Glass Trumpet */
+  function trumpetDo(p,A,tg){ let k=0; for(const f of tg) k+=accel(p,A,f,true); lg&&lg(`… przyłącza ${k} Energii z kupki odrzuconych (${tg.map(f=>nm(f.c)).join(", ")}).`); }
   function accPick(p,A){ const L=accTg(p,A), a=attacker(p); return L.includes(a)?a:L.sort((x,y)=>potential(y)-potential(x))[0]; }
   function salvTg(p){ const tg=[]; for(const f of all(p)){ if(f.ev===T) continue; const sn=new Set(); for(const x of p.deck) if(x&&x.ev===f.c.n&&!x._sup&&!sn.has(x.n)){ sn.add(x.n); tg.push({f,c:x}); } } return tg; } // seria 21: Salvatore
   function trOk(p,c){ const S=c._S||{}, A=S.accel; // seria 20
@@ -4879,6 +4914,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       else if(S.gfin){ const L=gfinL(p,f,S).sort((x,y)=>(y.hp||0)-(x.hp||0)); if(L.length&&p.bench.length<4){ f.used=T; lg&&lg(`${esc(p.name)}: zdolność ${f.c.ab[0].n}.`); gfinDo(p,L[0],esc(p.name)); } } /* seria 102 */
       else if(S.hswitch){ const A=attacker(p)||p.act, a=A&&topAtk(A), m=a&&missing(A,a); if(m&&(m.miss.length||m.tot)) for(const g of all(p)){ if(g===A) continue; const a2=g===p.act?null:topAtk(g); const e=eCards(g).find(x=>x.basicE&&(m.miss.includes(x._etype)||m.tot>m.miss.length)); if(e&&(!a2||!payable(g,a2))){ f.used=T; lg&&lg(`${esc(p.name)}: zdolność ${f.c.ab[0].n}.`); moveE(g,A,e); break; } } } /* seria 101 */
       else if(S.lunar){ if(lunarOk(p,S)&&(p.att===T||lunarCards(p,S).length>=2)&&(S.draw.mode==="refill"?p.hand.length<=S.draw.n-3:p.hand.length<8)){ f.used=T; lunarUse(p,S,esc(p.name)); } }
+      else if(S.accelDraw){ if(p.hand.some(x=>x&&x.basicE&&S.accel.types.includes(x._etype))&&p.hand.length<7){ f.used=T; lg&&lg(`${esc(p.name)}: zdolność ${f.c.ab[0].n}.`); if(accel(p,S.accel,f)) drawEff(p,S.draw); } } /* bugi-b1: Teal Dance */
       else if(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo&&drawOk(p,f,S.draw)&&!(S.draw.cost&&p.hand.length<2)&&!(S.draw.cost>=2)&&!(S.draw.costE&&(eCostI(f,S.draw.costE)<0||S.draw.mode==="refill"&&p.hand.length>=S.draw.n-1))&&!(S.draw.self&&f===p.act&&!p.bench.length)&&p.hand.length<7){ f.used=T; if(S.draw.cost){ discardHandCost(p,1,null); if(S.draw.bot&&p.discard.length) p.deck.unshift(p.discard.pop()); } /* seria 124: Up-Tempo */ if(S.draw.costE) discE(p,f,f.att[eCostI(f,S.draw.costE)]); drawEff(p,S.draw); if(S.draw.self){ if(f===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(f),1); p.deck.push(f.c,...(f.under||[]),...f.att,...(f.tool?[f.tool]:[])); shuffleArr(p.deck,r); lg&&lg(`… ${nm(f.c)} wraca do talii.`); if(!p.act) promote(p,P.find(x=>x!==p)); } } /* zgł. 140227, 160209 */
       else if(S.search&&!S.search.coin&&!S.search.onPlay&&!S.search.onEvo&&(!S.search.first||p.turns===1)&&wanted(p).length&&(!S.search.need||f.e.length)){ f.used=T; fetchP(p,S.search); }
       else if(S.esearch&&!S.search&&needE(p)){ f.used=T; eFetch(p,S.esearch); }
@@ -4908,7 +4944,9 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
         if(S.search&&(wanted(p).length||S.search.cost&&dcDump(p,S.search.cost,c))&&!(S.search.cost&&p.hand.length-1<S.search.cost)&&!(/onto your Bench/i.test(c.e||"")&&p.bench.length>=benchMax(p))){ if(S.search.cost) discardHandCost(p,S.search.cost,c); go(); fetchP(p,/onto your Bench/i.test(c.e||"")?Object.assign({},S.search,{n:Math.min(S.search.n,benchMax(p)-p.bench.length)}):S.search); break; }
         if(S.dig&&((S.dig.poke&&wanted(p).length)||(S.dig.energy&&needE(p))||(S.dig.sup&&!p.hand.some(x=>x&&x.sub==="Supporter")))){ go(); const top=S.dig.bottom?p.deck.slice(0,S.dig.look):p.deck.slice(-S.dig.look); const got=top.filter(x=>cVal(p,x)>0).sort((a,b)=>cVal(p,b)-cVal(p,a)).filter(x=>digOk(S.dig,x)).filter(digPT(S.dig)).slice(0,S.dig.k); for(const x of got){ p.deck.splice(p.deck.indexOf(x),1); p.hand.push(x); } if(got.length) lg&&lg(`${esc(p.name)}: bierze ${got.map(x=>nm(x)).join(", ")}.`); shuffleArr(p.deck,r); break; }
         if(S.draw&&!S.draw.cost&&p.hand.length<p.W.iDrawHand){ go(); drawEff(p,S.draw); break; }
+        if(gongOf(c)){ const gp=gongPlan(p,c); if(gp){ go(); gongDo(p,gp); break; } continue; } /* bugi-b1 bot: Fighting Gong */
         if(S.esearch&&needE(p)){ go(); eFetch(p,S.esearch,S.esTypes||S.esT&&Array(S.esearch).fill(S.esT)); break; }
+        if(S.accel&&S.accel.multi){ const tg=trumpetTg(p,S.accel); if(tg.length&&trOk(p,c)){ go(); trumpetDo(p,S.accel,tg); break; } continue; } /* bugi-b1 bot: Glass Trumpet */
         if(S.accel&&!S.accel.cond&&!S.accel.self&&!S.accel.ends){ const f=accPick(p,S.accel); if(f&&trOk(p,c)){ go(); accel(p,S.accel,f,S.accel.from==="discard"); break; } }
         if(S.tutor&&!S.tutor.active&&!S.tutor.ends&&(!S.tutor.sec1||(p.i!==first&&p.turns===1))&&!(S.tutor.cost&&p.hand.length-1<S.tutor.cost)){ const b=p.W.tpV?(()=>{ const x=supTutL(p,S.tutor)[0]; if(x){ p.deck.splice(p.deck.indexOf(x),1); shuffleArr(p.deck,r); } return x||null; })():bestFromDeck(p,S.tutor); /* E6 tpV: Itemy-tutory (Transceiver → Petrel) */ if(b){ if(S.tutor.cost) discardHandCost(p,S.tutor.cost,c); go(); p.hand.push(b); break; } }
         if(S.recover&&S.recover.s){ const L=p.discard.filter(y=>y&&y.c==="T"&&y.sub==="Supporter").sort((x,y)=>cVal(p,y)-cVal(p,x)).slice(0,S.recover.n); if(L.length&&!p.hand.some(y=>y&&y.sub==="Supporter")){ go(); for(const x of L){ p.discard.splice(p.discard.indexOf(x),1); p.hand.push(x); } lg&&lg(`… bierze z kupki: ${L.map(nm).join(", ")}.`); break; } continue; } // seria 20
@@ -6245,6 +6283,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
       if(S.search.coin&&!flip()){ lg&&lg("… nic się nie dzieje."); return; }
       if(S.search.cost){ pick(`Odrzuć ${S.search.cost} ${S.search.cost===1?"kartę":"karty"} z ręki`,p.hand.map(x=>({c:x})),S.search.cost,S.search.cost,sel=>{ for(const s of sel){ p.hand.splice(p.hand.indexOf(s.c),1); p.discard.push(s.c); } lg&&lg(`Odrzucasz z ręki: ${sel.map(s=>nm(s.c)).join(", ")}.`); go(); }); return; }
       go(); return; }
+    if(c.c==="T"){ const mG=(c.e||"").match(/^Search your deck for a Basic \{([A-Z])\} Energy card or a Basic \{([A-Z])\} Pokémon/i); if(mG){ const tE=SYMT[mG[1]], tP=SYMT[mG[2]]; deckPick(x=>(x.basicE&&x._etype===tE)||(x.c==="P"&&x.stage==="Basic"&&(x.t||[]).includes(tP)),1,`Wybierz Energię ${tE} albo Pokémona Basic ${tP} z talii`,"hand"); return; } } /* bugi-b1: Fighting Gong */
     if(S.esTypes){ const st=i=>{ if(i<S.esTypes.length) deckPick(x=>x.basicE&&x._etype===S.esTypes[i],1,`Wybierz Basic ${S.esTypes[i]} Energy z talii`,"hand",()=>st(i+1)); }; st(0); return; } // seria 16
     if(S.esearch){ deckPick(x=>x.basicE&&(!S.esT||x._etype===S.esT),S.esearch,`Wybierz Energię z talii (do ${S.esearch})`,"hand"); return; }
     if(S.dig){ const top=S.dig.bottom?p.deck.slice(0,S.dig.look):p.deck.slice(-S.dig.look); const ok=x=>digOk(S.dig,x);
@@ -6259,6 +6298,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
     if(S.kofu){ const L=p.hand.filter(Boolean); if(L.length<2){ lg&&lg("… za mało kart w ręce."); return; } pick(`${c.n}: które 2 karty położyć na spód talii?`,L.map(x=>({c:x})),2,2,sel=>{ for(const o1 of sel){ p.hand.splice(p.hand.indexOf(o1.c),1); p.deck.unshift(o1.c); } const k=drawEff(p,S.draw); lg&&lg(`… 2 karty na spód talii, dobierasz ${k}.`); }); return; } /* seria 77 */
     if(S.morty){ pickOne(`${c.n}: którą kartę z ręki odrzucić?`,p.hand.filter(Boolean).map(x=>({c:x})),s1=>{ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); const k=drawEff(p,S.draw); lg&&lg(`… odrzucasz ${nm(s1.c)} i dobierasz ${k}.`); }); return; } // seria 26: Morty's Conviction
     if(S.draw){ if(S.surge&&surgeDo(p,P[1-p.i])) return; /* seria 78 */ drawEff(p,S.draw); return; }
+    if(S.accel&&S.accel.multi){ const tg=accTg(p,S.accel); if(!tg.length||!p.discard.some(x=>x&&x.basicE)){ lg&&lg("… brak celu na Ławce albo Energii w kupce odrzuconych."); return; } pick(`${c.n}: na których Pokémonów z Ławki przyłączyć Energię? (do ${S.accel.multi})`,tg.map(f=>({f,c:f.c})),1,Math.min(S.accel.multi,tg.length),sel=>{ let k=0; for(const s1 of sel) k+=accel(p,S.accel,s1.f,true); lg&&lg(`Przyłączono ${k} Energii.`); }); return; } /* bugi-b1: Glass Trumpet */
     if(S.accel){ const tg=accTg(p,S.accel); if(tg.length) pick("Do którego Pokémona przyłączyć Energię?",tg.map(f=>({f,c:f.c})),1,1,sel=>{ const k=accel(p,S.accel,sel[0].f,true); /* seria 74 */ lg&&lg(`Przyłączono ${k} Energii.`); if(S.accel.ends){ p.lumEnd=T; lg&&lg("Ta karta kończy turę."); } }); return; } /* seria 74: ends */
     if(/Both Active non-\{D\} Pokémon are now Confused/i.test(c.e||"")){ for(const q of [p,o]) if(q.act&&!(q.act.c.t||[]).includes("Darkness")){ applyCond(q.act,["confused"]); lg&&lg(`${nm(q.act.c)}: ${ST_PL.confused}.`); } return; }
     if(S.ruff){ const L=all(o).filter(ruffV); if(!L.length){ lg&&lg("… u rywala nie ma Narzędzi ani Energii specjalnych."); return; } pickOne(`${c.n}: z którego Pokémona rywala odrzucić Narzędzie i Energię specjalną?`,L.map(d=>({f:d,c:d.c})),s1=>ruffDo(o,s1.f)); return; } // seria 23
@@ -6348,6 +6388,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
       else if(S.gfin){ const L=gfinL(p,f,S); if(L.length) pickOne("Którego Pokémona z kupki odrzuconych położyć na Ławkę?",L.map(x=>({c:x})),s1=>gfinDo(p,s1.c,"Ty")); } /* seria 102 */
       else if(S.hswitch){ const src=all(p).filter(g=>eCards(g).some(x=>x.basicE)); if(src.length&&all(p).length>1) pick("Którą Energię przenieść?",src.flatMap(g=>eCards(g).filter(x=>x.basicE).map(x=>({f:g,c:x}))),1,1,s1=>{ const g=s1[0].f, e=s1[0].c; pickOne(`Do którego Pokémona przenieść ${e.n}?`,all(p).filter(h=>h!==g).map(h=>({f:h,c:h.c})),s2=>moveE(g,s2.f,e,"Ty:")); }); } /* seria 101 */
       else if(S.lunar) lunarUse(p,S,"Ty");
+      else if(S.accelDraw){ const k=accel(p,S.accel,f); if(k){ lg&&lg(`… przyłączasz Energię do ${nm(f.c)}.`); const h0=p.hand.length; drawEff(p,S.draw); const dk=p.hand.length-h0; lg&&lg(`… dobierasz ${dk} ${dk===1?"kartę":dk<5?"karty":"kart"}.`); } else lg&&lg("… nie masz na ręce pasującej podstawowej Energii – nic nie dobierasz."); } /* bugi-b1: Teal Dance */
       else if(S.accel&&S.accel.benchOnly){ const A=S.accel; pickOne(`${f.c.n}: na którego Pokémona z Ławki przyłączyć Energię?${A.counters?` (dostanie ${A.counters} znaczniki obrażeń)`:""}`,benchTg(p,A).map(g=>({f:g,c:g.c})),s1=>benchAccel(p,A,f,s1.f,"Ty")); }
       else if(S.draw&&!S.draw.cond){ if(S.draw.costE){ const i=eCostI(f,S.draw.costE); if(i<0){ lg&&lg("… brak wymaganej Energii na tym Pokémonie."); return; } discE(p,f,f.att[i]); drawEff(p,S.draw); } else if(S.draw.cost){ const L=p.hand.filter(Boolean), kc=S.draw.cost; if(L.length<kc){ lg&&lg("… za mało kart w ręce."); return; } pick(`${f.c.n}: ${S.draw.bot?"którą kartę z ręki położyć pod spód talii?":"które karty z ręki odrzucić?"} (${kc})`,L.map(x=>({c:x})),kc,kc,sel=>{ for(const s1 of sel){ p.hand.splice(p.hand.indexOf(s1.c),1); if(S.draw.bot){ p.deck.unshift(s1.c); lg&&lg(`… kładziesz ${nm(s1.c)} pod spód talii.`); } else { p.discard.push(s1.c); lg&&lg(`… odrzucasz ${nm(s1.c)} z ręki.`); } } drawEff(p,S.draw); /* seria 124 */ }); } /* seria 78: koszt N */ else { const h0=p.hand.length; drawEff(p,S.draw); const dk=p.hand.length-h0; lg&&lg(dk>0?`… dobierasz ${dk} ${dk===1?"kartę":dk<5?"karty":"kart"}.`:`… masz teraz ${p.hand.length} kart na ręce.`); if(S.draw.self){ if(f===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(f),1); p.deck.push(f.c,...(f.under||[]),...f.att,...(f.tool?[f.tool]:[])); shuffleArr(p.deck,r); lg&&lg(`… ${nm(f.c)} wraca do talii.`); } } } else if(S.search){ /* zgł. 160209 */ const ok=x=>x.c==="P"&&(!S.search.hp||(x.hp||999)<=S.search.hp)&&(!S.search.basic||x.stage==="Basic")&&(!S.search.evo||x.stage!=="Basic")&&(!S.search.owner||x.n.startsWith(S.search.owner+" "))&&(!S.search.type||(x.t||[]).includes(S.search.type))&&!(S.search.noRB&&(x.ex||x.mega))&&(!S.search.exOnly||x.ex); const opts=p.deck.filter(x=>x&&ok(x)).map(x=>({c:x})); if(opts.length) pick(`Wybierz Pokémona (do ${S.search.n})`,opts,0,S.search.n,sel=>{ for(const s of sel){ p.deck.splice(p.deck.indexOf(s.c),1); p.hand.push(s.c); } shuffleArr(p.deck,r); }); }
       else if(S.swapTop) pickOne(`${f.c.n}: którą kartę z ręki położyć na wierzch talii?`,p.hand.map(x=>({c:x})),s1=>{ const top=p.deck.pop(); p.hand.splice(p.hand.indexOf(s1.c),1); p.deck.push(s1.c); if(top) p.hand.push(top); lg&&lg(`Kładziesz ${nm(s1.c)} na wierzch talii i bierzesz ${top?nm(top):"nic"}.`); });
@@ -7249,7 +7290,7 @@ async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
     for(const lab of want){ const L2=G.legal(), a=L2.find(x=>x.label===lab); if(!a) continue; const s0=GP.anim?gbOpSnap(G):null; const r=G.act(a.id); while(G.pend) G.autoChoose(); if(r==="end"){ ended=true; break; } renderGym(); if(GP.anim&&!GP.skip) await gbClaudeStep(G,s0); }
     if(ended||!want.length) break; }
   G.setActor(0); return true; }
-function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear();
+function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); try{ const a0=G.legal().find(x=>x.id===id); GB_FX.atk=a0&&a0.k==="attack"?0:null; }catch(e){ GB_FX.atk=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear();
   const fin=()=>{ if(r==="end"&&!G.pend){ gpEndHuman(); return; } if(r==="end") GP.endAfterPend=true; renderGym(); };
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); return; }
   GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
@@ -7331,10 +7372,33 @@ function gbOpSnap(G){ const op=G.P[1]; return {hand:new Set(op.hand.filter(Boole
 function gbDiff(G,a){ const b=gbOpSnap(G); return {played:[...a.hand].filter(c=>!b.hand.has(c)).map(c=>({id:bestPrint(c),n:c.n})).filter(x=>PRINTS[x.id]).slice(0,3),
   ch:b.sig.map((s,i)=>s&&s!==(a.sig[i]||"")?i:-1).filter(i=>i>=0), next:b}; }
 /* duża karta zagrana przez rywala: wjeżdża od góry (z jego ręki) na środek, chwilę stoi, potem znika w stronę jego stołu */
-async function gbFly(ids,cap){ if(!ids.length||GP.skip) return; await gbCoinIdle(); if(GP.skip) return;  let el=document.querySelector(".gb-fly"); if(!el){ el=document.createElement("div"); el.className="gb-fly"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el); }
+async function gbFly(ids,cap,h){ if(!ids.length||GP.skip) return; await gbCoinIdle(); if(GP.skip) return;  let el=document.querySelector(".gb-fly"); if(!el){ el=document.createElement("div"); el.className="gb-fly"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el); }
   el.innerHTML=`<div class="gb-flyc">${ids.map(x=>`<i style="${bg(PRINTS[x.id],"l")}"></i>`).join("")}</div><b>${esc(cap||"")}</b>`;
-  const mul=GP.speed===1?.45:1; el.className="gb-fly in"; await gbWait(Math.round(1275*mul)); el.className="gb-fly out"; await gbWait(Math.round(150*mul)); el.className="gb-fly"; }
-function gbPool(G){ const op=G.P[1], M=new Map(), add=c=>{ if(c&&c.n&&c.c&&!M.has(c.n)){ const id=bestPrint(c); if(PRINTS[id]) M.set(c.n,{id,n:c.n,c:c.c}); } };
+  const mul=GP.speed===1?.45:1; el.className="gb-fly in"; await gbWait(Math.round(1275*mul));
+  const tg=GP.skip?null:gbFlyDest(ids,h), red=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(tg&&!red&&el.animate){ const r=el.getBoundingClientRect(), dx=Math.round(tg.x-(r.left+r.width/2)), dy=Math.round(tg.y-(r.top+r.height/2)), dur=Math.round(330*mul);
+    (GB_FX.fly||(GB_FX.fly=[])).push({k:tg.k,dx,dy}); GB_FX.fly=GB_FX.fly.slice(-20);
+    el.className="gb-fly fl2"; const an=el.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.2)`,opacity:.3}],{duration:dur,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    await gbWait(dur); try{ an.cancel(); }catch(e){} }
+  else { el.className="gb-fly out"; await gbWait(Math.round(150*mul)); }
+  el.className="gb-fly"; }
+/*2C-anim*/
+/* gdzie ma polecieć karta rywala: środek elementu na stole (stary stół – przed odświeżeniem klatki) */
+function gbFlyDest(ids,h){ try{ if(!h||!ids||!ids[0]) return null; const x=ids[0], q=t=>document.querySelector(t), ctr=(e,k)=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2,k}:null; };
+  const mons=[q("#gymMain .gb-side.op .gb-act [data-gbz]"),...document.querySelectorAll("#gymMain .gb-side.op .gb-bench [data-gbz]")], m=h.ch&&h.ch.length?mons[h.ch[0]]:null;
+  if(x.c==="E"||x.s==="Tool") return ctr(m||mons[0],x.c==="E"?"energia":"tool");
+  if(x.c==="P") return ctr(m,"ewolucja")||(x.ev&&ctr(mons.find(e=>e&&e.dataset.gbn===x.ev),"ewolucja"))||ctr(q("#gymMain .gb-side.op .gb-bench .gb-mon.slot"),"basic")||ctr(q("#gymMain .gb-side.op .gb-bench"),"basic");
+  if(x.s==="Stadium") return ctr(q("#gymMain .gb-stadz"),"stadion");
+  return ctr(q("#gymMain .gb-side.op .gb-pile.disc"),"trener");
+  }catch(e){ return null; } }
+/* animacja ataku: atakujący wyskakuje w stronę celu, cel błyska (liczba i wstrząs: gbDmgPop). side: 0 = Ty, 1 = rywal */
+function gbLunge(side,red){ if(red) return; const A=document.querySelector(`#gymMain .gb-mon[data-gbm="${side}:-1"]`), D=document.querySelector(`#gymMain .gb-mon[data-gbm="${1-side}:-1"]`); if(!A||!D||!A.animate) return;
+  const ra=A.getBoundingClientRect(), rd=D.getBoundingClientRect(), dx=(rd.left+rd.width/2)-(ra.left+ra.width/2), dy=(rd.top+rd.height/2)-(ra.top+ra.height/2), L=Math.hypot(dx,dy)||1, k=Math.min(.5,80/L), mx=Math.round(dx*k), my=Math.round(dy*k);
+  const z=A.style.zIndex; A.style.zIndex="30"; (GB_FX.lunge||(GB_FX.lunge=[])).push({side,dx:mx,dy:my}); GB_FX.lunge=GB_FX.lunge.slice(-20);
+  const an=A.animate([{transform:"none"},{transform:`translate(${mx}px,${my}px) scale(1.1)`,offset:.35,easing:"ease-out"},{transform:"none"}],{duration:420,easing:"ease-in"}); an.onfinish=an.oncancel=()=>{ A.style.zIndex=z; };
+  D.animate([{filter:"none"},{filter:"brightness(1.9) saturate(1.4)",offset:.35},{filter:"none"}],{duration:380,delay:140}); gbHold(560); }
+
+function gbPool(G){ const op=G.P[1], M=new Map(), add=c=>{ if(c&&c.n&&c.c&&!M.has(c.n)){ const id=bestPrint(c); if(PRINTS[id]) M.set(c.n,{id,n:c.n,c:c.c,s:c.sub,ev:c.ev}); } };
   const walk=v=>{ if(!v) return; if(Array.isArray(v)) v.forEach(walk); else if(v.c&&typeof v.c==="object"){ add(v.c); (v.att||[]).forEach(add); (v.e||[]).forEach(add); if(v.tool) add(v.tool); } else add(v); };
   for(const k of Object.keys(op)){ const v=op[k]; if(k!=="owner"&&v&&typeof v==="object") walk(v); } return [...M.values()]; }
 const GB_PRI={T:0,E:1,P:2};
@@ -7343,13 +7407,13 @@ function gbNamed(pool,cap){ if(!cap||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.tes
   return best?[best.x]:[]; }
 function gbMark(ch){ const els=[document.querySelector("#gymMain .gb-side.op .gb-act [data-gbz]"),...document.querySelectorAll("#gymMain .gb-side.op .gb-bench [data-gbz]")]; ch.forEach(i=>els[i]&&els[i].classList.add("gb-new")); }
 /* jeden krok rywala-Claude: pokaż zagraną kartę i podświetl zmienione miejsce */
-async function gbClaudeStep(G,s0){ if(!s0) return; const d=gbDiff(G,s0), ln=GP.log[GP.log.length-1], cap=ln?plain(ln):""; await gbFly(gbNamed(gbPool(G),cap),cap); renderGym(); gbMark(d.ch); await gbWait(Math.max(900,GB_FX.until-Date.now())); }
+async function gbClaudeStep(G,s0){ if(!s0) return; const d=gbDiff(G,s0), ln=GP.log[GP.log.length-1], cap=ln?plain(ln):""; await gbFly(gbNamed(gbPool(G),cap),cap,{ch:d.ch}); GB_FX.atk=/ atakuje „| używa „/.test(cap)?1:null; renderGym(); gbMark(d.ch); await gbWait(Math.max(900,GB_FX.until-Date.now())); }
 /* podgląd tury rywala: bot gra od razu, a my zapisujemy stół po każdym jego ruchu i odtwarzamy klatki */
-async function gbBotAnim(G){ const L=GP.log, own=Object.prototype.hasOwnProperty.call(L,"push"), orig=L.push, frames=[]; let snap=gbOpSnap(G); const pool=gbPool(G);
-  L.push=function(...a){ GP.coinDefer=[]; let r; try{ r=orig.apply(this,a); } finally{ var coins=GP.coinDefer; GP.coinDefer=null; } try{ const cap=plain(a[a.length-1]), d=gbDiff(G,snap); snap=d.next; GP.cap=cap; frames.push({html:gbBoardHtml(),n:this.length,played:gbNamed(pool,cap),ch:d.ch,cap,coins}); }catch(e){} return r; };
-  try{ G.botTurn(); } finally{ if(own) L.push=orig; else delete L.push; GP.cap=null; }
+async function gbBotAnim(G){ const L=GP.log, own=Object.prototype.hasOwnProperty.call(L,"push"), orig=L.push, frames=[]; let snap=gbOpSnap(G); const pool=gbPool(G), lz=[]; const gbLazy=()=>{ while(lz.length){ const z=lz.pop(); try{ const d=gbDiff(G,snap); snap=d.next; z.html=gbBoardHtml(); z.ch=d.ch; }catch(e){} } };
+  L.push=function(...a){ GP.coinDefer=[]; let r; try{ r=orig.apply(this,a); } finally{ var coins=GP.coinDefer; GP.coinDefer=null; } try{ gbLazy(); const cap=plain(a[a.length-1]), d=gbDiff(G,snap); snap=d.next; GP.cap=cap; const fr={html:gbBoardHtml(),n:this.length,played:gbNamed(pool,cap),ch:d.ch,cap,coins}; frames.push(fr); if(/ewoluuje/.test(cap)) lz.push(fr); }catch(e){} return r; };
+  try{ G.botTurn(); gbLazy(); } finally{ if(own) L.push=orig; else delete L.push; GP.cap=null; }
   GP.skip=false;
-  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbFly(f.played,f.cap); if(GP.skip||GP.G!==G) break; if(f.coins&&f.coins.length){ await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
+  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.coins&&f.coins.length){ await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
   const fl=document.querySelector(".gb-fly"); if(fl) fl.className="gb-fly";
   GP.frame=null; GP.logN=null; }
 /* ręka: Pokémony (Basic, Stage 1, Stage 2) – Trenerzy (Supporter, Item, Tool, Stadium) – Energie (podstawowe, specjalne) */
@@ -7404,6 +7468,34 @@ function gbCtx(G,L){ const me=G.P[0], s=GP.sel, btn=x=>`<button type="button" cl
     const stN=(G.stadium()||{c:{}}).c.n, abOff=f.c.ab&&f.c.ab.length&&!abil(f)&&(stN==="Legendary Pyroduct"&&f.c.stage&&f.c.stage!=="Basic"||stN==="Team Rocket's Watchtower"&&(f.c.t||[]).includes("Colorless"));
     return `<i class="gb-ctxpic" style="${gpPic(f.c)}" aria-hidden="true"></i><b>${esc(f.c.n)}</b>${isA?gbAtkBtns(G,L)+retB:""}${L.filter(x=>x.k==="ability"&&x.f===f).map(x=>btn({id:x.id,label:gbShort(x.label)})).join("")}${abOff?`<span class="hint">🏟 ${esc(stN)}: ${stN==="Legendary Pyroduct"?"Pokémony ewolucyjne":"Pokémony {C}"} nie mają teraz zdolności.</span>`:""}<button type="button" class="lnk" data-open="${bestPrint(f.c)}">podgląd</button>${x0}`; }
   return `<span class="hint">Dotknij kartę, żeby zobaczyć, co możesz nią zrobić.</span>`; }
+/*2E-talia*/
+function gbPickIsDeck(P0,G){ const dk=G.P[0].deck, o=P0.options; if(!dk||!dk.length||!o.length||o.some(x=>x.f||!x.c)||/Oglądasz|[Ww]ierzch|spód/.test(P0.title||"")) return false; const set=new Set(dk); if(!o.every(x=>set.has(x.c))) return false;
+  const k=o.length; if(k<dk.length){ const top=new Set(dk.slice(-k)), bot=new Set(dk.slice(0,k)); if(o.every(x=>top.has(x.c))||o.every(x=>bot.has(x.c))) return false; } return true; }
+function gbKeyCmp(a,b){ for(let j=0;j<a.length;j++){ if(a[j]<b[j]) return -1; if(a[j]>b[j]) return 1; } return 0; }
+/* kolejność kafelków: [{o,i} | {o,ro:1,n}] – i = oryginalny indeks opcji; g = grupa kopii (tylko gdy kopii >1), dup = ukryty duplikat grupy, n = liczba kopii */
+function gbPickOrder(P0,G){ const opts=P0.options, plain=opts.map((o,i)=>({o,i}));
+  if(!opts.length||opts.some(o=>o.f||!o.c)) return plain;
+  const kk=r=>String(r.o.c.k||r.o.c.n||""), cmp=(a,b)=>gbKeyCmp(gbKey(a.o.c),gbKey(b.o.c))||(kk(a)<kk(b)?-1:kk(a)>kk(b)?1:0)||((a.ro?1:0)-(b.ro?1:0))||((a.i||0)-(b.i||0));
+  let rows=plain.slice();
+  if(P0.max>1){ const gs=new Map(); rows.sort(cmp); rows.forEach(r=>{ const k=kk(r), g=gs.get(k); if(!g) gs.set(k,{n:1,first:r}); else{ g.n++; r.dup=true; } });
+    rows.forEach(r=>{ const g=gs.get(kk(r)); r.n=g.n; if(g.n>1) r.g=kk(r); }); }
+  if(gbPickIsDeck(P0,G)){ const rest=G.P[0].deck.slice(); for(const o of opts){ const j=rest.indexOf(o.c); if(j>=0) rest.splice(j,1); }
+    const m=new Map(); for(const c of rest){ if(!c) continue; const k=c.k||c.n, e=m.get(k); if(e) e.n++; else m.set(k,{o:{c},ro:1,n:1}); } rows=rows.concat([...m.values()]); }
+  return rows.sort(cmp); }
+function gbPickRo(o,n){ const c=o.c; return `<button type="button" class="gpcard gp-ro" data-gpro data-gpcat="${esc(c.c||"")}" data-gbz="${bestPrint(c)}" aria-disabled="true" tabindex="-1" style="${gpPic(c)}">${n>1?`<em class="gp-n">×${n}</em>`:""}<span>${esc(c.n)}</span></button>`; }
+function gbPickAllBtn(P0,G){ if(!gbPickIsDeck(P0,G)) return ""; const all=GP.pkAll===P0; return `<button class="btn" type="button" data-gpall data-n="${G.P[0].deck.length}" data-m="${P0.options.length}" aria-pressed="${all}">${all?`🎯 Tylko do dobrania (${P0.options.length})`:`📖 Pokaż całą talię (${G.P[0].deck.length})`}</button>`; }
+function gbPickBadges(){ const pk=document.getElementById("gpPick"); if(!pk) return; const by={}; pk.querySelectorAll("[data-gpg]").forEach(b=>{ (by[b.dataset.gpg]=by[b.dataset.gpg]||[]).push(b); });
+  /* kafelek ×N po wybraniu kopii rozdziela się: każda wybrana kopia = osobny zaznaczony kafelek, jeden kafelek ×(N-k) zostaje klikalny */
+  Object.values(by).forEach(m=>{ const un=m.filter(b=>b.getAttribute("aria-pressed")!=="true");
+    m.forEach(b=>{ const on=b.getAttribute("aria-pressed")==="true", rep=b===un[0]; b.classList.toggle("gp-dup",!on&&!rep); const e=b.querySelector(".gp-n"); if(e) e.textContent=rep&&un.length>1?"×"+un.length:""; }); }); }
+document.addEventListener("click",e=>{ const all=e.target.closest&&e.target.closest("#gpPick [data-gpall]");
+  if(all){ e.stopImmediatePropagation(); e.preventDefault(); const pk=document.getElementById("gpPick"), P0=GP.G&&GP.G.pend; if(!pk||!P0) return; const on=!pk.classList.contains("gp-all"); pk.classList.toggle("gp-all",on); GP.pkAll=on?P0:null;
+    all.setAttribute("aria-pressed",String(on)); all.textContent=on?`🎯 Tylko do dobrania (${all.dataset.m})`:`📖 Pokaż całą talię (${all.dataset.n})`; return; }
+  const t=e.target.closest&&e.target.closest("#gpPick [data-gpg]"); if(!t||t.classList.contains("gp-dup")) return;
+  e.stopImmediatePropagation(); e.preventDefault(); const pk=document.getElementById("gpPick"), P0=GP.G&&GP.G.pend; if(!pk||!P0) return;
+  const tot=pk.querySelectorAll('[data-gpk][aria-pressed="true"]').length;
+  if(t.getAttribute("aria-pressed")==="true") t.setAttribute("aria-pressed","false"); else if(tot<P0.max) t.setAttribute("aria-pressed","true"); else toast(`Możesz wybrać najwyżej ${P0.max}.`);
+  gbPickBadges(); gpPickSync(false); },true);
 function gbOverlay(G){
   if(GP.setup){ const me=G.P[0], S=GP.su||{a:null,off:[]}, bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), bn=gbSuBench(me,S,bi);
     return `<div class="gb-ov"><div class="gb-dlg" id="gbSetup"><b>Twoja ręka startowa</b><p class="hint">${S.a==null?"Dotknij Pokémona, który zacznie jako <b>Aktywny</b>.":"Pozostałe Basic idą na Ławkę. Dotknij, żeby zostawić na ręce."}</p><div class="gppick">${bi.map(k=>{ const c=me.hand[k], r=k===S.a?"a":S.a==null?"":bn.includes(k)?"b":"h";
@@ -7414,7 +7506,7 @@ function gbOverlay(G){
     const nP=P0.options.filter(o=>o.c&&o.c.c==="P").length, nT=P0.options.filter(o=>o.c&&o.c.c==="T").length, nE=P0.options.filter(o=>o.c&&o.c.c==="E").length;
     const pkBar=P0.options.length>10?`<div class="gb-pkf" role="group" aria-label="Filtruj opcje"><button type="button" data-gpkf="" aria-pressed="true">Wszystkie (${P0.options.length})</button>${nP?`<button type="button" data-gpkf="P" aria-pressed="false">Pokémon (${nP})</button>`:""}${nT?`<button type="button" data-gpkf="T" aria-pressed="false">Trener (${nT})</button>`:""}${nE?`<button type="button" data-gpkf="E" aria-pressed="false">Energia (${nE})</button>`:""}</div>`:"";
     const canU=gbUndoIdx()>=0;
-    return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>↩ Wróć do wyboru</button><div class="gb-dlg" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${P0.options.map((o,i)=>{ const q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard" data-gpk="${i}" data-gpcat="${esc((o.c&&o.c.c)||"")}" data-gbz="${bestPrint(o.c)}" data-i="${i}" aria-pressed="false" style="${gpPic(o.c)}">${o.f?gbMini(o.f,G):""}<span>${esc(o.c.n)}${where?`<br>${where}`:""}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button><button class="btn" type="button" data-gbpeek>👁 Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>↶ Cofnij</button>`:""}</div></div></div>`; }
+    return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>↩ Wróć do wyboru</button><div class="gb-dlg${GP.pkAll===P0?" gp-all":""}" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${gbPickOrder(P0,G).map(({o,i,ro,n,g,dup})=>{ if(ro) return gbPickRo(o,n); const q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard${dup?" gp-dup":""}" data-gpk="${i}"${g?` data-gpg="${esc(g)}"`:""} data-gpcat="${esc((o.c&&o.c.c)||"")}" data-gbz="${bestPrint(o.c)}" data-i="${i}" aria-pressed="false" style="${gpPic(o.c)}">${o.f?gbMini(o.f,G):""}${g?`<em class="gp-n">${dup?"":"×"+n}</em>`:""}<span>${esc(o.c.n)}${where?`<br>${where}`:""}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button>${gbPickAllBtn(P0,G)}<button class="btn" type="button" data-gbpeek>👁 Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>↶ Cofnij</button>`:""}</div></div></div>`; }
   return ""; }
 /* animacja rzutu monetą: każdy wpis „Rzut monetą…” w logu */
 const GB_COIN={q:[],run:false,gid:0,res:{},skip:false,wake:null};
@@ -7484,7 +7576,7 @@ function gbFxSnap(){ try{ if(GYM.tab!=="play"||!GP.G) return null; const M=docum
     deck:[num(pile("me")+" b"),num(pile("op")+" b")],deckR:[R(B.querySelector(pile("me"))),R(B.querySelector(pile("op")))],
     ohand:R(B.querySelector(".gb-ohand .gb-backs")),side:[R(B.querySelector(".gb-side.me")),R(B.querySelector(".gb-side.op"))]}; }catch(e){ return null; } }
 function gbEvOf(G,n){ for(const p of G.P) for(const v of Object.values(p)) if(Array.isArray(v)) for(const c of v){ const x=c&&(c.c&&typeof c.c==="object"?c.c:c); if(x&&x.n===n&&x.ev) return x.ev; } return ""; }
-function gbFx(a,b){ if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function gbFx(a,b){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} }
   const lag=document.querySelector(".gb-trfly")?850:0, evo=[], dm=[];
   b.mons.forEach((m,k)=>{ const o=a.mons.get(k); if(!o||!m.r) return; const ev=o.n!==m.n&&!!m.ev&&(m.ev===o.n||gbEvOf(G,m.ev)===o.n);
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
@@ -7580,6 +7672,17 @@ function gbHintBuild(G,L){
   return lines;
 }
 const GB_SPD=[["⚡","Natychmiast"],["⏩","Szybko"],["👁","Szczegółowo"]];
+/*2B-once*/
+function gbOnceHtml(G){ if(!G||G.over||GP.setup) return ""; const opT=G.cur===1, p=G.P[opT?1:0], T=G.T, who=opT?"Rywal: ":"";
+  const def=[
+   ["att","⚡","Energia",p.att===T,false,"Energia z ręki: jedna na turę"],
+   ["sup","👤","Supporter",p.sup===T,T===1&&G.first===p.i,"Supporter: jeden na turę"+(T===1&&G.first===p.i?" (w pierwszej turze zaczynający nie zagra Supportera, chyba że karta na to pozwala)":"")],
+   ["ret","↩","Wycofanie",p.ret===T,!!(p.act&&p.act.trap&&p.act.trap.ret===T),"Wycofanie Aktywnego: jedno na turę"],
+   ["stad","🏟","Stadion",p.stad===T,p.noStad===T,"Stadion z ręki: jeden na turę"+(p.noStad===T?" (zablokowany w tej turze)":"")]];
+  const pill=([k,ic,lb,used,lock,tip])=>{ const st=used?"us":lock?"lk":"av", mark=used?"✓":lock?"🔒":"", sw=used?"wykorzystana":lock?"zablokowana":"dostępna", t=`${who}${tip} – ${sw}`;
+    return `<span class="gb-op ${st}" data-once="${k}" data-st="${st}" role="img" title="${esc(t)}" aria-label="${esc(t)}"><i aria-hidden="true">${ic}</i><span class="lbl">${lb}</span><b aria-hidden="true">${mark}</b></span>`; };
+  const warn=[[p.noItem===T,"Bez Itemów"],[p.noEvo===T,"Bez Ewolucji"],[p.noStad===T,"Bez Stadionu"]].filter(x=>x[0]).map(x=>`<span class="gb-op wr" data-once="no" title="${who}${x[1]} w tej turze" aria-label="${who}${x[1]} w tej turze"><i aria-hidden="true">🚫</i><span class="lbl">${x[1]}</span></span>`).join("");
+  return `<div class="gb-once${opT?" opt":""}" role="group" aria-label="${opT?"Akcje rywala w tej turze":"Twoje akcje w tej turze"}">${def.map(pill).join("")}${warn}</div>`; }
 function gbBoardHtml(){ const G=GP.G, me=G.P[0], op=G.P[1], L=gbL(), T=gbTargets(L), my=L.length>0;
   const nh=op.hand.filter(Boolean).length, end=L.find(x=>x.k==="end"), hasAtk=L.some(x=>x.k==="attack"), canUndo=gbUndoIdx()>=0;
   const warnEnd=hasAtk||!canUndo, spd=GB_SPD[GP.speed||0]||GB_SPD[0];
@@ -7599,6 +7702,7 @@ function gbBoardHtml(){ const G=GP.G, me=G.P[0], op=G.P[1], L=gbL(), T=gbTargets
      <span class="gb-turn ${G.over?"":G.cur===0?"me":"op"}">${G.over?"Koniec":G.cur===0?"Twoja tura":"Tura rywala"}<small>Tura ${G.T}${G.first===0?" · zaczynasz":""}</small></span>
      <div class="gb-ctx${(GP.sel||GP.choice||GP.mode)&&!G.over&&GP.cap==null&&!GP.busy?" gb-ctxsel":""}">${gbCtx(G,L)}</div>
      <button type="button" class="btn gb-logbtn" data-gblog aria-label="Przebieg partii" aria-expanded="${GP.logOpen}">📜<span> Przebieg</span></button>
+     ${gbOnceHtml(G)}
      ${endBtn}
    </div>
    ${hintBox}
@@ -7633,7 +7737,7 @@ document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("
   else if(d.gbundo!=null){ gbUndo(); }
   else if(d.gbhint!=null){ const L=gbL(); if(!L.length){ toast("Podpowiedź jest dostępna w Twojej turze."); return; } GP.hint=GP.hint&&GP.hint.T===G.T?null:{T:G.T,lines:gbHintBuild(G,L)}; renderGym(); }
   else if(d.gbhintx!=null){ GP.hint=null; renderGym(); }
-  else if(d.gpkf!=null){ const pk=document.getElementById("gpPick"); if(!pk) return; pk.querySelectorAll("[data-gpkf]").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); const cat=d.gpkf; pk.querySelectorAll("[data-gpk]").forEach(b=>{ b.hidden=!!(cat&&b.dataset.gpcat!==cat); }); }
+  else if(d.gpkf!=null){ const pk=document.getElementById("gpPick"); if(!pk) return; pk.querySelectorAll("[data-gpkf]").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); const cat=d.gpkf; pk.querySelectorAll("[data-gpk],[data-gpro]").forEach(b=>{ b.hidden=!!(cat&&b.dataset.gpcat!==cat); }); }
   else if(d.gprepstep!=null){ const D=GP.replayData; if(!D) return; const w=d.gprepstep; gbReplayStep(w==="first"?0:w==="prev"?D.step-1:w==="next"?D.step+1:D.calls.length); }
   else if(d.gbpin!=null){ gbZoomShow(t,true); }
   else if(d.gbt) gbTarget(d.gbt);
@@ -7736,6 +7840,28 @@ function gbZoomShow(src,pin){ const pid=src.dataset.gbz, p=PRINTS[pid]; if(!p) r
   if(pin){ const xb=z.querySelector(".gb-zx"); if(xb) xb.focus({preventScroll:true}); }
   else if(d){ const fit=()=>{ const w=Math.max(96,Math.min(z.clientWidth,(innerHeight-40-d.offsetHeight-8)*63/88)); im.style.width=w+"px"; };
     fit(); if(d.offsetHeight>innerHeight*.6){ d.classList.add("sm"); fit(); } } }
+/*2D-tip*/
+const GB_TIP={el:null,t:null};
+function gbTipInfo(t){ const G=GP.G; if(!G||G.over) return null; let f=null;
+  if(t.matches(".abok,.abu")){ const mon=t.closest(".gb-mon[data-gbm]"); if(mon){ const [sd,ix]=mon.dataset.gbm.split(":"), P=G.P[+sd]; f=+ix<0?P.act:P.bench[+ix]; } }
+  else if(t.dataset&&t.dataset.gpa){ const x=gbL().find(y=>y.id===t.dataset.gpa); if(x&&x.k==="ability") f=x.f; }
+  if(!f||!f.c||!f.c.ab||!f.c.ab.length) return null;
+  const ab=f.c.ab.find(a=>(a.ty||"Ability")==="Ability")||f.c.ab[0], L=gbL(), stN=(G.stadium()||{c:{}}).c.n;
+  const mine=G.P[0].act===f||G.P[0].bench.includes(f), used=G.T!=null&&f.used===G.T, can=mine&&L.some(x=>x.k==="ability"&&x.f===f);
+  const off=(stN==="Legendary Pyroduct"&&f.c.stage&&f.c.stage!=="Basic")||(stN==="Team Rocket's Watchtower"&&(f.c.t||[]).includes("Colorless"));
+  const st=used?"✓ już użyta w tej turze":off?`🏟 zablokowana przez Stadion ${stN}`:can?"✨ dostępna w tej turze":mine?"niedostępna w tej chwili":"zdolność Pokémona rywala";
+  return {name:ab.n||"Zdolność",poke:f.c.n,st,text:txt(ab.e||"")}; }
+function gbTipHide(){ clearTimeout(GB_TIP.t); const e=GB_TIP.el; if(e){ e.hidden=true; if(e._t){ e._t.removeAttribute("aria-describedby"); e._t=null; } } }
+function gbTipShow(t,info){ let e=GB_TIP.el; if(!e){ e=GB_TIP.el=document.createElement("div"); e.id="gbTip"; e.className="gb-tip"; e.setAttribute("role","tooltip"); e.hidden=true; document.body.appendChild(e); }
+  e.innerHTML=`<b>${esc(info.name)}</b><small>${esc(info.poke)} · ${esc(info.st)}</small>${info.text}`; e.hidden=false; e._t=t; t.setAttribute("aria-describedby","gbTip");
+  const r=t.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight; let x=r.left+r.width/2-w/2, y=r.top-h-8; if(y<6) y=r.bottom+8;
+  x=Math.max(6,Math.min(x,innerWidth-w-6)); y=Math.max(6,Math.min(y,innerHeight-h-6)); e.style.left=Math.round(x)+"px"; e.style.top=Math.round(y)+"px"; }
+document.addEventListener("pointerover",e=>{ if(e.pointerType!=="mouse") return; const t=e.target.closest&&e.target.closest("#gymMain .abok,#gymMain .abu,#gymMain [data-gpa]"); if(!t) return;
+  let info=null; try{ info=gbTipInfo(t); }catch(x){ info=null; } if(!info) return;
+  e.stopImmediatePropagation(); gbZoomHide(); clearTimeout(GB_TIP.t); GB_TIP.t=setTimeout(()=>{ try{ gbTipShow(t,info); }catch(x){} },120); },true);
+document.addEventListener("pointerout",e=>{ if(e.pointerType!=="mouse") return; const t=e.target.closest&&e.target.closest("#gymMain .abok,#gymMain .abu,#gymMain [data-gpa]"); if(t&&!t.contains(e.relatedTarget)) gbTipHide(); },true);
+document.addEventListener("pointerdown",()=>gbTipHide(),true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") gbTipHide(); },true);
 function gbZoomHide(force){ clearTimeout(GBZ.t); if(GBZ.pinned&&!force) return;
   if(GBZ.el) GBZ.el.hidden=true; if(GBZ.back) GBZ.back.hidden=true;
   const rf=GBZ.pinned?GBZ.retFocus:null; GBZ.pinned=false; GBZ.retFocus=null;
