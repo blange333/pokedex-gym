@@ -1150,7 +1150,7 @@ body.gym-mode:has(.gb-wrap) .gtop h1 small{display:none}
 body.gb-drag,body.gb-drag *{cursor:grabbing!important}
 /* nakładki: wybór kart, start, koniec partii */
 .gb-ov{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(2px)}
-.gb-dlg{max-width:min(760px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.35)}
+.gb-dlg{overscroll-behavior:contain;overflow-x:hidden;-webkit-overflow-scrolling:touch;max-width:min(760px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.35)}
 .gb-dlg>b{font-size:17px}
 .gb-dlg .gppick{justify-content:center}
 .gb-dlg .gppick .gpcard{width:calc(var(--cw)*1.15);min-width:64px}
@@ -1539,7 +1539,7 @@ body.gb-drag #gymMain .gb-board .gb-hand{visibility:visible}
   #gymMain .gb-side.op .gb-bench{gap:3px;--bw:min(calc(var(--cw)*.76),calc((100vw - 134px)/5 - 4px))}
   #gymMain .gb-side .gb-bench:has(>:nth-child(6)){grid-auto-flow:row;grid-template-columns:repeat(4,var(--bw));--bw:min(var(--cw),calc((100vw - 134px)/4 - 4px))}
   #gymMain .gb-side.op .gb-bench:has(>:nth-child(6)){--bw:min(calc(var(--cw)*.76),calc((100vw - 134px)/4 - 4px))}
-  #gymMain .gb-side .gb-bench>.gb-mon,#gymMain .gb-side .gb-bench>.gb-mon.slot:not(.gb-tgt){width:var(--bw);height:auto;aspect-ratio:63/88;align-self:start;border-radius:6px;border-width:2px;opacity:1}
+  #gymMain .gb-side .gb-bench>.gb-mon,#gymMain .gb-side .gb-bench>.gb-mon.slot{/* bugi-b4 */width:var(--bw);height:auto;aspect-ratio:63/88;align-self:start;border-radius:6px;border-width:2px;opacity:1}
 }
 @media (min-width:901px){#gymMain .gb-strip{min-height:72px}}
 /* okienko wyboru (np. Ciphermaniac's Codebreaking): dolny pasek nie może zasłaniać OK – także na tablecie i PC, nie tylko na telefonie */
@@ -7388,7 +7388,7 @@ function gymLeagueHtml(){ const my=Object.values(DECKS).sort((a,b)=>(b.updated||
 const GB_FIT={key:"",cw:0,done:false};
 function gbFit(){ try{ const w=document.querySelector("#gymMain .gb-wrap"), hand=w&&w.querySelector(".gb-hand"); if(!hand) return;
   if(innerWidth>900){ gbFitPC(w); return; }
-  const st=w.querySelector(".gb-strip"), ctxOpen=!!w.querySelector(".gb-ctxsel");
+  const st=w.querySelector(".gb-strip"), ctxOpen=!!w.querySelector(".gb-ctxsel")||(typeof GBD!=="undefined"&&!!GBD.on)||!!w.querySelector("#gpPick,.gb-ov"); /* bugi-b4 */
   if(st&&innerWidth<=620) w.style.setProperty("--dockh",Math.ceil(st.getBoundingClientRect().height)+"px");
   const vh=Math.round(window.visualViewport?visualViewport.height:innerHeight);
   const bMe=w.querySelectorAll(".gb-side.me .gb-bench>.gb-mon").length>=6?1:0;
