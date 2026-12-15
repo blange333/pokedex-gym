@@ -1,23 +1,23 @@
 {
- "gracz": "rayquaza-mega",
- "rywal": "zoroark",
- "powod": "Mega Rayquaza vs N's Zoroark – boty grają to mocniej niż turnieje (boty 65%, turnieje 31%)",
+ "gracz": "dragapult",
+ "rywal": "ogerpon",
+ "powod": "Dragapult vs Ogerpon Meganium Hydrapple – boty grają to mocniej niż turnieje (boty 70%, turnieje 51%) (tej strony jeszcze nie grałeś)",
  "lista": [
   {
+   "gracz": "alakazam",
+   "rywal": "slowking",
+   "powod": "Alakazam Dudunsparce vs Slowking – boty grają to mocniej niż turnieje (boty 91%, turnieje 60%)"
+  },
+  {
+   "gracz": "slowking",
+   "rywal": "alakazam",
+   "powod": "Slowking vs Alakazam Dudunsparce – boty grają to słabiej niż turnieje (boty 9%, turnieje 40%)"
+  },
+  {
    "gracz": "zoroark",
-   "rywal": "rayquaza-mega",
-   "powod": "N's Zoroark vs Mega Rayquaza – boty grają to słabiej niż turnieje (boty 35%, turnieje 69%)"
-  },
-  {
-   "gracz": "dragapult",
-   "rywal": "zoroark",
-   "powod": "Dragapult vs N's Zoroark – boty grają to mocniej niż turnieje (boty 61%, turnieje 46%) (tej strony jeszcze nie grałeś)"
-  },
-  {
-   "gracz": "crustle",
-   "rywal": "excadrill-mega",
-   "powod": "Crustle vs Mega Excadrill – boty grają to mocniej niż turnieje (boty 78%, turnieje 20%)"
+   "rywal": "alakazam",
+   "powod": "N's Zoroark vs Alakazam Dudunsparce – boty grają to słabiej niż turnieje (boty 18%, turnieje 48%)"
   }
  ],
- "macierz": "macierz-2026-12-07-0358.json"
+ "macierz": "macierz-noc-2026-12-12-prod.json"
 }
