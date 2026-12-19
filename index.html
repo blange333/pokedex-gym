@@ -9814,7 +9814,7 @@ const MP = {
 function mpHeaders(){
   const h = {"Content-Type":"application/json"};
   if(MP.token) h["X-Seat-Token"] = MP.token;
-  try{ const kod = localStorage.getItem("ptcg-pages-kod"); if(kod) h["X-Kod"] = kod; }catch(e){}
+  try{ const kod = localStorage.getItem(PG_KOD); if(kod) h["X-Kod"] = kod; }catch(e){}
   return h;
 }
 async function mpApi(path, method, body){
