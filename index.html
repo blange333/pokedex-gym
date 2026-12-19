@@ -5029,7 +5029,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     p.prizes=p.deck.splice(p.deck.length-6,6); }
   function finishSetup(){ let wt=null; for(const p of P){ const o=P[1-p.i]; if(!o.mull) continue; if(H!=null&&p.i===H){ wt={p,k:o.mull}; continue; } draw(p,o.mull); } /* bugi-b2: mulligan – dobranie opcjonalne */
     if(wt){ const base=wt.p.hand.find(Boolean)||wt.p.deck[wt.p.deck.length-1]; const fin2=()=>{ cur=(opt.first!=null?opt.first:(r()<.5?0:1)); first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); };
-      if(base){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n});
+      if(base&&!(typeof GP!=="undefined"&&GP&&GP.pvp)){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n});
         pick(`Rywal miał mulligan ×${wt.k}: możesz dobrać ${wt.k===1?"1 dodatkową kartę":"do "+wt.k+" dodatkowych kart"}.`,ops,1,1,sel=>{ const n=sel[0].y; if(n) draw(wt.p,n); lg&&lg(n?`Mulligan rywala: dobierasz ${n} ${n===1?"dodatkową kartę":"dodatkowe karty"}.`:"Mulligan rywala: nie dobierasz dodatkowych kart."); fin2(); }); return; }
       draw(wt.p,wt.k); fin2(); return; } // zasady: za każdy mulligan rywala 1 karta (opcjonalnie – bot i gracz zawsze biorą)
     cur=(opt.first!=null?opt.first:(r()<.5?0:1)); first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); }
