@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "edition": "Battle Academy 2024",
+  "cards": {
+    "ba-fire-e": { "k": "ba-fire-e", "n": "Basic Fire Energy", "c": "E", "sub": "Basic", "t": ["Fire"] },
+    "ba-elec-e": { "k": "ba-elec-e", "n": "Basic Lightning Energy", "c": "E", "sub": "Basic", "t": ["Lightning"] },
+    "ba-dark-e": { "k": "ba-dark-e", "n": "Basic Darkness Energy", "c": "E", "sub": "Basic", "t": ["Darkness"] },
+    "ba-charcadet": { "k": "ba-charcadet", "n": "Charcadet", "c": "P", "sub": "Basic", "hp": 70, "stage": "Basic", "t": ["Fire"], "at": [{ "n": "Live Coal", "cost": ["Fire"], "d": "20" }, { "n": "Combustion", "cost": ["Fire", "Colorless"], "d": "30" }], "w": [{ "type": "Water", "value": "×2" }], "rc": 1 },
+    "ba-armarouge-ex": { "k": "ba-armarouge-ex", "n": "Armarouge ex", "c": "P", "sub": "Stage1", "hp": 260, "stage": "Stage 1", "ev": "Charcadet", "ex": true, "t": ["Fire"], "at": [{ "n": "Scorching Bazooka", "cost": ["Colorless", "Colorless"], "d": "40+", "e": "This attack does 40 more damage for each {R} Energy attached to this Pokémon." }], "w": [{ "type": "Water", "value": "×2" }], "rc": 2 },
+    "ba-growlithe": { "k": "ba-growlithe", "n": "Growlithe", "c": "P", "sub": "Basic", "hp": 80, "stage": "Basic", "t": ["Fire"], "at": [{ "n": "Bite", "cost": ["Fire"], "d": "20" }], "w": [{ "type": "Water", "value": "×2" }], "rc": 2 },
+    "ba-arcanine": { "k": "ba-arcanine", "n": "Arcanine", "c": "P", "sub": "Stage1", "hp": 140, "stage": "Stage 1", "ev": "Growlithe", "t": ["Fire"], "at": [{ "n": "Fire Claws", "cost": ["Fire", "Fire", "Colorless"], "d": "120" }], "w": [{ "type": "Water", "value": "×2" }], "rc": 3 },
+    "ba-magmar": { "k": "ba-magmar", "n": "Magmar", "c": "P", "sub": "Basic", "hp": 90, "stage": "Basic", "t": ["Fire"], "at": [{ "n": "Flare", "cost": ["Fire"], "d": "30" }], "w": [{ "type": "Water", "value": "×2" }], "rc": 2 },
+    "ba-pikachu-ex": { "k": "ba-pikachu-ex", "n": "Pikachu ex", "c": "P", "sub": "Basic", "hp": 190, "stage": "Basic", "ex": true, "t": ["Lightning"], "at": [{ "n": "Pikachu Ball", "cost": ["Lightning"], "d": "30" }, { "n": "Dynamic Bolt", "cost": ["Lightning", "Lightning", "Colorless"], "d": "220", "e": "Flip a coin. If tails, discard all Energy from this Pokémon." }], "w": [{ "type": "Fighting", "value": "×2" }], "rc": 1 },
+    "ba-pawmi": { "k": "ba-pawmi", "n": "Pawmi", "c": "P", "sub": "Basic", "hp": 60, "stage": "Basic", "t": ["Lightning"], "at": [{ "n": "Static Shock", "cost": ["Lightning"], "d": "20" }], "w": [{ "type": "Fighting", "value": "×2" }], "rc": 1 },
+    "ba-pawmot": { "k": "ba-pawmot", "n": "Pawmot", "c": "P", "sub": "Stage1", "hp": 130, "stage": "Stage 1", "ev": "Pawmi", "t": ["Lightning"], "at": [{ "n": "Electro Kick", "cost": ["Lightning", "Colorless"], "d": "70" }], "w": [{ "type": "Fighting", "value": "×2" }], "rc": 1 },
+    "ba-voltorb": { "k": "ba-voltorb", "n": "Blitzle", "c": "P", "sub": "Basic", "hp": 60, "stage": "Basic", "t": ["Lightning"], "at": [{ "n": "Smash Kick", "cost": ["Colorless"], "d": "10" }], "w": [{ "type": "Fighting", "value": "×2" }], "rc": 1 },
+    "ba-darkrai-ex": { "k": "ba-darkrai-ex", "n": "Darkrai ex", "c": "P", "sub": "Basic", "hp": 210, "stage": "Basic", "ex": true, "t": ["Darkness"], "at": [{ "n": "Night Spear", "cost": ["Darkness", "Darkness"], "d": "90" }, { "n": "Dark Pulse", "cost": ["Darkness", "Darkness", "Colorless"], "d": "160" }], "w": [{ "type": "Grass", "value": "×2" }], "rc": 2 },
+    "ba-pawniard": { "k": "ba-pawniard", "n": "Pawniard", "c": "P", "sub": "Basic", "hp": 70, "stage": "Basic", "t": ["Darkness"], "at": [{ "n": "Pierce", "cost": ["Darkness"], "d": "20" }], "w": [{ "type": "Grass", "value": "×2" }], "rc": 1 },
+    "ba-bisharp": { "k": "ba-bisharp", "n": "Bisharp", "c": "P", "sub": "Stage1", "hp": 120, "stage": "Stage 1", "ev": "Pawniard", "t": ["Darkness"], "at": [{ "n": "Dark Cutter", "cost": ["Darkness", "Colorless"], "d": "70" }], "w": [{ "type": "Grass", "value": "×2" }], "rc": 1 },
+    "ba-nemona": { "k": "ba-nemona", "n": "Friends in Paldea", "c": "T", "sub": "Supporter", "e": "Draw 3 cards." },
+    "ba-potion": { "k": "ba-potion", "n": "Potion", "c": "T", "sub": "Item", "e": "Heal 30 damage from 1 of your Pokémon." },
+    "ba-switch": { "k": "ba-switch", "n": "Switch", "c": "T", "sub": "Item", "e": "Switch your Active Pokémon with 1 of your Benched Pokémon." },
+    "ba-nest": { "k": "ba-nest", "n": "Energy Search", "c": "T", "sub": "Item", "e": "Search your deck for a Basic Energy card, reveal it, and put it into your hand. Then, shuffle your deck." }
+  },
+  "decks": [
+    {
+      "id": "ba24-armarouge",
+      "name": "Armarouge ex (Battle Academy 2024)",
+      "color": "#d94f2b",
+      "desc": "Talia Ognia ze scenariuszem lekcji — uczy setupu, Energii, Ławki, ewolucji i ataków ex.",
+      "ordered": [
+        "ba-charcadet","ba-growlithe","ba-fire-e","ba-nemona","ba-potion","ba-fire-e","ba-magmar",
+        "ba-armarouge-ex","ba-fire-e","ba-switch","ba-arcanine","ba-fire-e","ba-nemona","ba-charcadet",
+        "ba-fire-e","ba-fire-e","ba-growlithe","ba-potion","ba-fire-e","ba-nest",
+        "ba-fire-e","ba-magmar","ba-fire-e","ba-nemona","ba-charcadet","ba-fire-e","ba-armarouge-ex","ba-switch","ba-fire-e","ba-growlithe",
+        "ba-fire-e","ba-arcanine","ba-fire-e","ba-potion","ba-magmar","ba-fire-e","ba-nemona","ba-charcadet","ba-fire-e","ba-nest",
+        "ba-fire-e","ba-growlithe","ba-fire-e","ba-switch","ba-magmar","ba-fire-e","ba-potion","ba-arcanine","ba-fire-e","ba-nest",
+        "ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e","ba-fire-e"
+      ]
+    },
+    {
+      "id": "ba24-pikachu",
+      "name": "Pikachu ex (Battle Academy 2024)",
+      "color": "#d9a21b",
+      "desc": "Talia Błyskawic — szybkie ataki Pikachu ex i ewolucja Pawmi → Pawmot.",
+      "ordered": [
+        "ba-pawmi","ba-voltorb","ba-elec-e","ba-nemona","ba-potion","ba-elec-e","ba-pikachu-ex",
+        "ba-pawmot","ba-elec-e","ba-switch","ba-elec-e","ba-nemona","ba-pawmi","ba-elec-e",
+        "ba-elec-e","ba-voltorb","ba-potion","ba-elec-e","ba-nest","ba-elec-e",
+        "ba-pikachu-ex","ba-elec-e","ba-nemona","ba-pawmi","ba-elec-e","ba-pawmot","ba-switch","ba-elec-e","ba-voltorb","ba-elec-e",
+        "ba-potion","ba-elec-e","ba-nemona","ba-pawmi","ba-elec-e","ba-nest","ba-elec-e","ba-voltorb","ba-elec-e","ba-switch",
+        "ba-pawmot","ba-elec-e","ba-potion","ba-elec-e","ba-nest","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e",
+        "ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e","ba-elec-e"
+      ]
+    },
+    {
+      "id": "ba24-darkrai",
+      "name": "Darkrai ex (Battle Academy 2024)",
+      "color": "#5b4bb7",
+      "desc": "Talia Mroku do gry swobodnej — potężny Darkrai ex oraz Pawniard → Bisharp.",
+      "ordered": [
+        "ba-pawniard","ba-darkrai-ex","ba-dark-e","ba-nemona","ba-potion","ba-dark-e","ba-pawniard",
+        "ba-bisharp","ba-dark-e","ba-switch","ba-dark-e","ba-nemona","ba-pawniard","ba-dark-e",
+        "ba-dark-e","ba-darkrai-ex","ba-potion","ba-dark-e","ba-nest","ba-dark-e",
+        "ba-bisharp","ba-dark-e","ba-nemona","ba-pawniard","ba-dark-e","ba-switch","ba-dark-e","ba-potion","ba-dark-e","ba-nest",
+        "ba-bisharp","ba-dark-e","ba-nemona","ba-dark-e","ba-switch","ba-dark-e","ba-potion","ba-dark-e","ba-nest","ba-dark-e",
+        "ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e",
+        "ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e","ba-dark-e"
+      ]
+    }
+  ]
+}

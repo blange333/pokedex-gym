@@ -1,0 +1,3168 @@
+{
+ "version": "1.0",
+ "generated": "2026-12-18",
+ "decks": [
+  {
+   "id": "ct-fire-1",
+   "name": "Kiawe — Wulkan Aloli — baza Basic",
+   "sala": "fire",
+   "postac": "Kiawe",
+   "zywiol": "Fire",
+   "arch": "Wulkan Aloli — baza Basic",
+   "uzasadnienie": "Same Basic Pokémon z mocnym atakiem (Oricorio ex, Heat Rotom ex, Entei, Turtonator), Magmar dociąga Energię z talii. Zero ewolucji: idealny pierwszy przeciwnik.",
+   "poziom": 1,
+   "list": [
+    [
+     3,
+     "Magmar",
+     "DLR",
+     "20"
+    ],
+    [
+     3,
+     "Turtonator",
+     "POR",
+     "17"
+    ],
+    [
+     2,
+     "Oricorio ex",
+     "MEP",
+     "24"
+    ],
+    [
+     2,
+     "Entei",
+     "ASC",
+     "25"
+    ],
+    [
+     2,
+     "Heat Rotom ex",
+     "DLR",
+     "23"
+    ],
+    [
+     2,
+     "Torkoal",
+     "JTG",
+     "25"
+    ],
+    [
+     2,
+     "Ponyta",
+     "TEF",
+     "26"
+    ],
+    [
+     3,
+     "Charmander",
+     "PFL",
+     "11"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     22,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Magmar",
+     "DLR",
+     "20"
+    ],
+    [
+     3,
+     "Turtonator",
+     "POR",
+     "17"
+    ],
+    [
+     2,
+     "Oricorio ex",
+     "MEP",
+     "24"
+    ],
+    [
+     2,
+     "Entei",
+     "ASC",
+     "25"
+    ],
+    [
+     2,
+     "Heat Rotom ex",
+     "DLR",
+     "23"
+    ],
+    [
+     2,
+     "Torkoal",
+     "JTG",
+     "25"
+    ],
+    [
+     2,
+     "Ponyta",
+     "TEF",
+     "26"
+    ],
+    [
+     3,
+     "Charmander",
+     "PFL",
+     "11"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     23,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-fire-2",
+   "name": "Flannery — Camerupt i podpalenie",
+   "sala": "fire",
+   "postac": "Flannery",
+   "zywiol": "Fire",
+   "arch": "Camerupt i podpalenie",
+   "uzasadnienie": "Numel → Mega Camerupt ex (bonus +160 przeciw Podpalonemu); Torkoal i Litten podpalają rywala. Jedna prosta linia ewolucji.",
+   "poziom": 2,
+   "list": [
+    [
+     4,
+     "Numel",
+     "MEG",
+     "21"
+    ],
+    [
+     3,
+     "Mega Camerupt ex",
+     "MEG",
+     "22"
+    ],
+    [
+     1,
+     "Camerupt",
+     "ASC",
+     "28"
+    ],
+    [
+     3,
+     "Torkoal",
+     "DLR",
+     "22"
+    ],
+    [
+     3,
+     "Litten",
+     "MEP",
+     "44"
+    ],
+    [
+     2,
+     "Magmar",
+     "JTG",
+     "20"
+    ],
+    [
+     1,
+     "Oricorio ex",
+     "MEP",
+     "24"
+    ],
+    [
+     1,
+     "Heat Rotom ex",
+     "DLR",
+     "23"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     23,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Numel",
+     "MEG",
+     "21"
+    ],
+    [
+     3,
+     "Mega Camerupt ex",
+     "MEG",
+     "22"
+    ],
+    [
+     1,
+     "Camerupt",
+     "ASC",
+     "28"
+    ],
+    [
+     3,
+     "Torkoal",
+     "DLR",
+     "22"
+    ],
+    [
+     3,
+     "Litten",
+     "MEP",
+     "44"
+    ],
+    [
+     2,
+     "Magmar",
+     "JTG",
+     "20"
+    ],
+    [
+     1,
+     "Oricorio ex",
+     "MEP",
+     "24"
+    ],
+    [
+     1,
+     "Heat Rotom ex",
+     "DLR",
+     "23"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     24,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-fire-3",
+   "name": "Blaine — Wielkie ex z ogniem: Gouging Fire, Ho-Oh, Reshiram",
+   "sala": "fire",
+   "postac": "Blaine",
+   "zywiol": "Fire",
+   "arch": "Wielkie ex z ogniem: Gouging Fire, Ho-Oh, Reshiram",
+   "uzasadnienie": "Boss Sali: ciężka artyleria Basic ex (Gouging Fire ex 260, Ethan's Ho-Oh ex dokłada Energię, Reshiram ex 200) plus klasycy z Kanto: Growlithe → Arcanine i Magmar dociągający Energię.",
+   "poziom": 3,
+   "list": [
+    [
+     3,
+     "Gouging Fire ex",
+     "SVP",
+     "144"
+    ],
+    [
+     3,
+     "Ethan's Ho-Oh ex",
+     "DRI",
+     "39"
+    ],
+    [
+     2,
+     "Reshiram ex",
+     "JTG",
+     "30"
+    ],
+    [
+     2,
+     "Heat Rotom ex",
+     "DLR",
+     "23"
+    ],
+    [
+     2,
+     "Entei",
+     "ASC",
+     "25"
+    ],
+    [
+     3,
+     "Magmar",
+     "DLR",
+     "20"
+    ],
+    [
+     3,
+     "Growlithe",
+     "DRI",
+     "27"
+    ],
+    [
+     2,
+     "Arcanine",
+     "DLR",
+     "19"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     25,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Gouging Fire ex",
+     "SVP",
+     "144"
+    ],
+    [
+     3,
+     "Ethan's Ho-Oh ex",
+     "DRI",
+     "39"
+    ],
+    [
+     2,
+     "Reshiram ex",
+     "JTG",
+     "30"
+    ],
+    [
+     2,
+     "Heat Rotom ex",
+     "DLR",
+     "23"
+    ],
+    [
+     2,
+     "Entei",
+     "ASC",
+     "25"
+    ],
+    [
+     3,
+     "Magmar",
+     "DLR",
+     "20"
+    ],
+    [
+     3,
+     "Growlithe",
+     "DRI",
+     "27"
+    ],
+    [
+     2,
+     "Arcanine",
+     "DLR",
+     "19"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     26,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-elec-1",
+   "name": "Clemont — Wynalazca: Heliolisk i Pikachu ex",
+   "sala": "elec",
+   "postac": "Clemont",
+   "zywiol": "Lightning",
+   "arch": "Wynalazca: Heliolisk i Pikachu ex",
+   "uzasadnienie": "Helioptile dociąga karty, Heliolisk daje Konfuzję, Pikachu ex i Zeraora szybko biją. Clemont's Quick Wit dla klimatu.",
+   "poziom": 4,
+   "list": [
+    [
+     4,
+     "Helioptile",
+     "TWM",
+     "70"
+    ],
+    [
+     3,
+     "Heliolisk",
+     "MEG",
+     "53"
+    ],
+    [
+     2,
+     "Pikachu ex",
+     "SVP",
+     "106"
+    ],
+    [
+     2,
+     "Dedenne",
+     "POR",
+     "29"
+    ],
+    [
+     2,
+     "Emolga",
+     "CRI",
+     "30"
+    ],
+    [
+     2,
+     "Zeraora",
+     "MEP",
+     "103"
+    ],
+    [
+     1,
+     "Tapu Koko ex",
+     "JTG",
+     "51"
+    ],
+    [
+     2,
+     "Pawmi",
+     "PFL",
+     "32"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Clemont's Quick Wit",
+     "SSP",
+     "167"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     22,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Helioptile",
+     "TWM",
+     "70"
+    ],
+    [
+     3,
+     "Heliolisk",
+     "MEG",
+     "53"
+    ],
+    [
+     2,
+     "Pikachu ex",
+     "SVP",
+     "106"
+    ],
+    [
+     2,
+     "Dedenne",
+     "POR",
+     "29"
+    ],
+    [
+     2,
+     "Emolga",
+     "CRI",
+     "30"
+    ],
+    [
+     2,
+     "Zeraora",
+     "MEP",
+     "103"
+    ],
+    [
+     1,
+     "Tapu Koko ex",
+     "JTG",
+     "51"
+    ],
+    [
+     2,
+     "Pawmi",
+     "PFL",
+     "32"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Clemont's Quick Wit",
+     "SSP",
+     "167"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     23,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-elec-2",
+   "name": "Volkner — Electivire ex i Luxray ex",
+   "sala": "elec",
+   "postac": "Volkner",
+   "zywiol": "Lightning",
+   "arch": "Electivire ex i Luxray ex",
+   "uzasadnienie": "Dwie linie Stage 1/2: Electabuzz → Electivire ex (Dual Bolt na Ławkę) i Shinx → Luxio → Luxray ex (Volt Strike 250). Szybkie tempo.",
+   "poziom": 5,
+   "list": [
+    [
+     4,
+     "Electabuzz",
+     "DLR",
+     "30"
+    ],
+    [
+     3,
+     "Electivire ex",
+     "DRI",
+     "69"
+    ],
+    [
+     3,
+     "Shinx",
+     "POR",
+     "26"
+    ],
+    [
+     2,
+     "Luxio",
+     "POR",
+     "27"
+    ],
+    [
+     2,
+     "Luxray ex",
+     "TWM",
+     "68"
+    ],
+    [
+     2,
+     "Zeraora",
+     "SCR",
+     "55"
+    ],
+    [
+     1,
+     "Iron Hands",
+     "TEF",
+     "61"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     24,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Electabuzz",
+     "DLR",
+     "30"
+    ],
+    [
+     3,
+     "Electivire ex",
+     "DRI",
+     "69"
+    ],
+    [
+     3,
+     "Shinx",
+     "POR",
+     "26"
+    ],
+    [
+     2,
+     "Luxio",
+     "POR",
+     "27"
+    ],
+    [
+     2,
+     "Luxray ex",
+     "TWM",
+     "68"
+    ],
+    [
+     2,
+     "Zeraora",
+     "SCR",
+     "55"
+    ],
+    [
+     1,
+     "Iron Hands",
+     "TEF",
+     "61"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     25,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-elec-3",
+   "name": "Lt. Surge — Raichu i Pawmot (przyspieszona Energia)",
+   "sala": "elec",
+   "postac": "Lt. Surge",
+   "zywiol": "Lightning",
+   "arch": "Raichu i Pawmot (przyspieszona Energia)",
+   "uzasadnienie": "Boss Sali: Pikachu → Raichu (Strong Volt 150), Pawmi → Pawmo → Pawmot (dokłada Energię z ręki), Raikou ex i Zapdos jako ciężka artyleria.",
+   "poziom": 6,
+   "list": [
+    [
+     4,
+     "Pikachu",
+     "TEF",
+     "51"
+    ],
+    [
+     3,
+     "Raichu",
+     "ASC",
+     "56"
+    ],
+    [
+     3,
+     "Pawmi",
+     "DLR",
+     "37"
+    ],
+    [
+     2,
+     "Pawmo",
+     "DLR",
+     "38"
+    ],
+    [
+     3,
+     "Pawmot",
+     "DLR",
+     "39"
+    ],
+    [
+     2,
+     "Raikou ex",
+     "DLR",
+     "33"
+    ],
+    [
+     2,
+     "Zapdos",
+     "TWM",
+     "65"
+    ],
+    [
+     1,
+     "Pikachu ex",
+     "PRE",
+     "28"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     21,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Pikachu",
+     "TEF",
+     "51"
+    ],
+    [
+     3,
+     "Raichu",
+     "ASC",
+     "56"
+    ],
+    [
+     3,
+     "Pawmi",
+     "DLR",
+     "37"
+    ],
+    [
+     2,
+     "Pawmo",
+     "DLR",
+     "38"
+    ],
+    [
+     3,
+     "Pawmot",
+     "DLR",
+     "39"
+    ],
+    [
+     2,
+     "Raikou ex",
+     "DLR",
+     "33"
+    ],
+    [
+     2,
+     "Zapdos",
+     "TWM",
+     "65"
+    ],
+    [
+     1,
+     "Pikachu ex",
+     "PRE",
+     "28"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     22,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-dark-1",
+   "name": "Jessie — Zespół R: Arbok i nietoperze",
+   "sala": "dark",
+   "postac": "Jessie",
+   "zywiol": "Darkness",
+   "arch": "Zespół R: Arbok i nietoperze",
+   "uzasadnienie": "Ekans → Arbok (Zatrucie, Konfuzja, Podpalenie naraz), Murkrow szuka Supporterów, Zubat → Golbat. Kontrola statusami; Okidogi ex dodaje uderzenie.",
+   "poziom": 7,
+   "list": [
+    [
+     4,
+     "Ekans",
+     "TEF",
+     "100"
+    ],
+    [
+     4,
+     "Arbok",
+     "TEF",
+     "101"
+    ],
+    [
+     3,
+     "Team Rocket's Zubat",
+     "DRI",
+     "120"
+    ],
+    [
+     3,
+     "Team Rocket's Golbat",
+     "DRI",
+     "121"
+    ],
+    [
+     2,
+     "Team Rocket's Murkrow",
+     "DRI",
+     "127"
+    ],
+    [
+     2,
+     "Okidogi ex",
+     "SFA",
+     "36"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     2,
+     "Team Rocket's Archer",
+     "DRI",
+     "170"
+    ],
+    [
+     1,
+     "Team Rocket's Factory",
+     "DRI",
+     "173"
+    ],
+    [
+     22,
+     "Darkness Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Ekans",
+     "TEF",
+     "100"
+    ],
+    [
+     4,
+     "Arbok",
+     "TEF",
+     "101"
+    ],
+    [
+     3,
+     "Team Rocket's Zubat",
+     "DRI",
+     "120"
+    ],
+    [
+     3,
+     "Team Rocket's Golbat",
+     "DRI",
+     "121"
+    ],
+    [
+     2,
+     "Team Rocket's Murkrow",
+     "DRI",
+     "127"
+    ],
+    [
+     2,
+     "Okidogi ex",
+     "SFA",
+     "36"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     2,
+     "Team Rocket's Archer",
+     "DRI",
+     "170"
+    ],
+    [
+     1,
+     "Team Rocket's Factory",
+     "DRI",
+     "173"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     23,
+     "Darkness Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-dark-2",
+   "name": "James — Trujący gang: Muk, Garbodor, Swalot",
+   "sala": "dark",
+   "postac": "James",
+   "zywiol": "Darkness",
+   "arch": "Trujący gang: Muk, Garbodor, Swalot",
+   "uzasadnienie": "Nidoran♂ → Nidorino → Nidoking ex (Kingly Impact 240, przyspieszany Rare Candy) i Grimer → Muk (100 za każdy status); Okidogi ex dla tempa. Trujący gang w wersji ofensywnej.",
+   "poziom": 8,
+   "list": [
+    [
+     4,
+     "Team Rocket's Nidoran♂",
+     "DRI",
+     "117"
+    ],
+    [
+     4,
+     "Team Rocket's Nidorino",
+     "DRI",
+     "118"
+    ],
+    [
+     4,
+     "Team Rocket's Nidoking ex",
+     "DRI",
+     "119"
+    ],
+    [
+     3,
+     "Team Rocket's Grimer",
+     "DRI",
+     "123"
+    ],
+    [
+     3,
+     "Team Rocket's Muk",
+     "DRI",
+     "124"
+    ],
+    [
+     2,
+     "Okidogi ex",
+     "SFA",
+     "36"
+    ],
+    [
+     2,
+     "Team Rocket's Murkrow",
+     "DRI",
+     "127"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Team Rocket's Proton",
+     "DRI",
+     "177"
+    ],
+    [
+     1,
+     "Team Rocket's Factory",
+     "DRI",
+     "173"
+    ],
+    [
+     17,
+     "Darkness Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Team Rocket's Nidoran♂",
+     "DRI",
+     "117"
+    ],
+    [
+     4,
+     "Team Rocket's Nidorino",
+     "DRI",
+     "118"
+    ],
+    [
+     4,
+     "Team Rocket's Nidoking ex",
+     "DRI",
+     "119"
+    ],
+    [
+     3,
+     "Team Rocket's Grimer",
+     "DRI",
+     "123"
+    ],
+    [
+     3,
+     "Team Rocket's Muk",
+     "DRI",
+     "124"
+    ],
+    [
+     2,
+     "Okidogi ex",
+     "SFA",
+     "36"
+    ],
+    [
+     2,
+     "Team Rocket's Murkrow",
+     "DRI",
+     "127"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Team Rocket's Proton",
+     "DRI",
+     "177"
+    ],
+    [
+     1,
+     "Team Rocket's Factory",
+     "DRI",
+     "173"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     18,
+     "Darkness Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-dark-3",
+   "name": "Sabrina — Mega Gengar ex + Alakazam (Psychic)",
+   "sala": "dark",
+   "postac": "Sabrina",
+   "zywiol": "Darkness",
+   "arch": "Mega Gengar ex + Alakazam (Psychic)",
+   "uzasadnienie": "Boss Sali: Gastly → Haunter → Mega Gengar ex (230 + przenoszenie Energii) wsparty linią Abra → Kadabra → Alakazam (dociąganie). Dwa kolory Energii.",
+   "poziom": 9,
+   "list": [
+    [
+     4,
+     "Gastly",
+     "POR",
+     "48"
+    ],
+    [
+     4,
+     "Haunter",
+     "POR",
+     "49"
+    ],
+    [
+     4,
+     "Mega Gengar ex",
+     "MEP",
+     "73"
+    ],
+    [
+     3,
+     "Abra",
+     "MEG",
+     "54"
+    ],
+    [
+     2,
+     "Kadabra",
+     "MEG",
+     "55"
+    ],
+    [
+     2,
+     "Alakazam",
+     "MEG",
+     "56"
+    ],
+    [
+     2,
+     "Munkidori",
+     "TWM",
+     "95"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     12,
+     "Darkness Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     8,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Gastly",
+     "POR",
+     "48"
+    ],
+    [
+     4,
+     "Haunter",
+     "POR",
+     "49"
+    ],
+    [
+     4,
+     "Mega Gengar ex",
+     "MEP",
+     "73"
+    ],
+    [
+     3,
+     "Abra",
+     "MEG",
+     "54"
+    ],
+    [
+     2,
+     "Kadabra",
+     "MEG",
+     "55"
+    ],
+    [
+     2,
+     "Alakazam",
+     "MEG",
+     "56"
+    ],
+    [
+     2,
+     "Munkidori",
+     "TWM",
+     "95"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     13,
+     "Darkness Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     8,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-dragon-1",
+   "name": "Iris — Axew → Haxorus (Fighting + Metal)",
+   "sala": "dragon",
+   "postac": "Iris",
+   "zywiol": "Dragon",
+   "arch": "Axew → Haxorus (Fighting + Metal)",
+   "uzasadnienie": "Axew → Fraxure → Haxorus (Dragon Pulse 230) plus Dunsparce → Dudunsparce dociągające karty; Axew szuka Energii. Wymaga Energii Fighting i Metal.",
+   "poziom": 10,
+   "list": [
+    [
+     2,
+     "Axew",
+     "BLK",
+     "68"
+    ],
+    [
+     2,
+     "Axew",
+     "SFA",
+     "44"
+    ],
+    [
+     3,
+     "Fraxure",
+     "BLK",
+     "69"
+    ],
+    [
+     3,
+     "Haxorus",
+     "SFA",
+     "46"
+    ],
+    [
+     2,
+     "Druddigon",
+     "WHT",
+     "71"
+    ],
+    [
+     2,
+     "Dunsparce",
+     "JTG",
+     "120"
+    ],
+    [
+     2,
+     "Dudunsparce",
+     "TEF",
+     "129"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     12,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     12,
+     "Metal Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     2,
+     "Axew",
+     "BLK",
+     "68"
+    ],
+    [
+     2,
+     "Axew",
+     "SFA",
+     "44"
+    ],
+    [
+     3,
+     "Fraxure",
+     "BLK",
+     "69"
+    ],
+    [
+     3,
+     "Haxorus",
+     "SFA",
+     "46"
+    ],
+    [
+     2,
+     "Druddigon",
+     "WHT",
+     "71"
+    ],
+    [
+     2,
+     "Dunsparce",
+     "JTG",
+     "120"
+    ],
+    [
+     2,
+     "Dudunsparce",
+     "TEF",
+     "129"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     12,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     13,
+     "Metal Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-dragon-2",
+   "name": "Clair — Salamence ex i Altaria",
+   "sala": "dragon",
+   "postac": "Clair",
+   "zywiol": "Dragon",
+   "arch": "Salamence ex i Altaria",
+   "uzasadnienie": "Bagon → Shelgon → Salamence ex (Dragon Pulse 240), Swablu → Altaria bez kosztu odwrotu, Noibat → Noivern. Energia Fire + Water.",
+   "poziom": 11,
+   "list": [
+    [
+     4,
+     "Bagon",
+     "JTG",
+     "112"
+    ],
+    [
+     3,
+     "Shelgon",
+     "JTG",
+     "113"
+    ],
+    [
+     3,
+     "Salamence ex",
+     "30C",
+     "109"
+    ],
+    [
+     3,
+     "Swablu",
+     "DLR",
+     "81"
+    ],
+    [
+     2,
+     "Altaria",
+     "DLR",
+     "82"
+    ],
+    [
+     2,
+     "Noibat",
+     "JTG",
+     "127"
+    ],
+    [
+     1,
+     "Noivern",
+     "ASC",
+     "157"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     12,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     11,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Bagon",
+     "JTG",
+     "112"
+    ],
+    [
+     3,
+     "Shelgon",
+     "JTG",
+     "113"
+    ],
+    [
+     3,
+     "Salamence ex",
+     "30C",
+     "109"
+    ],
+    [
+     3,
+     "Swablu",
+     "DLR",
+     "81"
+    ],
+    [
+     2,
+     "Altaria",
+     "DLR",
+     "82"
+    ],
+    [
+     2,
+     "Noibat",
+     "JTG",
+     "127"
+    ],
+    [
+     1,
+     "Noivern",
+     "ASC",
+     "157"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     12,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     12,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-dragon-3",
+   "name": "Lance — Dragapult ex (Fire + Psychic)",
+   "sala": "dragon",
+   "postac": "Lance",
+   "zywiol": "Dragon",
+   "arch": "Dragapult ex (Fire + Psychic)",
+   "uzasadnienie": "Mistrz smoków: Dreepy → Drakloak → Dragapult ex (Phantom Dive 200 + 6 liczników na Ławkę), Dudunsparce dociąga karty. Wymaga Energii Fire i Psychic.",
+   "poziom": 12,
+   "list": [
+    [
+     4,
+     "Dreepy",
+     "TWM",
+     "128"
+    ],
+    [
+     4,
+     "Drakloak",
+     "TWM",
+     "129"
+    ],
+    [
+     4,
+     "Dragapult ex",
+     "TWM",
+     "130"
+    ],
+    [
+     2,
+     "Budew",
+     "ASC",
+     "16"
+    ],
+    [
+     2,
+     "Dunsparce",
+     "TEF",
+     "128"
+    ],
+    [
+     2,
+     "Dudunsparce",
+     "TEF",
+     "129"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Crispin",
+     "SCR",
+     "133"
+    ],
+    [
+     4,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Crushing Hammer",
+     "POR",
+     "71"
+    ],
+    [
+     9,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     8,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Dreepy",
+     "TWM",
+     "128"
+    ],
+    [
+     4,
+     "Drakloak",
+     "TWM",
+     "129"
+    ],
+    [
+     4,
+     "Dragapult ex",
+     "TWM",
+     "130"
+    ],
+    [
+     2,
+     "Budew",
+     "ASC",
+     "16"
+    ],
+    [
+     2,
+     "Dunsparce",
+     "TEF",
+     "128"
+    ],
+    [
+     2,
+     "Dudunsparce",
+     "TEF",
+     "129"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Crispin",
+     "SCR",
+     "133"
+    ],
+    [
+     4,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     10,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     9,
+     "Fire Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-league-1",
+   "name": "Bruno — Pięści Kanto: Hariyama, Annihilape, Hawlucha",
+   "sala": "league",
+   "postac": "Bruno",
+   "zywiol": "Fighting",
+   "arch": "Pięści Kanto: Hariyama, Annihilape, Hawlucha",
+   "uzasadnienie": "Elita 1: siłacze Fighting — Makuhita → Hariyama (210), Mankey → Primeape → Annihilape (130), Hitmontop dociąga, Mega Hawlucha ex bije mocniej przy Stadionie.",
+   "poziom": 13,
+   "list": [
+    [
+     4,
+     "Makuhita",
+     "MEG",
+     "72"
+    ],
+    [
+     3,
+     "Hariyama",
+     "MEG",
+     "73"
+    ],
+    [
+     3,
+     "Mankey",
+     "DRI",
+     "90"
+    ],
+    [
+     3,
+     "Primeape",
+     "DRI",
+     "91"
+    ],
+    [
+     2,
+     "Annihilape",
+     "SSP",
+     "100"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     2,
+     "Mega Hawlucha ex",
+     "ASC",
+     "116"
+    ],
+    [
+     2,
+     "Hawlucha",
+     "TWM",
+     "107"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     21,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Makuhita",
+     "MEG",
+     "72"
+    ],
+    [
+     3,
+     "Hariyama",
+     "MEG",
+     "73"
+    ],
+    [
+     3,
+     "Mankey",
+     "DRI",
+     "90"
+    ],
+    [
+     3,
+     "Primeape",
+     "DRI",
+     "91"
+    ],
+    [
+     2,
+     "Annihilape",
+     "SSP",
+     "100"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     2,
+     "Mega Hawlucha ex",
+     "ASC",
+     "116"
+    ],
+    [
+     2,
+     "Hawlucha",
+     "TWM",
+     "107"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     22,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-league-2",
+   "name": "Cynthia — Garchomp ex i Milotic",
+   "sala": "league",
+   "postac": "Cynthia",
+   "zywiol": "Fighting",
+   "arch": "Garchomp ex i Milotic",
+   "uzasadnienie": "Elita 2: Cynthia's Gible → Gabite → Garchomp ex (Draconic Buster 260), Feebas → Milotic (Ławka), Spiritomb. Fighting z domieszką Water.",
+   "poziom": 14,
+   "list": [
+    [
+     4,
+     "Cynthia's Gible",
+     "DRI",
+     "102"
+    ],
+    [
+     4,
+     "Cynthia's Gabite",
+     "DRI",
+     "103"
+    ],
+    [
+     3,
+     "Cynthia's Garchomp ex",
+     "SVP",
+     "204"
+    ],
+    [
+     2,
+     "Cynthia's Spiritomb",
+     "DRI",
+     "129"
+    ],
+    [
+     2,
+     "Cynthia's Feebas",
+     "DRI",
+     "52"
+    ],
+    [
+     2,
+     "Cynthia's Milotic",
+     "DRI",
+     "53"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Cynthia's Power Weight",
+     "DRI",
+     "162"
+    ],
+    [
+     16,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     6,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Cynthia's Gible",
+     "DRI",
+     "102"
+    ],
+    [
+     4,
+     "Cynthia's Gabite",
+     "DRI",
+     "103"
+    ],
+    [
+     3,
+     "Cynthia's Garchomp ex",
+     "SVP",
+     "204"
+    ],
+    [
+     2,
+     "Cynthia's Spiritomb",
+     "DRI",
+     "129"
+    ],
+    [
+     2,
+     "Cynthia's Feebas",
+     "DRI",
+     "52"
+    ],
+    [
+     2,
+     "Cynthia's Milotic",
+     "DRI",
+     "53"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     4,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Cynthia's Power Weight",
+     "DRI",
+     "162"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     17,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     6,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-league-3",
+   "name": "Ash — Drużyna Asha: Mega Lucario ex + Pikachu ex",
+   "sala": "league",
+   "postac": "Ash",
+   "zywiol": "Fighting",
+   "arch": "Drużyna Asha: Mega Lucario ex + Pikachu ex",
+   "uzasadnienie": "Mistrz Świata: Riolu → Mega Lucario ex (Aura Jab + Mega Brave 270) i Pikachu ex (Zip-Zap Frenzy dokłada Energię z ręki), Lunatone + Solrock i Dudunsparce dla tempa. Najmocniejsza.",
+   "poziom": 15,
+   "list": [
+    [
+     4,
+     "Riolu",
+     "MEG",
+     "76"
+    ],
+    [
+     4,
+     "Mega Lucario ex",
+     "MEG",
+     "77"
+    ],
+    [
+     2,
+     "Pikachu ex",
+     "MEP",
+     "109"
+    ],
+    [
+     1,
+     "Pikachu ex",
+     "PRE",
+     "28"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     2,
+     "Dunsparce",
+     "JTG",
+     "120"
+    ],
+    [
+     2,
+     "Dudunsparce",
+     "TEF",
+     "129"
+    ],
+    [
+     2,
+     "Lunatone",
+     "MEG",
+     "74"
+    ],
+    [
+     2,
+     "Solrock",
+     "MEG",
+     "75"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     16,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     6,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Riolu",
+     "MEG",
+     "76"
+    ],
+    [
+     4,
+     "Mega Lucario ex",
+     "MEG",
+     "77"
+    ],
+    [
+     2,
+     "Pikachu ex",
+     "MEP",
+     "109"
+    ],
+    [
+     1,
+     "Pikachu ex",
+     "PRE",
+     "28"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     2,
+     "Dunsparce",
+     "JTG",
+     "120"
+    ],
+    [
+     2,
+     "Dudunsparce",
+     "TEF",
+     "129"
+    ],
+    [
+     2,
+     "Lunatone",
+     "MEG",
+     "74"
+    ],
+    [
+     2,
+     "Solrock",
+     "MEG",
+     "75"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Super Potion",
+     "JTG",
+     "158"
+    ],
+    [
+     1,
+     "Potion",
+     "POR",
+     "83"
+    ],
+    [
+     16,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ],
+    [
+     7,
+     "Lightning Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  }
+ ]
+}

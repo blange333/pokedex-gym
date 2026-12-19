@@ -1,0 +1,475 @@
+{
+ "version": "1.1-talie",
+ "gyms": [
+  {
+   "id": "fire",
+   "name": "Sala Żaru",
+   "badge": "Odznaka Wulkanu",
+   "icon": "🔥",
+   "color": "#d94f2b",
+   "desc": "Idealna pierwsza sala — ogniste pojedynki na rozgrzewkę.",
+   "steps": [
+    {
+     "id": "fire-1",
+     "title": "Kiawe",
+     "avatar": "🔥",
+     "bg": "#c84321",
+     "deck": "ct-fire-1",
+     "lvlJunior": "latwy",
+     "lvlPro": "normalny",
+     "quote": "Poczuj ogień Aloli! Zobaczmy, co potrafi Twoja talia!",
+     "react": {
+      "ko": [
+       "O rany, mocny cios! Ogień Aloli jeszcze nie zgasł!",
+       "Świetne KO! Ale mój następny Pokémon jest gotowy!"
+      ],
+      "hit": [
+       "Dobre zagranie! Temperatura na planszy rośnie!",
+       "Czuję ten żar — niezła tura!"
+      ],
+      "behind": [
+       "Mój płomień prowadzi! Pokaż swoją kontrę!",
+       "Nie poddawaj się — w ogniu wykuwają się mistrzowie!"
+      ],
+      "win": "Niesamowita walka! Zasłużyłeś na zwycięstwo!",
+      "lose": "Tym razem ogień Aloli był górą — spróbuj jeszcze raz!"
+     },
+     "arch": "Wulkan Aloli — baza Basic",
+     "zywiol": "Fire"
+    },
+    {
+     "id": "fire-2",
+     "title": "Flannery",
+     "avatar": "🌋",
+     "bg": "#e05a2b",
+     "deck": "ct-fire-2",
+     "lvlJunior": "latwy",
+     "lvlPro": "normalny",
+     "quote": "Nieźle! Ale moje ogniste Pokémony dopiero się rozgrzewają!",
+     "react": {
+      "ko": [
+       "Auu! To było gorące trafienie!",
+       "Mój Pokémon padł! Muszę przyspieszyć!"
+      ],
+      "hit": [
+       "Oho, niezłe kombo! Podoba mi się Twój styl!",
+       "Gorąco tu! Świetny ruch!"
+      ],
+      "behind": [
+       "Ha, teraz ja dyktuję tempo! Zaskocz mnie!",
+       "Jeszcze możesz to odwrócić — kombinuj!"
+      ],
+      "win": "Wow, pokonałeś moją gorącą talię! Blaine już czeka!",
+      "lose": "Było blisko! Popraw strategię i wpadaj na rewanż!"
+     },
+     "arch": "Camerupt i podpalenie",
+     "zywiol": "Fire"
+    },
+    {
+     "id": "fire-3",
+     "title": "👑 Blaine",
+     "avatar": "🕶️",
+     "bg": "#9e2a1c",
+     "deck": "ct-fire-3",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Czas na zagadkę i gorącą walkę o Odznakę Wulkanu!",
+     "react": {
+      "ko": [
+       "Znakomicie! Rozwiązałeś moją obronę!",
+       "Ho-ho! Prawdziwy z Ciebie taktyk!"
+      ],
+      "hit": [
+       "Interesujący ruch… masz głowę do kart!",
+       "Dobrze policzone obrażenia!"
+      ],
+      "behind": [
+       "Moja zagadka jeszcze Cię trzyma — myśl 2 ruchy naprzód!",
+       "Wulkan wybucha! Czy masz na to odpowiedź?"
+      ],
+      "win": "Brawo! Odznaka Wulkanu należy do Ciebie!",
+      "lose": "Nie martw się — każdy wielki trener wraca silniejszy!"
+     },
+     "arch": "Wielkie ex z ogniem: Gouging Fire, Ho-Oh, Reshiram",
+     "zywiol": "Fire"
+    }
+   ]
+  },
+  {
+   "id": "elec",
+   "name": "Sala Pioruna",
+   "badge": "Odznaka Pioruna",
+   "icon": "⚡",
+   "color": "#d9a21b",
+   "desc": "Szybkie talie Błyskawic — tu liczy się tempo od pierwszych tur.",
+   "steps": [
+    {
+     "id": "elec-1",
+     "title": "Clemont",
+     "avatar": "🤓",
+     "bg": "#c99616",
+     "deck": "ct-elec-1",
+     "lvlJunior": "latwy",
+     "lvlPro": "normalny",
+     "quote": "Przyszłość należy do nauki i elektrycznych Pokémonów!",
+     "react": {
+      "ko": [
+       "O nie, moje obliczenia tego nie przewidziały!",
+       "Błyskotliwe KO! Muszę poprawić mój wynalazek!"
+      ],
+      "hit": [
+       "Ciekawe zagranie — zapisuję to w notatniku!",
+       "Napięcie rośnie! Świetna tura!"
+      ],
+      "behind": [
+       "Mój plan działa jak w zegarku! Jaka jest Twoja odpowiedź?",
+       "Prąd płynie na moją korzyść!"
+      ],
+      "win": "Niesamowite! Twoja taktyka przebiła moje obliczenia!",
+      "lose": "Nauka tym razem wygrała — ale wiem, że następnym razem dasz radę!"
+     },
+     "arch": "Wynalazca: Heliolisk i Pikachu ex",
+     "zywiol": "Lightning"
+    },
+    {
+     "id": "elec-2",
+     "title": "Volkner",
+     "avatar": "⚡",
+     "bg": "#b07d10",
+     "deck": "ct-elec-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Dawno nie miałem godnego rywala — pokaż swoją siłę!",
+     "react": {
+      "ko": [
+       "Nareszcie prawdziwe iskry! Świetny nokaut!",
+       "To mi się podoba — grasz odważnie!"
+      ],
+      "hit": [
+       "Dobry ruch. Widzę, że myślisz o kolejnej turze.",
+       "Solidne tempo — nie zwalniaj!"
+      ],
+      "behind": [
+       "Moje Pokémony przyspieszają — pokaż, co masz w ręce!",
+       "Jeszcze nie koniec, zaskocz mnie!"
+      ],
+      "win": "To była świetna walka! Lt. Surge będzie pod wrażeniem!",
+      "lose": "Dobra próba — jeszcze jedna walka i mnie rozgryziesz!"
+     },
+     "arch": "Electivire ex i Luxray ex",
+     "zywiol": "Lightning"
+    },
+    {
+     "id": "elec-3",
+     "title": "👑 Lt. Surge",
+     "avatar": "🎖️",
+     "bg": "#8a620b",
+     "deck": "ct-elec-3",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Błyskawica uderza pierwsza! Walczymy o Odznakę Pioruna!",
+     "react": {
+      "ko": [
+       "Hej! Mocne uderzenie, dzieciaku!",
+       "Poraziłeś mojego Pokémona! Szacunek!"
+      ],
+      "hit": [
+       "Twardo grasz! Nie boisz się wysokiego napięcia!",
+       "Szybka akcja — tak trzymaj!"
+      ],
+      "behind": [
+       "Ha! Szybkość wygrywa bitwy! Dogoń mnie!",
+       "Moje Błyskawice są na prowadzeniu!"
+      ],
+      "win": "Zasłużona wygrana! Odznaka Pioruna jest Twoja!",
+      "lose": "Piorun uderzył mocniej — wróć i pokaż rewanż!"
+     },
+     "arch": "Raichu i Pawmot (przyspieszona Energia)",
+     "zywiol": "Lightning"
+    }
+   ]
+  },
+  {
+   "id": "dark",
+   "name": "Sala Cienia",
+   "badge": "Odznaka Bagna",
+   "icon": "🔮",
+   "color": "#6b4bb7",
+   "desc": "Sprytne zagrania i kontrola stołu — myśl 1 turę do przodu.",
+   "steps": [
+    {
+     "id": "dark-1",
+     "title": "Jessie",
+     "avatar": "🌹",
+     "bg": "#a83268",
+     "deck": "ct-dark-1",
+     "lvlJunior": "latwy",
+     "lvlPro": "normalny",
+     "quote": "Przygotuj się na kłopoty — Zespół R wkracza do gry!",
+     "react": {
+      "ko": [
+       "Co?! Jak śmiesz nokautować mojego Pokémona?!",
+       "To miał być nasz idealny plan!"
+      ],
+      "hit": [
+       "Eee, szczęście początkującego!",
+       "Zespół R się tak łatwo nie podda!"
+      ],
+      "behind": [
+       "Haha! Nasz genialny plan działa!",
+       "Już prawie mamy Twoje Nagrody!"
+      ],
+      "win": "Zespół R znów błysnął na niebie…!",
+      "lose": "Ha! Raz w życiu plan Zespołu R zadziałał!"
+     },
+     "arch": "Zespół R: Arbok i nietoperze",
+     "zywiol": "Darkness"
+    },
+    {
+     "id": "dark-2",
+     "title": "James",
+     "avatar": "🚀",
+     "bg": "#5948a8",
+     "deck": "ct-dark-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "I to podwójne! Moja talia jeszcze Cię zaskoczy!",
+     "react": {
+      "ko": [
+       "Ojej! Mój biedny Pokémon! Świetnie zagrałeś!",
+       "Oj, chyba znowu odlatujemy…"
+      ],
+      "hit": [
+       "Ale sprytne zagranie! Jessie by się zdenerwowała!",
+       "Bardzo ładna kombinacja!"
+      ],
+      "behind": [
+       "O! Prowadzę! Nie mów Jessie, bo nie uwierzy!",
+       "Moja talia dzisiaj błyszczy!"
+      ],
+      "win": "Gratulacje! Sabrina czeka za drzwiami — powodzenia!",
+      "lose": "Udało się! Ale chętnie zagram z Tobą jeszcze raz!"
+     },
+     "arch": "Trujący gang: Muk, Garbodor, Swalot",
+     "zywiol": "Darkness"
+    },
+    {
+     "id": "dark-3",
+     "title": "👑 Sabrina",
+     "avatar": "🔮",
+     "bg": "#4b2e83",
+     "deck": "ct-dark-3",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Widziałam już Twój następny ruch… udowodnij, że się mylę!",
+     "react": {
+      "ko": [
+       "Zaskoczyłeś mnie… tego nie przewidziałam!",
+       "Silna wola i świetne wyczucie chwili!"
+      ],
+      "hit": [
+       "Ciekawy wybór… widzę Twój plan.",
+       "Twoja koncentracja robi wrażenie."
+      ],
+      "behind": [
+       "Wszystko idzie zgodnie z moją wizją.",
+       "Spójrz uważnie na stół — rozwiązanie jest blisko."
+      ],
+      "win": "Udowodniłeś swoją siłę. Odznaka Bagna należy do Ciebie.",
+      "lose": "Przyszłość można zmienić — spróbuj ponownie."
+     },
+     "arch": "Mega Gengar ex + Alakazam (Psychic)",
+     "zywiol": "Darkness"
+    }
+   ]
+  },
+  {
+   "id": "dragon",
+   "name": "Sala Smoka",
+   "badge": "Odznaka Smoka",
+   "icon": "🐉",
+   "color": "#2e8b57",
+   "desc": "Najtrudniejsza sala — mocne talie turniejowe przed samą Ligą.",
+   "steps": [
+    {
+     "id": "dragon-1",
+     "title": "Iris",
+     "avatar": "🌺",
+     "bg": "#2e8b57",
+     "deck": "ct-dragon-1",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Moje Smoki nie odpuszczają — pokaż, co potrafisz!",
+     "react": {
+      "ko": [
+       "Wow, ale moc! Naprawdę potrafisz walczyć!",
+       "Moje Smoki poczuły ten cios!"
+      ],
+      "hit": [
+       "Super ruch! Widać więź z Twoją talią!",
+       "O tak, teraz walka robi się ciekawa!"
+      ],
+      "behind": [
+       "Smoki szybują wysoko! Spróbuj nas dogonić!",
+       "Nie odpuszczaj — pokaż serce trenera!"
+      ],
+      "win": "Świetna walka! Jesteś gotowy na Clair!",
+      "lose": "Smoki tym razem były silniejsze — wpadaj na rewanż!"
+     },
+     "arch": "Axew → Haxorus (Fighting + Metal)",
+     "zywiol": "Dragon"
+    },
+    {
+     "id": "dragon-2",
+     "title": "Clair",
+     "avatar": "🐲",
+     "bg": "#1f6f54",
+     "deck": "ct-dragon-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Tylko najlepsi trenerzy przechodzą tę Salę!",
+     "react": {
+      "ko": [
+       "Imponujące… naprawdę masz talent!",
+       "Nie sądziłam, że przebijesz moją obronę!"
+      ],
+      "hit": [
+       "Rozsądne zagranie — dokładnie jak na turnieju.",
+       "Trzymasz mocne tempo!"
+      ],
+      "behind": [
+       "Widzisz teraz potęgę Blackthorn Gym!",
+       "Musisz zagrać idealnie, żeby to odwrócić!"
+      ],
+      "win": "Uznaję Twoją klasę. Przed Tobą już tylko Lance!",
+      "lose": "Byłeś blisko — wróć, gdy dopracujesz plan!"
+     },
+     "arch": "Salamence ex i Altaria",
+     "zywiol": "Dragon"
+    },
+    {
+     "id": "dragon-3",
+     "title": "👑 Lance",
+     "avatar": "🦸",
+     "bg": "#1a4d6e",
+     "deck": "ct-dragon-3",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Oto prawdziwa potęga Smoków — walczymy o Odznakę Smoka!",
+     "react": {
+      "ko": [
+       "Wspaniały atak! Tak gra przyszły Mistrz Ligi!",
+       "Mój Smok padł — chylę czoła!"
+      ],
+      "hit": [
+       "Mistrzowskie wyczucie czasu!",
+       "Każda Twoja tura jest przemyślana."
+      ],
+      "behind": [
+       "Nie poddawaj się — prawdziwa walka dopiero się zaczyna!",
+       "Pokaż mi swoją najlepszą kartę!"
+      ],
+      "win": "Niesamowite! Odznaka Smoka i droga do Ligi Indigo są Twoje!",
+      "lose": "Świetny pojedynek! Spróbuj jeszcze raz, jesteś już blisko!"
+     },
+     "arch": "Dragapult ex (Fire + Psychic)",
+     "zywiol": "Dragon"
+    }
+   ]
+  }
+ ],
+ "league": {
+  "id": "indigo",
+  "name": "Liga Indigo",
+  "badge": "Puchar Mistrza Ligi",
+  "icon": "🏆",
+  "requiredBadges": 4,
+  "desc": "Wielki Finał! Odblokowany po zdobyciu wszystkich 4 odznak Sal.",
+  "steps": [
+   {
+    "id": "league-1",
+    "title": "Elita 1 · Bruno",
+    "avatar": "🥊",
+    "bg": "#8c4a1c",
+    "deck": "ct-league-1",
+    "lvlJunior": "normalny",
+    "lvlPro": "trudny",
+    "quote": "Witaj w Lidze Indigo! Sprawdźmy hart ducha Twojej talii!",
+    "react": {
+     "ko": [
+      "Potężne uderzenie! Czuję siłę Twojego treningu!",
+      "Mocne KO — idziesz jak burza!"
+     ],
+     "hit": [
+      "Dobra dyscyplina! Nie cofasz się!",
+      "Twardy ruch — szanuję to!"
+     ],
+     "behind": [
+      "Trening czyni mistrza — pokaż swoją determinację!",
+      "Moja siła przeważa!"
+     ],
+     "win": "Pokonałeś pierwszą próbę Elity! Cynthia już czeka!",
+     "lose": "Wstań i walcz dalej — Liga należy do wytrwałych!"
+    },
+    "arch": "Pięści Kanto: Hariyama, Annihilape, Hawlucha",
+    "zywiol": "Fighting"
+   },
+   {
+    "id": "league-2",
+    "title": "Elita 2 · Cynthia",
+    "avatar": "⭐",
+    "bg": "#3b3b5c",
+    "deck": "ct-league-2",
+    "lvlJunior": "normalny",
+    "lvlPro": "trudny",
+    "quote": "Niesamowita podróż… ale do finału dzieli Cię jeszcze ta walka!",
+    "react": {
+     "ko": [
+      "Cudowne zagranie! Twoje Pokémony naprawdę Ci ufają!",
+      "Przepiękne KO — zasługujesz na finał!"
+     ],
+     "hit": [
+      "Elegancja i precyzja — uwielbiam takie walki!",
+      "Świetnie czytasz planszę!"
+     ],
+     "behind": [
+      "Jeszcze wszystko może się zdarzyć — szukaj swojej szansy!",
+      "Każda tura uczy czegoś nowego!"
+     ],
+     "win": "Wspaniale! W wielkim finale czeka na Ciebie sam Ash!",
+     "lose": "To była piękna partia — spróbuj raz jeszcze!"
+    },
+    "arch": "Garchomp ex i Milotic",
+    "zywiol": "Fighting"
+   },
+   {
+    "id": "league-3",
+    "title": "👑 Mistrz Świata · Ash",
+    "avatar": "🧢",
+    "bg": "#c82333",
+    "deck": "ct-league-3",
+    "lvlJunior": "trudny",
+    "lvlPro": "trudny",
+    "quote": "Zawsze chciałem zawalczyć z takim trenerem! Wybieram Cię — dajmy z siebie wszystko!",
+    "react": {
+     "ko": [
+      "Łał! Niesamowite KO! Ale my się nigdy nie poddajemy!",
+      "Super cios! Pikachu, teraz nasza kolej!"
+     ],
+     "hit": [
+      "Ekstra ruch! Uwielbiam takie emocje w walce!",
+      "Dajesz czadu! Ta walka jest niesamowita!"
+     ],
+     "behind": [
+      "Mamy przewagę, ale wiem, że masz jeszcze asa w rękawie!",
+      "Nie poddawaj się do ostatniej karty!"
+     ],
+     "win": "UDAŁO CI SIĘ! Jesteś nowym Mistrzem Ligi Indigo! To była najlepsza walka!",
+     "lose": "Ale walka! Następnym razem na pewno dasz radę — zróbmy rewanż!"
+    },
+    "arch": "Drużyna Asha: Mega Lucario ex + Pikachu ex",
+    "zywiol": "Fighting"
+   }
+  ]
+ }
+}
