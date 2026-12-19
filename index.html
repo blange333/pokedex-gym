@@ -2156,7 +2156,7 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 <section id="gym" hidden aria-label="Gym – pojedynki talii">
   <header class="gtop"><span class="gbadge" aria-hidden="true"></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span>
     <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro">🎮</button></span></header>
-  <nav class="gtabs" id="gymTabs" role="tablist" aria-label="Gym"><button type="button" role="tab" data-gtab="play">🎮 Graj</button><button type="button" role="tab" data-gtab="ba">🎓 Battle Academy</button><button type="button" role="tab" data-gtab="mp" hidden>👥 Multiplayer</button><button type="button" role="tab" data-gtab="camp">🗺️ Droga po odznakę</button></nav>
+  <nav class="gtabs" id="gymTabs" role="tablist" aria-label="Gym"><button type="button" role="tab" data-gtab="play">🎮 Graj</button><button type="button" role="tab" data-gtab="ba">🎓 Battle Academy</button><button type="button" role="tab" data-gtab="mp">👥 Multiplayer</button><button type="button" role="tab" data-gtab="camp">🗺️ Droga po odznakę</button></nav>
   <div id="gymMain"></div>
 </section>
 <section id="flow" hidden aria-label="Karty – podgląd działania (CardFlow)">
@@ -9797,7 +9797,7 @@ function gymBaHtml(){
 const MP_NAMES={"1":"🏔️ Pewter Gym","2":"💧 Cerulean Gym","3":"⚡ Vermilion Gym","4":"🏆 Indigo Plateau"}; /* mp-room-names */
 const mpName=id=>MP_NAMES[String(id)]||("Pokój "+id);
 const MP = {
-  base: "/api/gym/rooms",
+  base: "https://gym-zbieracz.blange333.workers.dev/rooms",
   rooms: null,
   room: null,
   rid: null,
