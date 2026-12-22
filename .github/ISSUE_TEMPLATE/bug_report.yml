@@ -1,0 +1,42 @@
+name: Bug / poprawka silnika lub UI
+description: Zgłoszenie błędu w Pokédex / Gym do obsługi przez agenta lub współtwórcę
+labels: ["agent-ready"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis problemu
+      description: Co dokładnie poszło nie tak i kiedy się wydarzyło?
+    validations:
+      required: true
+  - type: input
+    id: report_id
+    attributes:
+      label: ID zgłoszenia / tura (opcjonalnie)
+      placeholder: np. 20261215-193251-e8ec55 (tura 10)
+  - type: textarea
+    id: repro
+    attributes:
+      label: Jak odtworzyć / oczekiwane zachowanie
+      description: Krótka lista kroków lub opis, jak powinno działać.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Obszar
+      options:
+        - Gym (UI / animacje)
+        - Gym (silnik / karty)
+        - Multiplayer
+        - Battle Academy / Kampania
+        - Pokédex / Edytor talii
+        - Inne
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kryterium ukończenia
+      value: |
+        - [ ] Poprawka zapisana jako idempotentna łatka Pythona w `patches/` (z `assert s.count(old) == 1`).
+        - [ ] Nie edytowano ręcznie wygenerowanego `index.html` ani `data/`.
+        - [ ] Zweryfikowano na stagingu (`gym.sh check`, `boty.sh zgodne 200`).
