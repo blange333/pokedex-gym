@@ -1,0 +1,47 @@
+name: Smoke E2E (UI & Mobile)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          mkdir -p /tmp/pw
+          npm --prefix /tmp/pw init -y
+          npm --prefix /tmp/pw install --no-save playwright
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run smoke-e2e.mjs
+        env:
+          SITE_DIR: ${{ github.workspace }}
+          ARTIFACTS_DIR: ${{ github.workspace }}/test-artifacts
+          CHECK_NO_PRIVATE: '1'
+          SAVE_SCREENSHOTS: '1'
+        run: |
+          cp tests/smoke-e2e.mjs /tmp/pw/smoke-e2e.mjs
+          node /tmp/pw/smoke-e2e.mjs
+
+      - name: Upload report & screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-e2e-artifacts
+          path: test-artifacts/
+          retention-days: 7
