@@ -1,0 +1,39 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check collaboration files exist
+        run: |
+          for f in CLAUDE.md CONTRIBUTING.md docs/WORKFLOW-GITHUB-PROD.md; do
+            test -f "$f" || { echo "Brak wymaganego pliku: $f"; exit 1; }
+          done
+
+      - name: Validate Python syntax in patches/
+        run: |
+          shopt -s nullglob
+          files=(patches/*.py)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "Brak plików patches/*.py — pomijam."
+            exit 0
+          fi
+          python3 -m py_compile "${files[@]}"
+          echo "py_compile OK (${#files[@]} plik(ów))"
+
+      - name: Basic secret pattern scan
+        run: |
+          if git grep -nE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|CLOUDFLARE_API_TOKEN=[A-Za-z0-9_-]{20,})' -- . ':!.github/workflows/pr-checks.yml'; then
+            echo "Wykryto podejrzany wzorzec sekretu!"
+            exit 1
+          fi
+          echo "Brak wykrytych wzorców sekretów."

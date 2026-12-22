@@ -1,6 +1,7 @@
 # CLAUDE.md — `blange333/pokedex-gym`
 
 Instrukcje dla agentów AI pracujących na tym repozytorium.
+Pełna procedura modelu **„GitHub = produkcja”** (Issue → branch → PR → staging → Merge): patrz [`docs/WORKFLOW-GITHUB-PROD.md`](docs/WORKFLOW-GITHUB-PROD.md).
 
 ## Czym jest to repozytorium
 To **statyczny build** aplikacji **Pokédex + Gym** publikowany na GitHub Pages (`blange333.github.io/pokedex-gym`).

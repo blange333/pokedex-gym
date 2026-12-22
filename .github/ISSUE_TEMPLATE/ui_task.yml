@@ -1,0 +1,28 @@
+name: Makieta / zmiana UI
+description: Propozycja wyglądu lub makieta do docs/mockups/
+labels: ["ui-redesign", "agent-ready"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Cel zmiany UI
+      description: Jaki ekran / element poprawiamy i dlaczego?
+    validations:
+      required: true
+  - type: dropdown
+    id: skin
+    attributes:
+      label: Docelowa skórka / katalog
+      options:
+        - docs/mockups/modern/ (jasna / ciemna)
+        - docs/mockups/retro/ (skórka Retro [data-skin="gb"])
+        - docs/mockups/badges/ (odznaki, avatary, ikony)
+    validations:
+      required: true
+  - type: checkboxes
+    id: mobile
+    attributes:
+      label: Wymagania mobilne
+      options:
+        - label: Zaprojektowane pod telefon 360×740 (Samsung S23) bez poziomego scrolla.
+        - label: Sprawdzone w skórce jasnej, ciemnej i Retro.
