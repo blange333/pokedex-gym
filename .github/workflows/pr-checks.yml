@@ -12,12 +12,69 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Check collaboration files exist
         run: |
           for f in CLAUDE.md CONTRIBUTING.md docs/WORKFLOW-GITHUB-PROD.md; do
             test -f "$f" || { echo "Brak wymaganego pliku: $f"; exit 1; }
           done
+
+      - name: Validate JS syntax in index.html
+        run: |
+          python3 - index.html <<'PY'
+          import os, re, subprocess, sys, tempfile
+
+          path = sys.argv[1]
+          with open(path, encoding="utf-8") as f:
+              html = f.read()
+
+          scripts = list(re.finditer(r"<script\b([^>]*)>(.*?)</script>", html, re.DOTALL | re.IGNORECASE))
+          checked = 0
+          for i, m in enumerate(scripts):
+              attrs, body = m.group(1), m.group(2)
+              if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE):
+                  continue
+              tm = re.search(r'\btype\s*=\s*["\']?([^"\'\s>]+)', attrs, re.IGNORECASE)
+              stype = tm.group(1).lower() if tm else ""
+              if stype and stype not in ("text/javascript", "application/javascript", "module"):
+                  continue
+              ext = ".mjs" if stype == "module" else ".js"
+              line = html[:m.start()].count("\n") + 1
+              with tempfile.NamedTemporaryFile("w", suffix=ext, encoding="utf-8", delete=False) as tf:
+                  tf.write(body)
+                  tmp_path = tf.name
+              try:
+                  res = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True)
+                  if res.returncode != 0:
+                      print(f"Błąd składni JS w {path} (script #{i}, linia {line}):", file=sys.stderr)
+                      print(res.stderr.strip(), file=sys.stderr)
+                      sys.exit(1)
+                  checked += 1
+              finally:
+                  os.unlink(tmp_path)
+
+          print(f"JS syntax OK ({checked} inline script(ów) w {path})")
+          PY
+
+      - name: Validate changed JSON files in data/
+        run: |
+          base_ref="${GITHUB_BASE_REF:-main}"
+          mapfile -t files < <(git diff --name-only --diff-filter=AM "origin/${base_ref}...HEAD" -- 'data/*.json')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "Brak zmienionych plików data/*.json — pomijam."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            python3 -m json.tool "$f" > /dev/null
+            echo "JSON OK: $f"
+          done
+          echo "Walidacja JSON OK (${#files[@]} plik(ów))"
 
       - name: Validate Python syntax in patches/
         run: |
@@ -29,6 +86,79 @@ jobs:
           fi
           python3 -m py_compile "${files[@]}"
           echo "py_compile OK (${#files[@]} plik(ów))"
+
+      - name: Dry-run changed patches/ on /tmp/ci-test.html + node --check
+        run: |
+          base_ref="${GITHUB_BASE_REF:-main}"
+          mapfile -t files < <(git diff --name-only --diff-filter=AM "origin/${base_ref}...HEAD" -- 'patches/*.py')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "Brak zmienionych plików patches/*.py — pomijam."
+            exit 0
+          fi
+          target="/tmp/ci-test.html"
+          cp index.html "$target"
+          trap 'rm -f "$target"' EXIT
+
+          applied=0
+          skipped=0
+          for patch in "${files[@]}"; do
+            echo "--- Próbne nałożenie: $patch ---"
+            if out=$(python3 "$patch" "$target" 2>&1); then
+              echo "$out"
+              if grep -qiE 'already|juz nalozona|już nałożona' <<< "$out"; then
+                echo "::notice::Patch już nałożony — pomijam: $patch"
+                skipped=$((skipped + 1))
+              else
+                applied=$((applied + 1))
+              fi
+            else
+              rc=$?
+              echo "$out"
+              if grep -qiE 'najpierw naloz|najpierw nałóż|wymaga|requires' <<< "$out"; then
+                echo "::warning::Patch wymaga innej kolejności/zależności — pomijam: $patch"
+                skipped=$((skipped + 1))
+              else
+                echo "::error::Błąd nakładania patcha $patch (exit $rc)"
+                exit "$rc"
+              fi
+            fi
+          done
+
+          python3 - "$target" <<'PY'
+          import os, re, subprocess, sys, tempfile
+
+          path = sys.argv[1]
+          with open(path, encoding="utf-8") as f:
+              html = f.read()
+
+          scripts = list(re.finditer(r"<script\b([^>]*)>(.*?)</script>", html, re.DOTALL | re.IGNORECASE))
+          checked = 0
+          for i, m in enumerate(scripts):
+              attrs, body = m.group(1), m.group(2)
+              if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE):
+                  continue
+              tm = re.search(r'\btype\s*=\s*["\']?([^"\'\s>]+)', attrs, re.IGNORECASE)
+              stype = tm.group(1).lower() if tm else ""
+              if stype and stype not in ("text/javascript", "application/javascript", "module"):
+                  continue
+              ext = ".mjs" if stype == "module" else ".js"
+              line = html[:m.start()].count("\n") + 1
+              with tempfile.NamedTemporaryFile("w", suffix=ext, encoding="utf-8", delete=False) as tf:
+                  tf.write(body)
+                  tmp_path = tf.name
+              try:
+                  res = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True)
+                  if res.returncode != 0:
+                      print(f"Błąd składni JS po patchach w {path} (script #{i}, linia {line}):", file=sys.stderr)
+                      print(res.stderr.strip(), file=sys.stderr)
+                      sys.exit(1)
+                  checked += 1
+              finally:
+                  os.unlink(tmp_path)
+
+          print(f"Post-patch JS syntax OK ({checked} inline script(ów))")
+          PY
+          echo "Dry-run patchów OK (nałożono: $applied, pominięto: $skipped)"
 
       - name: Basic secret pattern scan
         run: |
