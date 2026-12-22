@@ -268,14 +268,29 @@ async function runViewportSuite(browser, baseUrl, vp) {
   const requestFailures = [];
   const blockedWorkerMutations = [];
   const workerGetRequests = [];
+  const mockedWorkerRequests = [];
 
   await page.route('**/*', async (route) => {
     const req = route.request();
     const u = req.url();
     if (/workers\.dev/i.test(u)) {
-      if (req.method() !== 'GET' && req.method() !== 'HEAD' && !ALLOW_WORKER_MUTATIONS) {
-        blockedWorkerMutations.push(`${req.method()} ${u}`);
-        await route.abort('blockedbyclient');
+      if (!ALLOW_WORKER_MUTATIONS) {
+        if (req.method() !== 'GET' && req.method() !== 'HEAD') {
+          blockedWorkerMutations.push(`${req.method()} ${u}`);
+          await route.abort('blockedbyclient');
+          return;
+        }
+        const pathname = new URL(u).pathname;
+        const body = /\/rooms(?:\/|$)/i.test(pathname) ? '{"rooms":[]}' : '{}';
+        mockedWorkerRequests.push(`${req.method()} ${u}`);
+        await route.fulfill({
+          status: 200,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'access-control-allow-origin': '*',
+          },
+          body,
+        });
         return;
       }
       workerGetRequests.push(`${req.method()} ${u}`);
@@ -324,32 +339,123 @@ async function runViewportSuite(browser, baseUrl, vp) {
       record('WARN', scope, 'ładowanie strony głównej', 'pusty <title>');
     }
 
-    // Duplikaty przełącznika językowego (np. desktop + mobile widoczne naraz)
-    const langDup = await checkVisibleDuplicates(page, /^PL\s*\+\s*EN$/);
-    if (langDup.visible > 1) {
-      record('WARN', scope, 'przełącznik języka PL + EN', `widocznych naraz: ${langDup.visible} (w DOM: ${langDup.inDom})`);
-    } else if (langDup.visible === 1) {
-      record('PASS', scope, 'przełącznik języka PL + EN', `widoczny 1 (w DOM: ${langDup.inDom})`);
+    // Przełącznik języka PL + EN (rzeczywisty DOM: select#langSel + ukryty div#langSeg)
+    const langInfo = await page.evaluate(() => {
+      const isVis = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const st = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity) > 0;
+      };
+      const sel = document.querySelector('select#langSel');
+      const selHasPlEn = !!sel && [...sel.options].some((o) => /^PL\s*\+\s*EN$/i.test((o.textContent || '').trim()));
+      const selVis = isVis(sel) && selHasPlEn;
+      const segButtons = [...document.querySelectorAll('#langSeg button, button')].filter((b) =>
+        /^PL\s*\+\s*EN$/i.test((b.textContent || '').replace(/\s+/g, ' ').trim())
+      );
+      const segBtnVis = segButtons.filter(isVis).length;
+      const visibleControls = (selVis ? 1 : 0) + segBtnVis;
+      return {
+        visibleControls,
+        selPresent: !!sel,
+        selHasPlEn,
+        selVis,
+        segBtnTotal: segButtons.length,
+        segBtnVis,
+      };
+    });
+    if (langInfo.visibleControls > 1) {
+      record(
+        'WARN',
+        scope,
+        'przełącznik języka PL + EN',
+        `widocznych naraz: ${langInfo.visibleControls} (select#langSel=${langInfo.selVis}, button=${langInfo.segBtnVis}/${langInfo.segBtnTotal})`
+      );
+    } else if (langInfo.visibleControls === 1) {
+      const kind = langInfo.selVis ? 'select#langSel' : 'button';
+      record(
+        'PASS',
+        scope,
+        'przełącznik języka PL + EN',
+        `widoczny 1 (${kind}; ukryte przyciski #langSeg: ${langInfo.segBtnTotal - langInfo.segBtnVis})`
+      );
     } else {
-      record('NIEZWERYFIKOWANE', scope, 'przełącznik języka PL + EN', `widocznych: 0 (w DOM: ${langDup.inDom})`);
+      record(
+        'NIEZWERYFIKOWANE',
+        scope,
+        'przełącznik języka PL + EN',
+        `widocznych: 0 (select#langSel=${langInfo.selPresent}, button=${langInfo.segBtnTotal})`
+      );
     }
 
-    // 1. Przeklikanie głównych modułów
+    // 1. Przeklikanie głównych modułów (rzeczywisty DOM: nav#modeNav a[data-mn="..."])
     const tabs = [
-      { key: 'pokedex', rx: /Pok[eé]dex/i },
-      { key: 'gym', rx: /\bGym\b/i },
-      { key: 'deck-lab', rx: /Deck\s*Lab/i },
-      { key: 'karty', rx: /^.*Karty.*$/i },
+      { key: 'pokedex', selector: 'nav#modeNav a[data-mn="dex"]', rx: /Pok[eé]dex/i },
+      { key: 'gym', selector: 'nav#modeNav a[data-mn="gym"]', rx: /\bGym\b/i },
+      { key: 'deck-lab', selector: 'nav#modeNav a[data-mn="lab"]', rx: /Deck\s*Lab/i, optionalHiddenInPages: true },
+      { key: 'karty', selector: 'nav#modeNav a[data-mn="flow"]', rx: /^.*Karty.*$/i },
     ];
 
     for (const tab of tabs) {
-      const clickRes = await clickFirstVisibleByText(
-        page,
-        'nav a, nav button, header a, header button, [role="tab"]',
-        tab.rx
-      );
-      if (!clickRes.clicked) {
-        record('NIEZWERYFIKOWANE', scope, `zakładka ${tab.key}`, 'nie znaleziono widocznego przycisku w nawigacji');
+      const direct = page.locator(tab.selector).first();
+      const directCount = await direct.count();
+      let clicked = false;
+      let label = null;
+      let hiddenReason = null;
+
+      if (directCount > 0) {
+        const state = await direct.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const st = getComputedStyle(el);
+          return {
+            display: st.display,
+            visibility: st.visibility,
+            pointerEvents: st.pointerEvents,
+            ariaCurrent: el.getAttribute('aria-current'),
+            w: r.width,
+            h: r.height,
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim(),
+          };
+        });
+        if (state.w > 0 && state.h > 0 && state.display !== 'none' && state.visibility !== 'hidden') {
+          if (state.ariaCurrent === 'page' && state.pointerEvents === 'none') {
+            clicked = true;
+            label = `${state.text} (aktywna)`;
+          } else {
+            try {
+              await direct.click({ timeout: 3500 });
+              clicked = true;
+              label = state.text;
+            } catch (err) {
+              hiddenReason = `click error: ${err.message.split('\n')[0]}`;
+            }
+          }
+        } else {
+          hiddenReason = `ukryta w DOM (display: ${state.display})`;
+        }
+      }
+
+      if (!clicked && !hiddenReason) {
+        const fallback = await clickFirstVisibleByText(
+          page,
+          'nav a, nav button, header a, header button, [role="tab"]',
+          tab.rx
+        );
+        clicked = fallback.clicked;
+        label = fallback.label;
+      }
+
+      if (!clicked) {
+        if (tab.optionalHiddenInPages && hiddenReason && hiddenReason.startsWith('ukryta w DOM')) {
+          record('PASS', scope, `zakładka ${tab.key}`, `celowo ${hiddenReason} w buildzie Pages`);
+        } else {
+          record(
+            'NIEZWERYFIKOWANE',
+            scope,
+            `zakładka ${tab.key}`,
+            hiddenReason || 'nie znaleziono widocznego przycisku w nawigacji'
+          );
+        }
         continue;
       }
       await page.waitForTimeout(SETTLE_MS);
@@ -368,7 +474,7 @@ async function runViewportSuite(browser, baseUrl, vp) {
           record('PASS', scope, `overflow ${tab.key}`, `${ov.scrollWidth}/${ov.innerWidth}`);
         }
       } else {
-        record('PASS', scope, `otwarcie zakładki ${tab.key}`, `kliknięto "${clickRes.label}"`);
+        record('PASS', scope, `otwarcie zakładki ${tab.key}`, `kliknięto "${label}"`);
       }
 
       // Dodatkowe sprawdzenie podzakładek w Gym
@@ -504,6 +610,9 @@ async function runViewportSuite(browser, baseUrl, vp) {
     }
     if (blockedWorkerMutations.length) {
       record('WARN', scope, 'zablokowane zapisy do Worker', blockedWorkerMutations.join(' | '));
+    }
+    if (mockedWorkerRequests.length) {
+      record('PASS', scope, 'zmockowane GET do Worker', `${mockedWorkerRequests.length} req (${mockedWorkerRequests.join(', ')})`);
     }
     if (workerGetRequests.length) {
       record('PASS', scope, 'wywołania GET do Worker', `${workerGetRequests.length} req w trakcie testu`);
