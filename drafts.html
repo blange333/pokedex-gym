@@ -147,6 +147,43 @@
 
     .meta-bar strong { color: var(--text); }
 
+    details.parts-details {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-muted);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    details.parts-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+    details.parts-details summary:hover {
+      color: var(--accent);
+    }
+    .parts-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .parts-links a {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .parts-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
     .controls {
       position: sticky;
       top: 0;
@@ -441,6 +478,12 @@
       <div class="meta-bar" id="metaBar">
         <span>Loading metadata&hellip;</span>
       </div>
+      <details class="parts-details" id="partsDetails">
+        <summary>Review chunks (&lt; 10 KB each) — <a href="./data/drafts-parts.json">drafts-parts.json</a></summary>
+        <div class="parts-links" id="partsLinks">
+          <span>Loading chunk index&hellip;</span>
+        </div>
+      </details>
     </header>
 
     <section class="controls" aria-label="Search and filter drafts">
@@ -516,7 +559,39 @@
         }).join(', ');
       }
 
-      function fmtEffect(eff) {
+      function fmtEffectAmount(eff, v2) {
+        const n = eff.n;
+        const hasScale = Boolean(
+          (eff.scale !== null && eff.scale !== undefined) ||
+          (v2 && v2.scale !== null && v2.scale !== undefined)
+        );
+        const isMult = hasScale || eff.op === 'x';
+        const act = eff.action;
+
+        let unit = '';
+        if (act === 'damage' || act === 'reduce_damage') unit = ' dmg';
+        else if (act === 'heal') unit = ' HP';
+        else if (act === 'counters') unit = n === 1 ? ' counter' : ' counters';
+        else if (act === 'draw' || act === 'draw_until') unit = n === 1 ? ' card' : ' cards';
+
+        if (isMult) {
+          if (eff.op === '+') return { text: '+' + esc(String(n)) + '×' + unit, consumedOp: true, consumedFrom: false };
+          return { text: '× ' + esc(String(n)) + unit, consumedOp: eff.op === 'x', consumedFrom: false };
+        }
+
+        if (act === 'switch' && eff.from) {
+          return { text: esc(String(n)) + ' from ' + esc(String(eff.from)), consumedOp: false, consumedFrom: true };
+        }
+        if (act === 'draw_until') {
+          return { text: 'to ' + esc(String(n)) + unit, consumedOp: false, consumedFrom: false };
+        }
+        if (eff.op === '+') {
+          return { text: '+' + esc(String(n)) + unit, consumedOp: true, consumedFrom: false };
+        }
+        return { text: esc(String(n)) + unit, consumedOp: false, consumedFrom: false };
+      }
+
+      function fmtEffect(eff, v2) {
         if (!eff || typeof eff !== 'object') return esc(String(eff));
         const head = [];
         if (eff.i !== undefined) head.push('#' + eff.i);
@@ -525,6 +600,14 @@
 
         const details = [];
         const skip = { i: 1, action: 1, target: 1, sentence: 1 };
+        if (eff.n !== null && eff.n !== undefined) {
+          const amt = fmtEffectAmount(eff, v2);
+          details.push(amt.text);
+          skip.n = 1;
+          if (amt.consumedOp) skip.op = 1;
+          if (amt.consumedFrom) skip.from = 1;
+        }
+
         Object.keys(eff).forEach(function (k) {
           if (skip[k]) return;
           const v = eff[k];
@@ -565,7 +648,7 @@
           rows.push([
             'effects[' + effects.length + ']',
             '<ul class="effects-list">' + effects.map(function (ef) {
-              return '<li>' + fmtEffect(ef) + '</li>';
+              return '<li>' + fmtEffect(ef, v2) + '</li>';
             }).join('') + '</ul>'
           ]);
         } else {
@@ -693,6 +776,23 @@
       });
 
       renderChips();
+
+      const partsLinks = document.getElementById('partsLinks');
+      fetch('./data/drafts-parts.json', { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (idx) {
+          if (!idx || !Array.isArray(idx.parts)) throw new Error('missing parts[]');
+          partsLinks.innerHTML = idx.parts.map(function (p, i) {
+            const label = 'part' + (i + 1) + ' (' + p.count + ', ' + (p.bytes / 1000).toFixed(1) + ' KB)';
+            return '<a href="./' + esc(p.file) + '" title="' + esc(p.firstId + '..' + p.lastId + ' (' + p.bytes + ' B)') + '">' + esc(label) + '</a>';
+          }).join('');
+        })
+        .catch(function () {
+          partsLinks.innerHTML = '<span>Chunk index unavailable — open <a href="./data/drafts-parts.json">drafts-parts.json</a>.</span>';
+        });
 
       fetch('./data/card-flows-drafts.json', { cache: 'no-store' })
         .then(function (res) {

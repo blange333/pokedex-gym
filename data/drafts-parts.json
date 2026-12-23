@@ -1,0 +1,85 @@
+{
+  "source": "data/card-flows-drafts.json",
+  "generatedAt": "2026-12-23T10:57:12.675Z",
+  "totalCount": 103,
+  "partsCount": 11,
+  "parts": [
+    {
+      "file": "data/drafts-part1.json",
+      "count": 13,
+      "bytes": 8081,
+      "firstId": "b1_01",
+      "lastId": "b1_13"
+    },
+    {
+      "file": "data/drafts-part2.json",
+      "count": 9,
+      "bytes": 7588,
+      "firstId": "b1_14",
+      "lastId": "b1_22"
+    },
+    {
+      "file": "data/drafts-part3.json",
+      "count": 9,
+      "bytes": 7872,
+      "firstId": "b1_25",
+      "lastId": "b1_41"
+    },
+    {
+      "file": "data/drafts-part4.json",
+      "count": 11,
+      "bytes": 7624,
+      "firstId": "b1_42",
+      "lastId": "S07"
+    },
+    {
+      "file": "data/drafts-part5.json",
+      "count": 9,
+      "bytes": 8016,
+      "firstId": "S14",
+      "lastId": "S41"
+    },
+    {
+      "file": "data/drafts-part6.json",
+      "count": 9,
+      "bytes": 8156,
+      "firstId": "S42",
+      "lastId": "S61"
+    },
+    {
+      "file": "data/drafts-part7.json",
+      "count": 10,
+      "bytes": 8381,
+      "firstId": "S62",
+      "lastId": "S86"
+    },
+    {
+      "file": "data/drafts-part8.json",
+      "count": 8,
+      "bytes": 7473,
+      "firstId": "S87",
+      "lastId": "S110"
+    },
+    {
+      "file": "data/drafts-part9.json",
+      "count": 9,
+      "bytes": 7655,
+      "firstId": "S113",
+      "lastId": "S131"
+    },
+    {
+      "file": "data/drafts-part10.json",
+      "count": 8,
+      "bytes": 8100,
+      "firstId": "S138",
+      "lastId": "S162"
+    },
+    {
+      "file": "data/drafts-part11.json",
+      "count": 8,
+      "bytes": 7151,
+      "firstId": "S166",
+      "lastId": "S189"
+    }
+  ]
+}

@@ -6,6 +6,25 @@ This read-only preview publishes all **103 Fala 1 `execOk` CardFlow v2 drafts** 
 
 - **HTML preview:** https://blange333.github.io/pokedex-gym/drafts.html
 - **Raw JSON data:** https://blange333.github.io/pokedex-gym/data/card-flows-drafts.json
+- **Chunk index:** https://blange333.github.io/pokedex-gym/data/drafts-parts.json
+
+## Minified Review Chunks (`< 10 KB` each)
+
+All 103 drafts are also split into 11 compact, lossless minified JSON files strictly under 10,000 bytes each so external bots with a ~12 KB fetch limit can audit every single entry:
+
+| Part | URL | Count | Bytes | ID Range |
+|---|---|---:|---:|---|
+| 1 | https://blange333.github.io/pokedex-gym/data/drafts-part1.json | 13 | 8081 | `b1_01`..`b1_13` |
+| 2 | https://blange333.github.io/pokedex-gym/data/drafts-part2.json | 9 | 7588 | `b1_14`..`b1_22` |
+| 3 | https://blange333.github.io/pokedex-gym/data/drafts-part3.json | 9 | 7872 | `b1_25`..`b1_41` |
+| 4 | https://blange333.github.io/pokedex-gym/data/drafts-part4.json | 11 | 7624 | `b1_42`..`S07` |
+| 5 | https://blange333.github.io/pokedex-gym/data/drafts-part5.json | 9 | 8016 | `S14`..`S41` |
+| 6 | https://blange333.github.io/pokedex-gym/data/drafts-part6.json | 9 | 8156 | `S42`..`S61` |
+| 7 | https://blange333.github.io/pokedex-gym/data/drafts-part7.json | 10 | 8381 | `S62`..`S86` |
+| 8 | https://blange333.github.io/pokedex-gym/data/drafts-part8.json | 8 | 7473 | `S87`..`S110` |
+| 9 | https://blange333.github.io/pokedex-gym/data/drafts-part9.json | 9 | 7655 | `S113`..`S131` |
+| 10 | https://blange333.github.io/pokedex-gym/data/drafts-part10.json | 8 | 8100 | `S138`..`S162` |
+| 11 | https://blange333.github.io/pokedex-gym/data/drafts-part11.json | 8 | 7151 | `S166`..`S189` |
 
 ## 5-Point Semantic Review Checklist
 
