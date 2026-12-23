@@ -1,0 +1,5249 @@
+{
+  "generatedAt": "2026-12-23T10:57:12.675Z",
+  "count": 103,
+  "approved": false,
+  "source": "fala1-execok-staging",
+  "note": "Read-only preview of Fala 1 execOk CardFlow v2 drafts for external review. None are auto-approved.",
+  "items": [
+    {
+      "id": "b1_01",
+      "batch": "batch1",
+      "cardKey": "192190664f",
+      "cardName": "Hariyama",
+      "effectName": "Wild Press",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 70 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_01",
+        "card": "Hariyama",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 70 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 70
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_02",
+      "batch": "batch1",
+      "cardKey": "fa9e513bf6",
+      "cardName": "Beldum",
+      "effectName": "Iron Tackle",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 10 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_02",
+        "card": "Beldum",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 10 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 10
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_03",
+      "batch": "batch1",
+      "cardKey": "510a09b906",
+      "cardName": "Carvanha",
+      "effectName": "Reckless Charge",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 10 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_03",
+        "card": "Carvanha",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 10 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 10
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_04",
+      "batch": "batch1",
+      "cardKey": "6c0a1f499a",
+      "cardName": "Rellor",
+      "effectName": "Slight Intrusion",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 10 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_04",
+        "card": "Rellor",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 10 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 10
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_05",
+      "batch": "batch1",
+      "cardKey": "58f2d5360c",
+      "cardName": "Hop's Snorlax",
+      "effectName": "Dynamic Press",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 80 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_05",
+        "card": "Hop's Snorlax",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 80 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 80
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_06",
+      "batch": "batch1",
+      "cardKey": "9710418ec5",
+      "cardName": "Kingambit",
+      "effectName": "Double-Edged Slash",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 50 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_06",
+        "card": "Kingambit",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 50 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 50
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_07",
+      "batch": "batch1",
+      "cardKey": "f535831450",
+      "cardName": "Team Rocket's Tarountula",
+      "effectName": "Take Down",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 10 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_07",
+        "card": "Team Rocket's Tarountula",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 10 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 10
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_08",
+      "batch": "batch1",
+      "cardKey": "ded4afbfac",
+      "cardName": "Electrike",
+      "effectName": "Thunder Jolt",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon also does 10 damage to itself.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_08",
+        "card": "Electrike",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon also does 10 damage to itself."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "damage",
+            "n": 10
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_09",
+      "batch": "batch1",
+      "cardKey": "12e16645cb",
+      "cardName": "Latias ex",
+      "effectName": "Eon Blade",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your next turn, this Pokémon can't attack.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:lock_v11"
+      ],
+      "v2": {
+        "id": "b1_09",
+        "card": "Latias ex",
+        "kind": "attack",
+        "sentences": [
+          "During your next turn, this Pokémon can't attack."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "own_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "lock",
+            "what": "attack"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_10",
+      "batch": "batch1",
+      "cardKey": "bdd7907fec",
+      "cardName": "Iron Leaves ex",
+      "effectName": "Prism Edge",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your next turn, this Pokémon can't attack.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:lock_v11"
+      ],
+      "v2": {
+        "id": "b1_10",
+        "card": "Iron Leaves ex",
+        "kind": "attack",
+        "sentences": [
+          "During your next turn, this Pokémon can't attack."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "own_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "lock",
+            "what": "attack"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_11",
+      "batch": "batch1",
+      "cardKey": "5dc4381900",
+      "cardName": "Bloodmoon Ursaluna ex",
+      "effectName": "Blood Moon",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your next turn, this Pokémon can't attack.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:lock_v11"
+      ],
+      "v2": {
+        "id": "b1_11",
+        "card": "Bloodmoon Ursaluna ex",
+        "kind": "attack",
+        "sentences": [
+          "During your next turn, this Pokémon can't attack."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "own_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "lock",
+            "what": "attack"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_12",
+      "batch": "batch1",
+      "cardKey": "08c673ea55",
+      "cardName": "Steven's Metang",
+      "effectName": "Metal Slash",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your next turn, this Pokémon can't attack.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:lock_v11"
+      ],
+      "v2": {
+        "id": "b1_12",
+        "card": "Steven's Metang",
+        "kind": "attack",
+        "sentences": [
+          "During your next turn, this Pokémon can't attack."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "own_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "lock",
+            "what": "attack"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_13",
+      "batch": "batch1",
+      "cardKey": "32b3373d7d",
+      "cardName": "Dunsparce",
+      "effectName": "Trading Places",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Switch this Pokémon with 1 of your Benched Pokémon.",
+      "ops": [
+        "effect:switch"
+      ],
+      "v2": {
+        "id": "b1_13",
+        "card": "Dunsparce",
+        "kind": "attack",
+        "sentences": [
+          "Switch this Pokémon with 1 of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_14",
+      "batch": "batch1",
+      "cardKey": "3ff08e7aca",
+      "cardName": "Abra",
+      "effectName": "Teleportation Attack",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Switch this Pokémon with 1 of your Benched Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:switch"
+      ],
+      "v2": {
+        "id": "b1_14",
+        "card": "Abra",
+        "kind": "attack",
+        "sentences": [
+          "Switch this Pokémon with 1 of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_15",
+      "batch": "batch1",
+      "cardKey": "bc6cca74e9",
+      "cardName": "Buneary",
+      "effectName": "Run Around",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Switch this Pokémon with 1 of your Benched Pokémon.",
+      "ops": [
+        "effect:switch"
+      ],
+      "v2": {
+        "id": "b1_15",
+        "card": "Buneary",
+        "kind": "attack",
+        "sentences": [
+          "Switch this Pokémon with 1 of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_16",
+      "batch": "batch1",
+      "cardKey": "6422ae5f66",
+      "cardName": "Riolu",
+      "effectName": "Quick Attack",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, this attack does 20 more damage.",
+      "ops": [
+        "effect:flip",
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "b1_16",
+        "card": "Riolu",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, this attack does 20 more damage."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 20,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_17",
+      "batch": "batch1",
+      "cardKey": "245f7ae7ba",
+      "cardName": "Cacnea",
+      "effectName": "Knock Away",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, this attack does 10 more damage.",
+      "ops": [
+        "effect:flip",
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "b1_17",
+        "card": "Cacnea",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, this attack does 10 more damage."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 10,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_18",
+      "batch": "batch1",
+      "cardKey": "660bf85ba3",
+      "cardName": "Iono's Wattrel",
+      "effectName": "Quick Attack",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, this attack does 20 more damage.",
+      "ops": [
+        "effect:flip",
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "b1_18",
+        "card": "Iono's Wattrel",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, this attack does 20 more damage."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 20,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_19",
+      "batch": "batch1",
+      "cardKey": "70e7a4152c",
+      "cardName": "Fezandipiti ex",
+      "effectName": "Cruel Arrow",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 100 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_19",
+        "card": "Fezandipiti ex",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 100 damage to 1 of your opponent's Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "chosen",
+            "owner": "opp",
+            "action": "damage",
+            "n": 100,
+            "count": 1,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); don't apply Weakness and Resistance for Benched Pokémon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_20",
+      "batch": "batch1",
+      "cardKey": "d935c84275",
+      "cardName": "Cacturne",
+      "effectName": "Linear Attack",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 30 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_20",
+        "card": "Cacturne",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 30 damage to 1 of your opponent's Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "chosen",
+            "owner": "opp",
+            "action": "damage",
+            "n": 30,
+            "count": 1,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); don't apply Weakness and Resistance for Benched Pokémon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_21",
+      "batch": "batch1",
+      "cardKey": "70b7b72101",
+      "cardName": "Dunsparce",
+      "effectName": "Dig",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:flip",
+        "if:gate",
+        "effect:prevent_damage",
+        "effect:prevent_effects"
+      ],
+      "v2": {
+        "id": "b1_21",
+        "card": "Dunsparce",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "this_pokemon",
+            "action": "prevent_damage"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "this_pokemon",
+            "action": "prevent_effects",
+            "from": [
+              "attacks"
+            ],
+            "who": "opp",
+            "exclude_damage": false,
+            "notes": "Prevent all effects of opponent's attacks done to this Pokémon; damage is also prevented by effect 0."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_22",
+      "batch": "batch1",
+      "cardKey": "9184a1806c",
+      "cardName": "Hop's Phantump",
+      "effectName": "Splashing Dodge",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:flip",
+        "if:gate",
+        "effect:prevent_damage",
+        "effect:prevent_effects"
+      ],
+      "v2": {
+        "id": "b1_22",
+        "card": "Hop's Phantump",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "this_pokemon",
+            "action": "prevent_damage"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "this_pokemon",
+            "action": "prevent_effects",
+            "from": [
+              "attacks"
+            ],
+            "who": "opp",
+            "exclude_damage": false,
+            "notes": "Prevent all effects of opponent's attacks done to this Pokémon; damage is also prevented by effect 0."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_25",
+      "batch": "batch1",
+      "cardKey": "9ac191ce0c",
+      "cardName": "Empoleon ex",
+      "effectName": "Iron Feathers",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your opponent's next turn, this Pokémon takes 60 less damage from attacks (after applying Weakness and Resistance).",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:reduce_damage"
+      ],
+      "v2": {
+        "id": "b1_25",
+        "card": "Empoleon ex",
+        "kind": "attack",
+        "sentences": [
+          "During your opponent's next turn, this Pokémon takes 60 less damage from attacks (after applying Weakness and Resistance)."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "reduce_damage",
+            "n": 60,
+            "notes": "After applying Weakness and Resistance."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_26",
+      "batch": "batch1",
+      "cardKey": "e641902ac7",
+      "cardName": "Genesect ex",
+      "effectName": "Protect Charge",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:reduce_damage"
+      ],
+      "v2": {
+        "id": "b1_26",
+        "card": "Genesect ex",
+        "kind": "attack",
+        "sentences": [
+          "During your opponent's next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "reduce_damage",
+            "n": 30,
+            "notes": "After applying Weakness and Resistance."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_31",
+      "batch": "batch1",
+      "cardKey": "5c6f789feb",
+      "cardName": "Drilbur",
+      "effectName": "Call for Family",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "b1_31",
+        "card": "Drilbur",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for up to 2 Basic Pokémon and put them onto your Bench.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 2,
+            "up_to": true,
+            "filter": "Basic Pokémon",
+            "to": "bench"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_32",
+      "batch": "batch1",
+      "cardKey": "e4ab102cf0",
+      "cardName": "Toxel",
+      "effectName": "Call for Family",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "b1_32",
+        "card": "Toxel",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for up to 2 Basic Pokémon and put them onto your Bench.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 2,
+            "up_to": true,
+            "filter": "Basic Pokémon",
+            "to": "bench"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_33",
+      "batch": "batch1",
+      "cardKey": "3171a35407",
+      "cardName": "Piplup",
+      "effectName": "Call for Support",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "b1_33",
+        "card": "Piplup",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for a Supporter card, reveal it, and put it into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Supporter",
+            "to": "hand"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "after": 0
+          },
+          {
+            "i": 2,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_34",
+      "batch": "batch1",
+      "cardKey": "0715ec5759",
+      "cardName": "Team Rocket's Murkrow",
+      "effectName": "Deceit",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "b1_34",
+        "card": "Team Rocket's Murkrow",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for a Supporter card, reveal it, and put it into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Supporter",
+            "to": "hand"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "after": 0
+          },
+          {
+            "i": 2,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_35",
+      "batch": "batch1",
+      "cardKey": "9120af564c",
+      "cardName": "Mega Starmie ex",
+      "effectName": "Jetting Blow",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack also does 50 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_35",
+        "card": "Mega Starmie ex",
+        "kind": "attack",
+        "sentences": [
+          "This attack also does 50 damage to 1 of your opponent's Benched Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "damage",
+            "n": 50,
+            "count": 1,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "notes": "Choose 1 of opponent's Benched Pokémon; don't apply Weakness and Resistance for Benched Pokémon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_36",
+      "batch": "batch1",
+      "cardKey": "3671f9c0b4",
+      "cardName": "Marnie's Grimmsnarl ex",
+      "effectName": "Shadow Bullet",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack also does 30 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "b1_36",
+        "card": "Marnie's Grimmsnarl ex",
+        "kind": "attack",
+        "sentences": [
+          "This attack also does 30 damage to 1 of your opponent's Benched Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "damage",
+            "n": 30,
+            "count": 1,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "notes": "Choose 1 of opponent's Benched Pokémon; don't apply Weakness and Resistance for Benched Pokémon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_41",
+      "batch": "batch1",
+      "cardKey": "cc4871e60f",
+      "cardName": "Froakie",
+      "effectName": "Collect",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Draw a card.",
+      "ops": [
+        "effect:draw"
+      ],
+      "v2": {
+        "id": "b1_41",
+        "card": "Froakie",
+        "kind": "attack",
+        "sentences": [
+          "Draw a card."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "draw",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_42",
+      "batch": "batch1",
+      "cardKey": "0170b93da8",
+      "cardName": "Marnie's Impidimp",
+      "effectName": "Filch",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Draw a card.",
+      "ops": [
+        "effect:draw"
+      ],
+      "v2": {
+        "id": "b1_42",
+        "card": "Marnie's Impidimp",
+        "kind": "attack",
+        "sentences": [
+          "Draw a card."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "draw",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_43",
+      "batch": "batch1",
+      "cardKey": "0c34432851",
+      "cardName": "Cynthia's Garchomp ex",
+      "effectName": "Draconic Buster",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard all Energy from this Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:discard"
+      ],
+      "v2": {
+        "id": "b1_43",
+        "card": "Cynthia's Garchomp ex",
+        "kind": "attack",
+        "sentences": [
+          "Discard all Energy from this Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "all_energy"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_44",
+      "batch": "batch1",
+      "cardKey": "6d3a931966",
+      "cardName": "Ceruledge ex",
+      "effectName": "Raging Amethyst",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard all Energy from this Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:discard"
+      ],
+      "v2": {
+        "id": "b1_44",
+        "card": "Ceruledge ex",
+        "kind": "attack",
+        "sentences": [
+          "Discard all Energy from this Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "all_energy"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_45",
+      "batch": "batch1",
+      "cardKey": "534f544d2b",
+      "cardName": "Mega Venusaur ex",
+      "effectName": "Jungle Dump",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Heal 30 damage from this Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:heal"
+      ],
+      "v2": {
+        "id": "b1_45",
+        "card": "Mega Venusaur ex",
+        "kind": "attack",
+        "sentences": [
+          "Heal 30 damage from this Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "heal",
+            "n": 30
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b1_46",
+      "batch": "batch1",
+      "cardKey": "23d96a25ee",
+      "cardName": "Tynamo",
+      "effectName": "Hold Still",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Heal 10 damage from this Pokémon.",
+      "ops": [
+        "effect:heal"
+      ],
+      "v2": {
+        "id": "b1_46",
+        "card": "Tynamo",
+        "kind": "attack",
+        "sentences": [
+          "Heal 10 damage from this Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "heal",
+            "n": 10
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b2_01",
+      "batch": "batch2",
+      "cardKey": "d17e8306c8",
+      "cardName": "Boss's Orders",
+      "effectName": "Boss's Orders",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+      "ops": [
+        "effect:gust"
+      ],
+      "v2": {
+        "id": "b2_01",
+        "card": "Boss's Orders",
+        "kind": "trainer",
+        "sentences": [
+          "Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "gust"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b2_02",
+      "batch": "batch2",
+      "cardKey": "b432e4d8ad",
+      "cardName": "Night Stretcher",
+      "effectName": "Night Stretcher",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Put a Pokémon or a Basic Energy card from your discard pile into your hand.",
+      "ops": [
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "b2_02",
+        "card": "Night Stretcher",
+        "kind": "trainer",
+        "sentences": [
+          "Put a Pokémon or a Basic Energy card from your discard pile into your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "discard",
+            "to": "hand",
+            "n": 1,
+            "filter": "Pokémon or Basic Energy"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b2_03",
+      "batch": "batch2",
+      "cardKey": "92c23927c7",
+      "cardName": "Ultra Ball",
+      "effectName": "Ultra Ball",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "You can use this card only if you discard 2 other cards from your hand. Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.",
+      "ops": [
+        "cost:discard",
+        "if:did",
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "b2_03",
+        "card": "Ultra Ball",
+        "kind": "trainer",
+        "sentences": [
+          "You can use this card only if you discard 2 other cards from your hand.",
+          "Search your deck for a Pokémon, reveal it, and put it into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": {
+          "subject": "own_hand",
+          "predicate": "cmp",
+          "var": "hand_size",
+          "op": ">=",
+          "value": 3
+        },
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "discard",
+            "what": "card_from_hand",
+            "n": 2,
+            "role": "cost"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Pokémon",
+            "to": "hand",
+            "if_succeeded": 0
+          },
+          {
+            "i": 2,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "after": 1
+          },
+          {
+            "i": 3,
+            "sentence": 2,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 2
+          }
+        ],
+        "restrictions": [],
+        "notes": "requires: 2 other cards besides Ultra Ball itself => hand_size >= 3 while playing.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b2_08",
+      "batch": "batch2",
+      "cardKey": "de9208c436",
+      "cardName": "Switch",
+      "effectName": "Switch",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Switch your Active Pokémon with 1 of your Benched Pokémon.",
+      "ops": [
+        "effect:switch_self"
+      ],
+      "v2": {
+        "id": "b2_08",
+        "card": "Switch",
+        "kind": "trainer",
+        "sentences": [
+          "Switch your Active Pokémon with 1 of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "b2_16",
+      "batch": "batch2",
+      "cardKey": "33f203d29c",
+      "cardName": "Munkidori",
+      "effectName": "Mind Bend",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Your opponent's Active Pokémon is now Confused.",
+      "ops": [
+        "effect:damage",
+        "effect:status"
+      ],
+      "v2": {
+        "id": "b2_16",
+        "card": "Munkidori",
+        "kind": "attack",
+        "sentences": [
+          "Your opponent's Active Pokémon is now Confused."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "status",
+            "cond": "Confused"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S07",
+      "batch": "batch3a",
+      "cardKey": "33b9989a4a",
+      "cardName": "Moltres",
+      "effectName": "Fighting Wings",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If your opponent's Active Pokémon is a Pokémon ex, this attack does 90 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S07",
+        "card": "Moltres",
+        "kind": "attack",
+        "sentences": [
+          "If your opponent's Active Pokémon is a Pokémon ex, this attack does 90 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "opp_active",
+          "predicate": "has_tag",
+          "tag": "ex"
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 90,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S14",
+      "batch": "batch3a",
+      "cardKey": "b9969be0a2",
+      "cardName": "Wellspring Mask Ogerpon ex",
+      "effectName": "Torrential Pump",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "You may shuffle 3 Energy attached to this Pokémon into your deck. If you do, this attack also does 120 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage",
+        "if:may",
+        "cost:shuffle_into_deck",
+        "if:did",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S14",
+        "card": "Wellspring Mask Ogerpon ex",
+        "kind": "attack",
+        "sentences": [
+          "You may shuffle 3 Energy attached to this Pokémon into your deck.",
+          "If you do, this attack also does 120 damage to 1 of your opponent's Benched Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "shuffle_into_deck",
+            "what": "attached",
+            "n": 3,
+            "filter": "Energy",
+            "may": true,
+            "role": "cost",
+            "notes": "Shuffle 3 Energy attached to this Pokémon into your deck."
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "damage",
+            "n": 120,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "if_succeeded": 0,
+            "notes": "Don't apply Weakness and Resistance for Benched Pokémon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": true,
+      "mergeNote": "Existing effect on :10005: e1 (attack: Sob). Merge alongside existing effect; do not overwrite e1."
+    },
+    {
+      "id": "S18",
+      "batch": "batch3a",
+      "cardKey": "270de11d7f",
+      "cardName": "Raging Bolt ex",
+      "effectName": "Burst Roar",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard your hand and draw 6 cards.",
+      "ops": [
+        "effect:discard",
+        "effect:draw"
+      ],
+      "v2": {
+        "id": "S18",
+        "card": "Raging Bolt ex",
+        "kind": "attack",
+        "sentences": [
+          "Discard your hand and draw 6 cards."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "discard",
+            "what": "hand"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "draw",
+            "n": 6,
+            "after": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S26",
+      "batch": "batch3a",
+      "cardKey": "4b6dabf4ba",
+      "cardName": "Mew ex",
+      "effectName": "Teleportation Burst",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "You may switch this Pokémon with 1 of your Benched Pokémon.",
+      "ops": [
+        "effect:damage",
+        "if:may",
+        "effect:switch_self"
+      ],
+      "v2": {
+        "id": "S26",
+        "card": "Mew ex",
+        "kind": "attack",
+        "sentences": [
+          "You may switch this Pokémon with 1 of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench",
+            "may": true
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S28",
+      "batch": "batch3a",
+      "cardKey": "0aab2db3dc",
+      "cardName": "Tapu Koko ex",
+      "effectName": "Linked Lightning",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 20 more damage for each of your Benched Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_plus_v11"
+      ],
+      "v2": {
+        "id": "S28",
+        "card": "Tapu Koko ex",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 20 more damage for each of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "scale": {
+          "per": "bench_count",
+          "subject": "own"
+        },
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 20,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S33",
+      "batch": "batch3a",
+      "cardKey": "770fc3f32b",
+      "cardName": "Metagross",
+      "effectName": "Metallic Hammer",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "You may discard 3 {M} Energy from this Pokémon and have this attack do 150 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:may",
+        "cost:discard",
+        "if:did",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S33",
+        "card": "Metagross",
+        "kind": "attack",
+        "sentences": [
+          "You may discard 3 {M} Energy from this Pokémon and have this attack do 150 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "energy",
+            "n": 3,
+            "filter": "{M} Energy",
+            "may": true,
+            "role": "cost"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 150,
+            "op": "+",
+            "if_succeeded": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S35",
+      "batch": "batch3a",
+      "cardKey": "dfc51d0a18",
+      "cardName": "Premium Power Pro",
+      "effectName": "Premium Power Pro",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "During this turn, attacks used by your {F} Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+      "ops": [
+        "effect:lasting",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S35",
+        "card": "Premium Power Pro",
+        "kind": "trainer",
+        "sentences": [
+          "During this turn, attacks used by your {F} Pokémon do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance)."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "until_end_of_turn"
+        },
+        "condition": {
+          "subject": "attacker",
+          "predicate": "is_type",
+          "type": "F"
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 30,
+            "op": "+",
+            "notes": "Attacks used by your {F} Pokémon, before applying Weakness and Resistance."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S38",
+      "batch": "batch3a",
+      "cardKey": "0ea6152919",
+      "cardName": "Jumbo Ice Cream",
+      "effectName": "Jumbo Ice Cream",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Heal 80 damage from your Active Pokémon that has 3 or more Energy attached.",
+      "ops": [
+        "if:gate",
+        "effect:heal_v11"
+      ],
+      "v2": {
+        "id": "S38",
+        "card": "Jumbo Ice Cream",
+        "kind": "trainer",
+        "sentences": [
+          "Heal 80 damage from your Active Pokémon that has 3 or more Energy attached."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_active",
+          "predicate": "cmp",
+          "var": "energy_count",
+          "op": ">=",
+          "value": 3
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "heal",
+            "n": 80
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S40",
+      "batch": "batch3a",
+      "cardKey": "721dbf249a",
+      "cardName": "Solrock",
+      "effectName": "Cosmic Beam",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If you don't have Lunatone on your Bench, this attack does nothing. This attack's damage isn't affected by Weakness or Resistance.",
+      "ops": [
+        "effect:damage"
+      ],
+      "v2": {
+        "id": "S40",
+        "card": "Solrock",
+        "kind": "attack",
+        "sentences": [
+          "If you don't have Lunatone on your Bench, this attack does nothing.",
+          "This attack's damage isn't affected by Weakness or Resistance."
+        ],
+        "flip": null,
+        "requires": {
+          "subject": "own_player",
+          "predicate": "in_play",
+          "name": "Lunatone",
+          "zone": "bench"
+        },
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 70,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ]
+          }
+        ],
+        "restrictions": [],
+        "notes": "Text says attack does nothing if no Lunatone is on Bench; modeled via requires + damage.ignore per Batch 3a convention.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S41",
+      "batch": "batch3b",
+      "cardKey": "e98d4e24ea",
+      "cardName": "Prime Catcher",
+      "effectName": "Prime Catcher",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon.",
+      "ops": [
+        "effect:gust",
+        "if:did",
+        "effect:switch_self"
+      ],
+      "v2": {
+        "id": "S41",
+        "card": "Prime Catcher",
+        "kind": "trainer",
+        "sentences": [
+          "Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+          "If you do, switch your Active Pokémon with 1 of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "gust"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench",
+            "if_succeeded": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S42",
+      "batch": "batch3b",
+      "cardKey": "d0df595fac",
+      "cardName": "Lana's Aid",
+      "effectName": "Lana's Aid",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Put up to 3 in any combination of Pokémon that don't have a Rule Box and Basic Energy cards from your discard pile into your hand. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
+      "ops": [
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "S42",
+        "card": "Lana's Aid",
+        "kind": "trainer",
+        "sentences": [
+          "Put up to 3 in any combination of Pokémon that don't have a Rule Box and Basic Energy cards from your discard pile into your hand.",
+          "(Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "discard",
+            "to": "hand",
+            "n": 3,
+            "up_to": true,
+            "filter": "Pokemon without Rule Box or Basic Energy",
+            "notes": "Any combination of Pokemon that don't have a Rule Box and Basic Energy cards."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S46",
+      "batch": "batch3b",
+      "cardKey": "77a6eb2a94",
+      "cardName": "Ethan's Ho-Oh ex",
+      "effectName": "Shining Feathers",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Heal 50 damage from each of your Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:heal_v11"
+      ],
+      "v2": {
+        "id": "S46",
+        "card": "Ethan's Ho-Oh ex",
+        "kind": "attack",
+        "sentences": [
+          "Heal 50 damage from each of your Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "all_pokemon",
+            "players": "own",
+            "action": "heal",
+            "n": 50
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S51",
+      "batch": "batch3b",
+      "cardKey": "963ed5d4d6",
+      "cardName": "Energy Recycler",
+      "effectName": "Energy Recycler",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Shuffle up to 5 Basic Energy cards from your discard pile into your deck.",
+      "ops": [
+        "effect:shuffle_into_deck"
+      ],
+      "v2": {
+        "id": "S51",
+        "card": "Energy Recycler",
+        "kind": "trainer",
+        "sentences": [
+          "Shuffle up to 5 Basic Energy cards from your discard pile into your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "shuffle_into_deck",
+            "from": "discard",
+            "what": "discard",
+            "n": 5,
+            "up_to": true,
+            "filter": "Basic Energy",
+            "notes": "Shuffle up to 5 Basic Energy cards from own discard pile into own deck."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S53",
+      "batch": "batch3b",
+      "cardKey": "9f3d171a53",
+      "cardName": "Mega Excadrill ex",
+      "effectName": "Maximum Drilling",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If this Pokémon has at least 2 extra Energy attached (in addition to this attack's cost), this attack does 130 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S53",
+        "card": "Mega Excadrill ex",
+        "kind": "attack",
+        "sentences": [
+          "If this Pokémon has at least 2 extra Energy attached (in addition to this attack's cost), this attack does 130 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "this_pokemon",
+          "predicate": "cmp",
+          "var": "extra_energy",
+          "op": ">=",
+          "value": 2
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 130,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S55",
+      "batch": "batch3b",
+      "cardKey": "8a73b541b4",
+      "cardName": "Mega Skarmory ex",
+      "effectName": "Sonic Ripper",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:shuffle_into_deck",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S55",
+        "card": "Mega Skarmory ex",
+        "kind": "attack",
+        "sentences": [
+          "Shuffle all Energy attached to this Pokémon into your deck, and this attack does 220 damage to 1 of your opponent's Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "shuffle_into_deck",
+            "from": "attached",
+            "what": "attached",
+            "filter": "all_energy",
+            "notes": "Shuffle all Energy attached to this Pokemon into own deck."
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "chosen",
+            "owner": "opp",
+            "action": "damage",
+            "n": 220,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "after": 0,
+            "notes": "Choose 1 of opponent's Pokemon; don't apply Weakness and Resistance for Benched Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S56",
+      "batch": "batch3b",
+      "cardKey": "94e5605ffc",
+      "cardName": "Precious Trolley",
+      "effectName": "Precious Trolley",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Search your deck for any number of Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "S56",
+        "card": "Precious Trolley",
+        "kind": "trainer",
+        "sentences": [
+          "Search your deck for any number of Basic Pokémon and put them onto your Bench.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "filter": "Basic Pokémon",
+            "to": "bench",
+            "up_to": true,
+            "notes": "Any number of Basic Pokemon (up to available Bench space)."
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S58",
+      "batch": "batch3b",
+      "cardKey": "59a24982d2",
+      "cardName": "N's Darmanitan",
+      "effectName": "Back Draft",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 30 damage for each Basic Energy card in your opponent's discard pile.",
+      "ops": [
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S58",
+        "card": "N's Darmanitan",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 30 damage for each Basic Energy card in your opponent's discard pile."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "scale": {
+          "per": "energy_count",
+          "subject": "opp_player",
+          "notes": "Count Basic Energy cards in opponent's discard pile."
+        },
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 30,
+            "op": "x"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S59",
+      "batch": "batch3b",
+      "cardKey": "59a24982d2",
+      "cardName": "N's Darmanitan",
+      "effectName": "Flamebody Cannon",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard all Energy from this Pokémon, and this attack also does 90 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage",
+        "effect:discard",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S59",
+        "card": "N's Darmanitan",
+        "kind": "attack",
+        "sentences": [
+          "Discard all Energy from this Pokémon, and this attack also does 90 damage to 1 of your opponent's Benched Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "all_energy"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "damage",
+            "n": 90,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "after": 0,
+            "notes": "Don't apply Weakness and Resistance for Benched Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S61",
+      "batch": "batch3b",
+      "cardKey": "aa6243e429",
+      "cardName": "N's Zekrom",
+      "effectName": "Rampaging Thunder",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your next turn, this Pokémon can't use attacks.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:lock_v11"
+      ],
+      "v2": {
+        "id": "S61",
+        "card": "N's Zekrom",
+        "kind": "attack",
+        "sentences": [
+          "During your next turn, this Pokémon can't use attacks."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "own_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "lock",
+            "what": "attack"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S62",
+      "batch": "batch3b",
+      "cardKey": "c1da9504f7",
+      "cardName": "Annihilape",
+      "effectName": "Tantrum",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This Pokémon is now Confused.",
+      "ops": [
+        "effect:damage",
+        "effect:status"
+      ],
+      "v2": {
+        "id": "S62",
+        "card": "Annihilape",
+        "kind": "attack",
+        "sentences": [
+          "This Pokémon is now Confused."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "status",
+            "cond": "Confused"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S65",
+      "batch": "batch3b",
+      "cardKey": "96c0c3e502",
+      "cardName": "Kyurem",
+      "effectName": "Trifrost",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard all Energy from this Pokémon. This attack does 110 damage to 3 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:discard",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S65",
+        "card": "Kyurem",
+        "kind": "attack",
+        "sentences": [
+          "Discard all Energy from this Pokémon.",
+          "This attack does 110 damage to 3 of your opponent's Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "all_energy"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "chosen",
+            "owner": "opp",
+            "action": "damage",
+            "n": 110,
+            "count": 3,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "after": 0,
+            "notes": "Choose 3 of opponent's Pokemon; don't apply Weakness and Resistance for Benched Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S66",
+      "batch": "batch3b",
+      "cardKey": "98d862590c",
+      "cardName": "Slowpoke",
+      "effectName": "Dangle Tail",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Put a Pokémon from your discard pile into your hand.",
+      "ops": [
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "S66",
+        "card": "Slowpoke",
+        "kind": "attack",
+        "sentences": [
+          "Put a Pokémon from your discard pile into your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "discard",
+            "to": "hand",
+            "n": 1,
+            "filter": "Pokémon"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S67",
+      "batch": "batch3b",
+      "cardKey": "7e5a6590c7",
+      "cardName": "Surfer",
+      "effectName": "Surfer",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, draw cards until you have 5 cards in your hand.",
+      "ops": [
+        "effect:switch_self",
+        "if:did",
+        "effect:draw_until"
+      ],
+      "v2": {
+        "id": "S67",
+        "card": "Surfer",
+        "kind": "trainer",
+        "sentences": [
+          "Switch your Active Pokémon with 1 of your Benched Pokémon.",
+          "If you do, draw cards until you have 5 cards in your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_active",
+            "action": "switch",
+            "from": "bench"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "draw_until",
+            "n": 5,
+            "if_succeeded": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S69",
+      "batch": "batch3b",
+      "cardKey": "25625464ac",
+      "cardName": "Mega Froslass ex",
+      "effectName": "Absolute Snow",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Your opponent's Active Pokémon is now Asleep.",
+      "ops": [
+        "effect:damage",
+        "effect:status"
+      ],
+      "v2": {
+        "id": "S69",
+        "card": "Mega Froslass ex",
+        "kind": "attack",
+        "sentences": [
+          "Your opponent's Active Pokémon is now Asleep."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "status",
+            "cond": "Asleep"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S74",
+      "batch": "batch3b",
+      "cardKey": "e5081f8022",
+      "cardName": "Team Rocket's Articuno",
+      "effectName": "Dark Frost",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If this Pokémon has any Team Rocket's Energy attached, this attack does 60 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S74",
+        "card": "Team Rocket's Articuno",
+        "kind": "attack",
+        "sentences": [
+          "If this Pokémon has any Team Rocket's Energy attached, this attack does 60 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "this_pokemon",
+          "predicate": "has_energy",
+          "name": "Team Rocket's Energy"
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 60,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S78",
+      "batch": "batch3b",
+      "cardKey": "e05698ec44",
+      "cardName": "Paldean Tauros",
+      "effectName": "Spirited Tackle",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If your opponent's Active Pokémon is a Stage 1 Pokémon, this attack does 90 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S78",
+        "card": "Paldean Tauros",
+        "kind": "attack",
+        "sentences": [
+          "If your opponent's Active Pokémon is a Stage 1 Pokémon, this attack does 90 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "opp_active",
+          "predicate": "is_evolution",
+          "stage": "Stage 1",
+          "notes": "Specifically Stage 1 Pokemon."
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 90,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S83",
+      "batch": "batch3c",
+      "cardKey": "1c252c6e0b",
+      "cardName": "Mega Sharpedo ex",
+      "effectName": "Hungry Jaws",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If this Pokémon has any damage counters on it, this attack does 150 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S83",
+        "card": "Mega Sharpedo ex",
+        "kind": "attack",
+        "sentences": [
+          "If this Pokémon has any damage counters on it, this attack does 150 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "this_pokemon",
+          "predicate": "cmp",
+          "var": "damage_counters",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 150,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": true,
+      "mergeNote": "Existing effect on :10005: e1 (attack: Greedy Fang). Merge alongside existing effect; do not overwrite e1."
+    },
+    {
+      "id": "S85",
+      "batch": "batch3c",
+      "cardKey": "e3a453129c",
+      "cardName": "Frogadier",
+      "effectName": "Summoning Jutsu",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for up to 3 Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "S85",
+        "card": "Frogadier",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for up to 3 Pokémon, reveal them, and put them into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 3,
+            "up_to": true,
+            "filter": "Pokémon",
+            "to": "hand"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "after": 0
+          },
+          {
+            "i": 2,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S86",
+      "batch": "batch3c",
+      "cardKey": "db9dbce172",
+      "cardName": "Greninja ex",
+      "effectName": "Mirage Barrage",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard 2 Energy from this Pokémon. This attack does 120 damage to 2 of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "cost:discard",
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S86",
+        "card": "Greninja ex",
+        "kind": "attack",
+        "sentences": [
+          "Discard 2 Energy from this Pokémon.",
+          "This attack does 120 damage to 2 of your opponent's Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "energy",
+            "n": 2,
+            "role": "cost"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "chosen",
+            "owner": "opp",
+            "action": "damage",
+            "n": 120,
+            "count": 2,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "after": 0,
+            "notes": "Choose 2 of opponent's Pokemon (Active or Bench); don't apply Weakness and Resistance for Benched Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S87",
+      "batch": "batch3c",
+      "cardKey": "967ee3ab3c",
+      "cardName": "Miracle Headset",
+      "effectName": "Miracle Headset",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Put up to 2 Supporter cards from your discard pile into your hand.",
+      "ops": [
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "S87",
+        "card": "Miracle Headset",
+        "kind": "trainer",
+        "sentences": [
+          "Put up to 2 Supporter cards from your discard pile into your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "discard",
+            "to": "hand",
+            "n": 2,
+            "up_to": true,
+            "filter": "Supporter"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S92",
+      "batch": "batch3c",
+      "cardKey": "26ffc6354c",
+      "cardName": "Energy Retrieval",
+      "effectName": "Energy Retrieval",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Put up to 2 Basic Energy cards from your discard pile into your hand.",
+      "ops": [
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "S92",
+        "card": "Energy Retrieval",
+        "kind": "trainer",
+        "sentences": [
+          "Put up to 2 Basic Energy cards from your discard pile into your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "discard",
+            "to": "hand",
+            "n": 2,
+            "up_to": true,
+            "filter": "Basic Energy"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S94",
+      "batch": "batch3c",
+      "cardKey": "ee7074d301",
+      "cardName": "Gladion's Final Battle",
+      "effectName": "Gladion's Final Battle",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "You can use this card only when it is the last card in your hand. During this turn, attacks used by your Pokémon that don't have a Rule Box do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
+      "ops": [
+        "effect:lasting",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S94",
+        "card": "Gladion's Final Battle",
+        "kind": "trainer",
+        "sentences": [
+          "You can use this card only when it is the last card in your hand.",
+          "During this turn, attacks used by your Pokémon that don't have a Rule Box do 80 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+          "(Pokémon ex, Pokémon V, etc. have Rule Boxes.)"
+        ],
+        "flip": null,
+        "requires": {
+          "subject": "own_hand",
+          "predicate": "cmp",
+          "var": "hand_size",
+          "op": "==",
+          "value": 1,
+          "notes": "Usable only when this card is the last card in your hand."
+        },
+        "when": {
+          "type": "lasting",
+          "window": "until_end_of_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "damage",
+            "op": "+",
+            "n": 80,
+            "condition": {
+              "op": "NOT",
+              "args": [
+                {
+                  "subject": "attacker",
+                  "predicate": "has_rule_box"
+                }
+              ]
+            },
+            "notes": "Attacks used by your Pokemon without a Rule Box do 80 more damage to opponent's Active Pokemon (before applying Weakness and Resistance)."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S95",
+      "batch": "batch3c",
+      "cardKey": "c9a70e99c0",
+      "cardName": "Goldeen",
+      "effectName": "Whirlpool",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, discard an Energy from your opponent's Active Pokémon.",
+      "ops": [
+        "effect:flip",
+        "effect:damage",
+        "if:gate",
+        "effect:discard"
+      ],
+      "v2": {
+        "id": "S95",
+        "card": "Goldeen",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, discard an Energy from your opponent's Active Pokémon."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "discard",
+            "what": "energy",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S99",
+      "batch": "batch3c",
+      "cardKey": "7fc420f9c0",
+      "cardName": "Xerosic's Machinations",
+      "effectName": "Xerosic's Machinations",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Your opponent discards cards from their hand until they have 3 cards in their hand.",
+      "ops": [
+        "if:gate",
+        "effect:discard"
+      ],
+      "v2": {
+        "id": "S99",
+        "card": "Xerosic's Machinations",
+        "kind": "trainer",
+        "sentences": [
+          "Your opponent discards cards from their hand until they have 3 cards in their hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "opp_player",
+          "predicate": "cmp",
+          "var": "hand_size",
+          "op": ">",
+          "value": 3
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_player",
+            "action": "discard",
+            "what": "card_from_hand",
+            "n": "hand_size - 3",
+            "notes": "Opponent discards cards from hand until they have 3 cards in hand (count = opp_player.hand_size - 3)."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S105",
+      "batch": "batch3c",
+      "cardKey": "0c34432851",
+      "cardName": "Cynthia's Garchomp ex",
+      "effectName": "Corkscrew Dive",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "You may draw cards until you have 6 cards in your hand.",
+      "ops": [
+        "effect:damage",
+        "if:may",
+        "effect:draw_until"
+      ],
+      "v2": {
+        "id": "S105",
+        "card": "Cynthia's Garchomp ex",
+        "kind": "attack",
+        "sentences": [
+          "You may draw cards until you have 6 cards in your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "draw_until",
+            "n": 6,
+            "may": true
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S106",
+      "batch": "batch3c",
+      "cardKey": "566506b7cd",
+      "cardName": "Cynthia's Gible",
+      "effectName": "Rock Hurl",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack's damage isn't affected by Resistance.",
+      "ops": [
+        "effect:damage"
+      ],
+      "v2": {
+        "id": "S106",
+        "card": "Cynthia's Gible",
+        "kind": "attack",
+        "sentences": [
+          "This attack's damage isn't affected by Resistance."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 20,
+            "ignore": [
+              "resistance"
+            ]
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S110",
+      "batch": "batch3c",
+      "cardKey": "325917c48c",
+      "cardName": "Larry's Skill",
+      "effectName": "Larry's Skill",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Discard your hand and search your deck for a Pokémon, a Supporter card, and a Basic Energy card, reveal them, and put them into your hand. Then, shuffle your deck.",
+      "ops": [
+        "effect:discard",
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "S110",
+        "card": "Larry's Skill",
+        "kind": "trainer",
+        "sentences": [
+          "Discard your hand and search your deck for a Pokémon, a Supporter card, and a Basic Energy card, reveal them, and put them into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "discard",
+            "what": "hand"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Pokémon",
+            "to": "hand",
+            "after": 0
+          },
+          {
+            "i": 2,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Supporter",
+            "to": "hand",
+            "after": 1
+          },
+          {
+            "i": 3,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Basic Energy",
+            "to": "hand",
+            "after": 2
+          },
+          {
+            "i": 4,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "after": 3
+          },
+          {
+            "i": 5,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 4
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S113",
+      "batch": "batch3c",
+      "cardKey": "bb2d45e321",
+      "cardName": "Applin",
+      "effectName": "Find a Friend",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "S113",
+        "card": "Applin",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for a Pokémon, reveal it, and put it into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Pokémon",
+            "to": "hand"
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "after": 0
+          },
+          {
+            "i": 2,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S114",
+      "batch": "batch3c",
+      "cardKey": "8210fa2a2f",
+      "cardName": "Dipplin",
+      "effectName": "Do the Wave",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 20 damage for each of your Benched Pokémon.",
+      "ops": [
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S114",
+        "card": "Dipplin",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 20 damage for each of your Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 20,
+            "op": "x",
+            "scale": {
+              "per": "bench_count",
+              "subject": "own_player"
+            }
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S116",
+      "batch": "batch3c",
+      "cardKey": "f7bff15a11",
+      "cardName": "Rabsca",
+      "effectName": "Psychic",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 30 more damage for each Energy attached to your opponent's Active Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:damage_plus_v11"
+      ],
+      "v2": {
+        "id": "S116",
+        "card": "Rabsca",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 30 more damage for each Energy attached to your opponent's Active Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 30,
+            "op": "+",
+            "scale": {
+              "per": "energy_count",
+              "subject": "opp_active"
+            }
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S117",
+      "batch": "batch3d",
+      "cardKey": "2e26e88d7b",
+      "cardName": "Dhelmise",
+      "effectName": "Vengeful Anchor",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If you have 4 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, this attack does 140 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S117",
+        "card": "Dhelmise",
+        "kind": "attack",
+        "sentences": [
+          "If you have 4 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, this attack does 140 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "in_zone",
+          "zone": "discard",
+          "filter": "Pokemon with Hide 'n' Sneak Ability",
+          "min": 4
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 140,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "notes": "Base attack damage 30+; requires at least 4 Pokemon with Hide 'n' Sneak Ability in own discard pile.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S119",
+      "batch": "batch3d",
+      "cardKey": "cf29d3b94b",
+      "cardName": "Poltchageist",
+      "effectName": "Furtive Drop",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Place 1 damage counter on your opponent's Active Pokémon.",
+      "ops": [
+        "effect:counters"
+      ],
+      "v2": {
+        "id": "S119",
+        "card": "Poltchageist",
+        "kind": "attack",
+        "sentences": [
+          "Place 1 damage counter on your opponent's Active Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "counters",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S120",
+      "batch": "batch3d",
+      "cardKey": "30bc48037f",
+      "cardName": "Sinistcha",
+      "effectName": "Matcha Spin",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If you have 6 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, place 4 damage counters on each of your opponent's Pokémon.",
+      "ops": [
+        "if:gate",
+        "effect:counters_v11"
+      ],
+      "v2": {
+        "id": "S120",
+        "card": "Sinistcha",
+        "kind": "attack",
+        "sentences": [
+          "If you have 6 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, place 4 damage counters on each of your opponent's Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "in_zone",
+          "zone": "discard",
+          "filter": "Pokemon with Hide 'n' Sneak Ability",
+          "min": 6
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "all_pokemon",
+            "players": "opp",
+            "action": "counters",
+            "n": 4
+          }
+        ],
+        "restrictions": [],
+        "notes": "Requires at least 6 Pokemon with Hide 'n' Sneak Ability in own discard pile.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S124",
+      "batch": "batch3d",
+      "cardKey": "0f73b96855",
+      "cardName": "Pokémon Catcher",
+      "effectName": "Pokémon Catcher",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+      "ops": [
+        "effect:flip",
+        "if:gate",
+        "effect:gust"
+      ],
+      "v2": {
+        "id": "S124",
+        "card": "Pokémon Catcher",
+        "kind": "trainer",
+        "sentences": [
+          "Flip a coin.",
+          "If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": ">=",
+          "value": 1
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "gust"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S128",
+      "batch": "batch3d",
+      "cardKey": "53799a657c",
+      "cardName": "Ethan's Cyndaquil",
+      "effectName": "Ember",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Discard an Energy from this Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:discard"
+      ],
+      "v2": {
+        "id": "S128",
+        "card": "Ethan's Cyndaquil",
+        "kind": "attack",
+        "sentences": [
+          "Discard an Energy from this Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "energy",
+            "n": 1
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S131",
+      "batch": "batch3d",
+      "cardKey": "7949d5588d",
+      "cardName": "Redeemable Ticket",
+      "effectName": "Redeemable Ticket",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Count your Prize cards, shuffle them, and put them on the bottom of your deck. Then, take that many cards from the top of your deck and put them face down as your Prize cards.",
+      "ops": [
+        "effect:move_cards",
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "S131",
+        "card": "Redeemable Ticket",
+        "kind": "trainer",
+        "sentences": [
+          "Count your Prize cards, shuffle them, and put them on the bottom of your deck.",
+          "Then, take that many cards from the top of your deck and put them face down as your Prize cards."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "prizes",
+            "to": "bottom_of_deck",
+            "n": "prize_count",
+            "notes": "Count own Prize cards, shuffle them, and put them on bottom of own deck."
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "top_of_deck",
+            "to": "prizes",
+            "n": "prize_count",
+            "after": 0,
+            "notes": "Capture prize_count before step 0; put that many top-deck cards face down as Prize cards."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S138",
+      "batch": "batch3d",
+      "cardKey": "0ccc01701b",
+      "cardName": "Genesect",
+      "effectName": "Bug's Cannon",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 20 damage to 1 of your opponent's Pokémon for each {G} Energy attached to this Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S138",
+        "card": "Genesect",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 20 damage to 1 of your opponent's Pokémon for each {G} Energy attached to this Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "scale": {
+          "per": "energy_count",
+          "subject": "this_pokemon",
+          "filter": "{G}"
+        },
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "chosen",
+            "owner": "opp",
+            "action": "damage",
+            "n": 20,
+            "ignore": [
+              "weakness",
+              "resistance"
+            ],
+            "notes": "Don't apply Weakness and Resistance for Benched Pokemon (apply normally if target is Active)."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S140",
+      "batch": "batch3d",
+      "cardKey": "91c50a7400",
+      "cardName": "Regigigas",
+      "effectName": "Jewel Breaker",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If your opponent's Active Pokémon is a Tera Pokémon, this attack does 230 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:gate",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S140",
+        "card": "Regigigas",
+        "kind": "attack",
+        "sentences": [
+          "If your opponent's Active Pokémon is a Tera Pokémon, this attack does 230 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "opp_active",
+          "predicate": "has_tag",
+          "tag": "Tera"
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 230,
+            "op": "+"
+          }
+        ],
+        "restrictions": [],
+        "notes": "Base attack damage 100+.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S142",
+      "batch": "batch3d",
+      "cardKey": "3fcdb54077",
+      "cardName": "Pikipek",
+      "effectName": "Double Stab",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip 2 coins. This attack does 10 damage for each heads.",
+      "ops": [
+        "effect:flip",
+        "effect:damage_per"
+      ],
+      "v2": {
+        "id": "S142",
+        "card": "Pikipek",
+        "kind": "attack",
+        "sentences": [
+          "Flip 2 coins.",
+          "This attack does 10 damage for each heads."
+        ],
+        "flip": {
+          "n": 2
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "scale": {
+          "per": "heads"
+        },
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 10,
+            "op": "x"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S144",
+      "batch": "batch3d",
+      "cardKey": "7d1d919f8a",
+      "cardName": "Trumbeak",
+      "effectName": "Fly",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If tails, this attack does nothing. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.",
+      "ops": [
+        "effect:flip",
+        "if:gate",
+        "effect:attack_fails",
+        "effect:damage",
+        "effect:lasting",
+        "if:gate",
+        "effect:prevent_damage",
+        "effect:lasting",
+        "if:gate",
+        "effect:prevent_effects"
+      ],
+      "v2": {
+        "id": "S144",
+        "card": "Trumbeak",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If tails, this attack does nothing.",
+          "If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "this_pokemon",
+            "action": "attack_fails",
+            "condition": {
+              "subject": "own_player",
+              "predicate": "cmp",
+              "var": "heads",
+              "op": "<=",
+              "value": 0
+            }
+          },
+          {
+            "i": 1,
+            "sentence": 2,
+            "target": "this_pokemon",
+            "action": "prevent_damage",
+            "source": {
+              "owner": "opp",
+              "from": "attacks"
+            },
+            "when": {
+              "type": "lasting",
+              "window": "opp_next_turn"
+            },
+            "condition": {
+              "subject": "own_player",
+              "predicate": "cmp",
+              "var": "heads",
+              "op": ">=",
+              "value": 1
+            }
+          },
+          {
+            "i": 2,
+            "sentence": 2,
+            "target": "this_pokemon",
+            "action": "prevent_effects",
+            "from": [
+              "attacks"
+            ],
+            "who": "opp",
+            "exclude_damage": false,
+            "when": {
+              "type": "lasting",
+              "window": "opp_next_turn"
+            },
+            "condition": {
+              "subject": "own_player",
+              "predicate": "cmp",
+              "var": "heads",
+              "op": ">=",
+              "value": 1
+            }
+          }
+        ],
+        "restrictions": [],
+        "notes": "Base attack damage 30 on heads.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S149",
+      "batch": "batch3d",
+      "cardKey": "621d196361",
+      "cardName": "Weedle",
+      "effectName": "Surprise Attack",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Flip a coin. If tails, this attack does nothing.",
+      "ops": [
+        "effect:flip",
+        "if:gate",
+        "effect:attack_fails",
+        "effect:damage"
+      ],
+      "v2": {
+        "id": "S149",
+        "card": "Weedle",
+        "kind": "attack",
+        "sentences": [
+          "Flip a coin.",
+          "If tails, this attack does nothing."
+        ],
+        "flip": {
+          "n": 1
+        },
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "subject": "own_player",
+          "predicate": "cmp",
+          "var": "heads",
+          "op": "<=",
+          "value": 0
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 1,
+            "target": "this_pokemon",
+            "action": "attack_fails"
+          }
+        ],
+        "restrictions": [],
+        "notes": "Base attack damage 30 on heads.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S150",
+      "batch": "batch3d",
+      "cardKey": "a3355745c5",
+      "cardName": "Deoxys",
+      "effectName": "Psy Protection",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Pokémon that have an Ability.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "effect:prevent_damage"
+      ],
+      "v2": {
+        "id": "S150",
+        "card": "Deoxys",
+        "kind": "attack",
+        "sentences": [
+          "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Pokémon that have an Ability."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "prevent_damage",
+            "source": {
+              "owner": "opp",
+              "has_ability": true,
+              "from": "attacks"
+            },
+            "notes": "Prevent all damage from attacks by Pokemon that have an Ability."
+          }
+        ],
+        "restrictions": [],
+        "notes": "Base attack damage 80.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S153",
+      "batch": "batch3d",
+      "cardKey": "c5d9b52dd9",
+      "cardName": "Hop's Cramorant",
+      "effectName": "Fickle Spitting",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "If your opponent doesn't have exactly 3 or 4 Prize cards remaining, this attack does nothing.",
+      "ops": [
+        "if:gate",
+        "effect:attack_fails",
+        "effect:damage"
+      ],
+      "v2": {
+        "id": "S153",
+        "card": "Hop's Cramorant",
+        "kind": "attack",
+        "sentences": [
+          "If your opponent doesn't have exactly 3 or 4 Prize cards remaining, this attack does nothing."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": {
+          "op": "NOT",
+          "args": [
+            {
+              "op": "OR",
+              "args": [
+                {
+                  "subject": "opp_player",
+                  "predicate": "cmp",
+                  "var": "prize_count",
+                  "op": "==",
+                  "value": 3
+                },
+                {
+                  "subject": "opp_player",
+                  "predicate": "cmp",
+                  "var": "prize_count",
+                  "op": "==",
+                  "value": 4
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "attack_fails"
+          }
+        ],
+        "restrictions": [],
+        "notes": "Base attack damage 120 when opponent has exactly 3 or 4 Prize cards remaining.",
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S162",
+      "batch": "batch3e",
+      "cardKey": "5beb3f8ddd",
+      "cardName": "Hand Trimmer",
+      "effectName": "Hand Trimmer",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Each player discards cards from their hand until they have 5 cards in their hand. Your opponent discards first. (If a player has 5 or fewer cards in their hand, they do not discard.)",
+      "ops": [
+        "if:gate",
+        "effect:discard",
+        "if:gate",
+        "effect:discard"
+      ],
+      "v2": {
+        "id": "S162",
+        "card": "Hand Trimmer",
+        "kind": "trainer",
+        "sentences": [
+          "Each player discards cards from their hand until they have 5 cards in their hand.",
+          "Your opponent discards first.",
+          "(If a player has 5 or fewer cards in their hand, they do not discard.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_player",
+            "action": "discard",
+            "what": "card_from_hand",
+            "n": "hand_size - 5",
+            "condition": {
+              "subject": "opp_player",
+              "predicate": "cmp",
+              "var": "hand_size",
+              "op": ">",
+              "value": 5
+            },
+            "notes": "Opponent discards first."
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "discard",
+            "what": "card_from_hand",
+            "n": "hand_size - 5",
+            "after": 0,
+            "condition": {
+              "subject": "own_player",
+              "predicate": "cmp",
+              "var": "hand_size",
+              "op": ">",
+              "value": 5
+            }
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S166",
+      "batch": "batch3e",
+      "cardKey": "d59f4f7945",
+      "cardName": "Team Rocket's Sneasel",
+      "effectName": "Strike the Sleeper",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "This attack does 20 damage to 1 of your opponent's Benched Pokémon for each damage counter on that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "ops": [
+        "effect:damage_v11"
+      ],
+      "v2": {
+        "id": "S166",
+        "card": "Team Rocket's Sneasel",
+        "kind": "attack",
+        "sentences": [
+          "This attack does 20 damage to 1 of your opponent's Benched Pokémon for each damage counter on that Pokémon.",
+          "(Don't apply Weakness and Resistance for Benched Pokémon.)"
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "opp_bench",
+            "scope": "chosen",
+            "action": "damage",
+            "n": 20,
+            "op": "x",
+            "scale": {
+              "per": "damage_counters",
+              "subject": "defender"
+            },
+            "notes": "Scale is per damage counter on that chosen Benched Pokemon; no Weakness and Resistance for Benched Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S172",
+      "batch": "batch3e",
+      "cardKey": "69e052edbd",
+      "cardName": "Morty's Conviction",
+      "effectName": "Morty's Conviction",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "You can use this card only if you discard another card from your hand. Draw a card for each of your opponent's Benched Pokémon.",
+      "ops": [
+        "cost:discard",
+        "if:did",
+        "effect:draw_v11"
+      ],
+      "v2": {
+        "id": "S172",
+        "card": "Morty's Conviction",
+        "kind": "trainer",
+        "sentences": [
+          "You can use this card only if you discard another card from your hand.",
+          "Draw a card for each of your opponent's Benched Pokémon."
+        ],
+        "flip": null,
+        "requires": {
+          "subject": "own_hand",
+          "predicate": "cmp",
+          "var": "hand_size",
+          "op": ">=",
+          "value": 2
+        },
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "discard",
+            "what": "card_from_hand",
+            "n": 1,
+            "role": "cost"
+          },
+          {
+            "i": 1,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "draw",
+            "n": 1,
+            "scale": {
+              "per": "bench_count",
+              "subject": "opp"
+            },
+            "if_succeeded": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S174",
+      "batch": "batch3e",
+      "cardKey": "3506d98eb4",
+      "cardName": "Tarragon",
+      "effectName": "Tarragon",
+      "kind": "trainer",
+      "approved": false,
+      "srcText": "Put up to 4 in any combination of {F} Pokémon and Basic {F} Energy cards from your discard pile into your hand.",
+      "ops": [
+        "effect:move_cards"
+      ],
+      "v2": {
+        "id": "S174",
+        "card": "Tarragon",
+        "kind": "trainer",
+        "sentences": [
+          "Put up to 4 in any combination of {F} Pokémon and Basic {F} Energy cards from your discard pile into your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "move_cards",
+            "from": "discard",
+            "to": "hand",
+            "n": 4,
+            "up_to": true,
+            "filter": "{F} Pokemon or Basic {F} Energy"
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S175",
+      "batch": "batch3e",
+      "cardKey": "2f77a8c4b2",
+      "cardName": "Jirachi ex",
+      "effectName": "Wish Granter",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Draw cards until you have 7 cards in your hand.",
+      "ops": [
+        "effect:draw_until"
+      ],
+      "v2": {
+        "id": "S175",
+        "card": "Jirachi ex",
+        "kind": "attack",
+        "sentences": [
+          "Draw cards until you have 7 cards in your hand."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "draw_until",
+            "n": 7
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S181",
+      "batch": "batch3e",
+      "cardKey": "6281eec2ae",
+      "cardName": "Charcadet",
+      "effectName": "Gather Strength",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.",
+      "ops": [
+        "effect:choose_cards",
+        "effect:move_card",
+        "if:did",
+        "effect:reveal",
+        "effect:shuffle_deck"
+      ],
+      "v2": {
+        "id": "S181",
+        "card": "Charcadet",
+        "kind": "attack",
+        "sentences": [
+          "Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand.",
+          "Then, shuffle your deck."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "to": "hand",
+            "filter": "Basic Energy",
+            "n": 2,
+            "up_to": true
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "if_succeeded": 0
+          },
+          {
+            "i": 2,
+            "sentence": 1,
+            "target": "own_player",
+            "action": "shuffle_deck",
+            "who": "own",
+            "after": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S186",
+      "batch": "batch3e",
+      "cardKey": "fdb4b7e6e7",
+      "cardName": "Manectric",
+      "effectName": "Flashing Barrier",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Evolution Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "if:gate",
+        "effect:prevent_damage"
+      ],
+      "v2": {
+        "id": "S186",
+        "card": "Manectric",
+        "kind": "attack",
+        "sentences": [
+          "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Evolution Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": {
+          "subject": "attacker",
+          "predicate": "is_evolution"
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "prevent_damage",
+            "notes": "From attacks by Evolution Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S188",
+      "batch": "batch3e",
+      "cardKey": "f2e76b1ac8",
+      "cardName": "Mega Manectric ex",
+      "effectName": "Flash Ray",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Basic Pokémon.",
+      "ops": [
+        "effect:damage",
+        "effect:lasting",
+        "if:gate",
+        "effect:prevent_damage"
+      ],
+      "v2": {
+        "id": "S188",
+        "card": "Mega Manectric ex",
+        "kind": "attack",
+        "sentences": [
+          "During your opponent's next turn, prevent all damage done to this Pokémon by attacks from Basic Pokémon."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "lasting",
+          "window": "opp_next_turn"
+        },
+        "condition": {
+          "subject": "attacker",
+          "predicate": "is_basic"
+        },
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "prevent_damage",
+            "notes": "From attacks by Basic Pokemon."
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    },
+    {
+      "id": "S189",
+      "batch": "batch3e",
+      "cardKey": "f2e76b1ac8",
+      "cardName": "Mega Manectric ex",
+      "effectName": "Riotous Blasting",
+      "kind": "attack",
+      "approved": false,
+      "srcText": "You may discard all Energy from this Pokémon and have this attack do 130 more damage.",
+      "ops": [
+        "effect:damage",
+        "if:may",
+        "cost:discard",
+        "if:did",
+        "effect:damage_plus"
+      ],
+      "v2": {
+        "id": "S189",
+        "card": "Mega Manectric ex",
+        "kind": "attack",
+        "sentences": [
+          "You may discard all Energy from this Pokémon and have this attack do 130 more damage."
+        ],
+        "flip": null,
+        "requires": null,
+        "when": {
+          "type": "on_use"
+        },
+        "condition": null,
+        "mode": "if",
+        "effects": [
+          {
+            "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "discard",
+            "what": "all_energy",
+            "role": "cost",
+            "may": true
+          },
+          {
+            "i": 1,
+            "sentence": 0,
+            "target": "opp_active",
+            "action": "damage",
+            "n": 130,
+            "op": "+",
+            "if_succeeded": 0
+          }
+        ],
+        "restrictions": [],
+        "approved": false,
+        "source": "manual"
+      },
+      "mergeWarning": false
+    }
+  ]
+}

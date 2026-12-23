@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardFlow v2 Drafts Preview — Pokédex Gym</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --border: #d0d7de;
+      --border-muted: #e1e6ec;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --attack-bg: #ffebe9;
+      --attack-fg: #a40e26;
+      --trainer-bg: #dafbe1;
+      --trainer-fg: #116329;
+      --batch-bg: #ebe9fe;
+      --batch-fg: #512da8;
+      --warn-bg: #fff8c5;
+      --warn-border: #d4a72c;
+      --warn-fg: #7d4e00;
+      --draft-bg: #f0f3f6;
+      --draft-fg: #59636e;
+      --code-bg: #f6f8fa;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-alt: #1c2128;
+        --border: #30363d;
+        --border-muted: #21262d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-soft: #1f334a;
+        --attack-bg: #3d1d20;
+        --attack-fg: #ff9492;
+        --trainer-bg: #153520;
+        --trainer-fg: #7ee787;
+        --batch-bg: #271f47;
+        --batch-fg: #c2a6ff;
+        --warn-bg: #3b2d07;
+        --warn-border: #9e6a03;
+        --warn-fg: #f2cc60;
+        --draft-bg: #21262d;
+        --draft-fg: #9ea7b3;
+        --code-bg: #0d1117;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    header.page-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .link-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-muted);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .meta-bar strong { color: var(--text); }
+
+    details.parts-details {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-muted);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    details.parts-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+    details.parts-details summary:hover {
+      color: var(--accent);
+    }
+    .parts-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .parts-links a {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .parts-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 8px 0 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+      border-color: var(--accent);
+    }
+
+    .count-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      padding: 4px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.3;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .chip.chip-merge.active {
+      background: #9e6a03;
+      border-color: #9e6a03;
+      color: #ffffff;
+    }
+
+    .status-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .status-box.error {
+      border-color: var(--attack-fg);
+      background: var(--attack-bg);
+      color: var(--attack-fg);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    article.draft-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow-wrap: anywhere;
+    }
+    article.draft-card.has-merge {
+      border-color: var(--warn-border);
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+    .badge-id {
+      font-family: var(--mono);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-batch {
+      background: var(--batch-bg);
+      color: var(--batch-fg);
+    }
+    .badge-attack {
+      background: var(--attack-bg);
+      color: var(--attack-fg);
+    }
+    .badge-trainer {
+      background: var(--trainer-bg);
+      color: var(--trainer-fg);
+    }
+    .badge-draft {
+      background: var(--draft-bg);
+      color: var(--draft-fg);
+      font-family: var(--mono);
+    }
+    .badge-merge {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border: 1px solid var(--warn-border);
+    }
+
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    .effect-name {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .card-key {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .merge-banner {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-size: 0.82rem;
+    }
+
+    .src-text {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border-left: 3px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+    }
+
+    dl.v2-summary {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 4px 12px;
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+    }
+    dl.v2-summary dt {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--muted);
+    }
+    dl.v2-summary dd {
+      margin: 0;
+      min-width: 0;
+    }
+
+    ul.effects-list {
+      margin: 0;
+      padding-left: 16px;
+    }
+    ul.effects-list li {
+      margin: 2px 0;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.79rem;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      background: var(--code-bg);
+      border: 1px solid var(--border-muted);
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+
+    details.raw-json {
+      border-top: 1px solid var(--border-muted);
+      padding-top: 8px;
+    }
+    details.raw-json summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.raw-json summary:hover {
+      color: var(--accent);
+    }
+    details.raw-json pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-muted);
+      background: var(--code-bg);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.4;
+      overflow-x: auto;
+      max-height: 420px;
+    }
+
+    @media (max-width: 520px) {
+      .container { padding: 10px 10px 36px; }
+      header.page-header { padding: 12px; }
+      article.draft-card { padding: 12px; }
+      dl.v2-summary {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+      dl.v2-summary dt {
+        margin-top: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div class="header-top">
+        <h1>CardFlow v2 Drafts Preview</h1>
+        <nav class="header-links" aria-label="Links">
+          <a class="link-btn" href="./">&larr; Main Game</a>
+          <a class="link-btn" href="./data/card-flows-drafts.json">Raw JSON</a>
+          <a class="link-btn" href="./docs/cardflow-drafts-review.md">Review Guide</a>
+        </nav>
+      </div>
+      <p class="subtitle">
+        Read-only preview of Fala 1 <code>execOk</code> CardFlow v2 drafts for external semantic review.
+        None of these entries are auto-approved.
+      </p>
+      <div class="meta-bar" id="metaBar">
+        <span>Loading metadata&hellip;</span>
+      </div>
+      <details class="parts-details" id="partsDetails">
+        <summary>Review chunks (&lt; 10 KB each) — <a href="./data/drafts-parts.json">drafts-parts.json</a></summary>
+        <div class="parts-links" id="partsLinks">
+          <span>Loading chunk index&hellip;</span>
+        </div>
+      </details>
+    </header>
+
+    <section class="controls" aria-label="Search and filter drafts">
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search cardName, effectName, cardKey, id, or srcText..."
+          aria-label="Search drafts"
+          autocomplete="off"
+        >
+        <span class="count-pill" id="countPill">&mdash;</span>
+      </div>
+      <div class="chips" id="filterChips" role="group" aria-label="Filters"></div>
+    </section>
+
+    <main id="draftsContainer" aria-live="polite">
+      <div class="status-box" id="statusBox">Loading <code>./data/card-flows-drafts.json</code>&hellip;</div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const FILTERS = [
+        { key: 'all', label: 'All' },
+        { key: 'kind:attack', label: 'attack' },
+        { key: 'kind:trainer', label: 'trainer' },
+        { key: 'batch:batch1', label: 'batch1' },
+        { key: 'batch:batch2', label: 'batch2' },
+        { key: 'batch:batch3a', label: 'batch3a' },
+        { key: 'batch:batch3b', label: 'batch3b' },
+        { key: 'batch:batch3c', label: 'batch3c' },
+        { key: 'batch:batch3d', label: 'batch3d' },
+        { key: 'batch:batch3e', label: 'batch3e' },
+        { key: 'merge', label: 'Merge', cls: 'chip-merge' }
+      ];
+
+      let allItems = [];
+      let activeFilter = 'all';
+      let searchQuery = '';
+
+      const metaBar = document.getElementById('metaBar');
+      const countPill = document.getElementById('countPill');
+      const searchInput = document.getElementById('searchInput');
+      const filterChips = document.getElementById('filterChips');
+      const container = document.getElementById('draftsContainer');
+
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtCompact(val) {
+        if (val === null || val === undefined) return 'none';
+        if (typeof val === 'string') return val;
+        if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+        if (Array.isArray(val)) {
+          return val.length ? val.map(fmtCompact).join(', ') : '[]';
+        }
+        const keys = Object.keys(val);
+        if (!keys.length) return '{}';
+        return keys.map(function (k) {
+          const v = val[k];
+          const s = (v !== null && typeof v === 'object') ? JSON.stringify(v) : String(v);
+          return k + '=' + s;
+        }).join(', ');
+      }
+
+      function fmtEffectAmount(eff, v2) {
+        const n = eff.n;
+        const hasScale = Boolean(
+          (eff.scale !== null && eff.scale !== undefined) ||
+          (v2 && v2.scale !== null && v2.scale !== undefined)
+        );
+        const isMult = hasScale || eff.op === 'x';
+        const act = eff.action;
+
+        let unit = '';
+        if (act === 'damage' || act === 'reduce_damage') unit = ' dmg';
+        else if (act === 'heal') unit = ' HP';
+        else if (act === 'counters') unit = n === 1 ? ' counter' : ' counters';
+        else if (act === 'draw' || act === 'draw_until') unit = n === 1 ? ' card' : ' cards';
+
+        if (isMult) {
+          if (eff.op === '+') return { text: '+' + esc(String(n)) + '×' + unit, consumedOp: true, consumedFrom: false };
+          return { text: '× ' + esc(String(n)) + unit, consumedOp: eff.op === 'x', consumedFrom: false };
+        }
+
+        if (act === 'switch' && eff.from) {
+          return { text: esc(String(n)) + ' from ' + esc(String(eff.from)), consumedOp: false, consumedFrom: true };
+        }
+        if (act === 'draw_until') {
+          return { text: 'to ' + esc(String(n)) + unit, consumedOp: false, consumedFrom: false };
+        }
+        if (eff.op === '+') {
+          return { text: '+' + esc(String(n)) + unit, consumedOp: true, consumedFrom: false };
+        }
+        return { text: esc(String(n)) + unit, consumedOp: false, consumedFrom: false };
+      }
+
+      function fmtEffect(eff, v2) {
+        if (!eff || typeof eff !== 'object') return esc(String(eff));
+        const head = [];
+        if (eff.i !== undefined) head.push('#' + eff.i);
+        if (eff.action) head.push('<strong>' + esc(eff.action) + '</strong>');
+        if (eff.target) head.push('→ <code>' + esc(eff.target) + '</code>');
+
+        const details = [];
+        const skip = { i: 1, action: 1, target: 1, sentence: 1 };
+        if (eff.n !== null && eff.n !== undefined) {
+          const amt = fmtEffectAmount(eff, v2);
+          details.push(amt.text);
+          skip.n = 1;
+          if (amt.consumedOp) skip.op = 1;
+          if (amt.consumedFrom) skip.from = 1;
+        }
+
+        Object.keys(eff).forEach(function (k) {
+          if (skip[k]) return;
+          const v = eff[k];
+          if (v === null || v === undefined) return;
+          if (typeof v === 'object') {
+            details.push(esc(k) + '=<code>' + esc(JSON.stringify(v)) + '</code>');
+          } else {
+            details.push(esc(k) + '=' + esc(String(v)));
+          }
+        });
+        if (eff.sentence !== undefined) {
+          details.push('sent=' + esc(String(eff.sentence)));
+        }
+
+        return head.join(' ') + (details.length ? ' <span class="mono">(' + details.join(', ') + ')</span>' : '');
+      }
+
+      function buildSummaryHtml(item) {
+        const v2 = item.v2 || {};
+        const rows = [];
+
+        rows.push(['when', v2.when ? '<code>' + esc(fmtCompact(v2.when)) + '</code>' : '<span class="muted">none</span>']);
+        if (v2.flip !== null && v2.flip !== undefined) {
+          rows.push(['flip', '<code>' + esc(fmtCompact(v2.flip)) + '</code>']);
+        }
+        if (v2.requires !== null && v2.requires !== undefined) {
+          rows.push(['requires', '<code>' + esc(fmtCompact(v2.requires)) + '</code>']);
+        }
+        if (v2.condition !== null && v2.condition !== undefined) {
+          rows.push(['condition', '<code>' + esc(fmtCompact(v2.condition)) + '</code>']);
+        }
+        if (v2.scale !== null && v2.scale !== undefined) {
+          rows.push(['scale', '<code>' + esc(fmtCompact(v2.scale)) + '</code>']);
+        }
+
+        const effects = Array.isArray(v2.effects) ? v2.effects : [];
+        if (effects.length) {
+          rows.push([
+            'effects[' + effects.length + ']',
+            '<ul class="effects-list">' + effects.map(function (ef) {
+              return '<li>' + fmtEffect(ef, v2) + '</li>';
+            }).join('') + '</ul>'
+          ]);
+        } else {
+          rows.push(['effects[0]', '<code>[]</code>']);
+        }
+
+        const restrictions = Array.isArray(v2.restrictions) ? v2.restrictions : [];
+        if (restrictions.length) {
+          rows.push(['restrictions[' + restrictions.length + ']', '<code>' + esc(JSON.stringify(restrictions)) + '</code>']);
+        }
+
+        if (Array.isArray(item.ops) && item.ops.length) {
+          rows.push(['ops', item.ops.map(function (op) { return '<code>' + esc(op) + '</code>'; }).join(' ')]);
+        }
+
+        if (v2.notes) {
+          rows.push(['notes', esc(String(v2.notes))]);
+        }
+
+        return '<dl class="v2-summary">' + rows.map(function (r) {
+          return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>';
+        }).join('') + '</dl>';
+      }
+
+      function renderCard(item) {
+        const isMerge = Boolean(item.mergeWarning);
+        const kindCls = item.kind === 'trainer' ? 'badge-trainer' : 'badge-attack';
+        const jsonText = JSON.stringify(item.v2, null, 2);
+
+        return (
+          '<article class="draft-card' + (isMerge ? ' has-merge' : '') + '"' +
+            ' data-id="' + esc(item.id) + '"' +
+            ' data-batch="' + esc(item.batch) + '"' +
+            ' data-kind="' + esc(item.kind) + '"' +
+            ' data-card-key="' + esc(item.cardKey) + '"' +
+            ' data-merge="' + (isMerge ? 'true' : 'false') + '">' +
+            '<div class="card-head">' +
+              '<span class="badge badge-id">' + esc(item.id) + '</span>' +
+              '<span class="badge badge-batch">' + esc(item.batch) + '</span>' +
+              '<span class="badge ' + kindCls + '">' + esc(item.kind) + '</span>' +
+              '<span class="badge badge-draft">approved: ' + esc(String(item.approved)) + '</span>' +
+              (isMerge ? '<span class="badge badge-merge">MERGE WARNING</span>' : '') +
+            '</div>' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-name">' + esc(item.cardName) + '</h2>' +
+              '<span class="effect-name">' + esc(item.effectName) + '</span>' +
+              '<span class="card-key">' + esc(item.cardKey) + '</span>' +
+            '</div>' +
+            (isMerge && item.mergeNote
+              ? '<p class="merge-banner"><strong>Merge warning:</strong> ' + esc(item.mergeNote) + '</p>'
+              : '') +
+            '<p class="src-text">' + esc(item.srcText || '(empty srcText)') + '</p>' +
+            buildSummaryHtml(item) +
+            '<details class="raw-json">' +
+              '<summary>Full v2 JSON</summary>' +
+              '<pre><code>' + esc(jsonText) + '</code></pre>' +
+            '</details>' +
+          '</article>'
+        );
+      }
+
+      function matchesFilter(item, filterKey) {
+        if (filterKey === 'all') return true;
+        if (filterKey === 'merge') return Boolean(item.mergeWarning);
+        if (filterKey.indexOf('kind:') === 0) return item.kind === filterKey.slice(5);
+        if (filterKey.indexOf('batch:') === 0) return item.batch === filterKey.slice(6);
+        return true;
+      }
+
+      function matchesQuery(item, q) {
+        if (!q) return true;
+        const hay = [
+          item.id,
+          item.cardName,
+          item.effectName,
+          item.cardKey,
+          item.srcText
+        ].join(' ').toLowerCase();
+        return hay.indexOf(q) !== -1;
+      }
+
+      function countForFilter(filterKey) {
+        return allItems.filter(function (item) {
+          return matchesFilter(item, filterKey);
+        }).length;
+      }
+
+      function renderChips() {
+        filterChips.innerHTML = FILTERS.map(function (f) {
+          const cnt = allItems.length ? ' (' + countForFilter(f.key) + ')' : '';
+          const cls = 'chip' + (f.cls ? ' ' + f.cls : '') + (activeFilter === f.key ? ' active' : '');
+          return '<button type="button" class="' + cls + '" data-filter="' + esc(f.key) + '" aria-pressed="' + (activeFilter === f.key ? 'true' : 'false') + '">' +
+            esc(f.label + cnt) +
+          '</button>';
+        }).join('');
+      }
+
+      function renderList() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = allItems.filter(function (item) {
+          return matchesFilter(item, activeFilter) && matchesQuery(item, q);
+        });
+
+        countPill.textContent = filtered.length + ' / ' + allItems.length;
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="status-box">No drafts match the current filter/search.</div>';
+          return;
+        }
+
+        container.innerHTML = '<div class="list">' + filtered.map(renderCard).join('') + '</div>';
+      }
+
+      filterChips.addEventListener('click', function (ev) {
+        const btn = ev.target.closest('button[data-filter]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-filter');
+        renderChips();
+        renderList();
+      });
+
+      searchInput.addEventListener('input', function () {
+        searchQuery = searchInput.value;
+        renderList();
+      });
+
+      renderChips();
+
+      const partsLinks = document.getElementById('partsLinks');
+      fetch('./data/drafts-parts.json', { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (idx) {
+          if (!idx || !Array.isArray(idx.parts)) throw new Error('missing parts[]');
+          partsLinks.innerHTML = idx.parts.map(function (p, i) {
+            const label = 'part' + (i + 1) + ' (' + p.count + ', ' + (p.bytes / 1000).toFixed(1) + ' KB)';
+            return '<a href="./' + esc(p.file) + '" title="' + esc(p.firstId + '..' + p.lastId + ' (' + p.bytes + ' B)') + '">' + esc(label) + '</a>';
+          }).join('');
+        })
+        .catch(function () {
+          partsLinks.innerHTML = '<span>Chunk index unavailable — open <a href="./data/drafts-parts.json">drafts-parts.json</a>.</span>';
+        });
+
+      fetch('./data/card-flows-drafts.json', { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status + ' ' + res.statusText);
+          }
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.items)) {
+            throw new Error('Invalid JSON format: missing items[] array');
+          }
+          allItems = data.items;
+
+          const approvedTrue = allItems.filter(function (it) { return it.approved === true; }).length;
+          const mergeCount = allItems.filter(function (it) { return Boolean(it.mergeWarning); }).length;
+
+          metaBar.innerHTML =
+            '<span>Source: <strong>' + esc(data.source || 'unknown') + '</strong></span>' +
+            '<span>Count: <strong>' + esc(String(data.count != null ? data.count : allItems.length)) + '</strong></span>' +
+            '<span>Approved: <strong>' + esc(String(approvedTrue)) + ' / ' + esc(String(allItems.length)) + '</strong></span>' +
+            '<span>Merge warnings: <strong>' + esc(String(mergeCount)) + '</strong></span>' +
+            '<span>Generated: <strong>' + esc(data.generatedAt || 'n/a') + '</strong></span>';
+
+          renderChips();
+          renderList();
+        })
+        .catch(function (err) {
+          metaBar.innerHTML = '<span>Failed to load draft metadata.</span>';
+          countPill.textContent = '0';
+          container.innerHTML =
+            '<div class="status-box error">' +
+              '<strong>Could not load <code>./data/card-flows-drafts.json</code>.</strong><br>' +
+              esc(err && err.message ? err.message : String(err)) +
+              '<br><small>If opening locally via <code>file://</code>, serve the folder over HTTP (e.g. <code>python3 -m http.server</code>).</small>' +
+            '</div>';
+        });
+    })();
+  </script>
+</body>
+</html>
