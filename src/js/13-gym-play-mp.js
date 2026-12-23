@@ -63,7 +63,11 @@ function gbReplayStep(step){
   D.step=k; if(GP.replay) GP.replay.krok=k;
   GP.setup=!G.P[0].act&&k===tot; GP.su=null; GP.banT=G.T; GP.seen=G;
   renderGym(); GP.noFx=false; }
+/* @if bot_worker */
+function gpAfterSetup(){ botWkWarm(); GP.setup=false; GP.G.finishSetup(); if(GP.G.pend){ GP.nextAfterPend=true; renderGym(); return; } gpNext(); } /* bugi-b2: pytanie o mulligan przed 1. turą */
+/* @else */
 function gpAfterSetup(){ GP.setup=false; GP.G.finishSetup(); if(GP.G.pend){ GP.nextAfterPend=true; renderGym(); return; } gpNext(); } /* bugi-b2: pytanie o mulligan przed 1. turą */
+/* @endif */
 function gpNext(){ const G=GP.G; if(!G||G.over){ renderGym(); return; }
   G.startTurn(); if(G.over){ renderGym(); return; }
   if(GP.pvp){ G.setActor(G.cur); renderGym(); return; }
@@ -72,7 +76,11 @@ function gpNext(){ const G=GP.G; if(!G||G.over){ renderGym(); return; }
 async function gpOpponent(){ const G=GP.G; GP.busy=true; GP.skip=false; renderGym();
   await new Promise(r=>setTimeout(r,350));
   if(GP.who!=="bot"&&GP.claudeOk!==false){ const ok=await gpClaudeTurn(); if(!ok){ GP.claudeOk=false; GP.msg="Claude jest niedostępny – rywalem jest teraz bot."; G.botTurn(); } }
+/* @if bot_worker */
+  else { if(!(await botPlanWait(G))) return; if(GP.anim) await gbBotAnim(G); else G.botTurn(); }
+/* @else */
   else if(GP.anim) await gbBotAnim(G); else G.botTurn();
+/* @endif */
   if(GP.G!==G){ GP.busy=false; return; }
   G.endTurn(); GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }
 async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;

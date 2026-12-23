@@ -16,7 +16,7 @@ python3 build.py --target homelab                 # dist/homelab/index.html
 python3 build.py --target homelab --flaga fix_boss=0
 ```
 
-Flagi: `pages`, `cf11`, `fix_fossil` (#5, #6), `fix_boss` (#11), `konta_2b`. W plikach źródłowych dyrektywy zajmują całą linię:
+Flagi: `pages`, `cf11`, `fix_fossil` (#5, #6), `fix_boss` (#11), `konta_2b`, `bot_worker` (myślenie bota „trudny” w Web Workerze, #13; `src/js/13b-bot-worker.js`, testy `tests/p8-*.mjs`), `valnet_b64` (VAL_NET jako Base64 int8 + Float64, `tools/valnet_b64.py`). W plikach źródłowych dyrektywy zajmują całą linię:
 `/* @if FLAGA */`, `/* @if !FLAGA */`, `/* @else */`, `/* @endif */`, `/* @include ścieżka */`.
 
 - Pliki `src/js/00…17` tworzą jeden wspólny `<script>`: kolejność w manifeście ma znaczenie, nie owijaj ich w IIFE.

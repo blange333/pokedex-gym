@@ -2031,7 +2031,12 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   function benchAccel(p,A,f,g,who){ const src=eSrc(p,A), i=src.findIndex(c=>c&&c.basicE&&(!A.types||!A.types.length||A.types.includes(c._etype))); if(i<0){ lg&&lg(`${who}: ${src===p.deck?"w talii":"na kupce odrzuconych"} nie ma pasującej Energii.`); if(src===p.deck) shuffleArr(p.deck,r); return; }
     const c=src.splice(i,1)[0]; g.att.push(c); g.e.push(...provOn(c,g.c)); if(src===p.deck) shuffleArr(p.deck,r); lg&&lg(`${who}: zdolność ${nm(f.c)} – ${nm(c)} do ${nm(g.c)}.`);
     if(A.counters){ g.dmg+=A.counters*10; lg&&lg(`… ${nm(g.c)} dostaje ${A.counters} znaczniki obrażeń (${A.counters*10}).`); if(g.dmg>=hpOf(g)) ko(P[1-p.i],p,g); } }
+/* @if bot_worker */
+  function botTurn(){ try{ botTurn1(); } finally{ if(!LA_IN) PLin=null; } }
+  function botTurn1(){ if(OVER) return; const p=P[cur]; if(p.S&&p.S.look&&!LA_IN&&!PEND){ if(p.W.sqV===1&&!AUDM) sqTurn(p); if(p.W.sqV===2&&!AUDM) sqBeam(p); if(OVER||p._sqEnd===T) return; if(p.W.sqV===2&&!AUDM&&!p.W.sqLA){ try{ botTurn0(); } finally{ p.LA=null; } return; } const v=laChoose(p); p.LA=p.S.look===2?null:v; } try{ botTurn0(); } finally{ p.LA=null; } }
+/* @else */
   function botTurn(){ if(OVER) return; const p=P[cur]; if(p.S&&p.S.look&&!LA_IN&&!PEND){ if(p.W.sqV===1&&!AUDM) sqTurn(p); if(p.W.sqV===2&&!AUDM) sqBeam(p); if(OVER||p._sqEnd===T) return; if(p.W.sqV===2&&!AUDM&&!p.W.sqLA){ try{ botTurn0(); } finally{ p.LA=null; } return; } const v=laChoose(p); p.LA=p.S.look===2?null:v; } try{ botTurn0(); } finally{ p.LA=null; } }
+/* @endif */
   /* ---- look (2026-11-27): migawka stanu, kopie partii, ocena ---- */
   const LA_KEEP=new Set(["S","X","W"]);
   function laCl(v,M){ if(v===null||typeof v!=="object") return v; let c=M.get(v); if(c) return c;
@@ -2155,6 +2160,9 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(me.W.mcK>0){ let nn=0; const lim=me.W.mcD>0?me.W.mcD*2:80; while(!OVER&&nn++<lim){ startTurn(); if(OVER) break; botTurn0(); endTurn(); } v=OVER?(OVER.w===pi?1:OVER.w<0?.5:0):(nn>lim?mlProb(pi):.5); }
       else { if(!OVER){ startTurn(); if(!OVER){ botTurn0(); endTurn(); } } v=laEval(pi); } }
     catch(e){ v=-1e9; } finally{ LA_IN=0; LA_REC=null; } return v; }
+/* @if bot_worker */
+  let PLin=null, PLrec=null, PLn=0, PLb=0; const PLtake=ds=>{ if(!PLin||PLin.bad) return null; const e=PLin.l[PLin.i]; if(!e||e.ds!==ds){ PLin.bad=true; PLb++; return null; } PLin.i++; PLn++; return e; }; /* plan sqBeam z Workera: ds = suma kontrolna rundy */
+/* @endif */
   function sqTurn(p){ const W=p.W, pi=p.i, K=Math.max(1,W.sqK|0), top=Math.max(1,W.sqTop|0), maxA=(W.sqL|0)||6; let bud=W.sqN|0; SQ_ST.t++;
     for(let st=0;st<maxA;st++){ if(OVER||PEND||!p.act||cur!==pi) break;
       const L=akcjeLegalne(pi), seen=new Set(), C=[]; for(const a of L){ if(!SQ_K.has(a.k)||seen.has(a.label)) continue; seen.add(a.label); C.push({a:{id:a.id,k:a.k,label:a.label},pr:sqPr(a,p),i:C.length}); }
@@ -2245,6 +2253,46 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(W.sqStrat) out=sqStratPick(out,curP,cap); else { out.sort((x,y)=>y.pr-x.pr||x.i-y.i); out=out.slice(0,cap); } } }
     catch(e){ out=[]; } finally{ LA_IN=0; } return out; }
   function sqStat(vs,vb){ const n=vs.length; let m=0,q=0; for(let k=0;k<n;k++){ const d=vs[k]-vb[k]; m+=d; q+=d*d; } m/=n; const sd=n>1?Math.sqrt(Math.max(0,q-n*m*m)/(n-1)):0; return {m,t:n>1?(sd>1e-9?m/(sd/Math.sqrt(n)):(m>0?1e9:0)):(m>0?1e9:0)}; }
+/* @if bot_worker */
+  function sqBeam(p){ const W=p.W, pi=p.i, K=Math.max(1,W.sqKb|0), K2=Math.max(0,W.sqK2|0), D=Math.max(1,W.sqD|0), B=Math.max(1,W.sqB|0), cap=Math.max(2,W.sqC|0), R=Math.max(1,W.sqReplan?Math.max(W.sqR|0,5):(W.sqR|0)), E=+W.sqE||0, Z=W.sqZb==null?1:+W.sqZb, TR=Math.max(1,W.sqTR|0), lam=W.sqLam==null?.5:+W.sqLam; let bud=W.sqNb|0; SQ_ST.t++;
+    for(let rd=0;rd<R;rd++){ if(OVER||PEND||!p.act||cur!==pi||p._sqEnd===T) break; if(bud<K*3+(K2?K2*4:0)) break;
+      const S=laSnap(), ds=((seed|0)^Math.imul(T+1,0x9E3779B1)^Math.imul(rN+29,0x85EBCA6B)^Math.imul(rd+1,0x2C1B3C6D)^AUDOFF)|0, KT=K+K2;
+      const pe=PLtake(ds); let best=null, bestM=-1e9, bestT=0;
+      if(pe){ bud=pe.bud; bestM=pe.bestM; bestT=pe.bestT; best=pe.seq?{seq:pe.seq}:null; SQ_ST.r+=pe.dr|0; } else { const r00=SQ_ST.r;
+      const seenSt=W.sqStrat?new Set():null, m0={};
+      const vb=[]; for(let k=0;k<K;k++){ const v=sqLeaf(S,pi,[],ds,k,k===0?m0:null); vb.push(v==null?0:v); } bud-=K; SQ_ST.r+=K;
+      if(seenSt&&m0.h) seenSt.add(m0.h);
+      let front=[{seq:[],vals:vb,stop:0}], all=[]; const dbg=W.sqDbg?{T,rd,vb:+(vb.reduce((x,y)=>x+y,0)/K).toFixed(1),n:[]}:null;
+      for(let d=1;d<=D&&front.length;d++){ const ch=[];
+        for(const nd of front){ if(nd.stop) continue; const cs=sqCands(S,pi,nd.seq,ds,p,cap);
+          for(const c of cs){ if(bud<K) break; const seq=nd.seq.concat([c.key]), vals=[], mk={}; let bad=0, dup=0;
+            for(let k=0;k<K;k++){ const v=sqLeaf(S,pi,seq,ds,k,k===0?mk:null); bud--; SQ_ST.r++;
+              if(v==null){ bad=1; break; }
+              if(k===0&&seenSt&&mk.h){ if(seenSt.has(mk.h)){ dup=1; break; } seenSt.add(mk.h); }
+              vals.push(v); }
+            if(bad||dup) continue;
+            const mu=vals.reduce((x,y)=>x+y,0)/K, sd=K>1?Math.sqrt(vals.reduce((x,y)=>x+(y-mu)*(y-mu),0)/(K-1)):0;
+            ch.push({seq,vals,m:mu,sc:mu-lam*sd,stop:mk.stop?1:0}); } }
+        ch.sort((x,y)=>y.sc-x.sc); all.push(...ch); front=ch.slice(0,B); }
+      all.sort((x,y)=>y.sc-x.sc); const top=all.slice(0,TR);
+      for(const c of top){ let vs=c.vals; if(K2&&bud>=K2){ vs=vs.slice(); for(let k=K;k<KT;k++){ const v=sqLeaf(S,pi,c.seq,ds,k); vs.push(v==null?c.m:v); } bud-=K2; SQ_ST.r+=K2; }
+        c.vs=vs; }
+      let vbx=vb; if(K2&&top.length&&bud>=K2){ vbx=vb.slice(); for(let k=K;k<KT;k++){ const v=sqLeaf(S,pi,[],ds,k); vbx.push(v==null?0:v); } bud-=K2; SQ_ST.r+=K2; }
+      for(const c of top){ const vs=c.vs; if(!vs||vs.length!==vbx.length) continue; const st=sqStat(vs,vbx); if(dbg) dbg.n.push({s:c.seq.map(x=>x.split("|")[1]+(x.split("|")[2]!=="null"?":"+x.split("|")[2]:"")+(x.split("|")[3]!=="null"?">"+x.split("|")[3]:"")),m:+st.m.toFixed(1),t:+Math.min(99,st.t).toFixed(1)});
+        if(st.m>E&&st.t>Z&&st.m>bestM){ bestM=st.m; bestT=st.t; best=c; } }
+      if(dbg){ SQ_ST.dbg=SQ_ST.dbg||[]; SQ_ST.dbg.push(dbg); }
+      if(PLrec) PLrec.push({ds,seq:best?best.seq:null,bestM,bestT,bud,dr:SQ_ST.r-r00}); }
+      laLoad(S); if(!best) break;
+      let done=0, ended=0;
+      for(const key of best.seq){ const fa=sqFind(pi,key); if(!fa) break; const a=fa.a, rn0=rN, dk0=p.deck.length; let res;
+        try{ res=sqExec(pi,a,fa.pk); } catch(e){ SQ_ST.err++; res=false; }
+        if(res===false) break; done++; SQ_ST.a++;
+        lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
+        if(res==="end"){ p._sqEnd=T; ended=1; break; }
+        if(OVER||PEND) break;
+        if(W.sqReplan&&(rN!==rn0||p.deck.length!==dk0)) break; }
+      if(!done||ended) break; } }
+/* @else */
   function sqBeam(p){ const W=p.W, pi=p.i, K=Math.max(1,W.sqKb|0), K2=Math.max(0,W.sqK2|0), D=Math.max(1,W.sqD|0), B=Math.max(1,W.sqB|0), cap=Math.max(2,W.sqC|0), R=Math.max(1,W.sqReplan?Math.max(W.sqR|0,5):(W.sqR|0)), E=+W.sqE||0, Z=W.sqZb==null?1:+W.sqZb, TR=Math.max(1,W.sqTR|0), lam=W.sqLam==null?.5:+W.sqLam; let bud=W.sqNb|0; SQ_ST.t++;
     for(let rd=0;rd<R;rd++){ if(OVER||PEND||!p.act||cur!==pi||p._sqEnd===T) break; if(bud<K*3+(K2?K2*4:0)) break;
       const S=laSnap(), ds=((seed|0)^Math.imul(T+1,0x9E3779B1)^Math.imul(rN+29,0x85EBCA6B)^Math.imul(rd+1,0x2C1B3C6D)^AUDOFF)|0, KT=K+K2;
@@ -2280,6 +2328,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
         if(OVER||PEND) break;
         if(W.sqReplan&&(rN!==rn0||p.deck.length!==dk0)) break; }
       if(!done||ended) break; } }
+/* @endif */
   function botTurn0(){ if(OVER) return; const p=P[cur], o=P[1-cur], firstTurn=T===1; p.oo={sup:oops(p,"mSup"),gust:oops(p,"mGust"),ret:oops(p,"mRet"),items:oops(p,"mItem"),atk:oops(p,"mAtk"),e:oops(p,"mE"),seek:p.W.skV&&oops(p,"mSeek"),hand:p.W.hkV&&oops(p,"mHand"),disc:p.W.dcV&&oops(p,"mDisc"),copy:p.W.zkV&&oops(p,"mCopy"),sk2:p.W.sk2V&&oops(p,"mSk2")}; const aceH=aceLock(p)?p.hand.filter(c=>c&&c.ace):[]; for(const c of aceH) p.hand.splice(p.hand.indexOf(c),1);
 /* @if fix_fossil */
     for(const st of [()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>fqUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
@@ -3030,6 +3079,9 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
 /* @endif */
     setActor:i=>{H=i; ACTR=i;}, rngN:()=>rN, laSt:()=>LA_ST, rngTo:n=>{ while(rN<n) r(); }, autoChoose:()=>{ const P0=PEND; if(!P0) return; const p=P[H]; const sc=P0.options.map((o,i)=>({i,v:o.f?(o.f===p.act?0:(bestAtk(o.f,p,P[1-H])||{x:0}).x+(o.f.c.hp||0)/10):cVal(p,o.c)})).sort((a,b)=>b.v-a.v);
       const n=Math.max(P0.min,Math.min(P0.max,sc.filter(x=>x.v>0).length||P0.min)); choose(sc.slice(0,n).map(x=>x.i)); },
+/* @if bot_worker */
+    planRec:on=>{ PLrec=on?[]:null; }, planGet:()=>PLrec, planSet:l=>{ PLin=l&&l.length?{l,i:0,bad:false}:null; }, planSt:()=>({n:PLn,b:PLb}),
+/* @endif */
     sqSt:()=>SQ_ST, valFeat:i=>valFeat(i), laEval:i=>laEval(i), akcjeLegalne:i=>akcjeLegalne(i), wykonaj:a=>wykonaj(a), stanGry:w=>stanGry(w), claudeView:(i)=>claudeView(i), stadium:()=>STAD?{c:STAD.c,c2:STAD.c2,o:P.indexOf(STAD.p)}:null, setStad:(c,i)=>{ STAD=c?{c,p:P[i||0]}:null; }, /* seria 76: testy */ benchMax:i=>benchMax(P[i])};
   /* R1 stan gry jako dane (v:1). widok = 0/1 (ukrywa rękę rywala tego gracza) albo null (pełny). Czyste: bez r(), lg() i zmian stanu. */
   function stanGry(widok){
