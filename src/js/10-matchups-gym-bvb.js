@@ -162,6 +162,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-gymrun],[
   else if(t.hasAttribute("data-gymrun")) gymRun(); else if(t.hasAttribute("data-gymgame")) gymGame();
   else if(t.hasAttribute("data-gymtheme")) $("#themeBtn").click(); else if(t.hasAttribute("data-gymskin")) $("#skinBtn").click();
   else if(t.dataset.gymgo!=null){ const [tab,id]=t.dataset.gymgo.split("|"); location.hash="#gym/"+tab+(id?"/"+encodeURIComponent(id):""); } });
+/* @if cf11 */
+/* @include js/cf11/ui.js */
+/* @endif */
 /* flow-4a-start */
 /* CardFlow 4A – dekompilator cardToFlow(c) (CardFlow IR v1) + widok tylko do odczytu (#flow). Zero zmian w silniku gry.
    Źródło prawdy: ten plik; nakłada go patche/flow-4a.py (idempotentnie). Zasady: zasady/PLAN-CARD-FLOW-GUI.md */

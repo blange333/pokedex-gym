@@ -6,7 +6,11 @@ let DECKS={}, DECK=null, store="local", dbUser=null, dbCol=null, saveTimers={};
 const LS_KEY="ptcg-decks";
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{}}catch(e){return {}}}
 function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(DECKS))}catch(e){}}
+/* @if pages */
 function syncKey(){ return "ptcg-synced-"+(store==="local"?"x":store)+pgKodSuf(); }
+/* @else */
+function syncKey(){ return "ptcg-synced-"+(store==="local"?"x":store); }
+/* @endif */
 function syncLoad(k){ try{ const a=JSON.parse(localStorage.getItem(k||syncKey())); return Array.isArray(a)?new Set(a):null; }catch(e){ return null; } }
 function syncSave(set,k){ try{ localStorage.setItem(k||syncKey(),JSON.stringify([...set])); }catch(e){} }
 function syncMark(id,on){ if(store==="local") return; const st=syncLoad()||new Set(); if(on?st.has(id):!st.has(id)) return; on?st.add(id):st.delete(id); syncSave(st); }
@@ -18,9 +22,14 @@ async function initStore(){
   DECKS=lsLoad(); pickActive(); renderDeck(); rerenderGrid(); updateBnav(); paintSim();
   try{
     let kind="db";
+/* @if pages */
     if(pgAcc()){ dbCol=pgCol(); kind="server"; STORE_LBL.server="Twoje konto (kod)"; labLoadEff(); }
     else if(!window.claude||!window.claude.use){
       if(FILE_MODE||PAGES){ store="local"; dbCol=null; paintStoreNote(); if(PAGES) labLoadEff(); return; }
+/* @else */
+    if(!window.claude||!window.claude.use){
+      if(FILE_MODE){ paintStoreNote(); return; }
+/* @endif */
       const st=await fetch("api/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
       if(!st||!st.decks) return; dbCol=serverCol(); STORE_LBL.server=st.label||STORE_LBL.server; kind="server"; SRV=Object.assign({lab:true,zapis:true},st.funkcje||{}); if(/[?&]nosrv/.test(location.search)) SRV={lab:false,zapis:false};
     } else {
@@ -32,7 +41,11 @@ async function initStore(){
     const remote={}; snap.docs.forEach(d=>{const x=d.data(); if(x&&x.cards) remote[d.id]={...JSON.parse(JSON.stringify(x)),id:d.id}}); // deep copy: account data is read-only
     // migrate local-only decks
     // keep whichever copy is newer; send local-only or newer local decks to the account
+/* @if pages */
     const sk="ptcg-synced-"+kind+pgKodSuf(), seen=syncLoad(sk)||new Set(), onSrv=new Set(Object.keys(remote));
+/* @else */
+    const sk="ptcg-synced-"+kind, seen=syncLoad(sk)||new Set(), onSrv=new Set(Object.keys(remote));
+/* @endif */
     for(const d of Object.values(DECKS)){ const rm=remote[d.id];
       if(!rm&&(seen.has(d.id)||DECK_GONE.has(d.id))) continue; // była w programie, a już jej nie ma → usunięta gdzie indziej
       if(!rm||(d.updated||0)>(rm.updated||0)){ try{ const r=await dbCol.doc(d.id).set(stripDeck(d)); if(r&&r.ver) d.ver=r.ver; onSrv.add(d.id); remote[d.id]=d; }catch(e){ if(!(e&&(e.code==="conflict"||e.code==="gone"))) remote[d.id]=d; } } }
@@ -40,7 +53,11 @@ async function initStore(){
     const curId=DECK&&DECK.id;
     DECKS=remote; store=kind; lsSave(); paintStoreNote(); if(curId&&DECKS[curId]) DECK=DECKS[curId]; else pickActive();
     renderDeck(); rerenderGrid(); updateBnav(); paintSim(); if(READY&&gymOn()) renderGym(); if(READY&&labOn()) renderLab();
+/* @if pages */
   }catch(e){ store="local"; dbCol=null; renderDeck(); paintStoreNote(); }
+/* @else */
+  }catch(e){ store="local"; renderDeck(); }
+/* @endif */
 }
 const STORE_LBL={db:"Twoje konto claude.ai",server:"ten komputer",local:"ta przeglądarka"};
 function serverCol(){ const u=id=>"api/decks/"+encodeURIComponent(id);
@@ -48,8 +65,12 @@ function serverCol(){ const u=id=>"api/decks/"+encodeURIComponent(id);
   return { get:async()=>{ const a=await fetch("api/decks",{cache:"no-store"}).then(chk).then(r=>r.json()); return {docs:Object.entries(a).map(([id,x])=>({id,data:()=>x}))}; },
     doc:id=>({ set:o=>fetch(u(id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(async r=>{ if(r.status===409||r.status===410){ const j=await r.json().catch(()=>({})); const e=new Error("HTTP "+r.status); e.code=r.status===409?"conflict":"gone"; e.deck=j.deck; throw e; } chk(r); return r.json().catch(()=>({})); }), delete:()=>fetch(u(id),{method:"DELETE"}).then(chk) }) }; }
 const stripDeck=d=>{const o={name:d.name,cards:d.cards,updated:d.updated||Date.now(),ver:d.ver||0}; for(const k of ["star","atk","notes","log","maybe"]) if(d[k]&&(typeof d[k]!=="object"||Object.keys(d[k]).length)) o[k]=d[k]; return o;};
+/* @if pages */
 function paintStoreNote(){ pgSyncRep(); const el=$("#storeNote"); if(!el) return; if(PAGES&&store==="server"){ el.innerHTML="Talie zapisują się na Twoim koncie (kod), więc są takie same na każdym urządzeniu, na którym wpiszesz ten kod."+pgNoteHtml(); return; } if(PAGES&&store==="local"&&ZBIERACZ_URL){ el.innerHTML="Talie zapisują się w tej przeglądarce."+(pgKod()?" Konto niedostępne (zły kod lub brak połączenia).":"")+pgNoteHtml(); return; }
   el.textContent=store==="db"?"Talie zapisują się na Twoim koncie claude.ai i widzisz je tylko Ty. Gdy zapis na koncie jest niedostępny, zostają w tej przeglądarce.":store==="server"?`Talie zapisują się w programie (${STORE_LBL.server}), więc są takie same na każdym urządzeniu, które go używa.`:FILE_MODE?"Talie zapisują się w tej przeglądarce (Pokédex otwarty z pliku). Nie czyść danych przeglądarki, bo talie znikną.":"Talie zapisują się w tej przeglądarce."; }
+/* @else */
+function paintStoreNote(){ const el=$("#storeNote"); if(!el) return; el.textContent=store==="db"?"Talie zapisują się na Twoim koncie claude.ai i widzisz je tylko Ty. Gdy zapis na koncie jest niedostępny, zostają w tej przeglądarce.":store==="server"?`Talie zapisują się w programie (${STORE_LBL.server}), więc są takie same na każdym urządzeniu, które go używa.`:FILE_MODE?"Talie zapisują się w tej przeglądarce (Pokédex otwarty z pliku). Nie czyść danych przeglądarki, bo talie znikną.":"Talie zapisują się w tej przeglądarce."; }
+/* @endif */
 function pickActive(){ const a=activeId(); DECK=DECKS[a]||null; if(DECK&&!deckOpenSet){ deckOpen=innerWidth>760; deckCollapsed=innerWidth<=1100; } $("#app").classList.toggle("nodeck",!deckOpen); }
 /* zapisy talii: jedna kolejka na talię, wersja (ver) chroni przed nadpisaniem zmian z innego urządzenia (409), usunięte talie nie wracają (410) */
 const SAVE_Q={}, INFLIGHT=new Set(), GONE_LOCAL=new Set();

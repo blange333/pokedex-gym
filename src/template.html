@@ -121,7 +121,11 @@
   <div>Dane: <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex API</a>, karty <span id="dataMarks">ze znakiem H, I lub J</span> oznaczone jako legalne w Standardzie, plus karty Basic Energy. Stan na <span id="dataDate">22.11.2026</span>. Brakujące w TCGdex dane najnowszych dodatków uzupełnione z <a href="https://limitlesstcg.com/cards" target="_blank" rel="noopener">Limitless TCG</a>, a popularność kart z turniejów na Limitless.</div>
   <div>Polskie teksty to nieoficjalne tłumaczenie (karty nie są wydawane po polsku). Nazwy w talii i eksporcie są zawsze angielskie, bo tylko takie przyjmuje Pokémon TCG Live i turnieje.</div>
   <div id="storeNote">Talie zapisują się w tej przeglądarce.</div>
+/* @if pages */
   <div>Nieoficjalna aplikacja fanowska. Pokémon i Pokédex to znaki Nintendo, Creatures i GAME FREAK – aplikacja nie jest z nimi związana. Obrazki kart pochodzą z TCGdex.</div>
+/* @else */
+  <div>Nieoficjalna aplikacja fanowska. Pokémon i Pokédex to znaki Nintendo, Creatures i GAME FREAK – aplikacja nie jest z nimi związana.</div>
+/* @endif */
 </footer>
 
 <div class="modal" id="decksModal" hidden role="dialog" aria-modal="true" aria-labelledby="dkTitle">
@@ -158,3 +162,6 @@
 
 <script>
 {{JS4}}</script>
+/* @if cf11 */
+/* @include html/cf11/review-flag.html */
+/* @endif */

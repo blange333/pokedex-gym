@@ -7,7 +7,11 @@ function sgItem(r,D){
   const c=r.c, p=PRINTS[bestPrint(c)], haveN=D.qn[c.n]||0, have=r.byName?haveN:deckQtyByKey(c.k), q=r.q?clamp(r.q,1,c.basicE?99:Math.max(1,4-haveN)):recQty(c,D);
   const sub=c.c==="P"?`${c.stage||""}${c.hp?" · "+c.hp+" PŻ":""}${c._dmg?" · atak do "+c._dmg:""}`:(c.c==="T"?c.sub:(c.basicE?"Energia podstawowa":"Energia specjalna"));
   return `<div class="sg" data-sgk="${c.k}"><button class="mini" type="button" data-open="${p.id}" style="${bg(p,"t")}" aria-label="Podgląd ${esc(c.n)}"></button>
+/* @if pages */
   <div class="sgt"><b>${c.c==="P"?`<span class="sgty">${(c.t||[]).map(eIcon).join("")}</span>`:""}${esc(c.n)}${pgWarn(c)}</b>${c.ace?` <span class="acet">ACE</span>`:""}<small>${esc(sub)}${r.ver?` · <span class="ver">${esc(r.ver)}</span>`:""}</small>${r.why&&r.why.length?`<span class="why">${r.why.slice(0,2).map(fmt).join(" · ")}</span>`:""}<span class="simslot">${simBadge(r.sim)}</span></div>
+/* @else */
+  <div class="sgt"><b>${c.c==="P"?`<span class="sgty">${(c.t||[]).map(eIcon).join("")}</span>`:""}${esc(c.n)}</b>${c.ace?` <span class="acet">ACE</span>`:""}<small>${esc(sub)}${r.ver?` · <span class="ver">${esc(r.ver)}</span>`:""}</small>${r.why&&r.why.length?`<span class="why">${r.why.slice(0,2).map(fmt).join(" · ")}</span>`:""}<span class="simslot">${simBadge(r.sim)}</span></div>
+/* @endif */
   <div class="sgq"><button class="btn sgsub" type="button" data-wsub="${c.k}" aria-label="Zabierz 1× ${esc(c.n)} z talii"${have?"":" disabled"}>−</button><b class="sgn${have?"":" zero"}" title="w talii" aria-label="w talii ${have}">${have}</b>${/* fixed slots: − | count | + | +N – buttons never move between clicks */""}${!c.basicE&&haveN>=4?(have?`<span class="okc">✓</span>`:`<span class="okc lim" title="Masz już 4 karty ${esc(c.n)} w innych wersjach">limit</span>`):`<button class="btn sgadd sgone${q>1?"":" primary"}" type="button" data-wadd="${c.k}" data-q="1" aria-label="Dodaj 1× ${esc(c.n)}">+</button>`}${q>1&&(c.basicE||haveN<4)?`<button class="btn primary sgadd sgmany" type="button" data-wadd="${c.k}" data-q="${q}" aria-label="Dodaj ${q}× ${esc(c.n)}">+${q}</button>`:`<span class="sgmany ph" aria-hidden="true"></span>`}</div></div>`;
 }
 function inDeckHtml(D,filter){
@@ -382,7 +386,11 @@ async function deckImage(){ if(!DECK) return; const items=Object.entries(DECK.ca
   if(!items.length){ toast("Talia jest pusta."); return; }
   const ord={P:0,T:1,E:2}; items.sort((a,b)=>ord[a.c.c]-ord[b.c.c]||b.q-a.q||a.c.n.localeCompare(b.c.n));
   toast("Rysuję obrazek…");
+/* @if pages */
   const sheets={}; if(!FILE_MODE&&!PAGES) await Promise.all([...new Set(items.filter(x=>x.p.im).map(x=>x.p.im[0][0]))].map(sh=>new Promise(res=>{ const im=new Image(); im.onload=()=>{ sheets[sh]=im; res(); }; im.onerror=()=>res(); im.src=`img/t${sh}.webp`; })));
+/* @else */
+  const sheets={}; if(!FILE_MODE) await Promise.all([...new Set(items.filter(x=>x.p.im).map(x=>x.p.im[0][0]))].map(sh=>new Promise(res=>{ const im=new Image(); im.onload=()=>{ sheets[sh]=im; res(); }; im.onerror=()=>res(); im.src=`img/t${sh}.webp`; })));
+/* @endif */
   const any=Object.values(sheets)[0], tw=any?Math.round(any.naturalWidth/8):150, th=any?Math.round(any.naturalHeight/8):210;
   const wrap=(t,w)=>{ const out=[]; let ln=""; for(const wd of t.split(" ")){ const tr=ln?ln+" "+wd:wd; if(g.measureText(tr).width>w&&ln){ out.push(ln); ln=wd; } else ln=tr; } if(ln) out.push(ln); return out; };
   const cols=Math.min(10,items.length,Math.max(5,Math.ceil(Math.sqrt(items.length*1.6)))), rows=Math.ceil(items.length/cols), gap=10, pad=24, head=78;

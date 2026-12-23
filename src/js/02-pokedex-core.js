@@ -90,7 +90,11 @@ const tqHtml=(c,p,q,full,sm)=>`<div class="tq${sm?" sm":""}"><button type="butto
 function rowHtml({c,p},q,st,full){
   const kind=c.c==="P"?(c.stage||"Pokémon"):c.c==="T"?(c.sub||"Trener"):(c.sub==="Basic"?"Energia podst.":"Energia spec.");
   return `<div class="tile trow" data-k="${c.k}" data-p="${p.id}"><button class="pic${st?"":" noimg"}" type="button" data-open="${p.id}" style="${st}" aria-label="${esc(c.n)}">${st?"":"?"}</button>
+/* @if pages */
   <div class="tname">${esc(c.n)}${pgWarn(c)}${c.ace?' <span class="acet">ACE</span>':""}<small>${esc(plName(c)||"")}<span class="tset2">${SETS[p.s].c} ${esc(p.n)}</span></small></div><span class="tk">${esc(kind)}</span><span class="thp">${c.hp?c.hp+" HP":""}</span><span class="tty">${(c.t||[]).map(eIcon).join("")}</span><span class="tdm">${c._dmg?"atak "+c._dmg:""}</span><span class="tset">${SETS[p.s].c} ${esc(p.n)}</span>
+/* @else */
+  <div class="tname">${esc(c.n)}${c.ace?' <span class="acet">ACE</span>':""}<small>${esc(plName(c)||"")}<span class="tset2">${SETS[p.s].c} ${esc(p.n)}</span></small></div><span class="tk">${esc(kind)}</span><span class="thp">${c.hp?c.hp+" HP":""}</span><span class="tty">${(c.t||[]).map(eIcon).join("")}</span><span class="tdm">${c._dmg?"atak "+c._dmg:""}</span><span class="tset">${SETS[p.s].c} ${esc(p.n)}</span>
+/* @endif */
   ${tqHtml(c,p,q,full,true)}</div>`;
 }
 function tileHtml({c,p,x}){
@@ -99,7 +103,11 @@ function tileHtml({c,p,x}){
   if(ADV&&VIEW==="list"&&!S.alb&&!S.arc) return rowHtml({c,p},q,st,full);
   const sub=[c.c==="P"?(c.hp?c.hp+" HP":""):(c.c==="T"?c.sub:(c.sub==="Basic"?"Podstawowa":"Specjalna")), `${SETS[p.s].c} ${p.n}`].filter(Boolean).join(" · ");
   return `<div class="tile${albOwnCls(p.id)}" data-k="${c.k}" data-p="${p.id}"><button class="pic${st?"":" noimg"}" type="button" data-open="${p.id}" style="${st}" aria-label="${esc(c.n)}">${st?"":esc(c.n)}</button>${albHeart(c,p)}
+/* @if pages */
   <div class="tmeta"><div class="tname">${esc(c.n)}${pgWarn(c)}<small>${esc(plName(c)||sub)}${halfTag(c,p)}</small></div></div>${tqHtml(c,p,q,full,false)}</div>`;
+/* @else */
+  <div class="tmeta"><div class="tname">${esc(c.n)}<small>${esc(plName(c)||sub)}${halfTag(c,p)}</small></div></div>${tqHtml(c,p,q,full,false)}</div>`;
+/* @endif */
 }
 function renderMore(){
   const g=$("#grid"); const next=LIST.slice(S.shown,S.shown+PAGE); S.shown+=next.length;

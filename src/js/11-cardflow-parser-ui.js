@@ -991,7 +991,11 @@ function opRows0(n){ const q=n.params||{}; if(n.op==="rule") return {tg:rTgtL(q.
 const opIcon=n=>(OP[n.op]||[n.cat==="raw_unparsed"?"❗":"▫️"])[0];
 const esc2=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SYMI={Grass:"G",Fire:"R",Water:"W",Lightning:"L",Psychic:"P",Fighting:"F",Darkness:"D",Metal:"M",Dragon:"N",Colorless:"C",Fairy:"Y"};
+/* @if !cf11 */
 const costH=a=>(a||[]).map(x=>`<i class="fl-en e${SYMI[x]||"C"}" title="${x}">${SYMI[x]||"C"}</i>`).join("");
+/* @else */
+const FL_EICON={G:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M13.5 2.5C8 2.5 3.5 6 3 12c0 .6.4 1 1 1 6-.5 9.5-5 9.5-10.5zM5.2 10.8C6.4 8.2 8.2 6.4 10.8 5.2c-.8 2.4-2.8 4.6-5.6 5.6z"/></svg>',R:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M8.5 1.5C7 4.2 4.5 6 4.5 9.2a3.5 3.5 0 0 0 7 0c0-1.5-.6-2.7-1.4-3.7-.1 1-.6 1.7-1.3 2 .4-1.8.2-3.9-.3-6z"/></svg>',W:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M8 2C5.2 6.1 4 8.1 4 10a4 4 0 0 0 8 0c0-1.9-1.2-3.9-4-8z"/></svg>',L:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#222" d="M9.5 1.5 4 9h4l-1.5 5.5L12 7H8l1.5-5.5z"/></svg>',P:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M1.5 8S4.2 3.8 8 3.8 14.5 8 14.5 8 11.8 12.2 8 12.2 1.5 8 1.5 8zm6.5 2.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/><circle cx="8" cy="8" r="1" fill="#a24fb8"/></svg>',F:'👊',D:'🌑',M:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#e2e6ea" stroke="#4f565e" stroke-width="1" d="M8 1.8 2.8 4v4.1c0 3.2 2.2 5.3 5.2 6.2 3-.9 5.2-3 5.2-6.2V4L8 1.8z"/></svg>',C:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#777" stroke-width="1.2"/></svg>',N:'🐉',Y:'✨'};const costH=a=>(a||[]).map(x=>{const k=SYMI[x]||"C";return `<i class="fl-en e${k}" title="${x}" aria-label="${x}">${FL_EICON[k]||k}</i>`;}).join("");
+/* @endif */
 const KIND={attack:"Atak",ability:"Zdolność",trainer:"Trener",tool:"Narzędzie",stadium:"Stadion",energy:"Energia"};
 const STL={full:"pełny",partial:"częściowy",raw:"raw",none:"brak efektów"};
 function srcHtml(e){ if(!e.sents.length) return `<span class="fl-muted">(bez tekstu)</span>`; return e.sents.map((x,i)=>`<span class="fl-s st-${x.st}" data-fs="${i}">${esc2(x.t)}</span>`).join(" "); }
@@ -1239,7 +1243,11 @@ function chipsOf(n){
 /* flow-4g3-ui-end */
 
 /* flow-4g2-ui-end */
+/* @if !cf11 */
 function effHtml(e,view){ const dm=e.dmg?`<span class="fl-dmg">${esc2(e.dmg)}</span>`:"";
+/* @else */
+function effHtml(e,view,c11c){ const c11v=c11c&&window.CF11UI&&window.CF11UI.render(c11c,e,FLOW.view,{costHtml:e.cost?costH(e.cost):"",srcHtml:srcHtml(e)}); if(c11v) return c11v; const dm=e.dmg?`<span class="fl-dmg">${esc2(e.dmg)}</span>`:"";
+/* @endif */
   return `<article class="fl-eff st-${e.status}" data-eid="${e.id}"><header><span class="fl-kind">${KIND[e.kind]||e.kind}</span><b>${esc2(e.name)}</b>${e.cost?`<span class="fl-cost">${costH(e.cost)}</span>`:""}${dm}<span class="fl-chip st-${e.status}">${STL[e.status]}${e.cov.loose?" ~":""}</span></header>
   <p class="fl-src">${srcHtml(e)}</p>${view==="graph"?graphHtml(e):stackHtml(e)}${e.engine.length?`<details class="fl-eng"><summary>Parser silnika (${e.engine.length})</summary><code>${esc2(e.engine.join(" · "))}</code></details>`:""}</article>`; }
 const isNarrow=()=>window.matchMedia&&window.matchMedia("(max-width:620px)").matches;
@@ -1248,8 +1256,15 @@ const CATS=[["all","Wszystkie"],["P","Pokémon"],["T","Trenerzy"],["tool","Narz�
 const catOk=c=>FLOW.cat==="all"||(FLOW.cat==="P"&&c.c==="P")||(FLOW.cat==="T"&&c.c==="T"&&(c.sub==="Item"||c.sub==="Supporter"))||(FLOW.cat==="tool"&&c.sub==="Tool")||(FLOW.cat==="stadium"&&c.sub==="Stadium")||(FLOW.cat==="E"&&c.c==="E");
 const fold=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 let LIST=null;
+/* @if !cf11 */
 function flowList(){ const q=fold(FLOW.q.trim()); let L=CARDS.filter(c=>c.c!=="E"||c.e||true).filter(catOk); const seen=new Set(), out=[];
   for(const c of L){ if(q&&!fold(c.n).includes(q)&&!(q.length>=4&&fold(c.e||"").includes(q)&&false)) continue; const k=c.n+"|"+c.c+(c.sub||""); /* jedna pozycja na nazwę */ if(seen.has(k)) continue; seen.add(k); out.push(c); }
+/* @else */
+function flowList(){ const q=fold(FLOW.q.trim()); let L=CARDS.filter(c=>c.c!=="E"||c.e||true).filter(catOk);
+  if(FLOW.st==="draft"||FLOW.st==="approved"){ const fx=typeof FLOWX!=="undefined"&&FLOWX; const m=FLOW.st==="draft"?(fx&&fx.drafts):(fx&&fx.saved); return L.filter(c=>(!q||fold(c.n).includes(q))&&!!(m&&typeof m.has==="function"&&m.has(c.k))); }
+  const seen=new Set(), out=[];
+  for(const c of L){ if(q&&!fold(c.n).includes(q)&&!(q.length>=4&&fold(c.e||"").includes(q)&&false)) continue; const k=c.n+"|"+c.c+(c.sub||"")+"|"+((c.at||[]).map(a=>a.n+":"+a.d).join(","))+"|"+((c.ab||[]).map(a=>a.n).join(",")); /* różne wersje karty */ if(seen.has(k)) continue; seen.add(k); out.push(c); }
+/* @endif */
   if(FLOW.st!=="all"){ return out.filter(c=>cardToFlow(c).status===FLOW.st); }
   return out; }
 function rowHtml(c){ const F=cardToFlow(c); const ty=c.c==="P"?(c.t||[])[0]||"Pokémon":c.sub||"Energia";
@@ -1270,17 +1285,34 @@ function flowDetail(){ const c=CARDS.find(x=>x.k===FLOW.sel); const el=document.
   const meta=c.c==="P"?`${c.stage||""} · ${c.hp||"?"} PŻ · ${(c.t||[]).join("/")}`:`${c.sub||"Energia"}${c.ace?" · ACE SPEC":""}`;
   el.innerHTML=`<div class="fl-card">${picHtml(c,"d")}<div class="fl-body"><div class="fl-head">${picHtml(c,"m")}<div class="fl-hi"><h2>${esc2(c.n)}</h2><div class="fl-meta">${esc2(meta)} <span class="fl-chip st-${F.status}">${STL[F.status]}</span></div>${F.roles.length?`<div class="fl-roles">${F.roles.map(r=>`<span class="fl-role">${esc2((ROLE[r]||{}).pl||r)}</span>`).join("")}</div>`:""}</div></div>
   <div class="fl-vsw" role="group" aria-label="Widok"><button type="button" data-flv="auto" aria-pressed="${FLOW.view==="auto"}">Auto</button><button type="button" data-flv="stack" aria-pressed="${FLOW.view==="stack"}">Stos</button><button type="button" data-flv="graph" aria-pressed="${FLOW.view==="graph"}">Graf</button></div>
+/* @if !cf11 */
   ${F.effects.length?F.effects.map(e=>effHtml(e,v)).join(""):`<p class="fl-muted">Ta karta nie ma efektów do rozbicia.</p>`}
+/* @else */
+  ${F.effects.length?F.effects.map(e=>effHtml(e,v,c)).join(""):`<p class="fl-muted">Ta karta nie ma efektów do rozbicia.</p>`}
+/* @endif */
   <details class="fl-ir"><summary>CardFlow IR v1 (JSON)</summary><pre>${esc2(JSON.stringify({schema:F.schema,cardKey:F.cardKey,cardName:F.cardName,source:F.source,effects:F.effects.map(e=>({id:e.id,kind:e.kind,name:e.name,srcText:e.srcText,nodes:e.nodes.map(n=>({id:n.id,cat:n.cat,op:n.op,params:n.params,x:n.x,y:n.y})),edges:e.edges}))},null,1).slice(0,6000))}</pre></details></div></div>`; }
 function flowListPaint(more){ const el=document.getElementById("flowList"); if(!el) return; LIST=flowList(); const n=FLOW.shown; el.innerHTML=LIST.slice(0,n).map(rowHtml).join("")+(LIST.length>n?`<button type="button" class="fl-more" data-flmore="1">Pokaż więcej (${LIST.length-n})</button>`:"")||`<p class="fl-muted">Brak wyników.</p>`; const cnt=document.getElementById("flowCnt"); if(cnt) cnt.textContent=LIST.length+" kart"; }
 function flowShell(){ const m=document.getElementById("flowMain"); if(!m||m.dataset.ready) return; m.dataset.ready="1";
+/* @if pages */
   m.innerHTML=`<p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Na GitHub Pages podgląd jest tylko do odczytu: zapis, zatwierdzanie i uwagi do kart działają tylko na serwerze domowym.</p>
+/* @else */
+  m.innerHTML=`<p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Zapis JSON jest niżej; pełny edytor graficzny przyjdzie w kolejnej paczce.</p>
+/* @endif */
   <details id="flowCover" class="fl-cover"><summary>Pokrycie flow: liczę…</summary></details>
+/* @if !cf11 */
   <div class="fl-layout"><div class="fl-left"><input id="flowQ" type="search" placeholder="Szukaj karty…" autocomplete="off" aria-label="Szukaj karty"><div class="fl-chips" id="flowCats">${CATS.map(([k,l])=>`<button type="button" data-flcat="${k}" aria-pressed="${k===FLOW.cat}">${l}</button>`).join("")}</div>
+/* @else */
+  <div class="fl-layout"><div class="fl-left"><details id="flowReviewBar" class="fl-revbar" hidden></details><input id="flowQ" type="search" placeholder="Szukaj karty…" autocomplete="off" aria-label="Szukaj karty"><div class="fl-chips" id="flowCats">${CATS.map(([k,l])=>`<button type="button" data-flcat="${k}" aria-pressed="${k===FLOW.cat}">${l}</button>`).join("")}</div>
+/* @endif */
   <div class="fl-chips" id="flowSts">${[["all","Każdy status"],["full","Pełny"],["partial","Częściowy"],["raw","Raw"]].map(([k,l])=>`<button type="button" data-flst="${k}" aria-pressed="${k===FLOW.st}">${l}</button>`).join("")}</div><div class="fl-cnt" id="flowCnt"></div><div id="flowList" class="fl-list"></div></div>
   <div class="fl-right" id="flowDetail"></div></div>`;
+/* @if !cf11 */
   flowListPaint(); flowDetail(); flowPaintCover(); }
 function flowRender(){ const tries=(flowRender.t||0); if(typeof READY==="undefined"||!READY||typeof CARDS==="undefined"||!CARDS.length){ if(tries<200){ flowRender.t=tries+1; setTimeout(flowRender,150); } return; } flowRender.t=0; flowShell();
+/* @else */
+  flowListPaint(); flowDetail(); flowPaintCover(); if(window.cfReviewFlags&&window.cfReviewFlags.renderBar) window.cfReviewFlags.renderBar(); }
+function flowRender(){ const tries=(flowRender.t||0); if(typeof READY==="undefined"||!READY||typeof CARDS==="undefined"||!CARDS.length){ if(tries<200){ flowRender.t=tries+1; setTimeout(flowRender,150); } return; } flowRender.t=0; flowShell(); if(window.cfReviewFlags&&window.cfReviewFlags.renderBar) window.cfReviewFlags.renderBar();
+/* @endif */
   const m=location.hash.match(/^#flow\/([\w-]+)/); if(m){ const c=CARDS.find(x=>x.k===m[1]); if(c&&FLOW.sel!==c.k){ FLOW.sel=c.k; flowDetail(); flowListPaint(); } }
   setTimeout(flowCoverAsync,600); }
 window.flowRoute=function(){ const on=location.hash.startsWith("#flow"); document.body.classList.toggle("flow-mode",on); const s=document.getElementById("flow"); if(s) s.hidden=!on; if(on){ setTimeout(()=>{ document.title="Karty – podgląd działania (CardFlow)"; },0); closeModal&&closeModal("#decksModal"); flowRender(); window.scrollTo(0,0); } };
@@ -1300,8 +1332,13 @@ const FSURL=k=>"api/card-flows/"+encodeURIComponent(k);
 function flowIrOf(c){ const F=cardToFlow(c); return {schema:F.schema,cardKey:F.cardKey,cardName:F.cardName,source:"manual",effects:F.effects.map(e=>({id:e.id,kind:e.kind,name:e.name,srcText:e.srcText,nodes:e.nodes.map(n=>({id:n.id,cat:n.cat,op:n.op,params:n.params||{},x:n.x,y:n.y})),edges:e.edges}))}; }
 function fsSt(k){ return FS.m[k]||(FS.m[k]={rev:0,data:null,loaded:false,busy:false,draft:null,msg:"",err:false}); }
 function fsMsg(k,t,err){ const s=fsSt(k); s.msg=t; s.err=!!err; const el=document.getElementById("flowSaveMsg"); if(el&&FLOW.sel===k){ el.textContent=t; el.className="fl-smsg"+(err?" err":""); } }
+/* @if !cf11 */
 async function fsLoad(k){ const s=fsSt(k); try{ const r=await fetch(FSURL(k),{cache:"no-store"}); if(r.status===404){ s.data=null; s.rev=0; } else if(r.ok){ s.data=await r.json(); try{ window.FG.migrate(s.data); }catch(e){} s.rev=+s.data.rev||0; } else throw new Error("HTTP "+r.status); s.loaded=true; s.draft=null; }
   catch(e){ s.loaded=true; s.msg="Nie udało się sprawdzić zapisu: "+e.message; s.err=true; } if(FLOW.sel===k) fsPaint(); }
+/* @else */
+async function fsLoad(k){ const s=fsSt(k); let _c11c=false; const _had=!!(window.CF11UI&&window.CF11UI.reg&&window.CF11UI.reg[k]); try{ const r=await fetch(FSURL(k),{cache:"no-store"}); if(r.status===404){ s.data=null; s.rev=0; if(_had){ delete window.CF11UI.reg[k]; _c11c=true; } } else if(r.ok){ s.data=await r.json(); try{ window.FG.migrate(s.data); if(window.CF11UI&&window.CF11UI.regFlow){ if(_had) delete window.CF11UI.reg[k]; _c11c=window.CF11UI.regFlow(s.data)>0||_had; /* cf11 P6c */ } }catch(e){} s.rev=+s.data.rev||0; } else throw new Error("HTTP "+r.status); s.loaded=true; s.draft=null; }
+  catch(e){ s.loaded=true; s.msg="Nie udało się sprawdzić zapisu: "+e.message; s.err=true; } if(FLOW.sel===k){ if(_c11c) flowDetail(); else fsPaint(); } }
+/* @endif */
 function fsText(k,c){ const s=fsSt(k); if(s.draft!=null) return s.draft; const d=s.data?Object.assign({},s.data):flowIrOf(c); if(s.data){ delete d.rev; delete d.updatedAt; delete d.approved; } return JSON.stringify(d,null,1); }
 function fsPaint(){ const c=CARDS.find(x=>x.k===FLOW.sel); const host=document.getElementById("flowSave"); if(!c||!host) return; const k=c.k, s=fsSt(k); const dt0=host.querySelector("details"); const wasOpen=!!(s.open||(dt0&&dt0.open));
   const ap=!!(s.data&&s.data.approved===true); const badge=!s.loaded?"sprawdzam zapis…":s.data?`${ap?"ZATWIERDZONY do gry":"SZKIC (nie wpływa na grę)"} – wersja ${s.rev}, ${esc2(String(s.data.updatedAt||"").replace("T"," ").replace("Z"," UTC"))}`:"brak zapisu – karta ma tylko flow automatyczny";
@@ -1310,7 +1347,11 @@ function fsPaint(){ const c=CARDS.find(x=>x.k===FLOW.sel); const host=document.g
   <details${wasOpen||s.draft!=null||s.data?" open":""}><summary>Edycja JSON (CardFlow IR v1)</summary><textarea id="flowJson" spellcheck="false" aria-label="JSON flow karty" rows="12">${esc2(s.loaded?fsText(k,c):"")}</textarea>
   <div class="fl-sbtn"><button type="button" class="btn" data-fsa="save">Zapisz szkic</button><button type="button" class="btn" data-fsa="approve">Zatwierdź do gry</button><button type="button" class="btn" data-fsa="auto">Wczytaj automatyczny do edytora</button><button type="button" class="btn" data-fsa="restore"${s.data?"":" disabled"}>Przywróć automatyczny</button></div></details>
   <p id="flowSaveMsg" class="fl-smsg${s.err?" err":""}" role="status">${esc2(s.msg||"")}</p>`; }
+/* @if pages */
 function flowEdit(){ if(PAGES) return; const c=CARDS.find(x=>x.k===FLOW.sel); const card=document.querySelector("#flowDetail .fl-card"); if(!c||!card) return; const old=document.getElementById("flowSave"); if(old) old.remove(); const h=document.createElement("section"); h.id="flowSave"; h.className="fl-save"; (card.querySelector(".fl-body")||card).appendChild(h); const s=fsSt(c.k); fsPaint(); if(!s.loaded&&!s.busy){ s.busy=true; fsLoad(c.k).finally(()=>{ s.busy=false; }); } }
+/* @else */
+function flowEdit(){ const c=CARDS.find(x=>x.k===FLOW.sel); const card=document.querySelector("#flowDetail .fl-card"); if(!c||!card) return; const old=document.getElementById("flowSave"); if(old) old.remove(); const h=document.createElement("section"); h.id="flowSave"; h.className="fl-save"; (card.querySelector(".fl-body")||card).appendChild(h); const s=fsSt(c.k); fsPaint(); if(!s.loaded&&!s.busy){ s.busy=true; fsLoad(c.k).finally(()=>{ s.busy=false; }); } }
+/* @endif */
 { const _fd=flowDetail; flowDetail=function(){ _fd(); try{ flowEdit(); }catch(e){ console.error(e); } }; }
 async function fsAct(a){ const c=CARDS.find(x=>x.k===FLOW.sel); if(!c) return; const k=c.k, s=fsSt(k), ta=document.getElementById("flowJson");
   if(a==="auto"){ s.draft=JSON.stringify(flowIrOf(c),null,1); fsPaint(); fsMsg(k,"Wczytano automatyczny flow do edytora (jeszcze nie zapisano).",false); return; }
@@ -1318,11 +1359,19 @@ async function fsAct(a){ const c=CARDS.find(x=>x.k===FLOW.sel); if(!c) return; c
     if(!d||typeof d!=="object"||!/^cardflow\/v1(\.1)?$/.test(d.schema)||d.cardKey!==k) return fsMsg(k,"Wymagane: schema = cardflow/v1 albo cardflow/v1.1 i cardKey = "+k,true); window.FG.migrate(d);
     d.source="manual"; d.rev=s.rev; if(a==="approve"){ if(!confirm("Zatwierdzić ten flow do gry? Od odświeżenia strony silnik wykona go zamiast starego parsera (bloki nieobsługiwane = stary parser).")) return; d.approved=true; } else delete d.approved; const body=JSON.stringify(d); if(body.length>65000) return fsMsg(k,"Za duże (limit 64 KB).",true);
     fsMsg(k,"Zapisuję…",false); try{ const r=await fetch(FSURL(k),{method:"PUT",headers:{"Content-Type":"application/json"},body}); const j=await r.json().catch(()=>({}));
+/* @if !cf11 */
       if(r.ok){ s.rev=j.rev; s.data=Object.assign(d,{rev:j.rev,updatedAt:j.updatedAt}); s.draft=null; fsPaint(); fsMsg(k,a==="approve"?"Zatwierdzono do gry (wersja "+j.rev+"). Gra użyje go po odświeżeniu strony (bloki nieobsługiwane = stary parser).":"Zapisano SZKIC (wersja "+j.rev+") – gra go pomija, dopóki nie klikniesz „Zatwierdź do gry”.",false); if(typeof toast==="function") toast(a==="approve"?"Flow zatwierdzony do gry":"Szkic zapisany (gra go pomija)"); }
+/* @else */
+      if(r.ok){ s.rev=j.rev; s.data=Object.assign(d,{rev:j.rev,updatedAt:j.updatedAt}); s.draft=null; s.loaded=true; try{ if(typeof FLOWX!=="undefined"){ if(a==="approve"){ if(FLOWX.saved) FLOWX.saved.set(k,s.data); if(FLOWX.drafts) FLOWX.drafts.delete(k); } else { if(FLOWX.drafts) FLOWX.drafts.set(k,s.data); if(FLOWX.saved) FLOWX.saved.delete(k); } if(FLOWX.srv&&FLOWX.saved) FLOWX.srv.n=FLOWX.saved.size; } if(typeof window.cfDfRefresh==="function") window.cfDfRefresh(); }catch(e){} try{ if(window.CF11UI){ if(window.CF11UI.reg) delete window.CF11UI.reg[k]; if(window.CF11UI.regFlow) window.CF11UI.regFlow(s.data); /* cf11 P6c save */ } }catch(e){} if(FLOW.sel===k) flowDetail(); fsMsg(k,a==="approve"?"Zatwierdzono do gry (wersja "+j.rev+"). Gra użyje go po odświeżeniu strony (bloki nieobsługiwane = stary parser).":"Zapisano SZKIC (wersja "+j.rev+") – gra go pomija, dopóki nie klikniesz „Zatwierdź do gry”.",false); if(typeof toast==="function") toast(a==="approve"?"Flow zatwierdzony do gry":"Szkic zapisany (gra go pomija)"); }
+/* @endif */
       else if(r.status===409){ s.draft=ta.value; fsMsg(k,"Ktoś zapisał to flow w międzyczasie – odśwież kartę i spróbuj ponownie.",true); s.loaded=false; }
       else fsMsg(k,"Serwer odrzucił zapis: "+(j.error||("HTTP "+r.status)),true); }catch(e){ fsMsg(k,"Brak połączenia z serwerem: "+e.message,true); } return; }
   if(a==="restore"){ if(!s.data) return; if(!confirm("Usunąć zapisane flow tej karty i wrócić do automatycznego? (serwer zachowa kopię)")) return;
+/* @if !cf11 */
     try{ const r=await fetch(FSURL(k),{method:"DELETE"}); if(r.ok||r.status===404){ s.data=null; s.rev=0; s.draft=null; fsPaint(); fsMsg(k,"Przywrócono automatyczny flow (zapis usunięty z serwera).",false); } else { const j=await r.json().catch(()=>({})); fsMsg(k,"Nie udało się: "+(j.error||("HTTP "+r.status)),true); } }catch(e){ fsMsg(k,"Brak połączenia z serwerem: "+e.message,true); } } }
+/* @else */
+    try{ const r=await fetch(FSURL(k),{method:"DELETE"}); if(r.ok||r.status===404){ s.data=null; s.rev=0; s.draft=null; s.loaded=true; try{ if(typeof FLOWX!=="undefined"){ if(FLOWX.saved) FLOWX.saved.delete(k); if(FLOWX.drafts) FLOWX.drafts.delete(k); if(FLOWX.srv&&FLOWX.saved) FLOWX.srv.n=FLOWX.saved.size; } if(typeof window.cfDfRefresh==="function") window.cfDfRefresh(); }catch(e){} try{ if(window.CF11UI&&window.CF11UI.reg) delete window.CF11UI.reg[k]; /* cf11 P6c restore */ }catch(e){} if(FLOW.sel===k) flowDetail(); fsMsg(k,"Przywrócono automatyczny flow (zapis usunięty z serwera).",false); } else { const j=await r.json().catch(()=>({})); fsMsg(k,"Nie udało się: "+(j.error||("HTTP "+r.status)),true); } }catch(e){ fsMsg(k,"Brak połączenia z serwerem: "+e.message,true); } } }
+/* @endif */
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-fsa]"); if(b&&document.body.classList.contains("flow-mode")) fsAct(b.dataset.fsa); });
 document.addEventListener("input",e=>{ if(e.target.id==="flowJson"&&FLOW.sel) fsSt(FLOW.sel).draft=e.target.value; });
 document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.tagName==="DETAILS"&&d.closest&&d.closest("#flowSave")&&FLOW.sel) fsSt(FLOW.sel).open=d.open; },true);
@@ -1337,6 +1386,9 @@ function fcPaint(){ const c=CARDS.find(x=>x.k===FLOW.sel); const card=document.q
 { const _fd2=flowDetail; flowDetail=function(){ _fd2(); try{ fcPaint(); }catch(e){ console.error(e); } }; }
 
 /* flow-4b-end */
+/* @if cf11 */
+/* @include js/cf11/sandbox.js */
+/* @endif */
 /* flow-uwagi-start */
 /* CardFlow – uwagi użytkownika do kart (/api/card-notes) + filtr „Do pomocy” + plakietka „ma uwagi”. Tylko UI #flow; silnik gry bez zmian. */
 const NU={by:{},all:{},err:null,busy:false,blk:null,meta:null};
@@ -1368,7 +1420,11 @@ async function nuSend(){ const c=CARDS.find(x=>x.k===FLOW.sel); if(!c||NU.busy) 
 function nuOpen(blk){ NU.blk=blk||null; nuPaint(); const h=document.getElementById("flowNotes"); if(h){ h.scrollIntoView({block:"center"}); const t=document.getElementById("nuText"); if(t) t.focus({preventScroll:true}); } }
 /* karta: sekcja uwag + ⚑ przy klockach */
 { const _nh=nodeHtml; nodeHtml=function(n){ let h=_nh(n); if(!n||n.cat==="trigger"||typeof h!=="string") return h; h=h.replace(/^<div /,`<div data-nid="${esc2(n.id)}" `); const i=h.lastIndexOf("</div>"); return i<0?h:h.slice(0,i)+`<button type="button" class="nu-flag" data-nuflag="${esc2(n.id)}" aria-label="Uwaga do tego klocka" title="Uwaga do tego klocka">⚑</button>`+h.slice(i); }; }
+/* @if pages */
 { const _fd=flowDetail; flowDetail=function(){ _fd(); if(PAGES) return; try{ const c=CARDS.find(x=>x.k===FLOW.sel), body=document.querySelector("#flowDetail .fl-body"); if(!c||!body) return;
+/* @else */
+{ const _fd=flowDetail; flowDetail=function(){ _fd(); try{ const c=CARDS.find(x=>x.k===FLOW.sel), body=document.querySelector("#flowDetail .fl-body"); if(!c||!body) return;
+/* @endif */
     const F=cardToFlow(c); document.querySelectorAll("#flowDetail article.fl-eff").forEach(art=>{ const e=F.effects.find(x=>x.id===art.dataset.eid); if(!e) return; art.querySelectorAll("g.fl-g").forEach((g,i)=>{ const n=e.nodes[i]; if(!n||n.cat==="trigger") return; g.dataset.nid=n.id; const r=g.querySelector("rect"); const w=+r.getAttribute("width"), h=+r.getAttribute("height"); const t=document.createElementNS("http://www.w3.org/2000/svg","text"); t.setAttribute("class","nu-gflag"); t.setAttribute("x",w-18); t.setAttribute("y",h-6); t.setAttribute("data-nuflag",n.id); t.textContent="⚑"; g.appendChild(t); }); });
     const old=document.getElementById("flowNotes"); if(old) old.remove(); const sec=document.createElement("section"); sec.id="flowNotes"; sec.className="nu-box"; const ir=body.querySelector(".fl-ir"); if(ir) body.insertBefore(sec,ir); else body.appendChild(sec); NU.blk=null; nuPaint(); if(NU.by[c.k]===undefined) nuLoad(c.k).then(()=>{ if(FLOW.sel===c.k) nuPaint(); }); else nuLoad(c.k).then(()=>{ if(FLOW.sel===c.k&&!NU.busy&&!(document.getElementById("nuText")||{}).value) nuPaint(); });
   }catch(e){ console.error(e); } }; }
@@ -1380,10 +1436,29 @@ document.addEventListener("change",e=>{ if(e.target.id==="nuBlock") NU.blk=e.tar
 { const _rh=rowHtml; rowHtml=function(c){ let h=_rh(c); if(NU.all[c.k]){ const i=h.lastIndexOf("</button>"); if(i>=0) h=h.slice(0,i)+`<span class="nu-has" title="Ta karta ma uwagi (${NU.all[c.k]})">💬</span>`+h.slice(i); } return h; }; }
 { const _lp=flowListPaint; flowListPaint=function(m){ _lp(m); if(FLOW.st==="help"){ const cnt=document.getElementById("flowCnt"); if(cnt&&LIST) cnt.textContent=LIST.length+" kart do pomocy, w tym "+(LIST._meta||0)+" z mety (na początku listy)"; } }; }
 { const _fs=flowShell; flowShell=function(){ _fs(); const bar=document.getElementById("flowSts"); if(bar&&!bar.querySelector('[data-flst="help"]')){ const b=document.createElement("button"); b.type="button"; b.dataset.flst="help"; b.setAttribute("aria-pressed",String(FLOW.st==="help")); b.textContent="🙋 Do pomocy"; bar.appendChild(b); } }; }
+/* @if pages */
 if(!PAGES) nuAll();
+/* @else */
+nuAll();
+/* @endif */
 window.FLOWNU={help:nuHelp,list:()=>LIST,nu:NU};
 
 /* flow-uwagi-end */
+/* @if cf11 */
+/* flow-cf11-draft-filter-start */
+/* flow-cf11-draft-filter-v1 */
+function cfDfHas(m,k){ return !!(m&&typeof m.has==="function"&&m.has(k)); }
+function cfDfCounts(){ const fx=typeof FLOWX!=="undefined"&&FLOWX; const list=typeof CARDS!=="undefined"&&Array.isArray(CARDS)?CARDS:[]; let draft=0, approved=0;
+  for(const c of list){ if(!c) continue; if(cfDfHas(fx&&fx.drafts,c.k)) draft++; if(cfDfHas(fx&&fx.saved,c.k)) approved++; }
+  return {draft,approved}; }
+function cfDfSyncChips(){ const bar=document.getElementById("flowSts"); if(!bar) return; const cnt=cfDfCounts();
+  const set=(st,txt)=>{ let b=bar.querySelector('[data-flst="'+st+'"]'); if(!b){ b=document.createElement("button"); b.type="button"; b.dataset.flst=st; bar.appendChild(b); } b.setAttribute("aria-pressed",String(FLOW.st===st)); b.textContent=txt; };
+  set("draft","📝 Szkice ("+cnt.draft+")"); set("approved","✅ Zatwierdzone ("+cnt.approved+")"); }
+window.cfDfRefresh=function(){ try{ if((FLOW.st==="draft"||FLOW.st==="approved")&&document.getElementById("flowList")) flowListPaint(); else cfDfSyncChips(); }catch(e){} };
+{ const _lpDf=flowListPaint; flowListPaint=function(m){ _lpDf(m); try{ cfDfSyncChips(); }catch(e){} }; }
+{ const _fsDf=flowShell; flowShell=function(){ _fsDf(); try{ cfDfSyncChips(); }catch(e){} }; }
+/* flow-cf11-draft-filter-end */
+/* @endif */
 })();
 
 /* flow-4a-end */

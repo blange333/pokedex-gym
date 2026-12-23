@@ -28,7 +28,31 @@
 .gb-zoom.pinned .gb-zi{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain;box-shadow:none;background:var(--bg)}
 .gb-zx{position:sticky;top:0;align-self:flex-end;z-index:3;margin:-4px -4px -28px 0;min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:700 18px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .gb-zx:hover{background:var(--surface-2)}.gb-zx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* @if !cf11 */
 .gb-zfoot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:center}
+/* @else */
+.gb-zfoot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+/* cf-review-flag-v1 */
+.gb-zflag[aria-pressed="true"]{border-color:#d97706;color:#b45309;background:rgba(245,158,11,.12)}
+.fl-revbar{margin:0 0 10px;border:1px solid #d97706;border-radius:12px;background:rgba(245,158,11,.08);font-size:13px}
+.fl-revbar[hidden]{display:none}
+.fl-revbar>summary{cursor:pointer;list-style:none;padding:8px 10px;font-weight:700;display:flex;align-items:center;gap:6px}
+.fl-revbar>summary::-webkit-details-marker{display:none}
+.fl-revbar>summary::after{content:"▾";margin-left:auto;opacity:.7;transition:transform .15s}
+.fl-revbar[open]>summary::after{transform:rotate(180deg)}
+.fl-revbody{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+.fl-revacts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.fl-revacts .btn{min-height:32px;padding:4px 10px;font-size:12px}
+.fl-revitem{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.fl-revmain{flex:1;min-width:0;line-height:1.35}
+.fl-revlink{font-weight:700;color:var(--accent);text-decoration:none}
+.fl-revlink:hover{text-decoration:underline}
+.fl-revmeta{color:var(--muted);font-size:12px;margin-left:6px}
+.fl-revnote{font-size:12.5px;margin-top:2px;word-break:break-word}
+.fl-revdel{all:unset;cursor:pointer;min-width:28px;min-height:28px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);color:var(--muted);font-size:13px}
+.fl-revdel:hover{color:var(--fg);background:var(--surface-2)}
+:root[data-skin="gb"] .fl-revbar{border:2px solid var(--fg);border-radius:6px}
+/* @endif */
 .gb-zfoot .btn{min-height:44px;width:100%;justify-content:center}
 :root[data-skin="gb"] .gb-zoom.pinned{border:3px solid var(--fg);border-radius:6px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
 :root[data-skin="gb"] .gb-zx{border:2px solid var(--fg);border-radius:4px}

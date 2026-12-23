@@ -1,0 +1,147 @@
+
+<script id="cfReviewFlagsScript">
+/* cf-review-flag-v1 */
+(function(){
+  const KEY = "cf_review_flags_v1";
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function readAll(){
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x === "object" && x.cardKey) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeAll(arr){
+    try {
+      if (window.localStorage) window.localStorage.setItem(KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function formatListText(items){
+    return items.map(it => {
+      const parts = [it.cardKey];
+      if (it.turn != null && it.turn !== "") parts.push("tura " + it.turn);
+      const head = "- " + (it.cardName || it.cardKey) + " (" + parts.join(", ") + ")";
+      return it.note ? head + ": " + it.note : head;
+    }).join("\n");
+  }
+
+  function renderBar(){
+    if (typeof document === "undefined") return;
+    const bar = document.getElementById("flowReviewBar");
+    if (!bar) return;
+    const items = readAll();
+    if (!items.length) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
+    const rows = items.slice().reverse().map(it => {
+      const turnTxt = (it.turn != null && it.turn !== "") ? `tura ${esc(it.turn)}` : "";
+      const noteHtml = it.note ? `<div class="fl-revnote">${esc(it.note)}</div>` : "";
+      return `<div class="fl-revitem" data-rfk="${esc(it.cardKey)}">` +
+        `<div class="fl-revmain">` +
+        `<a class="fl-revlink" href="#flow/${encodeURIComponent(it.cardKey)}">${esc(it.cardName || it.cardKey)}</a>` +
+        `<span class="fl-revmeta">${esc(it.cardKey)}${turnTxt ? " · " + turnTxt : ""}</span>` +
+        noteHtml +
+        `</div>` +
+        `<button type="button" class="fl-revdel" data-rfdel="${esc(it.cardKey)}" title="Usuń flagę" aria-label="Usuń flagę ${esc(it.cardName || it.cardKey)}">✕</button>` +
+        `</div>`;
+    }).join("");
+    bar.innerHTML =
+      `<summary>🚩 Do ponownego review (${items.length})</summary>` +
+      `<div class="fl-revbody">` +
+      `<div class="fl-revacts"><button type="button" class="btn" data-rfcopy="1">Kopiuj listę</button></div>` +
+      rows +
+      `</div>`;
+  }
+
+  function add(entry, cardName, note, turn){
+    const obj = (entry && typeof entry === "object")
+      ? entry
+      : { cardKey: entry, cardName, note, turn };
+    const cardKey = String(obj.cardKey || "").trim();
+    if (!cardKey) return null;
+    const clean = {
+      cardKey,
+      cardName: String(obj.cardName || cardKey),
+      note: obj.note != null ? String(obj.note).trim() : "",
+      turn: (obj.turn !== undefined && obj.turn !== null && obj.turn !== "") ? Number(obj.turn) : null,
+      ts: obj.ts || new Date().toISOString()
+    };
+    if (clean.turn !== null && Number.isNaN(clean.turn)) clean.turn = null;
+    const items = readAll();
+    const idx = items.findIndex(x => x.cardKey === cardKey);
+    if (idx >= 0) items[idx] = clean;
+    else items.push(clean);
+    writeAll(items);
+    renderBar();
+    return clean;
+  }
+
+  function remove(cardKey){
+    const k = String(cardKey || "").trim();
+    const items = readAll();
+    const next = items.filter(x => x.cardKey !== k);
+    if (next.length === items.length) return false;
+    writeAll(next);
+    renderBar();
+    return true;
+  }
+
+  function clear(){
+    try {
+      if (window.localStorage) window.localStorage.removeItem(KEY);
+    } catch (e) {}
+    renderBar();
+    return true;
+  }
+
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("click", e => {
+      const bar = e.target && e.target.closest && e.target.closest("#flowReviewBar");
+      if (!bar) return;
+      const del = e.target.closest("[data-rfdel]");
+      if (del) {
+        e.preventDefault();
+        e.stopPropagation();
+        remove(del.dataset.rfdel);
+        if (typeof toast === "function") toast("Usunięto flagę review.");
+        return;
+      }
+      const cp = e.target.closest("[data-rfcopy]");
+      if (cp) {
+        e.preventDefault();
+        e.stopPropagation();
+        const items = readAll();
+        const text = formatListText(items);
+        if (!text) return;
+        const done = () => { if (typeof toast === "function") toast("Skopiowano listę review (" + items.length + ")."); };
+        if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            if (typeof window.prompt === "function") window.prompt("Skopiuj listę do review:", text);
+          });
+        } else if (typeof window.prompt === "function") {
+          window.prompt("Skopiuj listę do review:", text);
+        }
+      }
+    });
+  }
+
+  window.cfReviewFlags = {
+    key: KEY,
+    list: readAll,
+    add,
+    remove,
+    clear,
+    renderBar,
+    formatListText
+  };
+})();
+</script>

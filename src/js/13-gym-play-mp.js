@@ -1,5 +1,8 @@
 /* ---------- zapis partii z Gym (materiał do nauki skilla gym-trener) ---------- */
 const plain=x=>String(x||"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">");
+/* @if !pages */
+function gymSave(d){ if(!SRV.zapis) return Promise.resolve(false); try{ const body=JSON.stringify(d); return fetch("api/gym/game",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:body.length<60000}).then(r=>r.ok).catch(()=>false); }catch(e){ return Promise.resolve(false); } }
+/* @endif */
 function gpAskReport(go){ let dl=document.getElementById("gpRepDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="gpRepDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","gpRepT");
   dl.innerHTML=`<form class="gprepf"><b id="gpRepT">⚑ Co jest nie tak?</b><p class="hint">Napisz krótko, co się stało. Razem z opisem wyślemy stan stołu i przebieg partii.</p><textarea id="gpRepTx" rows="4" maxlength="2000" aria-label="Opis problemu" placeholder="np. Switch nie zamienił Pokémonów"></textarea><div class="gprepb"><button type="button" class="btn" data-gprepno>Anuluj</button><button type="submit" class="btn primary">Wyślij zgłoszenie</button></div></form>`;
   document.body.append(dl); const tx=dl.querySelector("textarea"); let ok=false;
@@ -20,7 +23,11 @@ function gpDeckObj(v){ const d=!v?null:v.startsWith("td")?tdDeck(+v.slice(2)):DE
 function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n]=(...a)=>{ const k=G.rngN();
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
+/* @if pages */
 function gpStart(){ if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+/* @else */
+function gpStart(){ GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+/* @endif */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
@@ -95,7 +102,11 @@ function gpSetupHtml(){ setTimeout(gpTrainWhy,0); const my=Object.values(DECKS).
    <label class="gside"><span>Talia rywala</span><select id="gpOpp"><optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt2("td"+i,d.name)).join("")}</optgroup><optgroup label="Talie z Pokédexa">${my.map(d=>opt2("my:"+d.id,d.name)).join("")}</optgroup></select></label></div>
    <p class="labml">Poziom bota</p>${botLvlHtml()}
    <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">⚡ Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>
+/* @if pages */
    <button class="btn primary gbig" type="button" data-gpstart>🎮 Zacznij partię</button>${pgKodHtml()}`; }
+/* @else */
+   <button class="btn primary gbig" type="button" data-gpstart>🎮 Zacznij partię</button>`; }
+/* @endif */
 
 /* p5-battle-academy: leniwe ładowanie Battle Academy 2024 + silnik lekcji dla dziecka */
 let BA_DATA=null, BA_ERR="", BA_FREE_ME="ba24-armarouge", BA_FREE_OPP="ba24-pikachu";
@@ -241,7 +252,11 @@ function gymBaHtml(){
 const MP_NAMES={"1":"🏔️ Pewter Gym","2":"💧 Cerulean Gym","3":"⚡ Vermilion Gym","4":"🏆 Indigo Plateau"}; /* mp-room-names */
 const mpName=id=>MP_NAMES[String(id)]||("Pokój "+id);
 const MP = {
+/* @if pages */
   base: "https://gym-zbieracz.blange333.workers.dev/rooms",
+/* @else */
+  base: "/api/gym/rooms",
+/* @endif */
   rooms: null,
   room: null,
   rid: null,
@@ -258,7 +273,11 @@ const MP = {
 function mpHeaders(){
   const h = {"Content-Type":"application/json"};
   if(MP.token) h["X-Seat-Token"] = MP.token;
+/* @if pages */
   try{ const kod = localStorage.getItem(PG_KOD); if(kod) h["X-Kod"] = kod; }catch(e){}
+/* @else */
+  try{ const kod = localStorage.getItem("ptcg-pages-kod"); if(kod) h["X-Kod"] = kod; }catch(e){}
+/* @endif */
   return h;
 }
 async function mpApi(path, method, body){

@@ -756,6 +756,9 @@ textarea.nu-f{min-height:110px;resize:vertical}
 .nu-has{margin-left:auto;font-size:14px;padding-left:4px}
 :root[data-skin="gb"] .nu-box,:root[data-skin="gb"] .nu-n,:root[data-skin="gb"] .nu-f{border-radius:3px}
 /* flow-uwagi-css-end */
+/* @if cf11 */
+/* @include css/cf11/ui-css.css */
+/* @endif */
 /* flow-4a-css-end */
 /* flow-4b-css-start */
 .fl-save{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 10px;margin-top:8px;min-width:0}
@@ -1664,11 +1667,27 @@ body.gym-mode:has(.gb-wrap) .mnav{margin:6px auto}
 :root[data-skin="gb"] .gpwrap.gb-wrap{--pme:#2d5236;--pop:#c8382c}
 :root[data-skin="gb"] .gb-side,:root[data-skin="gb"] .gb-strip,:root[data-skin="gb"] .gb-dlg{border:3px solid var(--fg);border-radius:6px}
 :root[data-skin="gb"] .gb-atk,:root[data-skin="gb"] .gb-turn{border-radius:4px}
+/* @if pages */
 
 /* GitHub Pages: funkcje serwera domowego ukryte */
+/* @endif */
+/* @if !cf11 */
 .srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],#gymTabs [data-gtab="duel"]{display:none!important}
+/* @endif */
+/* @if pages */
+/* @if cf11 */
+.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],#modeNav [data-mn="lab"],a[href^="#lab"],#gymTabs [data-gtab="duel"]{display:none!important}
+/* @endif */
+/* @endif */
+/* @if pages */
 html:not(.pg-kod-ok) .gpreport,html:not(.pg-kod-ok) [data-gpreport]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pgwarn{color:#e6a100;font-size:.9em;cursor:help;white-space:nowrap}.pgwarn.part{opacity:.65}
 
 #flowSave,#flowNotes,.nu-flag,.nu-gflag,.nu-has,#flowSts [data-flst="help"]{display:none!important}
+/* @endif */
+/* @if pages */
+/* @if cf11 */
+#modeNav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* @endif */
+/* @endif */

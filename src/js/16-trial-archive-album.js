@@ -105,12 +105,21 @@ let ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}, ALBSRV=false
 const albCur=()=>ALB.albums.find(a=>a.id===ALB.active)||ALB.albums[0];
 function albSet(){ const a=albCur(); return new Set(a?a.p:[]); }
 const albLocal=()=>lsSet("ptcg-album",JSON.stringify(ALB));
+/* @if pages */
 async function albLoad(){ ALBSRV=false; try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); if(l&&Array.isArray(l.albums)&&l.albums.length) ALB=l; }catch(e){}
   if(!FILE_MODE&&(!PAGES||pgAcc())) try{ const r=await fetch(PAGES?pgBase()+"/album":"api/album",PAGES?{cache:"no-store",headers:{"X-Kod":pgKod()}}:{cache:"no-store"}); if(r.ok){ const d=await r.json(); ALBSRV=true;
+/* @else */
+async function albLoad(){ try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); if(l&&Array.isArray(l.albums)&&l.albums.length) ALB=l; }catch(e){}
+  if(!FILE_MODE) try{ const r=await fetch("api/album",{cache:"no-store"}); if(r.ok){ const d=await r.json(); ALBSRV=true;
+/* @endif */
     if(d&&Array.isArray(d.albums)&&d.albums.length){ ALB=d; albLocal(); } else if(ALB.albums.some(a=>a.p.length)){ ALB.ver=0; albPush(null); } } }catch(e){}
   if(READY) albRedraw(); }
 function albPush(fn){ if(!ALBSRV) return; ALBQ=ALBQ.then(async()=>{ for(let k=0;k<3;k++){ try{
+/* @if pages */
     const r=await fetch(PAGES?pgBase()+"/album":"api/album",{method:"PUT",headers:PAGES?{"Content-Type":"application/json","X-Kod":pgKod()}:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
+/* @else */
+    const r=await fetch("api/album",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
+/* @endif */
     if(r.status===409){ const j=await r.json().catch(()=>({})); if(j.album&&j.album.albums){ ALB=j.album; if(fn) fn(ALB); albLocal(); albRedraw(); continue; } }
     if(!r.ok) throw new Error("HTTP "+r.status); const j=await r.json(); ALB.ver=j.ver; albLocal(); return;
   }catch(e){ break; } } toast("Nie udało się zapisać albumu na serwerze – zostaje w tej przeglądarce."); }); }

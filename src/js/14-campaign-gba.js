@@ -667,6 +667,10 @@ function gymCampHtml(){
 }
 
 function gpHtml(){ const G=GP.G; if(!G) return gpSetupHtml();
+/* @if !cf11 */
   if(G.over&&!GP.saved){ GP.saved=true; try{ botLvlScore(G); }catch(e){} gymSave({typ:"czlowiek",rec:GP.rec||null,wagi_bota:BOTW_INFO?BOTW_INFO.wersja:0,poziom:GP.who==="bot"?GP.lvl:null,rywal:GP.who==="bot"?"bot":GP.claudeOk===false?"bot (Claude niedostępny)":GP.who,talia_gracza:G.P[0].name,talia_rywala:G.P[1].name,
+/* @else */
+  if(G.over&&!GP.saved&&!G.sandbox){ GP.saved=true; try{ botLvlScore(G); }catch(e){} gymSave({typ:"czlowiek",rec:GP.rec||null,wagi_bota:BOTW_INFO?BOTW_INFO.wersja:0,poziom:GP.who==="bot"?GP.lvl:null,rywal:GP.who==="bot"?"bot":GP.claudeOk===false?"bot (Claude niedostępny)":GP.who,talia_gracza:G.P[0].name,talia_rywala:G.P[1].name,
+/* @endif */
     wynik:G.over.w===0?"wygrał gracz":G.over.w===1?"wygrał rywal":"remis",powod:G.over.why,tury:G.over.T,nagrody_wziete:G.over.prizes,zaczynal:G.first===0?"gracz":"rywal",log:GP.log.map(plain)}); }
   return gbHtml(); }

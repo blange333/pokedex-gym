@@ -1,13 +1,40 @@
 {
  "template": "template.html",
  "targets": {
+  "pages-live": {
+   "pages": true,
+   "cf11": false,
+   "fix_fossil": true,
+   "fix_boss": false,
+   "konta_2b": false
+  },
+  "homelab-live": {
+   "pages": false,
+   "cf11": true,
+   "fix_fossil": false,
+   "fix_boss": false,
+   "konta_2b": false
+  },
   "pages": {
    "pages": true,
-   "homelab": false
+   "cf11": false,
+   "fix_fossil": true,
+   "fix_boss": true,
+   "konta_2b": true
   },
   "homelab": {
    "pages": false,
-   "homelab": true
+   "cf11": true,
+   "fix_fossil": true,
+   "fix_boss": true,
+   "konta_2b": true
+  },
+  "pages-cf11": {
+   "pages": true,
+   "cf11": true,
+   "fix_fossil": true,
+   "fix_boss": true,
+   "konta_2b": true
   }
  },
  "slots": {
@@ -78,10 +105,32 @@
    "js/18-talie-full.js"
   ],
   "CSS_13": [
-   "css/40-konta-r3.css"
+   {
+    "path": "css/40-konta-r3.css",
+    "flags": [
+     "!konta_2b"
+    ]
+   },
+   {
+    "path": "css/41-konta-2b.css",
+    "flags": [
+     "konta_2b"
+    ]
+   }
   ],
   "JS4": [
-   "js/19-konta-r3.js"
+   {
+    "path": "js/19-konta-r3.js",
+    "flags": [
+     "!konta_2b"
+    ]
+   },
+   {
+    "path": "js/19-konta-2b.js",
+    "flags": [
+     "konta_2b"
+    ]
+   }
   ]
  }
 }
