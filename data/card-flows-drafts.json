@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23T10:57:12.675Z",
-  "count": 103,
+  "generatedAt": "2026-12-23T11:34:49.081Z",
+  "count": 102,
   "approved": false,
   "source": "fala1-execok-staging",
   "note": "Read-only preview of Fala 1 execOk CardFlow v2 drafts for external review. None are auto-approved.",
@@ -16,7 +16,7 @@
       "srcText": "This Pokémon also does 70 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_01",
@@ -58,7 +58,7 @@
       "srcText": "This Pokémon also does 10 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_02",
@@ -100,7 +100,7 @@
       "srcText": "This Pokémon also does 10 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_03",
@@ -142,7 +142,7 @@
       "srcText": "This Pokémon also does 10 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_04",
@@ -184,7 +184,7 @@
       "srcText": "This Pokémon also does 80 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_05",
@@ -226,7 +226,7 @@
       "srcText": "This Pokémon also does 50 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_06",
@@ -268,7 +268,7 @@
       "srcText": "This Pokémon also does 10 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_07",
@@ -310,7 +310,7 @@
       "srcText": "This Pokémon also does 10 damage to itself.",
       "ops": [
         "effect:damage",
-        "effect:damage_v11"
+        "effect:self_damage"
       ],
       "v2": {
         "id": "b1_08",
@@ -842,11 +842,7 @@
             "action": "damage",
             "n": 100,
             "count": 1,
-            "ignore": [
-              "weakness",
-              "resistance"
-            ],
-            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); don't apply Weakness and Resistance for Benched Pokémon."
+            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); apply Weakness and Resistance if Active is chosen, skip only on Bench."
           }
         ],
         "restrictions": [],
@@ -891,11 +887,7 @@
             "action": "damage",
             "n": 30,
             "count": 1,
-            "ignore": [
-              "weakness",
-              "resistance"
-            ],
-            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); don't apply Weakness and Resistance for Benched Pokémon."
+            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); apply Weakness and Resistance if Active is chosen, skip only on Bench."
           }
         ],
         "restrictions": [],
@@ -950,7 +942,11 @@
             "i": 0,
             "sentence": 1,
             "target": "this_pokemon",
-            "action": "prevent_damage"
+            "action": "prevent_damage",
+            "source": {
+              "owner": "opp",
+              "from": "attacks"
+            }
           },
           {
             "i": 1,
@@ -1017,7 +1013,11 @@
             "i": 0,
             "sentence": 1,
             "target": "this_pokemon",
-            "action": "prevent_damage"
+            "action": "prevent_damage",
+            "source": {
+              "owner": "opp",
+              "from": "attacks"
+            }
           },
           {
             "i": 1,
@@ -1250,6 +1250,7 @@
       "ops": [
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
         "effect:reveal",
         "effect:shuffle_deck"
       ],
@@ -1284,7 +1285,7 @@
             "target": "own_player",
             "action": "reveal",
             "what": "chosen_card",
-            "after": 0
+            "if_succeeded": 0
           },
           {
             "i": 2,
@@ -1292,7 +1293,7 @@
             "target": "own_player",
             "action": "shuffle_deck",
             "who": "own",
-            "after": 1
+            "after": 0
           }
         ],
         "restrictions": [],
@@ -1313,6 +1314,7 @@
       "ops": [
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
         "effect:reveal",
         "effect:shuffle_deck"
       ],
@@ -1347,7 +1349,7 @@
             "target": "own_player",
             "action": "reveal",
             "what": "chosen_card",
-            "after": 0
+            "if_succeeded": 0
           },
           {
             "i": 2,
@@ -1355,7 +1357,7 @@
             "target": "own_player",
             "action": "shuffle_deck",
             "who": "own",
-            "after": 1
+            "after": 0
           }
         ],
         "restrictions": [],
@@ -1812,6 +1814,7 @@
         "if:did",
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
         "effect:reveal",
         "effect:shuffle_deck"
       ],
@@ -1863,7 +1866,7 @@
             "target": "own_player",
             "action": "reveal",
             "what": "chosen_card",
-            "after": 1
+            "if_succeeded": 1
           },
           {
             "i": 3,
@@ -1871,7 +1874,7 @@
             "target": "own_player",
             "action": "shuffle_deck",
             "who": "own",
-            "after": 2
+            "after": 1
           }
         ],
         "restrictions": [],
@@ -2200,10 +2203,6 @@
         },
         "condition": null,
         "mode": "if",
-        "scale": {
-          "per": "bench_count",
-          "subject": "own"
-        },
         "effects": [
           {
             "i": 0,
@@ -2211,7 +2210,11 @@
             "target": "opp_active",
             "action": "damage",
             "n": 20,
-            "op": "+"
+            "op": "+",
+            "scale": {
+              "per": "bench_count",
+              "subject": "own_player"
+            }
           }
         ],
         "restrictions": [],
@@ -2386,6 +2389,8 @@
       "approved": false,
       "srcText": "If you don't have Lunatone on your Bench, this attack does nothing. This attack's damage isn't affected by Weakness or Resistance.",
       "ops": [
+        "if:gate",
+        "effect:attack_fails",
         "effect:damage"
       ],
       "v2": {
@@ -2397,12 +2402,7 @@
           "This attack's damage isn't affected by Weakness or Resistance."
         ],
         "flip": null,
-        "requires": {
-          "subject": "own_player",
-          "predicate": "in_play",
-          "name": "Lunatone",
-          "zone": "bench"
-        },
+        "requires": null,
         "when": {
           "type": "on_use"
         },
@@ -2411,6 +2411,23 @@
         "effects": [
           {
             "i": 0,
+            "sentence": 0,
+            "target": "this_pokemon",
+            "action": "attack_fails",
+            "condition": {
+              "op": "NOT",
+              "args": [
+                {
+                  "subject": "own_player",
+                  "predicate": "in_play",
+                  "name": "Lunatone",
+                  "zone": "bench"
+                }
+              ]
+            }
+          },
+          {
+            "i": 1,
             "sentence": 1,
             "target": "opp_active",
             "action": "damage",
@@ -2418,11 +2435,12 @@
             "ignore": [
               "weakness",
               "resistance"
-            ]
+            ],
+            "after": 0
           }
         ],
         "restrictions": [],
-        "notes": "Text says attack does nothing if no Lunatone is on Bench; modeled via requires + damage.ignore per Batch 3a convention.",
+        "notes": "If no Lunatone is on Bench, attack_fails runs before damage 70 (which ignores Weakness and Resistance).",
         "approved": false,
         "source": "manual"
       },
@@ -2517,7 +2535,7 @@
             "to": "hand",
             "n": 3,
             "up_to": true,
-            "filter": "Pokemon without Rule Box or Basic Energy",
+            "filter": "Pokémon without Rule Box or Basic Energy",
             "notes": "Any combination of Pokemon that don't have a Rule Box and Basic Energy cards."
           }
         ],
@@ -2712,12 +2730,8 @@
             "owner": "opp",
             "action": "damage",
             "n": 220,
-            "ignore": [
-              "weakness",
-              "resistance"
-            ],
             "after": 0,
-            "notes": "Choose 1 of opponent's Pokemon; don't apply Weakness and Resistance for Benched Pokemon."
+            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); apply Weakness and Resistance if Active is chosen, skip only on Bench."
           }
         ],
         "restrictions": [],
@@ -2773,53 +2787,6 @@
             "action": "shuffle_deck",
             "who": "own",
             "after": 0
-          }
-        ],
-        "restrictions": [],
-        "approved": false,
-        "source": "manual"
-      },
-      "mergeWarning": false
-    },
-    {
-      "id": "S58",
-      "batch": "batch3b",
-      "cardKey": "59a24982d2",
-      "cardName": "N's Darmanitan",
-      "effectName": "Back Draft",
-      "kind": "attack",
-      "approved": false,
-      "srcText": "This attack does 30 damage for each Basic Energy card in your opponent's discard pile.",
-      "ops": [
-        "effect:damage_v11"
-      ],
-      "v2": {
-        "id": "S58",
-        "card": "N's Darmanitan",
-        "kind": "attack",
-        "sentences": [
-          "This attack does 30 damage for each Basic Energy card in your opponent's discard pile."
-        ],
-        "flip": null,
-        "requires": null,
-        "when": {
-          "type": "on_use"
-        },
-        "condition": null,
-        "mode": "if",
-        "scale": {
-          "per": "energy_count",
-          "subject": "opp_player",
-          "notes": "Count Basic Energy cards in opponent's discard pile."
-        },
-        "effects": [
-          {
-            "i": 0,
-            "sentence": 0,
-            "target": "opp_active",
-            "action": "damage",
-            "n": 30,
-            "op": "x"
           }
         ],
         "restrictions": [],
@@ -3017,12 +2984,8 @@
             "action": "damage",
             "n": 110,
             "count": 3,
-            "ignore": [
-              "weakness",
-              "resistance"
-            ],
             "after": 0,
-            "notes": "Choose 3 of opponent's Pokemon; don't apply Weakness and Resistance for Benched Pokemon."
+            "notes": "Choose 3 of opponent's Pokémon (Active or Bench); apply Weakness and Resistance if Active is chosen, skip only on Bench."
           }
         ],
         "restrictions": [],
@@ -3329,6 +3292,7 @@
       "ops": [
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
         "effect:reveal",
         "effect:shuffle_deck"
       ],
@@ -3364,7 +3328,7 @@
             "target": "own_player",
             "action": "reveal",
             "what": "chosen_card",
-            "after": 0
+            "if_succeeded": 0
           },
           {
             "i": 2,
@@ -3372,7 +3336,7 @@
             "target": "own_player",
             "action": "shuffle_deck",
             "who": "own",
-            "after": 1
+            "after": 0
           }
         ],
         "restrictions": [],
@@ -3428,12 +3392,8 @@
             "action": "damage",
             "n": 120,
             "count": 2,
-            "ignore": [
-              "weakness",
-              "resistance"
-            ],
             "after": 0,
-            "notes": "Choose 2 of opponent's Pokemon (Active or Bench); don't apply Weakness and Resistance for Benched Pokemon."
+            "notes": "Choose 2 of opponent's Pokémon (Active or Bench); apply Weakness and Resistance if Active is chosen, skip only on Bench."
           }
         ],
         "restrictions": [],
@@ -3801,10 +3761,15 @@
         "effect:discard",
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
+        "effect:reveal",
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
+        "effect:reveal",
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
         "effect:reveal",
         "effect:shuffle_deck"
       ],
@@ -3845,11 +3810,9 @@
             "i": 2,
             "sentence": 0,
             "target": "own_player",
-            "action": "search_deck",
-            "n": 1,
-            "filter": "Supporter",
-            "to": "hand",
-            "after": 1
+            "action": "reveal",
+            "what": "chosen_card",
+            "if_succeeded": 1
           },
           {
             "i": 3,
@@ -3857,9 +3820,9 @@
             "target": "own_player",
             "action": "search_deck",
             "n": 1,
-            "filter": "Basic Energy",
+            "filter": "Supporter",
             "to": "hand",
-            "after": 2
+            "after": 1
           },
           {
             "i": 4,
@@ -3867,20 +3830,39 @@
             "target": "own_player",
             "action": "reveal",
             "what": "chosen_card",
-            "after": 3
+            "if_succeeded": 3
           },
           {
             "i": 5,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "search_deck",
+            "n": 1,
+            "filter": "Basic Energy",
+            "to": "hand",
+            "after": 3
+          },
+          {
+            "i": 6,
+            "sentence": 0,
+            "target": "own_player",
+            "action": "reveal",
+            "what": "chosen_card",
+            "if_succeeded": 5
+          },
+          {
+            "i": 7,
             "sentence": 1,
             "target": "own_player",
             "action": "shuffle_deck",
             "who": "own",
-            "after": 4
+            "after": 5
           }
         ],
         "restrictions": [],
         "approved": false,
-        "source": "manual"
+        "source": "manual",
+        "notes": "Each of the 3 searched cards (Pokémon, Supporter, Basic Energy) has its own reveal step with if_succeeded; shuffle_deck runs after searches."
       },
       "mergeWarning": false
     },
@@ -3896,6 +3878,7 @@
       "ops": [
         "effect:choose_cards",
         "effect:move_card",
+        "if:did",
         "effect:reveal",
         "effect:shuffle_deck"
       ],
@@ -3930,7 +3913,7 @@
             "target": "own_player",
             "action": "reveal",
             "what": "chosen_card",
-            "after": 0
+            "if_succeeded": 0
           },
           {
             "i": 2,
@@ -3938,7 +3921,7 @@
             "target": "own_player",
             "action": "shuffle_deck",
             "who": "own",
-            "after": 1
+            "after": 0
           }
         ],
         "restrictions": [],
@@ -4361,11 +4344,6 @@
         },
         "condition": null,
         "mode": "if",
-        "scale": {
-          "per": "energy_count",
-          "subject": "this_pokemon",
-          "filter": "{G}"
-        },
         "effects": [
           {
             "i": 0,
@@ -4374,11 +4352,13 @@
             "owner": "opp",
             "action": "damage",
             "n": 20,
-            "ignore": [
-              "weakness",
-              "resistance"
-            ],
-            "notes": "Don't apply Weakness and Resistance for Benched Pokemon (apply normally if target is Active)."
+            "notes": "Choose 1 of opponent's Pokémon (Active or Bench); apply Weakness and Resistance if Active is chosen, skip only on Bench.",
+            "op": "x",
+            "scale": {
+              "per": "energy_count",
+              "subject": "this_pokemon",
+              "filter": "{G}"
+            }
           }
         ],
         "restrictions": [],
@@ -4466,9 +4446,6 @@
         },
         "condition": null,
         "mode": "if",
-        "scale": {
-          "per": "heads"
-        },
         "effects": [
           {
             "i": 0,
@@ -4476,7 +4453,10 @@
             "target": "opp_active",
             "action": "damage",
             "n": 10,
-            "op": "x"
+            "op": "x",
+            "scale": {
+              "per": "heads"
+            }
           }
         ],
         "restrictions": [],
@@ -4931,7 +4911,7 @@
             "n": 1,
             "scale": {
               "per": "bench_count",
-              "subject": "opp"
+              "subject": "opp_player"
             },
             "if_succeeded": 0
           }
@@ -4978,7 +4958,7 @@
             "to": "hand",
             "n": 4,
             "up_to": true,
-            "filter": "{F} Pokemon or Basic {F} Energy"
+            "filter": "{F} Pokémon or Basic {F} Energy"
           }
         ],
         "restrictions": [],
@@ -5132,7 +5112,11 @@
             "sentence": 0,
             "target": "this_pokemon",
             "action": "prevent_damage",
-            "notes": "From attacks by Evolution Pokemon."
+            "notes": "From attacks by Evolution Pokemon.",
+            "source": {
+              "owner": "opp",
+              "from": "attacks"
+            }
           }
         ],
         "restrictions": [],
@@ -5180,7 +5164,11 @@
             "sentence": 0,
             "target": "this_pokemon",
             "action": "prevent_damage",
-            "notes": "From attacks by Basic Pokemon."
+            "notes": "From attacks by Basic Pokemon.",
+            "source": {
+              "owner": "opp",
+              "from": "attacks"
+            }
           }
         ],
         "restrictions": [],

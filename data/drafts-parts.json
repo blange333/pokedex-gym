@@ -1,84 +1,77 @@
 {
   "source": "data/card-flows-drafts.json",
-  "generatedAt": "2026-12-23T10:57:12.675Z",
-  "totalCount": 103,
-  "partsCount": 11,
+  "generatedAt": "2026-12-23T11:34:49.081Z",
+  "totalCount": 102,
+  "partsCount": 10,
   "parts": [
     {
       "file": "data/drafts-part1.json",
-      "count": 13,
-      "bytes": 8081,
+      "count": 14,
+      "bytes": 8708,
       "firstId": "b1_01",
-      "lastId": "b1_13"
+      "lastId": "b1_14"
     },
     {
       "file": "data/drafts-part2.json",
-      "count": 9,
-      "bytes": 7588,
-      "firstId": "b1_14",
-      "lastId": "b1_22"
+      "count": 10,
+      "bytes": 8733,
+      "firstId": "b1_15",
+      "lastId": "b1_26"
     },
     {
       "file": "data/drafts-part3.json",
-      "count": 9,
-      "bytes": 7872,
-      "firstId": "b1_25",
-      "lastId": "b1_41"
+      "count": 12,
+      "bytes": 9040,
+      "firstId": "b1_31",
+      "lastId": "b1_46"
     },
     {
       "file": "data/drafts-part4.json",
       "count": 11,
-      "bytes": 7624,
-      "firstId": "b1_42",
-      "lastId": "S07"
+      "bytes": 9148,
+      "firstId": "b2_01",
+      "lastId": "S33"
     },
     {
       "file": "data/drafts-part5.json",
       "count": 9,
-      "bytes": 8016,
-      "firstId": "S14",
-      "lastId": "S41"
+      "bytes": 8390,
+      "firstId": "S35",
+      "lastId": "S55"
     },
     {
       "file": "data/drafts-part6.json",
-      "count": 9,
-      "bytes": 8156,
-      "firstId": "S42",
-      "lastId": "S61"
+      "count": 11,
+      "bytes": 9014,
+      "firstId": "S56",
+      "lastId": "S83"
     },
     {
       "file": "data/drafts-part7.json",
-      "count": 10,
-      "bytes": 8381,
-      "firstId": "S62",
-      "lastId": "S86"
+      "count": 9,
+      "bytes": 8046,
+      "firstId": "S85",
+      "lastId": "S106"
     },
     {
       "file": "data/drafts-part8.json",
-      "count": 8,
-      "bytes": 7473,
-      "firstId": "S87",
-      "lastId": "S110"
+      "count": 9,
+      "bytes": 8364,
+      "firstId": "S110",
+      "lastId": "S128"
     },
     {
       "file": "data/drafts-part9.json",
-      "count": 9,
-      "bytes": 7655,
-      "firstId": "S113",
-      "lastId": "S131"
+      "count": 8,
+      "bytes": 8078,
+      "firstId": "S131",
+      "lastId": "S153"
     },
     {
       "file": "data/drafts-part10.json",
-      "count": 8,
-      "bytes": 8100,
-      "firstId": "S138",
-      "lastId": "S162"
-    },
-    {
-      "file": "data/drafts-part11.json",
-      "count": 8,
-      "bytes": 7151,
-      "firstId": "S166",
+      "count": 9,
+      "bytes": 8514,
+      "firstId": "S162",
       "lastId": "S189"
     }
   ]

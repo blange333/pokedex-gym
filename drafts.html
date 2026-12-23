@@ -559,14 +559,17 @@
         }).join(', ');
       }
 
+      const SCALABLE_ACTIONS = { damage: 1, counters: 1, heal: 1, draw: 1, prize_mod: 1, hp_bonus: 1 };
+
       function fmtEffectAmount(eff, v2) {
         const n = eff.n;
         const hasScale = Boolean(
           (eff.scale !== null && eff.scale !== undefined) ||
-          (v2 && v2.scale !== null && v2.scale !== undefined)
+          (v2 && v2.scale !== null && v2.scale !== undefined && SCALABLE_ACTIONS[eff.action])
         );
         const isMult = hasScale || eff.op === 'x';
         const act = eff.action;
+        const isExpr = typeof n === 'string';
 
         let unit = '';
         if (act === 'damage' || act === 'reduce_damage') unit = ' dmg';
@@ -576,7 +579,11 @@
 
         if (isMult) {
           if (eff.op === '+') return { text: '+' + esc(String(n)) + '×' + unit, consumedOp: true, consumedFrom: false };
-          return { text: '× ' + esc(String(n)) + unit, consumedOp: eff.op === 'x', consumedFrom: false };
+          return { text: esc(String(n)) + '×' + unit, consumedOp: eff.op === 'x', consumedFrom: false };
+        }
+
+        if (isExpr) {
+          return { text: '<code>' + esc(n) + '</code>' + unit, consumedOp: false, consumedFrom: false };
         }
 
         if (act === 'switch' && eff.from) {
@@ -606,6 +613,8 @@
           skip.n = 1;
           if (amt.consumedOp) skip.op = 1;
           if (amt.consumedFrom) skip.from = 1;
+        } else if (eff.action === 'search_deck' && eff.up_to === true) {
+          details.push('any number');
         }
 
         Object.keys(eff).forEach(function (k) {
