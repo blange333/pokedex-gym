@@ -1,0 +1,66 @@
+{
+ "template": "template.html",
+ "targets": {
+  "pages": {
+   "pages": true,
+   "homelab": false
+  },
+  "homelab": {
+   "pages": false,
+   "homelab": true
+  }
+ },
+ "slots": {
+  "CSS_0": [
+   "css/00-base.css"
+  ],
+  "CSS_1": [
+   "css/10-hdrslim.css"
+  ],
+  "CSS_2": [
+   "css/11-mnavin.css"
+  ],
+  "CSS_3": [
+   "css/12-langselcss.css"
+  ],
+  "CSS_4": [
+   "css/20-labviewin.css"
+  ],
+  "CSS_5": [
+   "css/21-modwidth.css"
+  ],
+  "CSS_6": [
+   "css/22-flowszer.css"
+  ],
+  "CSS_7": [
+   "css/13-hdrsame.css"
+  ],
+  "CSS_8": [
+   "css/23-ui-dotyk.css"
+  ],
+  "CSS_9": [
+   "css/24-ui-gym-rozmiar.css"
+  ],
+  "CSS_10": [
+   "css/25-ui-dotyk2.css"
+  ],
+  "CSS_11": [
+   "css/26-ui-poprawki.css"
+  ],
+  "CSS_12": [
+   "css/30-talie-full.css"
+  ],
+  "JS2": [
+   "js/script2-monolit.js"
+  ],
+  "JS3": [
+   "js/18-talie-full.js"
+  ],
+  "CSS_13": [
+   "css/40-konta-r3.css"
+  ],
+  "JS4": [
+   "js/19-konta-r3.js"
+  ]
+ }
+}

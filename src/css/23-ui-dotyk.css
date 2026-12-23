@@ -1,0 +1,11 @@
+/* Dotyk 44 px i czytelnosc (2026-11-26) */
+.tq.sm button{position:relative}
+.tq.sm button::after{content:"";position:absolute;inset:-8px}
+.ctab{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+#rInfo{white-space:nowrap;flex:none}
+#sortSel{min-width:0}
+.seg button{min-height:44px}
+#lab .btn{min-height:44px}
+#lab .labchk{min-height:44px;display:flex;align-items:center;gap:8px}
+#lab .labchk input{width:20px;height:20px;flex:none;margin:0}
+#labMain label.gside:has(#labSrc)>span{font-size:16px;font-weight:700;text-transform:none;letter-spacing:normal;color:var(--fg)}

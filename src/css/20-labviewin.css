@@ -1,0 +1,4 @@
+/* szczegóły zadania z serwera: wcięte pod klikniętym wpisem */
+:root:not(#hs) .labjob+#labView{margin:0 0 10px;padding:4px 0 4px 12px;border-left:3px solid var(--accent,#e3350d)}
+:root[data-skin="gb"]:not(#hs) .labjob+#labView{border-left:3px solid var(--fg,#0f380f)}
+:root:not(#hs) .labjob:has(+#labView){border-bottom:0}

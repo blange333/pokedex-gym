@@ -1,0 +1,24 @@
+/* język: mała rozwijana lista w nagłówku */
+#langSeg{display:none!important}
+.langsel{appearance:none;-webkit-appearance:none;flex:none;min-height:40px;padding:0 30px 0 12px;border-radius:999px;font:800 14px/1 var(--f-body);cursor:pointer;
+  background:rgba(0,0,0,.2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;border:1px solid rgba(255,255,255,.4);color:#fff}
+.langsel:hover{background-color:rgba(0,0,0,.3)}
+.langsel:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.langsel option{color:#111;background:#fff}
+:root[data-skin="gb"] .langsel{border:2px solid var(--gb0,#fff);border-radius:3px;background-color:rgba(0,0,0,.12);color:var(--gb0,#fff)}
+@media (max-width:760px){
+  /* telefon: rząd 1 = tryby + Retro + Dzień/Noc, rząd 2 = język + Prosty/Zaawansowany */
+  :root:not(#hs) body>header.top{grid-template-columns:auto minmax(0,1fr) auto auto}
+  :root:not(#hs) body>header.top>#modeNav{grid-column:1/3;grid-row:1}
+  :root:not(#hs) body>header.top #skinBtn{grid-column:3;grid-row:1}
+  :root:not(#hs) body>header.top .tsw{grid-column:4;grid-row:1}
+  :root:not(#hs) body>header.top #langSel{grid-column:1;grid-row:2}
+  :root:not(#hs) body>header.top #modeSeg{grid-column:2/-1;grid-row:2}
+}
+@media (max-width:480px){
+  :root:not(#hs) .top>#modeNav a{flex-direction:column;gap:1px;font-size:12px;padding:2px}
+  :root:not(#hs) .top>#modeNav a i{font-size:16px;line-height:1}
+  :root:not(#hs) body>header.top #modeSeg button{font-size:14px}
+  :root[data-skin="gb"] .top>#modeNav a[aria-current="page"]::before,:root[data-skin="gb"] .gtop>#modeNav a[aria-current="page"]::before{display:none}
+}
+@media (max-width:360px){ :root:not(#hs) body>header.top #modeSeg button{font-size:13px;padding:0 2px} :root:not(#hs) .langsel{padding:0 24px 0 9px;background-position:right 8px center} }
