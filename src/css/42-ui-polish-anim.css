@@ -245,6 +245,8 @@ body:not(.adv) .grid .tile .thart {
     min-width: 38px;
     min-height: 36px;
   }
+  /* powiększone pole dotyku (::after) musi trzymać się swojego przycisku; bez tego stos odrzuconych przykrywał cały stół */
+  .gb-undo, .gb-hintbtn, .gb-pile.disc { position: relative; }
   .gb-undo::after,
   .gb-hintbtn::after,
   .gb-pile.disc::after {
