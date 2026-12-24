@@ -1,0 +1,449 @@
+/* ==========================================================================
+   42-ui-polish-anim.css
+   Ujednolicone z-index, poprawki S23/Desktop/Dark/Retro GB, #flow, MP i AnimDirector
+   ========================================================================== */
+
+:root {
+  /* 1. Ujednolicona skala warstw (koniec kolizji .gb-strip 70 > #gpPick 60 > .gb-ov 40) */
+  --z-hud: 35;
+  --z-log: 45;
+  --z-ov: 60;
+  --z-peek: 65;
+  --z-fx: 110;
+  --z-ghost: 2000;
+  --z-zoom: 2100;
+  --z-banner: 9000;
+  --z-ko: 9990;
+}
+
+/* Brakujące tokeny Gym dla Dark i Retro GB */
+:root[data-theme="dark"] {
+  --pme: #4e95f2;
+  --pop: #e86358;
+  --pko: #f0bc38;
+}
+:root[data-skin="gb"] {
+  --pme: #2f5a3a;
+  --pop: #597240;
+  --pko: #7a6b1f;
+}
+:root[data-skin="gb"][data-theme="dark"] {
+  --pme: #9bc97b;
+  --pop: #7ca369;
+  --pko: #d9c462;
+}
+
+/* --- A. WARSTWY Z-INDEX W GYM --- */
+.gb-strip,
+.gb-board > .gb-strip { z-index: var(--z-hud); }
+.gplogbox.gb-log      { z-index: var(--z-log); }
+.gb-ov                { z-index: var(--z-ov); }
+.gb-ov.peek .gb-peekback { z-index: var(--z-peek); }
+.gb-zoom              { z-index: var(--z-zoom); }
+.gb-banner            { z-index: var(--z-banner); }
+
+/* Zablokuj interakcję ze spodem, gdy otwarty jest dowolny nie-peek overlay (.gb-ov) */
+#gymMain:has(.gb-ov:not(.peek)) .gb-strip {
+  pointer-events: none;
+}
+@media (max-width: 620px) {
+  #gymMain .gb-ov:not(.peek) {
+    position: fixed;
+    inset: 0;
+    border-radius: 0;
+    z-index: var(--z-ov);
+  }
+}
+
+/* --- B. RETRO GB (data-skin="gb") --- */
+/* 1) Kontrast przycisku "Nauka EN" (12-langselcss.css) */
+:root[data-skin="gb"] .langsel {
+  background-color: var(--surface, #fdfff8);
+  color: var(--fg, #22402b);
+  border: 2px solid var(--fg, #22402b);
+  border-radius: 3px;
+  font-weight: 700;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%2322402b' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
+}
+:root[data-skin="gb"][data-theme="dark"] .langsel {
+  background-color: var(--surface, #17301f);
+  color: var(--fg, #d9edb8);
+  border-color: var(--fg, #d9edb8);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%23d9edb8' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
+}
+
+/* 2) Odstęp po strzałce ▶ w aktywnych zakładkach i przyciskach */
+:root[data-skin="gb"] .gtabs button[aria-selected="true"]::before,
+:root[data-skin="gb"] .mnav a[aria-current="page"]::before,
+:root[data-skin="gb"] .tabs button[aria-selected="true"]::before,
+:root[data-skin="gb"] .btn.primary:not(:disabled):hover::before {
+  display: inline-block;
+  margin-right: 0.35em;
+}
+
+/* 3) Press Start 2P w nagłówkach modali Gym i #gpPick */
+:root[data-skin="gb"] .gb-dlg > b,
+:root[data-skin="gb"] .gb-dlg h2,
+:root[data-skin="gb"] .gb-dlg h3,
+:root[data-skin="gb"] #gpPick > b,
+:root[data-skin="gb"] #gpPick h3 {
+  font-family: var(--f-display);
+  font-size: clamp(12px, 3.2vw, 15px);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+/* 4) Wizualne rozróżnienie strony rywala na macie Retro GB */
+:root[data-skin="gb"] .gb-side.op {
+  background-image: radial-gradient(rgba(34, 64, 43, 0.14) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+:root[data-skin="gb"][data-theme="dark"] .gb-side.op {
+  background-image: radial-gradient(rgba(217, 237, 184, 0.12) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* 5) Naprawa 9px obcięcia przycisku "Zacznij partię" na 360x740 w Retro GB */
+@media (max-width: 620px) {
+  :root[data-skin="gb"] #gymTabs { gap: 6px; margin-bottom: 8px; }
+  :root[data-skin="gb"] #gymMain .dksec { gap: 8px; padding-block: 8px; }
+  :root[data-skin="gb"] .seg.gpwho button { min-height: 40px; }
+}
+
+/* --- C. KONTRAST W CIEMNEJ SKÓRCE (data-theme="dark") --- */
+.btn.primary:disabled,
+:root[data-theme="dark"] .btn.primary:disabled,
+:root[data-skin="gb"] .btn.primary:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  opacity: 1;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .gpreport .lnk {
+  color: #ff9c95;
+}
+:root[data-theme="dark"] .gpreport .lnk:hover {
+  color: #ffc2bd;
+}
+
+/* --- D. KONFIGURACJA GYM, KAMPANIA, KATALOG I DECKBUILDER --- */
+/* Desktop "Poziom bota": 4 równe kolumny bez 65% pustej dziury po prawej */
+@media (min-width: 621px) {
+  .seg.gpwho {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .seg.gpwho button {
+    justify-content: center;
+  }
+}
+
+/* Kampania / BA: wyśrodkowany tekst w przycisku błędu */
+#gymMain .dksec > button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Katalog: 2-kolumnowa siatka filtrów TYP w .filters */
+.filters .chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.filters .chips .chip {
+  width: 100%;
+  min-height: 36px;
+  justify-content: flex-start;
+}
+
+/* Katalog: wyrównane stopki kart (- 0 +) nawet przy 2-liniowych nazwach w Retro */
+.tile {
+  display: flex;
+  flex-direction: column;
+}
+.tile > :last-child {
+  margin-top: auto;
+}
+/* Odsunięcie serduszka ♡ z napisu "Basic" w lewym górnym rogu grafiki */
+.tile .fav,
+.tile [data-fav] {
+  top: auto;
+  bottom: 8px;
+  left: auto;
+  right: 8px;
+}
+
+/* Stabilizacja szerokości .app na 1440px (mniejszy skok 1100 -> 1408px) */
+@media (min-width: 1165px) {
+  :root:not(#hs) #app.nodeck {
+    max-width: 1360px;
+  }
+}
+
+/* Sygnał poziomego przewijania zakładek kategorii na mobile */
+@media (max-width: 620px) {
+  .tabs,
+  .cat-tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  }
+}
+
+/* --- E. STÓŁ GYM (DESKTOP + S23) --- */
+/* Desktop 1440px: większe karty kosztem pustych marginesów bocznych */
+@media (min-width: 1200px) {
+  .gpwrap.gb-wrap {
+    --cw: clamp(56px, min(calc((100dvh - 210px) / 7.2), calc((100vw - 410px) / 7.4)), 162px);
+  }
+}
+
+/* Czytelna ciemna pigułka pod liczbą kart na rewersie talii (nie ginie na białym pasie) */
+.gb-pile:not(.disc) {
+  position: relative;
+}
+.gb-pile:not(.disc) b,
+.gb-pile:not(.disc) small {
+  background: rgba(15, 23, 42, 0.84);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 5px;
+  line-height: 1.15;
+}
+.gb-pile:not(.disc) small {
+  font-size: 10.5px;
+  margin-top: 2px;
+}
+
+/* Spokojniejszy wygląd nieklikalnych znaczników limitów tury (Energia/Supporter/Wycofanie/Stadion) */
+.gb-once {
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Wyrazistszy pusty slot Stadion na granicy mat */
+.gb-stad0 {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  border: 1.5px dashed var(--line);
+  font-size: 10.5px;
+}
+
+/* Mobile S23: większe cele dotyku HUD (44px hit-box) i czytelne mikro-etykiety >=10.5px */
+@media (max-width: 620px) {
+  .gb-undo,
+  .gb-hintbtn,
+  .gb-animt,
+  .gb-quit {
+    position: relative;
+    min-width: 38px;
+    min-height: 36px;
+  }
+  .gb-undo::after,
+  .gb-hintbtn::after,
+  .gb-pile.disc::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+  .gb-pile small,
+  .gb-prz span {
+    font-size: 10.5px;
+  }
+}
+
+/* --- F. #FLOW (CARDFLOW) --- */
+/* Desktop 1440px: brak podwójnego scrolla (layout domknięty w oknie) */
+@media (min-width: 621px) {
+  .fl-layout {
+    height: calc(100dvh - 150px);
+    min-height: 520px;
+    align-items: stretch;
+  }
+  .fl-list {
+    max-height: calc(100dvh - 300px);
+  }
+}
+
+/* Mobile 360px: kompaktowe poziome paski chipów zamiast 5 rzędów */
+@media (max-width: 620px) {
+  .fl-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+  }
+  .fl-chips::-webkit-scrollbar { display: none; }
+  .fl-chips button {
+    flex: none;
+    min-height: 38px;
+  }
+  .fl-list {
+    max-height: 52vh;
+  }
+}
+
+/* Kod setu w wierszu listy #flow (rozróżnienie duplikatów Abra/Absol) */
+.fl-li .fl-set {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 6px;
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+/* Zwijany opis techniczny #flow */
+.fl-help-det {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.fl-help-det > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- G. MULTIPLAYER LOBBY (#gym/mp) --- */
+.mp-lobby {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mp-bar {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 1.3fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+.mp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mp-field input,
+.mp-field select {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: 500 14px/1.2 var(--f-body);
+}
+.mp-bar .btn { min-height: 44px; }
+.mp-err {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, var(--surface));
+  color: var(--bad);
+  font-size: 13px;
+  margin: 0;
+}
+.mp-empty {
+  padding: 24px 16px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13.5px;
+}
+@media (max-width: 620px) {
+  .mp-bar { grid-template-columns: 1fr; }
+}
+
+/* --- H. ANIMDIRECTOR (bez kolizji z .gb-hot !important i .gb-hand --ov !important) --- */
+/* 1) Dwuwarstwowy pasek HP (żółty catch-up bar odporny na innerHTML) */
+.gb-hpb {
+  position: relative;
+  overflow: hidden;
+}
+.gb-hpb .gb-hpb-lag {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #f5b935;
+  z-index: 0;
+  transition: width 480ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+.gb-hpb > i {
+  position: relative;
+  z-index: 1;
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2) Błysk Słabości x2 przez ::after (NIE dotyka box-shadow z .gb-hot !important) */
+.gb-mon.gb-weak-burst::after {
+  content: "×2";
+  position: absolute;
+  inset: -4px;
+  border-radius: 8px;
+  border: 3px solid #ffcf33;
+  background: radial-gradient(circle, rgba(255, 207, 51, 0.45), transparent 70%);
+  color: #ffcf33;
+  font: 900 18px/1 var(--f-display);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: var(--z-fx);
+  animation: gbWeakBurst 420ms ease-out forwards;
+}
+@keyframes gbWeakBurst {
+  0%   { opacity: 0; transform: scale(0.75); }
+  25%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+/* 3) Subtelne zabarwienie krawędzi maty od aktywnego Stadionu */
+.gb-wrap[data-stad-type="fire"]      { outline: 2px solid rgba(239, 68, 68, 0.45); }
+.gb-wrap[data-stad-type="water"]     { outline: 2px solid rgba(59, 130, 246, 0.45); }
+.gb-wrap[data-stad-type="grass"]     { outline: 2px solid rgba(34, 197, 94, 0.45); }
+.gb-wrap[data-stad-type="psychic"]   { outline: 2px solid rgba(168, 85, 247, 0.45); }
+.gb-wrap[data-stad-type="darkness"]  { outline: 2px solid rgba(71, 85, 105, 0.6); }
+.gb-wrap[data-stad-type="lightning"] { outline: 2px solid rgba(234, 179, 8, 0.5); }
+
+/* 4) Tryb Retro GB: skokowe klatki steps(4) zamiast miękkiego wygaszania */
+:root[data-skin="gb"] .gb-mon.gb-weak-burst::after {
+  animation-timing-function: steps(4, end);
+  border-radius: 2px;
+}
+:root[data-skin="gb"] .gb-hpb > i,
+:root[data-skin="gb"] .gb-hpb .gb-hpb-lag {
+  transition-timing-function: steps(4, end);
+}
+
+/* 5) Pełne poszanowanie prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .gb-hpb > i,
+  .gb-hpb .gb-hpb-lag { transition: none !important; }
+  .gb-mon.gb-weak-burst::after { animation: none !important; opacity: 0; }
+}
+
+.ui-ico{display:inline-block;vertical-align:-0.18em;flex:none;pointer-events:none}

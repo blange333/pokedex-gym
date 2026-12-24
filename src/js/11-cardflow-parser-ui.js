@@ -999,11 +999,7 @@ function opRows0(n){ const q=n.params||{}; if(n.op==="rule") return {tg:rTgtL(q.
 const opIcon=n=>(OP[n.op]||[n.cat==="raw_unparsed"?"❗":"▫️"])[0];
 const esc2=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SYMI={Grass:"G",Fire:"R",Water:"W",Lightning:"L",Psychic:"P",Fighting:"F",Darkness:"D",Metal:"M",Dragon:"N",Colorless:"C",Fairy:"Y"};
-/* @if !cf11 */
-const costH=a=>(a||[]).map(x=>`<i class="fl-en e${SYMI[x]||"C"}" title="${x}">${SYMI[x]||"C"}</i>`).join("");
-/* @else */
 const FL_EICON={G:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M13.5 2.5C8 2.5 3.5 6 3 12c0 .6.4 1 1 1 6-.5 9.5-5 9.5-10.5zM5.2 10.8C6.4 8.2 8.2 6.4 10.8 5.2c-.8 2.4-2.8 4.6-5.6 5.6z"/></svg>',R:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M8.5 1.5C7 4.2 4.5 6 4.5 9.2a3.5 3.5 0 0 0 7 0c0-1.5-.6-2.7-1.4-3.7-.1 1-.6 1.7-1.3 2 .4-1.8.2-3.9-.3-6z"/></svg>',W:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M8 2C5.2 6.1 4 8.1 4 10a4 4 0 0 0 8 0c0-1.9-1.2-3.9-4-8z"/></svg>',L:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#222" d="M9.5 1.5 4 9h4l-1.5 5.5L12 7H8l1.5-5.5z"/></svg>',P:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#fff" d="M1.5 8S4.2 3.8 8 3.8 14.5 8 14.5 8 11.8 12.2 8 12.2 1.5 8 1.5 8zm6.5 2.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/><circle cx="8" cy="8" r="1" fill="#a24fb8"/></svg>',F:'👊',D:'🌑',M:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#e2e6ea" stroke="#4f565e" stroke-width="1" d="M8 1.8 2.8 4v4.1c0 3.2 2.2 5.3 5.2 6.2 3-.9 5.2-3 5.2-6.2V4L8 1.8z"/></svg>',C:'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#777" stroke-width="1.2"/></svg>',N:'🐉',Y:'✨'};const costH=a=>(a||[]).map(x=>{const k=SYMI[x]||"C";return `<i class="fl-en e${k}" title="${x}" aria-label="${x}">${FL_EICON[k]||k}</i>`;}).join("");
-/* @endif */
 const KIND={attack:"Atak",ability:"Zdolność",trainer:"Trener",tool:"Narzędzie",stadium:"Stadion",energy:"Energia"};
 const STL={full:"pełny",partial:"częściowy",raw:"raw",none:"brak efektów"};
 function srcHtml(e){ if(!e.sents.length) return `<span class="fl-muted">(bez tekstu)</span>`; return e.sents.map((x,i)=>`<span class="fl-s st-${x.st}" data-fs="${i}">${esc2(x.t)}</span>`).join(" "); }
@@ -1037,7 +1033,8 @@ function chipsOf0(n){ const q=n.params||{}, lab=opLabel(n), N=x=>x===99?"wszystk
     case "shuffle_deck": v="Przetasuj"; C("ob","talię"); break;
     default: { if(n.cat==="trigger"||n.cat==="raw_unparsed"||n.op==="engine") return null; const m=lab.match(/^([^\s:]+:?)\s*(.*)$/); if(!m) return null; v=m[1]; if(m[2]) C("rest",m[2]); } }
   return {v,ch}; }
-const g1c=(k,t)=>k==="rest"?`<span class="fl-rest">${esc2(t)}</span>`:`<span class="fl-ch fl-${k}">${esc2(t)}</span>`;
+const E_NAME={G:"Grass",R:"Fire",W:"Water",L:"Lightning",P:"Psychic",F:"Fighting",D:"Darkness",M:"Metal",N:"Dragon",C:"Colorless",Y:"Fairy"};
+const g1c=(k,t)=>{ const h=esc2(t).replace(/\{([GRWLPFDMNCY])\}/g,(_,c)=>costH([E_NAME[c]])); return k==="rest"?`<span class="fl-rest">${h}</span>`:`<span class="fl-ch fl-${k}">${h}</span>`; };
 function nodeHtml(n){ const lab=opLabel(n); const cls=`fl-n c-${n.cat} st-${n.st}${n.loose?" loose":""}`;
   if(n.cat==="raw_unparsed") return `<div class="${cls}" data-fs="${n.s}"><b>❗ raw_unparsed</b><span class="fl-q">„${esc2(n.params.text)}”</span></div>`;
   if(n.op==="engine") return `<div class="${cls}" data-fs="${n.s}"><b>⚙️ rozumie silnik</b><span class="fl-q">„${esc2(n.params.text)}”</span><span class="fl-k">${esc2((n.params.keys||[]).join(", "))}</span></div>`;
@@ -1275,8 +1272,8 @@ function flowList(){ const q=fold(FLOW.q.trim()); let L=CARDS.filter(c=>c.c!=="E
 /* @endif */
   if(FLOW.st!=="all"){ return out.filter(c=>cardToFlow(c).status===FLOW.st); }
   return out; }
-function rowHtml(c){ const F=cardToFlow(c); const ty=c.c==="P"?(c.t||[])[0]||"Pokémon":c.sub||"Energia";
-  return `<button type="button" class="fl-li${FLOW.sel&&FLOW.sel===c.k?" on":""}" data-flc="${esc2(c.k)}"><span class="fl-dot st-${F.status}"></span><b>${esc2(c.n)}</b><small>${esc2(ty)}</small></button>`; }
+function rowHtml(c){ const F=cardToFlow(c); const ty=c.c==="P"?(c.t||[])[0]||"Pokémon":c.sub||"Energia"; const setId=(c.prints&&c.prints[0]&&c.prints[0].id?String(c.prints[0].id).split("-")[0]:"");
+  return `<button type="button" class="fl-li${FLOW.sel&&FLOW.sel===c.k?" on":""}" data-flc="${esc2(c.k)}"><span class="fl-dot st-${F.status}"></span><b>${esc2(c.n)}</b>${setId?`<span class="fl-set">${esc2(setId)}</span>`:""}<small>${esc2(ty)}</small></button>`; }
 function flowPaintCover(){ const el=document.getElementById("flowCover"); if(!el) return; const T=FLOW.cover;
   if(!T){ el.innerHTML=`<summary><span>Pokrycie flow: liczę…</span></summary>`; return; }
   const pc=(a,b)=>b?Math.round(1000*a/b)/10+"%":"–";
@@ -1302,9 +1299,9 @@ function flowDetail(){ const c=CARDS.find(x=>x.k===FLOW.sel); const el=document.
 function flowListPaint(more){ const el=document.getElementById("flowList"); if(!el) return; LIST=flowList(); const n=FLOW.shown; el.innerHTML=LIST.slice(0,n).map(rowHtml).join("")+(LIST.length>n?`<button type="button" class="fl-more" data-flmore="1">Pokaż więcej (${LIST.length-n})</button>`:"")||`<p class="fl-muted">Brak wyników.</p>`; const cnt=document.getElementById("flowCnt"); if(cnt) cnt.textContent=LIST.length+" kart"; }
 function flowShell(){ const m=document.getElementById("flowMain"); if(!m||m.dataset.ready) return; m.dataset.ready="1";
 /* @if pages */
-  m.innerHTML=`<p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Na GitHub Pages podgląd jest tylko do odczytu: zapis, zatwierdzanie i uwagi do kart działają tylko na serwerze domowym.</p>
+  m.innerHTML=`<details class="fl-help-det"><summary>? Jak działa CardFlow</summary><p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Na GitHub Pages podgląd jest tylko do odczytu: zapis, zatwierdzanie i uwagi do kart działają tylko na serwerze domowym.</p></details>
 /* @else */
-  m.innerHTML=`<p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Zapis JSON jest niżej; pełny edytor graficzny przyjdzie w kolejnej paczce.</p>
+  m.innerHTML=`<details class="fl-help-det"><summary>? Jak działa CardFlow</summary><p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Zapis JSON jest niżej; pełny edytor graficzny przyjdzie w kolejnej paczce.</p></details>
 /* @endif */
   <details id="flowCover" class="fl-cover"><summary>Pokrycie flow: liczę…</summary></details>
 /* @if !cf11 */
