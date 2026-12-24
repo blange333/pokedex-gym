@@ -942,7 +942,11 @@ window.flowCover=flowCover;
 async function flowCoverAsync(){ if(FLOW.cover||FLOW.coverRun) return; FLOW.coverRun=true; const L=CARDS; for(let i=0;i<L.length;i+=40){ for(let j=i;j<Math.min(L.length,i+40);j++) cardToFlow(L[j]); await new Promise(r=>setTimeout(r,0)); } FLOW.cover=flowCover(); FLOW.coverRun=false; flowPaintCover(); }
 /* ---- UI ---- */
 const OP={
+/* @if cf11 */
+ onAttack:["⚔️","Atak"],onPlay:["▶️","Po zagraniu"],onActivate:["👆","Zdolność (aktywna)"],onEvolve:["🧬","Po ewolucji"],onBench:["🪑","Po zagraniu z ręki na Ławkę"],onKO:["💀","Po Znokautowaniu"],passive:["♾️","Ciągły"],
+/* @else */
  onAttack:["⚔️","Atak"],onPlay:["▶️","Po zagraniu"],onActivate:["👆","Zdolność (aktywna)"],onEvolve:["🧬","Po ewolucji"],onBench:["🪑","Po wejściu na Ławkę"],onKO:["💀","Po Znokautowaniu"],passive:["♾️","Ciągły"],
+/* @endif */
  once_per_turn:["①","Raz na turę"],discard_hand:["🗑️",p=>`Odrzuć z ręki: ${nn(p.n)}`],
  flip:["🪙",p=>p.until?"Rzucaj monetą aż do reszki":`Rzuć monetą ×${p.n}${p.each?" za każdy: "+p.each:""}`],
  damage:["💥",p=>p.text?`Obrażenia: ${p.text}`:`Obrażenia ${p.n}${p.mod==="+"?"+":p.mod==="×"||p.mod==="x"?"×":p.mod==="-"?"−":""}`],damage_plus:["➕",p=>`+${p.n} obrażeń`],
@@ -981,7 +985,11 @@ function RLAB0(p){ switch(p.op){
   case "cant": if(p.what==="play_card") return `Nie może zagrać: ${(p.kinds||[]).map(k=>({Item:"Item",Tool:"Narzędzie",Stadium:"Stadion",Supporter:"Supporter",ACE:"ACE SPEC"}[k]||k)).join(", ")}`;
     if(p.what==="status") return `Odporny na stany: ${(p.sts||[]).map(x=>x==="all"?"wszystkie":x).join(", ")}`; return `Nie może: ${RCANT[p.what]||p.what}`; }
   return p.op+" "+p.what; }
+/* @if cf11 */
+Object.assign(OP,{accel_ab:["⚡",p=>"przyłącz Energię (zdolność)"],accel_do:["⚡",p=>`przyłącz Energię z kupki (${p.A&&p.A.n})`],snipe:["🎯",p=>`${p.d} obrażeń → ${p.n} z Pokémonów rywala`],rule:["📐",p=>RLAB(p)],damage_to:["🎯",p=>`${p.also?"Dodatkowo ":""}${p.n} obrażeń`],counters:["🔴",p=>`${p.n} znaczników obrażeń`],heal:["💚",p=>`Lecz ${p.n===99?"wszystko":p.n}`],status:["☠️",p=>`Stan: ${(p.s||[]).join(" + ")}`]});
+/* @else */
 Object.assign(OP,{rule:["📐",p=>RLAB(p)],damage_to:["🎯",p=>`${p.also?"Dodatkowo ":""}${p.n} obrażeń`],counters:["🔴",p=>`${p.n} znaczników obrażeń`],heal:["💚",p=>`Lecz ${p.n===99?"wszystko":p.n}`],status:["☠️",p=>`Stan: ${(p.s||[]).join(" + ")}`]});
+/* @endif */
 const opLabel=n=>{ const o=OP[n.op]; if(!o) return n.op+" "+JSON.stringify(n.params||{}); return typeof o[1]==="function"?o[1](n.params||{}):o[1]; };
 /* drugi wiersz klocka: cel (→) i dla reguł źródło (⇠) – osobne kolory (--fl-tg, --fl-sg) */
 function opRows0(n){ const q=n.params||{}; if(n.op==="rule") return {tg:rTgtL(q.target)+(q.target&&q.target.guess?" ~":""),src:rSrcL(q)};

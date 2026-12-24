@@ -160,6 +160,28 @@ jobs:
           PY
           echo "Dry-run patchów OK (nałożono: $applied, pominięto: $skipped)"
 
+      - name: Build all targets from src/ (build.py)
+        run: python3 build.py --target all
+
+      - name: build.py --check (pages-live == index.html)
+        run: |
+          python3 build.py --check
+          python3 build.py --target pages-live --porownaj index.html
+
+      - name: Privacy test of Pages targets (no internal addresses, tokens, dane/konta)
+        run: |
+          git show origin/main:index.html > "$RUNNER_TEMP/baseline-index.html"
+          BASELINE_INDEX="$RUNNER_TEMP/baseline-index.html" python3 tests/test_prywatnosc.py
+
+      - name: Workflow guard test (permissions, secrets, trigger safety)
+        run: python3 tests/test_workflow.py
+
+      - name: CardFlow tests on repo data (smoke load, compile coverage)
+        run: |
+          export SITE="$GITHUB_WORKSPACE"
+          node tests/smoke-load.js
+          node tests/cover-cf11.js
+
       - name: Basic secret pattern scan
         run: |
           if git grep -nE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|CLOUDFLARE_API_TOKEN=[A-Za-z0-9_-]{20,})' -- . ':!.github/workflows/pr-checks.yml'; then
