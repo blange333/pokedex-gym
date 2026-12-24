@@ -460,3 +460,5 @@ body:not(.adv) .grid .tile .thart {
 }
 
 .ui-ico{display:inline-block;vertical-align:-0.18em;flex:none;pointer-events:none}
+.gtabs button .ui-ico{margin-right:5px}
+:root[data-skin="gb"] .gtabs button[aria-selected="true"] .ui-ico{display:none}
