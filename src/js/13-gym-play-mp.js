@@ -109,11 +109,12 @@ function gpSetupHtml(){ setTimeout(gpTrainWhy,0); const my=Object.values(DECKS).
    <div class="gvs" aria-hidden="true">VS</div>
    <label class="gside"><span>Talia rywala</span><select id="gpOpp"><optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt2("td"+i,d.name)).join("")}</optgroup><optgroup label="Talie z Pokédexa">${my.map(d=>opt2("my:"+d.id,d.name)).join("")}</optgroup></select></label></div>
    <p class="labml">Poziom bota</p>${botLvlHtml()}
-   <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">⚡ Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>
 /* @if pages */
-   <button class="btn primary gbig" type="button" data-gpstart>🎮 Zacznij partię</button>${pgKodHtml()}`; }
+   <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
+   <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>${pgKodHtml()}`; }
 /* @else */
-   <button class="btn primary gbig" type="button" data-gpstart>🎮 Zacznij partię</button>`; }
+   <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
+   <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>`; }
 /* @endif */
 
 /* p5-battle-academy: leniwe ładowanie Battle Academy 2024 + silnik lekcji dla dziecka */

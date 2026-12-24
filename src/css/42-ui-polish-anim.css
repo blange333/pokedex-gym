@@ -75,7 +75,7 @@
 /* 2) Odstęp po strzałce ▶ w aktywnych zakładkach i przyciskach */
 :root[data-skin="gb"] .gtabs button[aria-selected="true"]::before,
 :root[data-skin="gb"] .mnav a[aria-current="page"]::before,
-:root[data-skin="gb"] .tabs button[aria-selected="true"]::before,
+:root[data-skin="gb"] .ctab[aria-selected="true"]::before,
 :root[data-skin="gb"] .btn.primary:not(:disabled):hover::before {
   display: inline-block;
   margin-right: 0.35em;
@@ -170,12 +170,12 @@
   margin-top: auto;
 }
 /* Odsunięcie serduszka ♡ z napisu "Basic" w lewym górnym rogu grafiki */
-.tile .fav,
-.tile [data-fav] {
-  top: auto;
-  bottom: 8px;
+.tile .thart,
+body:not(.adv) .grid .tile .thart {
+  top: 4px;
+  right: 4px;
   left: auto;
-  right: 8px;
+  bottom: auto;
 }
 
 /* Stabilizacja szerokości .app na 1440px (mniejszy skok 1100 -> 1408px) */
@@ -373,6 +373,19 @@
   background: var(--surface);
   color: var(--muted);
   font-size: 13.5px;
+}
+.mp-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+@media (max-width: 620px) {
+  #gpTrainWhy {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
 @media (max-width: 620px) {
   .mp-bar { grid-template-columns: 1fr; }
