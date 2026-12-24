@@ -1,0 +1,266 @@
+/* mp2 (#23, #14): odporny Multiplayer (limit czasu, ponawianie z rosnącą przerwą, jedna pętla odpytywania, ruch wysyłany jeden raz)
+   i nowe lobby na telefonie. Zastępuje funkcje z 13-gym-play-mp.js (tam owinięte w @if !mp2). Serwer bez zmian. */
+const MP_TMO = 10000, MP_BACK = [3000, 6000, 12000, 30000];
+MP.gen = 0;        // zmienia się przy wyjściu z pokoju: spóźnione odpowiedzi są wtedy ignorowane
+MP.fails = 0;      // kolejne nieudane próby (sieć lub błąd serwera 5xx)
+MP.polling = false;
+MP.wake = null;    // przerywa czekanie przed kolejną próbą ruchu (powrót sieci, „Spróbuj teraz”)
+MP.sending = null; // ruch w drodze (jeden naraz)
+MP.pick = false;   // lista talii rozwinięta
+const mpNetErr = r => r.status === 0 || r.status >= 500;
+function mpErrTxt(r){
+  if(!r) return "Coś poszło nie tak.";
+  if(r.status === 0) return "Brak połączenia. Spróbuj za chwilę.";
+  if(r.status >= 500) return "Serwer ma kłopot. Spróbuj za chwilę.";
+  const e = r.data && r.data.error;
+  return ({room_full:"Pokój jest już pełny.", room_in_game:"W tym pokoju trwa gra.", unknown_room:"Nie ma takiego pokoju.", invalid_token:"Twoje miejsce wygasło. Wejdź do pokoju jeszcze raz."})[e] || ("Nie udało się (" + (e || r.status) + ").");
+}
+function mpNoteNet(r){
+  const was = MP.fails > 0;
+  if(mpNetErr(r)) MP.fails++; else MP.fails = 0;
+  const now = MP.fails > 0;
+  if(!now && MP.wake){ const w = MP.wake; MP.wake = null; w(); }
+  if(was !== now){
+    if(was && !now) toast("Połączenie wróciło.");
+    renderGym();
+  }
+}
+async function mpApi(path, method, body, token){
+  const h = mpHeaders(); if(token) h["X-Seat-Token"] = token;
+  const opt = {method: method||"GET", headers: h};
+  if(body!==undefined) opt.body = JSON.stringify(body);
+  let ac = null, tm = null;
+  try{ ac = new AbortController(); opt.signal = ac.signal; tm = setTimeout(()=>ac.abort(), MP_TMO); }catch(e){}
+  let res;
+  try{
+    const r = await fetch(MP.base + path, opt);
+    const data = await r.json().catch(()=>({error:"bad_json"}));
+    res = {ok: r.ok, status: r.status, data};
+  }catch(e){
+    res = {ok:false, status:0, data:{error:"offline", message:"Brak połączenia z serwerem Multiplayer."}};
+  }finally{ if(tm) clearTimeout(tm); }
+  if(!(method==="POST" && /\/leave$/.test(path))) mpNoteNet(res);
+  return res;
+}
+function mpRetryNow(){ if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } if(MP.rid || GYM.tab==="mp") mpPollOnce(); }
+function mpBackoff(){ return MP_BACK[Math.min(MP.fails, MP_BACK.length) - 1]; }
+function mpSchedulePoll(){
+  mpStopPoll();
+  if(typeof document!=="undefined" && document.visibilityState==="hidden") return;
+  if(GYM.tab!=="mp" && !GP.pvp) return;
+  let ms = 4500;
+  if(GP.pvp && MP.room){
+    if(MP.room.status==="setup") ms = 1500;
+    else if(MP.room.status==="playing"){
+      const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
+      ms = myTurn ? 15000 : 1500;
+    }
+  }
+  if(MP.fails > 0) ms = Math.max(ms, mpBackoff());
+  MP.timer = setTimeout(mpPollOnce, ms);
+}
+if(typeof window!=="undefined") window.addEventListener("online", ()=>{ if(MP.fails>0 && (MP.rid || GYM.tab==="mp")) mpPollOnce(); });
+async function mpPollOnce(){
+  if(MP.polling) return;
+  MP.polling = true; mpStopPoll();
+  const gen = MP.gen, rid = MP.rid;
+  try{
+    if(rid){
+      const r = await mpApi("/"+rid+"?since="+MP.seq, "GET");
+      if(gen!==MP.gen || rid!==MP.rid) return;
+      if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); renderGym(); }
+    } else if(GYM.tab==="mp"){
+      await mpRefreshRooms(true); return;
+    }
+  } finally { MP.polling = false; }
+  if(gen===MP.gen) mpSchedulePoll();
+}
+async function mpRefreshRooms(fromPoll){
+  const gen = MP.gen;
+  const r = await mpApi("", "GET");
+  if(gen!==MP.gen || MP.rid) return;
+  if(r.ok && r.data.rooms){ MP.rooms = r.data.rooms; MP.err = ""; }
+  else if(mpNetErr(r)) MP.err = "";
+  else MP.err = mpErrTxt(r);
+  renderGym();
+  if(fromPoll) MP.polling = false;
+  mpSchedulePoll();
+}
+async function mpJoin(rid){
+  if(MP.busy) return; MP.busy = true;
+  try{
+    const dv = MP.deck || GP.me || "td0";
+    const dobj = gpDeckObj(dv);
+    if(!dobj){ MP.err = "Najpierw wybierz talię."; renderGym(); return; }
+    try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
+    const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
+    if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
+    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = "";
+    renderGym(); mpSchedulePoll();
+  } finally { MP.busy = false; }
+}
+async function mpToggleReady(){
+  if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
+  try{
+    const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
+    const next = !(meP&&meP.ready);
+    const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
+    if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
+    else toast(mpErrTxt(r));
+    renderGym(); mpSchedulePoll();
+  } finally { MP.busy = false; }
+}
+async function mpLeave(){
+  const rid = MP.rid, token = MP.token;
+  MP.gen++; MP.polling = false; if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } MP.sending = null; mpStopPoll();
+  MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.fails=0; GP.pvp=null; GP.G=null;
+  GYM.tab="mp"; renderGym();
+  if(rid && token) mpApi("/"+rid+"/leave", "POST", {}, token); // bez czekania: wyjście ma być natychmiast
+  await mpRefreshRooms();
+}
+async function mpRematch(){
+  if(!MP.rid||!MP.token) return;
+  const r = await mpApi("/"+MP.rid+"/rematch", "POST", {});
+  if(r.ok && r.data.room){ MP.room=r.data.room; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null; GYM.tab="mp"; renderGym(); mpSchedulePoll(); }
+  else toast(mpErrTxt(r));
+}
+/* Ruch: jeden naraz, ten sam expected_seq przy każdej próbie. 409 z listą ruchów = stosujemy je raz (po numerze seq),
+   więc ruch, który jednak dotarł, nie zostanie zdublowany ani wysłany drugi raz. */
+async function mpSendMove(call){
+  if(!MP.rid||!MP.token) return;
+  if(MP.sending){ toast("Poczekaj, wysyłam poprzedni ruch."); return; }
+  const gen = MP.gen, exp = MP.seq;
+  MP.sending = {call, exp}; renderGym();
+  let n = 0;
+  try{
+    for(;;){
+      const r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq: exp, call});
+      if(gen!==MP.gen) return;
+      if(mpNetErr(r)){
+        n++; const ms = MP_BACK[Math.min(n, MP_BACK.length) - 1];
+        await new Promise(ok=>{ const t = setTimeout(()=>{ MP.wake = null; ok(); }, ms); MP.wake = ()=>{ clearTimeout(t); ok(); }; });
+        if(gen!==MP.gen) return;
+        continue;
+      }
+      if(r.status===409 && r.data.calls){
+        for(const rec of r.data.calls){ if(rec.seq>MP.seq){ mpApplyCall(rec); MP.seq=rec.seq; } }
+      } else if(r.data && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
+      else if(!r.ok) toast(mpErrTxt(r));
+      break;
+    }
+  } finally { if(gen===MP.gen){ MP.sending = null; renderGym(); mpSchedulePoll(); } }
+}
+
+/* ---------- widok ---------- */
+function mpNetHtml(){
+  if(MP.fails<=0) return "";
+  const nx = Math.round(mpBackoff()/1000);
+  return `<div class="mp-net" role="status" aria-live="polite"><span class="mp-net-ic">📡</span><span><b>Brak połączenia, próbuję ponownie…</b><small>Nic nie robisz źle. Następna próba za chwilę (co ${nx} s).${MP.sending?" Twój ruch czeka i wyśle się sam.":""}</small></span><button type="button" class="btn" onclick="mpRetryNow()">Spróbuj teraz</button></div>`;
+}
+function mpBannerHtml(){
+  if(!GP.pvp||!MP.room) return "";
+  const G = GP.G, rm = MP.room;
+  let txt = "";
+  if(rm.status==="setup"){
+    if(!MP.setupDone){
+      const me = G.P[MP.seat];
+      const btns = me.hand.map((c,i)=>c&&G.isSetA(c)?`<button type="button" class="btn mp-setbtn" onclick="mpSendSetup(${i})">${esc(c.n)}</button>`:"").join("");
+      txt = `<strong>👥 ${esc(mpName(MP.rid))} · Start:</strong> wybierz Pokémona na start (rywal go nie widzi): <span class="mp-setrow">${btns}</span>`;
+    } else txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Czekam, aż rywal wybierze Pokémona…`;
+  } else if(rm.status==="finished"){
+    const win = rm.winner===MP.seat;
+    txt = `<strong>👥 ${esc(mpName(MP.rid))} · Koniec: ${win?"wygrałeś!":"przegrałeś"}</strong> <button type="button" class="btn" onclick="mpRematch()">🔄 Jeszcze raz</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
+  } else if(MP.sending){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> 📤 Wysyłam ruch…`;
+  } else if(G && G.pend && G.pend.p!==MP.seat){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Rywal wybiera…`;
+  } else if(G && G.cur!==MP.seat){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Tura rywala, czekam…`;
+  } else {
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ✅ Twoja tura!`;
+  }
+  return `${mpNetHtml()}<div id="mpBar" class="mp-gbar">
+    <div class="mp-gtxt">${txt}</div>
+    <button type="button" class="btn" onclick="mpLeave()">Opuść / Poddaj się</button>
+  </div>`;
+}
+/* talia: nazwa, podgląd (do 3 największych Pokémonów) i liczby */
+function mpDeckInfo(v){
+  const d = gpDeckObj(v); if(!d) return null;
+  let n=0, pk=0, tr=0, en=0; const top=[];
+  for(const [pid,q] of Object.entries(d.cards||{})){
+    const p = PRINTS[pid], c = p && BYKEY[p.k]; if(!c) continue;
+    n += q;
+    if(c.c==="P"){ pk += q; top.push({pid, sc:(c.ex||c.mega?200:0)+(c.hp||0)+q}); } else if(c.c==="E") en += q; else tr += q;
+  }
+  top.sort((a,b)=>b.sc-a.sc);
+  return {name:d.name, n, pk, tr, en, pics: top.slice(0,3).map(x=>PRINTS[x.pid])};
+}
+function mpDeckHtml(v, big){
+  const i = mpDeckInfo(v); if(!i) return "";
+  const pics = i.pics.map(p=>`<span class="mp-th" style="${bg(p,"t")}"></span>`).join("");
+  return `<span class="mp-dpics">${pics}</span><span class="mp-dtxt"><b>${esc(i.name)}</b><small>${i.n} kart: ${i.pk} Pokémonów, ${i.tr} Trenerów, ${i.en} Energii${i.n!==60?" (uwaga: talia ma "+i.n+" kart, nie 60)":""}</small></span>`;
+}
+function mpDeckList(){
+  const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const item = (v)=>`<button type="button" class="mp-ditem${MP.deck===v?" on":""}" aria-pressed="${MP.deck===v}" onclick="MP.deck='${v}';MP.pick=false;renderGym()">${mpDeckHtml(v)}<span class="mp-tick">${MP.deck===v?"✓":""}</span></button>`;
+  let h = "";
+  if(my.length) h += `<h4 class="mp-h4">Moje talie</h4>` + my.map(d=>item("my:"+d.id)).join("");
+  if(TDECKS.length) h += `<h4 class="mp-h4">Gotowe talie z turniejów</h4>` + TDECKS.map((d,i)=>item("td"+i)).join("");
+  return h || `<p class="mp-empty">Nie ma jeszcze żadnych talii.</p>`;
+}
+function mpDeckBox(){
+  return `<div class="mp-deck">
+    <div class="mp-lbl">Twoja talia</div>
+    <div class="mp-dcur">${mpDeckHtml(MP.deck)}</div>
+    <button type="button" class="btn mp-dchg" aria-expanded="${MP.pick}" onclick="MP.pick=!MP.pick;renderGym()">${MP.pick?"Zwiń listę":"Zmień talię"}</button>
+    ${MP.pick?`<div class="mp-dlist">${mpDeckList()}</div>`:""}
+  </div>`;
+}
+function gymMpHtml(){
+  if(!MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
+  const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(!MP.deck) MP.deck = GP.me || (my.length?"my:"+my[0].id:"td0");
+  if(MP.rid && MP.room){
+    const rm = MP.room;
+    const meP = (rm.players||[]).find(x=>x.seat===MP.seat);
+    const pHtml = [0,1].map(i=>{
+      const pl = (rm.players||[]).find(x=>x.seat===i);
+      const you = i===MP.seat;
+      return pl ? `<li class="mp-pl${pl.ready?" rdy":""}"><span class="mp-pn">${esc(pl.nick)}${you?" (ty)":""}</span><small>${esc(pl.deck_name)}</small><span class="mp-chip ${pl.ready?"ok":"wait"}">${pl.ready?"✓ Gotowy":"⏳ Jeszcze nie"}</span></li>`
+                : `<li class="mp-pl free"><span class="mp-pn">Wolne miejsce</span><small>Czekamy na drugiego gracza</small><span class="mp-chip">…</span></li>`;
+    }).join("");
+    const two = (rm.players||[]).length===2;
+    const hint = !two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”.");
+    return `<section class="dksec mp-lobby">
+      ${mpNetHtml()}
+      <div class="mp-card">
+        <h3 class="mp-h3">${esc(mpName(rm.id))}</h3>
+        <ul class="mp-pls">${pHtml}</ul>
+        <p class="mp-hint">${hint}</p>
+        <button type="button" class="btn mp-go${meP&&meP.ready?" on":""}" onclick="mpToggleReady()">${meP&&meP.ready?"✓ Gotowy (kliknij, by cofnąć)":"Jestem gotowy ✓"}</button>
+        <button type="button" class="btn mp-out" onclick="mpLeave()">Wyjdź z pokoju</button>
+      </div>
+    </section>`;
+  }
+  const st = {empty:["Wolny","ok"], waiting:["Czeka 1 gracz","ok"], lobby:["Pełny, zaraz zaczną","busy"], setup:["Zaczynają grę","busy"], playing:["Trwa gra","busy"], finished:["Gra skończona","ok"]};
+  const cards = (MP.rooms||[]).map(rm=>{
+    const canJoin = rm.status==="empty"||rm.status==="waiting"||rm.status==="finished";
+    const [lbl, cls] = st[rm.status]||[rm.status,"busy"];
+    const who = (rm.players||[]).map(p=>esc(p.nick)+(p.ready?" ✓":"")).join(" i ") || "Nikogo nie ma";
+    return `<div class="mp-room ${cls}">
+      <div class="mp-rinfo"><strong>${esc(mpName(rm.id))}</strong><span class="mp-chip ${cls}">${lbl}</span><small>${who}</small></div>
+      <button type="button" class="btn mp-join" ${canJoin&&!MP.busy?"":"disabled"} onclick="mpJoin('${esc(rm.id)}')">${canJoin?"Dołącz":"Zajęty"}</button>
+    </div>`;
+  }).join("");
+  return `<section class="dksec mp-lobby">
+    ${mpNetHtml()}
+    <div class="mp-card">
+      <label class="mp-field">Twoje imię<input type="text" value="${esc(MP.nick)}" maxlength="24" autocomplete="off" onchange="MP.nick=this.value.trim()||'Gracz'"></label>
+      ${mpDeckBox()}
+    </div>
+    <div class="mp-rhead"><h3 class="mp-h3">Pokoje</h3><button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button></div>
+    ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
+    ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">${MP.fails>0?"Nie mogę pobrać pokoi. Sprawdź internet.":"Nie ma pokoi do pokazania."}</p>`}
+  </section>`;
+}
