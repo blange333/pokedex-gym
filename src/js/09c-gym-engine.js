@@ -45,7 +45,7 @@ const FLOWX=window.FLOWX={ver:"4C+",saved:new Map(),drafts:new Map(),test:new Se
 /* @endif */
   /* kompilacja efektu IR -> {ok,why,tree}; tree = [{n,then,else}] */
 /* @if cf11 */
-  hold:new Set(["92c23927c7", "4b6dabf4ba", "d17e8306c8"]), /* cf11-hold */ /* Ultra Ball, Mew ex, Boss's Orders: decyzje bota inne niż w starym torze */
+  hold:new Set([]), /* cf11-hold */ /* Ultra Ball, Mew ex, Boss's Orders: decyzje bota inne niż w starym torze */
   compile(c,eff,src){ if(c&&this.hold.has(c.k)) return {ok:false,why:"wstrzymane: bot wybiera inaczej niż dotąd",tree:[]}; let hit=this.cmp.get(eff); if(hit) return hit; const res=fxCompile(c,fxPre(eff),src); this.cmp.set(eff,res); return res; } };
 /* @else */
   compile(c,eff,src){ let hit=this.cmp.get(eff); if(hit) return hit; const res=fxCompile(c,fxPre(eff),src); this.cmp.set(eff,res); return res; } };
@@ -181,7 +181,11 @@ FLOWX.rcmp=new WeakMap();
 const FXR_WH=new Set(["damage","damage+effects","effects","damage_counters"]);
 const FXR_FILT=/^(norb|specialE|tool|hasAbility|v|exv|mega|tera|basic|stage1|stage2|evo|ex|energy:(?:[A-Z]|any)|energy_le:\d+|type:[A-Z](?:\|[A-Z])?|name:[A-Z][\w'’ -]*'s)$/;
 /* waliduje jeden blok reguły; zwraca "" gdy silnik 4F go wykonuje, inaczej powód */
+/* @if cf11 */
+function fxrCheck(n){ const R=n.params||{}; if(R.s35) return window.CF11T35C&&window.CF11T35C.check?window.CF11T35C.check(R):"s35"; /* 35c */ if(!R.target||!R.source) return "brak slotów"; if(R.pre) return "przed Słabością – stary tor";
+/* @else */
 function fxrCheck(n){ const R=n.params||{}; if(!R.target||!R.source) return "brak slotów"; if(R.pre) return "przed Słabością – stary tor";
+/* @endif */
   for(const f of (R.target.filt||[]).concat(R.source.filt||[])) if(!FXR_FILT.test(f)) return "filtr "+f;
   if(R.cond&&!["self_tool","opp_has_ex"].includes(R.cond.k)) return "warunek "+R.cond.k;
   if(R.op==="prevent") return FXR_WH.has(R.what)?"":"prevent "+R.what;
@@ -196,7 +200,11 @@ function fxrCheck(n){ const R=n.params||{}; if(!R.target||!R.source) return "bra
 FLOWX.ruleOf=function(c,flow){ if(!c) return null; const F=flow||this.saved.get(c.k)||(typeof window.cardToFlow==="function"?window.cardToFlow(c):null); if(!F||!F.effects) return null;
   let hit=this.rcmp.get(F); if(hit!==undefined) return hit;
   const rules=[], names=new Set(); let any=false, why="";
+/* @if cf11 */
+  for(const e of F.effects){ if(!["stadium","tool","ability","energy"].includes(e.kind)) continue; const nodes=e.nodes||[], tr=nodes.find(n=>n.cat==="trigger"); if(!tr||tr.op!=="passive") continue;
+/* @else */
   for(const e of F.effects){ if(!["stadium","tool","ability"].includes(e.kind)) continue; const nodes=e.nodes||[], tr=nodes.find(n=>n.cat==="trigger"); if(!tr||tr.op!=="passive") continue;
+/* @endif */
     any=true; const cnd=(tr.params||{}).cond; if(cnd&&cnd!=="self_in_active"&&cnd!=="self_on_bench"){ why="wyzwalacz "+cnd; break; }
     const rest=nodes.filter(n=>n!==tr); if(!rest.length){ why="pusty efekt"; break; }
     for(const n of rest){ if(n.cat!=="rule"||n.st!=="ok"||n.loose||n.op!=="rule"){ why="blok "+n.op+(n.loose?" (luźny)":""); break; } const w=fxrCheck(n); if(w){ why=w; break; } rules.push({R:n.params,kind:e.kind,trig:cnd||"",name:e.name}); }
@@ -248,7 +256,11 @@ for(const k of ["2f630f4668"]) FLOWX.test.add(k);
 /* @include js/cf11/f32.js */
 /* @include js/cf11/f32b.js */
 /* @include js/cf11/f33.js */
+/* @include js/cf11/f35c.js */
 /* @include js/cf11/f34.js */
+/* @include js/cf11/f35b.js */
+/* @include js/cf11/f35.js */
+/* @include js/cf11/f36atk.js */
 /* @include js/cf11/evolve.js */
 /* @endif */
 
@@ -263,7 +275,7 @@ function makeGame(A,B,seed,log,opt){
 /* @if !cf11 */
   opt=opt||{}; let r0=rng32(seed); let rN=0, ACTR=null, LA_IN=0, LA_REC=null; /* look: r0 odtwarzalne z rN */ const tyR=s=>(ACTR==null||ACTR===(opt.human||0)||typeof s!=="string")?s:gbTy3(s), r=()=>(rN++,r0()), oops=(p,k)=>p.W[k]>0&&r()<p.W[k], lg=log?(s=>{ if(!LA_IN) log.push(tyR(s)); }):null, nm=c=>c?esc(c.n):"puste"; let STAD=null; const toolFx=c=>(STAD&&STAD.c.n==="Jamming Tower")?{}:TOOLFX0(c);
 /* @else */
-  opt=opt||{}; let r0=rng32(seed); let rN=0, ACTR=null, LA_IN=0, LA_REC=null; /* look: r0 odtwarzalne z rN */ const tyR=s=>(ACTR==null||ACTR===(opt.human||0)||typeof s!=="string")?s:gbTy3(s), r=()=>(rN++,r0()), oops=(p,k)=>p.W[k]>0&&r()<p.W[k], lg=log?(s=>{ if(!LA_IN) log.push(tyR(s)); }):null, nm=c=>c?esc(c.n):"puste"; let STAD=null; const toolOff=c=>(STAD&&STAD.c.n==="Jamming Tower")||(RUL.armed()&&RUL.cantAny("tool_effects"))||(c&&P.some(q=>q&&all(q).some(g=>g.tool===c&&g.cfLk&&g.cfLk.tool_effects>=T))); const toolFx=c=>toolOff(c)?{}:TOOLFX0(c); /* cf11 top8d */
+  opt=opt||{}; let r0=rng32(seed); let rN=0, ACTR=null, LA_IN=0, LA_REC=null; /* look: r0 odtwarzalne z rN */ const tyR=s=>(ACTR==null||ACTR===(opt.human||0)||typeof s!=="string")?s:gbTy3(s), r=()=>(rN++,r0()), oops=(p,k)=>p.W[k]>0&&r()<p.W[k], lg=log?(s=>{ if(!LA_IN) log.push(tyR(s)); }):null, nm=c=>c?esc(c.n):"puste"; let STAD=null; const toolOff=c=>(STAD&&STAD.c.n==="Jamming Tower")||(RUL.armed()&&RUL.cantAny("tool_effects"))||(c&&P.some(q=>q&&all(q).some(g=>g.tool===c&&g.cfLk&&g.cfLk.tool_effects>=T))); const M35=new Set(); const toolFx=c=>toolOff(c)||M35.has(c)?{}:TOOLFX0(c); /* 35c */ /* cf11 top8d */
 /* @endif */
   const mk=(S,i)=>({i,S,X:S.X,deck:(opt.noShuffle?S.list.map(c=>c&&typeof c==="object"?Object.assign({},c):c).reverse():shuffleArr(S.list.map(c=>c&&typeof c==="object"?Object.assign({},c):c),r)), /* p5-battle-academy */hand:[],discard:[],prizes:[],act:null,bench:[],sup:-1,att:-1,ret:-1,stad:-1,taken:0,mull:0,name:S.name,W:Object.assign({},BOTW,S.W||{})});
 /* @if fix_fossil */
@@ -279,7 +291,11 @@ function makeGame(A,B,seed,log,opt){
 const cindExp=c=>!!(c&&c.c==="P"&&(c.ab||[]).some(a=>/^If this Pokémon is in your hand when you are setting up to play, you may put it face down in the Active Spot/i.test(a.e||""))), isSetA=c=>isBasic(c)||cindExp(c); /* seria 63: Explosiveness */
   const adrena=f=>(f.e||[]).includes("Darkness")&&/If this Pokémon has any (?:\{D\}|Darkness) Energy attached, it gets \+100 HP/i.test(f.c._sup||"")&&!wtOff(f)?100:0; // seria 23: Okidogi
   const gutsy=f=>{ const z=(f.c._sup||"").match(/^If this Pokémon has any Special Energy attached, it gets \+(\d+) HP/i); return z&&!wtOff(f)&&f.att.some(x=>x&&x.c==="E"&&!x.basicE)?+z[1]:0; }; /* seria 120: Tyrannically Gutsy */
+/* @if cf11 */
+  const hpOf0=f=>(f.c.hp||0)+gutsy(f)+(f.c.stage==="Basic"&&STAD&&STAD.c.n==="Lively Stadium"?30:0)+adrena(f)-(f.c.stage==="Stage 2"&&STAD&&STAD.c.n==="Gravity Mountain"?30:0)+(f.tool?(toolFx(f.tool).hp||0)+(toolFx(f.tool).hpN&&f.c.n.startsWith(toolFx(f.tool).hpN.name+" ")?toolFx(f.tool).hpN.n:0):0)+f.att.reduce((n,x)=>n+eHp(x,f.c),0)+((f.c.ab||[]).some(z=>/^If this Pokémon has 6 or more Grass Energy attached, it gets \+250 HP/i.test(z.e||""))&&(f.e||[]).filter(x=>x==="Grass").length>=6&&!wtOff(f)?250:0)+hpAb(f)+vibr(f); /* seria 81: Scale Up; seria 85: hpAb; seria 110: Vibrant Dance */
+/* @else */
   const hpOf=f=>(f.c.hp||0)+gutsy(f)+(f.c.stage==="Basic"&&STAD&&STAD.c.n==="Lively Stadium"?30:0)+adrena(f)-(f.c.stage==="Stage 2"&&STAD&&STAD.c.n==="Gravity Mountain"?30:0)+(f.tool?(toolFx(f.tool).hp||0)+(toolFx(f.tool).hpN&&f.c.n.startsWith(toolFx(f.tool).hpN.name+" ")?toolFx(f.tool).hpN.n:0):0)+f.att.reduce((n,x)=>n+eHp(x,f.c),0)+((f.c.ab||[]).some(z=>/^If this Pokémon has 6 or more Grass Energy attached, it gets \+250 HP/i.test(z.e||""))&&(f.e||[]).filter(x=>x==="Grass").length>=6&&!wtOff(f)?250:0)+hpAb(f)+vibr(f); /* seria 81: Scale Up; seria 85: hpAb; seria 110: Vibrant Dance */
+/* @endif */
   const sfpRc=f=>{ const q=P.find(q=>q.act===f); if(!q) return 0; let n=0; for(const g of q.bench){ if(wtOff(g)) continue; const m=(g.c.ab||[]).map(z=>z.e||"").join(" ").match(/As long as this Pokémon is on your Bench, your Active Pokémon's Retreat Cost is ((?:\{[A-Z]\})+) less/i); if(m) n+=m[1].length/3; } return n; }; /* seria 96: Secret Forest Path */
   const rcOf0=f=>noRc(f)?0:!f.att.some(x=>x&&x.c==="E")&&!wtOff(f)&&(f.c.ab||[]).some(x=>/^If this Pokémon has no Energy attached, it has no Retreat Cost/i.test(x.e||""))?0:STAD&&STAD.c.n==="N's Castle"&&/^N's /.test(f.c.n)?0:f.tool&&/If that Pokémon's remaining HP is (?:30|\d+) or less, it has no Retreat Cost/i.test(f.tool.e||"")&&hpOf(f)-f.dmg<=+((f.tool.e||"").match(/remaining HP is (\d+) or less/i)||[0,0])[1]?0:f.e.includes("Metal")&&P.some(q=>{ const L=all(q); return L.includes(f)&&L.some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^All of your Pokémon that have \{M\} Energy attached have no Retreat Cost/i.test(x.e||""))); })?0:f.c.stage==="Basic"&&P.some(q=>{ const L=all(q); return L.includes(f)&&L.some(g=>g.c._S&&g.c._S.skyline&&!wtOff(g)); })?0:Math.max(0,(f.c.rc||0)-(f.tool?toolFx(f.tool).rc||0:0)-sfpRc(f))+gemRc(f)+bindRc(f)+(f.drum===T?1:0); /* seria 46, 51 */
   const gemRc=f=>P.some(q=>q.act===f)&&P.some(q=>q.act&&q.act.tool&&/the Retreat Cost of both Active Pokémon is \{C\} more/i.test(q.act.tool.e||""))?1:0; // seria 28: Gravity Gemstone
@@ -482,7 +498,11 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(f.tool&&o&&d===o.act&&(d.c.ex||d.c.mega)&&f.c.n==="Pikachu ex") x+=toolFx(f.tool).pika||0; /* seria 61: Light Ball */
     if(f.tool&&(d.c.ex||d.c.mega)&&!(f.c.ex||f.c.mega)) x+=toolFx(f.tool).bangle||0;
     if(p&&p.buff&&p.buff.T===T) for(const B of p.buff.L) if((!B.type||(f.c.t||[]).includes(B.type))&&!(B.noRB&&(f.c.ex||f.c.mega))&&(!B.ex||d.c.ex||d.c.mega)) x+=B.n;
+/* @if cf11 */
+    x+=f.att.reduce((n,e)=>n+eAtk(e,f.c),0); x+=RUL35.dmg(f,a,d,p,o); /* 35c */
+/* @else */
     x+=f.att.reduce((n,e)=>n+eAtk(e,f.c),0);
+/* @endif */
     if(o&&d===o.act&&f.dmg>=20&&!wtOff(f)&&(mm0=(f.c._sup||"").match(/If this Pokémon has 2 or more damage counters on it, attacks used by this Pokémon do (\d+) more damage to your opponent's Active/i))) x+=+mm0[1]; // seria 19: Lose Cool
     if(o&&d===o.act&&f.c.n.startsWith("Cynthia's ")) for(const g of all(p)) if(!wtOff(g)&&(mm0=(g.c._sup||"").match(/Attacks used by your Cynthia's Pokémon do (\d+) more damage to your opponent's Active/i))) x+=+mm0[1]; // seria 22: Cheer On to Glory
     if(o&&d===o.act&&f.c.n.startsWith("Hop's ")){ if(all(p).some(g=>!wtOff(g)&&/^Attacks used by your Hop's Pokémon do 30 more damage/i.test(g.c._sup||""))) x+=30; if(stadIs("Postwick")) x+=30; } // seria 23: Extra Helpings, Postwick
@@ -714,7 +734,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   function sprThreat(o){ if(o._spr!=null) return o._spr; const cs=[...o.deck,...o.hand,...o.prizes,...o.discard,...all(o).map(f=>f.c)]; /* boty E3: czy rywal ma spread / atak na Ławkę */
     return o._spr=cs.some(c=>c&&c.c==="P"&&(c._atks||[]).some(a=>{ const fx=atkFx(a); return fx.spread||fx.bench&&fx.benchN>=2; })); }
   function benchUp(p){ const spr=p.W.bSpr&&sprThreat(P[1-p.i])&&!oops(p,"mBench"); for(const c of p.hand.filter(c=>c&&c._S&&c._S.dive)) if(diveOk(p,c)){ p.hand.splice(p.hand.indexOf(c),1); p.bench.push(put(p,c)); lg&&lg(`${esc(p.name)}: ${nm(c)} – ${esc(c.ab[0].n)}: na Ławkę.`); gstat("ab:"+c.ab[0].n); } const ct=cpTgt(p), plR=c=>{ const L=p.W.plB&&p.S&&p.S.PLAN&&p.S.PLAN.b; const i=L?L.indexOf(c.n):-1; return i<0?99:i; }, bs=p.hand.filter(isBasic).sort((a,b)=>(b.n===ct)-(a.n===ct)||plR(a)-plR(b)||(li(p,b)>=0?1:0)-(li(p,a)>=0?1:0)); for(const c of bs){ if(p.bench.length>=benchMax(p)) break; if(li(p,c)<0&&!(p.W.plB>=2&&plR(c)<99)&&p.bench.filter(g=>li(p,g.c)<0).length>=p.W.bOther) continue; if(dcNeed(p)&&dcFit(dcQ(p),c)&&(p.bench.length>=2||p.bench.length&&p.hand.some(x=>x!==c&&x._S&&x._S.search&&x._S.search.cost))) continue; if(li(p,c)<0&&hk(p)&&p.bench.filter(g=>li(p,g.c)<0).length>=1) continue; if(sk2On(p)&&p.bench.length&&!c.ex&&!c.mega&&!(c.ab||[]).some(a=>a.ty==="Ability"&&!/can use the .* attack/i.test(a.e||""))&&seekDeck(p)&&deadAtk(p,{c,att:[],e:[]})) continue; /* boty E5k: amunicja Seek zostaje w ręce */ if(spr&&li(p,c)<0&&(p.bench.filter(g=>li(p,g.c)<0).length>=p.W.bSprOther||(c.hp||0)<=p.W.bSprHp&&!(c.ab||[]).length&&!evF().has(c.n))) continue; /* boty E3 */ if(p.W.bExLate&&(c.ex||c.mega)&&li(p,c)<0&&P[1-p.i].prizes.length<=p.W.bExLate) continue; /* boty 08: nie dawaj rywalowi łatwych nagród na końcu */ p.hand.splice(p.hand.indexOf(c),1); const f=put(p,c); p.bench.push(f); lg&&lg(`${esc(p.name)}: ${nm(c)} na Ławkę.`);
+/* @if cf11 */
+      const S=fxEvGo(p,f,"put_on_bench",c)?{}:c._S; if(S.snowSink||S.vernier||S.digE||S.search&&S.search.onPlay||S.draw&&S.draw.onPlay||S.accel&&S.accel.onPlay||S.tutor&&S.tutor.onPlay) gstat("ab:"+(((c.ab||[]).find(a=>a.ty==="Ability")||{}).n||c.n)); /* boty 06 */ if(S.sshear) shearDo(p); if(S.oheal) ohealDo(p); if(S.snowSink&&STAD&&STAD.p!==p){ stadOut(STAD); lg&&lg(`… ${nm(c)}: Stadion ${nm(STAD.c)} odrzucony.`); STAD=null; } if(S.digE) digDo(p,S.digE,false); if(S.vernier) vernierB(p,f); if(S.search&&S.search.onPlay) fetchP(p,S.search); else if(S.draw&&S.draw.onPlay) drawEff(p,S.draw); else if(S.accel&&S.accel.onPlay&&!S.accel.cond) accel(p,S.accel,S.accel.self?f:null); else if(S.tutor&&S.tutor.onPlay){ const b=bestFromDeck(p,S.tutor); if(b) p.hand.push(b); } } }
+/* @else */
       const S=c._S; if(S.snowSink||S.vernier||S.digE||S.search&&S.search.onPlay||S.draw&&S.draw.onPlay||S.accel&&S.accel.onPlay||S.tutor&&S.tutor.onPlay) gstat("ab:"+(((c.ab||[]).find(a=>a.ty==="Ability")||{}).n||c.n)); /* boty 06 */ if(S.sshear) shearDo(p); if(S.oheal) ohealDo(p); if(S.snowSink&&STAD&&STAD.p!==p){ stadOut(STAD); lg&&lg(`… ${nm(c)}: Stadion ${nm(STAD.c)} odrzucony.`); STAD=null; } if(S.digE) digDo(p,S.digE,false); if(S.vernier) vernierB(p,f); if(S.search&&S.search.onPlay) fetchP(p,S.search); else if(S.draw&&S.draw.onPlay) drawEff(p,S.draw); else if(S.accel&&S.accel.onPlay&&!S.accel.cond) accel(p,S.accel,S.accel.self?f:null); else if(S.tutor&&S.tutor.onPlay){ const b=bestFromDeck(p,S.tutor); if(b) p.hand.push(b); } } }
+/* @endif */
   function supTutL(p,Tu){ const nt=x=>p.W.tpV?!(x._S&&x._S.tutor&&x.sub==="Supporter"&&!(Tu.kinds||[]).includes("Supporter")):!x._sup; /* E6: !x._sup odrzucał wszystkich Trenerów (to tekst karty) */ const L=p.deck.filter(x=>x&&tutOk(Tu,x)&&nt(x)).sort((x,y)=>cVal(p,y)-cVal(p,x)).filter(x=>cVal(p,x)>0).slice(0,Tu.n); if(L.length||!p.W.tpV) return L; /* E6 tpV: zapasowy cel tutora */
     const o=P[1-p.i], gv=x=>{ const S=x._S||{}; if(x.c!=="T") return 0; let v=0; if(S.candy&&candyAny(p)) v=6; if(x._roles&&x._roles.includes("gust")&&o&&o.bench.length) v=Math.max(v,4); if(S.search) v=Math.max(v,3); if(S.draw) v=Math.max(v,2+(S.draw.n||0)/3); if(S.tutor&&x.sub==="Item") v=Math.max(v,1); if(x.sub==="Supporter"&&(Tu.kinds||[]).includes("Supporter")&&p.sup!==T) v=Math.max(v,S.tutor?2.5:S.search?3:S.draw?2:0.5); /* Transceiver → Petrel */ if(x.sub==="Tool"&&all(p).some(g=>!g.tool)) v=Math.max(v,1.5); if(x.sub==="Stadium"&&(!STAD||STAD.p!==p)&&STAD?.c?.n!==x.n) v=Math.max(v,1.5); if(switchCard(x)&&wantSwitch(p,o)) v=Math.max(v,3); if(x.sub==="Supporter"&&gustCard(x)&&o&&o.bench.length) v=Math.max(v,2); if(S.heal&&all(p).some(g=>g.dmg>=60)) v=Math.max(v,1.5); if(needE(p)&&(S.esearch||(S.recover&&S.recover.e)||(S.accel&&!S.accel.self))) v=Math.max(v,3.5); if(p.act&&wantSwitch(p,o)&&x.sub==="Tool"&&/Retreat Cost/i.test(x.e||"")&&!p.act.tool) v=Math.max(v,3); return v; }; /* uwaga użytkownika: Energia (Energy Search, Wondrous Patch, Energy Retrieval), wycofanie (Air Balloon, Switch) */ /* uwaga użytkownika: Item/Stadion/Tool na tę turę albo Supporter na następną */
     return p.deck.filter(x=>x&&tutOk(Tu,x)&&nt(x)).sort((x,y)=>gv(y)-gv(x)).filter(x=>gv(x)>0).slice(0,Tu.n); } /* boty 03 */
@@ -740,7 +764,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   function biteEvo(p,f){ const I=biteInf(f), o=P[1-p.i]; if(!I||!o||!all(o).length) return; const A=all(o);
     if(p.i===H) return pick(`${I.ab}: na których Pokémonów rywala położyć po ${I.n/10} znaczniki? (do ${I.k})`,A.map(g=>({f:g,c:g.c})),0,Math.min(I.k,A.length),sel=>{ if(sel.length) biteDo(p,o,I,sel.map(x=>x.f),"Ty"); });
     const L=A.slice().sort((x,y)=>((y.dmg+I.n>=hpOf(y))-(x.dmg+I.n>=hpOf(x)))||(y.c._prizes||1)-(x.c._prizes||1)||(hpOf(x)-x.dmg)-(hpOf(y)-y.dmg)).slice(0,I.k); biteDo(p,o,I,L,esc(p.name)); }
+/* @if cf11 */
+  function evoFx(p,f,src){ if(fxEvGo(p,f,"evolved",f.c,src)) return; /* cf11 3.5b */ const S=f.c._S||{}, c=f.c; if(S.draw&&S.draw.onEvo||S.search&&S.search.onEvo||S.accel&&S.accel.onEvo||S.tutor&&S.tutor.onEvo||/when you play this Pokémon from your hand to evolve/i.test(c._sup||"")) gstat("ab:"+(((c.ab||[]).find(a=>a.ty==="Ability")||{}).n||c.n)); /* boty 06 */ winkFx(p,f); jewel(p,f,S); heaveHo(p,f); evo107(p,f); biteEvo(p,f); if(S.draw&&S.draw.onEvo&&!S.draw.cond) drawEff(p,S.draw); else if(S.search&&S.search.onEvo) fetchP(p,S.search); if(S.accel&&S.accel.onEvo&&!S.accel.cond){ if(S.accel.owner&&S.accel.n>1) punkUp(p,f,S.accel); else accel(p,S.accel,S.accel.self?f:null); } }
+/* @else */
   function evoFx(p,f){ const S=f.c._S||{}, c=f.c; if(S.draw&&S.draw.onEvo||S.search&&S.search.onEvo||S.accel&&S.accel.onEvo||S.tutor&&S.tutor.onEvo||/when you play this Pokémon from your hand to evolve/i.test(c._sup||"")) gstat("ab:"+(((c.ab||[]).find(a=>a.ty==="Ability")||{}).n||c.n)); /* boty 06 */ winkFx(p,f); jewel(p,f,S); heaveHo(p,f); evo107(p,f); biteEvo(p,f); if(S.draw&&S.draw.onEvo&&!S.draw.cond) drawEff(p,S.draw); else if(S.search&&S.search.onEvo) fetchP(p,S.search); if(S.accel&&S.accel.onEvo&&!S.accel.cond){ if(S.accel.owner&&S.accel.n>1) punkUp(p,f,S.accel); else accel(p,S.accel,S.accel.self?f:null); } }
+/* @endif */
   function punkUp(p,f,A){ const tg=()=>all(p).filter(g=>g.c.n.startsWith(A.owner+" ")), src=()=>p.deck.filter(x=>x&&x.c==="E"&&x.basicE&&(!A.types.length||A.types.includes(x._etype))); // seria 21: Punk Up
     const one=g=>{ const x=src()[0]; if(!x) return false; p.deck.splice(p.deck.indexOf(x),1); g.att.push(x); g.e=g.att.flatMap(y=>provOn(y,g.c)); return x; }, an=((f.c.ab||[])[0]||{}).n||nm(f.c);
     if(!src().length||!tg().length||wtOff(f)){ shuffleArr(p.deck,r); return; }
@@ -927,7 +955,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @endif */
     if(LA_REC&&(LA_REC.sup==null||LA_REC.sup==="-")) LA_REC.sup=best&&bv>p.W.sMin?best.n:"-";
     if(!best||bv<=p.W.sMin) return; const c=best, S=c._S; if(S.amarys){ p.amaT=T; p.amaN=S.amarys; } /* seria 113 */ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); p.sup=T; p.supN=c.n; if(/^Team Rocket's/.test(c.n)) p.trT=T; if(/^Xerosic/.test(c.n)) p.xer=T; lg&&lg(`${esc(p.name)}: Supporter ${nm(c)}.`); if(quakeX(p,c)) return; /* seria 63 */
+/* @if cf11 */
+    if(fxTrainer(p,o,c,0)){ if(!(window.FLOWX.last&&window.FLOWX.last.noBenchUp)) benchUp(p); return; } /* cf11 3.6bot: gust bez benchUp jak stary tor */ /* 4C */
+/* @else */
     if(fxTrainer(p,o,c,0)){ benchUp(p); return; } /* 4C */
+/* @endif */
     if(S.lisia){ const d=lisiaTg(p,o); if(d) lisiaDo(o,d); return; }
     if(S.acer){ if(p.act){ p.act.shield={T:T+1,kind:"ex"}; lg&&lg(`… ${nm(p.act.c)} chroniony przed atakami Pokémonów ex w następnej turze.`); } return; } // seria 31
     if(S.briar){ p.briar=T; lg&&lg("… jeśli Twój Pokémon Tera pokona teraz Aktywnego rywala, weźmiesz 1 nagrodę więcej."); return; }
@@ -936,7 +968,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(S.nplan||S.healBoth||S.healTy||S.hammer&&S.hammer.ko||S.larry||S.wally||S.crispin||S.stadE||S.lady||S.hassel||S.janine||S.bianca){ xSupDo(p,o,c); benchUp(p); return; }
     if(S.eri){ const L=o.hand.filter(x=>x&&x.c==="T"&&x.sub==="Item").slice(0,S.eri); lg&&lg(`… ${esc(p.name)} ogląda rękę rywala.`); for(const x of L){ o.hand.splice(o.hand.indexOf(x),1); o.discard.push(x); lg&&lg(`… ${nm(x)} z ręki rywala trafia na kupkę odrzuconych.`); } benchUp(p); return; } // seria 12
     if(S.xer){ xerDo(p,o,S.xer); benchUp(p); return; }
+/* @if cf11 */
+    if(S.salv){ for(const f of all(p)){ const i=li(p,f.c); if(i<0||i>=p.X.L-1||f.ev===T) continue; const nx=p.deck.find(x=>x&&x.n===p.X.line[i+1]&&x.ev===f.c.n&&!x._sup); if(nx){ p.deck.splice(p.deck.indexOf(nx),1); shuffleArr(p.deck,r); (f.under||(f.under=[])).push(f.c); f.c=nx; f.ev=T; lsEnd(f); evoFx(p,f,"deck"); return; } } }
+/* @else */
     if(S.salv){ for(const f of all(p)){ const i=li(p,f.c); if(i<0||i>=p.X.L-1||f.ev===T) continue; const nx=p.deck.find(x=>x&&x.n===p.X.line[i+1]&&x.ev===f.c.n&&!x._sup); if(nx){ p.deck.splice(p.deck.indexOf(nx),1); shuffleArr(p.deck,r); (f.under||(f.under=[])).push(f.c); f.c=nx; f.ev=T; lsEnd(f); evoFx(p,f); return; } } }
+/* @endif */
     if(S.tutor&&!S.search&&!S.draw&&!S.tutor.onPlay&&!S.tutor.onEvo){ let L=supTutL(p,S.tutor); if(S.tutor.top&&seekOn(p)){ const sk=p.deck.filter(x=>x&&seekV(p,o,p.act,x)>0).sort((x,y)=>seekV(p,o,p.act,y)-seekV(p,o,p.act,x)); if(sk.length){ const ns=[...new Set(sk.map(x=>x.n))].slice(0,S.tutor.n), pk=[]; for(const n of ns){ const x=sk.find(y=>y.n===n&&!pk.includes(y)); if(x) pk.push(x); } while(pk.length<S.tutor.n&&sk.length>pk.length) pk.push(sk.find(y=>!pk.includes(y))); L=pk; p.seekTop=L[0]; } } /* boty E5 */ for(const x of L) p.deck.splice(p.deck.indexOf(x),1); shuffleArr(p.deck,r); /* boty 03 */
       if(S.tutor.top){ p.deck.push(...L.slice().reverse()); lg&&lg(`… kładzie ${L.length} kart(y) na wierzchu talii.`); } else { p.hand.push(...L); lg&&lg(`… bierze z talii: ${L.map(nm).join(", ")||"nic"}.`); } benchUp(p); return; }
     if(S.recover&&!S.search&&!S.draw){ const L=supRecL(p,S.recover); for(const x of L){ p.discard.splice(p.discard.indexOf(x),1); p.hand.push(x); } lg&&lg(`… bierze z kupki odrzuconych: ${L.map(nm).join(", ")||"nic"}.`); benchUp(p); return; } /* boty 03 */
@@ -1244,7 +1280,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       const fin=cs=>{ for(const c of cs){ d.att.splice(d.att.indexOf(c),1); o.hand.push(c); } d.e=d.att.flatMap(x=>provOn(x,d.c)); lg&&lg(cs.length?`… ${cs.map(nm).join(", ")} z ${nm(d.c)} wraca na rękę rywala.`:"… Energia zostaje."); nx(); };
       if(hum) pick(`„${a.n}”: które Energie z ${d.c.n} oddać na rękę rywala (do ${fx.eHand})?`,L.map(c=>({c})),0,Math.min(fx.eHand,L.length),sel=>fin(sel.map(x=>x.c))); else fin(L.slice().sort((x,y)=>(!y.basicE)-(!x.basicE)).slice(0,fx.eHand)); }); /* boty 04 */
     if(fx.ascend) q.push(nx=>{ if(!all(p).includes(f)||f.ev===T) return nx(); const opts=p.deck.filter(c=>c&&c.c==="P"&&c.ev===f.c.n);
+/* @if cf11 */
+      const fin=c=>{ if(c){ p.deck.splice(p.deck.indexOf(c),1); lg&&lg(`… ${nm(f.c)} ewoluuje w ${nm(c)}.`); f.evF=f.c.n; (f.under||(f.under=[])).push(f.c); f.c=c; f.ev=T; lsEnd(f); evoClr(f); evoFx(p,f,"deck"); } else lg&&lg("… nic nie znajduje."); shuffleArr(p.deck,r); nx(); };
+/* @else */
       const fin=c=>{ if(c){ p.deck.splice(p.deck.indexOf(c),1); lg&&lg(`… ${nm(f.c)} ewoluuje w ${nm(c)}.`); f.evF=f.c.n; (f.under||(f.under=[])).push(f.c); f.c=c; f.ev=T; lsEnd(f); evoClr(f); evoFx(p,f); } else lg&&lg("… nic nie znajduje."); shuffleArr(p.deck,r); nx(); };
+/* @endif */
       if(!opts.length) return fin(null); if(hum) pick("Wybierz ewolucję z talii (do 1)",opts.map(c=>({c})),0,1,sel=>fin(sel[0]&&sel[0].c)); else fin(opts.slice().sort((x,y)=>(y.hp||0)-(x.hp||0))[0]); });
     if(fx.itemS) q.push(nx=>{ const IS=fx.itemS===1?"Item":fx.itemS, opts=p.deck.filter(c=>c&&c.c==="T"&&c.sub===IS); const fin=c=>{ if(c){ p.deck.splice(p.deck.indexOf(c),1); p.hand.push(c); } shuffleArr(p.deck,r); lg&&lg(c?`… bierze ${nm(c)} na rękę.`:"… nic nie bierze."); nx(); };
       if(!opts.length) return fin(null); if(hum) pick(`Wybierz ${IS==="Item"?"Item":"Supportera"} z talii (do 1)`,opts.map(c=>({c})),0,1,sel=>fin(sel[0]&&sel[0].c)); else fin(opts[0]); });
@@ -1563,7 +1603,12 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @endif */
   const fxIsD=it=>it.n.cat==="if"?[...(it.then||[]),...(it.else||[])].every(fxIsD):FXD.has(it.n.op);
   /* plan dla karty: zapisany flow z serwera (zawsze) albo automatyczny z listy testowej (W.flowOn / ?flowOn=1) */
+/* @if cf11 */
+/* @include js/cf11/f36bot.js */
+function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; const sv=X.saved.get(c.k); let flow=sv||null;
+/* @else */
   function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; const sv=X.saved.get(c.k); let flow=sv||null;
+/* @endif */
     if(!flow&&(p.W.flowOn||X.flag)&&X.test.has(c.k)&&typeof window.cardToFlow==="function") flow=window.cardToFlow(c);
     if(!flow||!flow.effects) return null;
     const eff=flow.effects.find(e=>kind==="attack"?(e.kind==="attack"&&e.name===aName):e.kind==="trainer"); if(!eff) return null;
@@ -1614,7 +1659,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       case "damage_per": { const k=fxCount(ctx,q); ctx.X+=q.n*(k||0); ctx.touched=1; return nx(); }
 /* @else */
       case "damage": ctx.X=(q.mod==="×"||q.mod==="x")?0:q.n; fxIgn(ctx,q); return nx();
-      case "damage_plus": ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
+      case "damage_plus": if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
       case "damage_per": { const k=fxCount(ctx,q); ctx.X+=q.n*(k||0); ctx.touched=1; fxIgn(ctx,q); return nx(); }
       case "ignore_effects": { if(q.what==="weakness") ctx.noW=1; else if(q.what==="resistance") ctx.noR=1; else if(q.what==="weakness_resistance"){ ctx.noW=1; ctx.noR=1; } else ctx.pierce=1; return nx(); } /* cf11 ignore-fx */
 /* @endif */
@@ -1625,6 +1670,58 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
           for(let rep=0;rep<(A.often?8:1);rep++){ const g=A.self?f:A.bench?accPick(p,A):attacker(p); if(!g||!(!A.self||li(p,f.c)>=0||potential(f)>0)) break; const k=accel(p,A,g); if(!k) break; if(!A.often) f.used=T; } return nx(); }
         if(A.benchOnly){ pick(`${f.c.n}: na którego Pokémona z Ławki przyłączyć Energię?${A.counters?` (dostanie ${A.counters} znaczniki obrażeń)`:""}`,benchTg(p,A).map(g=>({f:g,c:g.c})),1,1,sel=>{ benchAccel(p,A,f,sel[0].f,"Ty"); nx(); }); return; }
         { const tg=A.self?[f]:accTg(p,A), go=g=>{ const k=accel(p,A,g,true); lg&&lg(`Przyłączono ${k} Energii.`); nx(); }; if(tg.length>1) pick(`${f.c.n}: do którego Pokémona przyłączyć Energię?`,tg.map(g=>({f:g,c:g.c})),1,1,sel=>go(sel[0].f)); else go(tg[0]||null); return; } }
+      /* flow-cf11-36atk-case-start */
+      case "x36": { /* cf11 3.6atk: skutki wykonuje kopia gałęzi starego toru */
+        switch(q.k){
+          case "matcha": { const k=p.discard.filter(x=>x&&x.c==="P"&&(x.ab||[]).some(y=>y.n===q.ab)).length;   /* kopia fx.matcha (seria 15) */
+            if(k<q.n){ lg&&lg(`… na kupce ${k} z ${q.n} Pokémonów z ${esc(q.ab)} – bez efektu.`); return nx(); }
+            for(const d of all(o)) if(!rocky(d)) d.dmg+=q.c*10; lg&&lg(`… ${q.c} znaczniki obrażeń na każdym Pokémonie rywala.`); return nx(); }
+          case "coinDisc": { const dd=o.act; if(!(dd&&dd.dmg<hpOf(dd)&&lastE(dd)&&!rocky(dd))) return nx();   /* kopia fx.coinDisc starego toru */
+            return atkCoins(p,f,1,`„${ctx.name}”`,h=>{ if(!h) return nx(); const es=uniqE(dd);
+              if(p.i===H&&es.length>1) return pick(`„${ctx.name}”: którą Energię odrzucić z ${dd.c.n}?`,es.map(x=>({c:x})),1,1,sel=>{ discE(o,dd,sel[0].c); nx(); });
+              discE(o,dd,lastE(dd)); nx(); }); }
+        } return nx(); }
+      /* flow-cf11-36atk-case-end */
+      /* flow-cf11-35-case-start */
+      case "x35": { /* cf11 3.5a: skutki wykonuje stary tor (xerDo/trimDo/drawEff); decyzja „czy zagrać” = stary tor */
+        switch(q.k){
+          case "xer": xerDo(p,o,q.n); return nx();
+          case "trim": trimDo(p,o,q.n,nx); return;
+          case "morty": { const D=ctx.c._S.draw; /* kopia gałęzi S.morty starego toru: człowiek pickOne + drawEff, bot discardHandCost + drawEff */
+            if(p.i===H){ pickOne(`${ctx.c.n}: którą kartę z ręki odrzucić?`,p.hand.filter(Boolean).map(x=>({c:x})),s1=>{ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); const k=drawEff(p,D); lg&&lg(`… odrzucasz ${nm(s1.c)} i dobierasz ${k}.`); nx(); }); return; }
+            discardHandCost(p,1,null); drawEff(p,D); return nx(); }
+          case "reshuf": { const R=ctx.c._S.reshuf, ok=x=>x&&(R.e?x.basicE:x.c==="P"); /* kopia gałęzi S.reshuf starego toru: człowiek (act) / bot (xItemPlan) */
+            if(p.i===H){ const opts=p.discard.filter(x=>x&&x!==ctx.c&&ok(x)).map(x=>({c:x})); if(!opts.length){ lg&&lg("… na kupce odrzuconych nie ma pasujących kart."); return nx(); }
+              pick(`Które karty wtasować do talii? (do ${R.n})`,opts,0,R.n,sel=>{ for(const x of sel){ p.discard.splice(p.discard.indexOf(x.c),1); p.deck.push(x.c); } shuffleArr(p.deck,r); lg&&lg(sel.length?`Wtasowujesz: ${sel.map(x=>nm(x.c)).join(", ")}.`:"Nic nie wtasowujesz."); nx(); }); return; }
+            { const L=p.discard.filter(ok), w=wanted(p), pickd=L.sort((a,b)=>(w.includes(b.n)?1:0)-(w.includes(a.n)?1:0)).slice(0,R.n); for(const x of pickd){ p.discard.splice(p.discard.indexOf(x),1); p.deck.push(x); } shuffleArr(p.deck,r); lg&&lg(`… wtasowuje do talii: ${pickd.map(x=>nm(x)).join(", ")}.`); return nx(); } }
+          case "recov": { const R=ctx.c._S.recover; /* kopia gałęzi S.recover starego toru: człowiek (act) / bot (pętla Itemów) */
+            if(p.i===H){ const opts=p.discard.filter(x=>x&&x!==ctx.c&&((R.p&&x.c==="P")||(R.e&&x.basicE)||(R.s&&x.c==="T"&&x.sub==="Supporter"))).map(x=>({c:x})); if(!opts.length) return nx();
+              pick(`Weź z kupki odrzuconych (do ${R.n})`,opts,0,R.n,sel=>{ for(const s of sel){ p.discard.splice(p.discard.indexOf(s.c),1); p.hand.push(s.c); } lg&&lg(sel.length?`Bierzesz z kupki odrzuconych: ${sel.map(s=>nm(s.c)).join(", ")}.`:"Nic nie bierzesz."); nx(); }); return; }
+            { const x=p.discard.find(y=>y&&((R.p&&y.c==="P"&&wanted(p).includes(y.n))||(R.e&&y.basicE&&needE(p)))); if(x){ p.discard.splice(p.discard.indexOf(x),1); p.hand.push(x); } return nx(); } }
+          case "buff": { addBuff(p,ctx.c._S.buff); return nx(); }   /* S.buff starego toru (człowiek: act(); bot ma osobną fazę) */
+          case "dcost": { if(ctx.costSkip&&!ctx.costUsed&&n.cat==="cost"){ ctx.costUsed=1; return nx(); }   /* koszt „odrzuć N innych kart”: bot = discardHandCost starego toru, człowiek = jak discard_hand */
+            if(p.i!==H){ discardHandCost(p,q.n,null); return nx(); }
+            return fxNode0(ctx,Object.assign({},it,{n:Object.assign({},n,{op:"discard_hand",params:{n:q.n,i:q.i}})}),nx); }
+        } return nx(); }
+      /* flow-cf11-35-case-end */
+/* flow-cf11-35b-case-start */
+      case "ev_do": { /* cf11 3.5b: efekt on_event – kopie gałęzi starego toru (evoFx / zagranie na Ławkę / hurtFx), wykonywane przez flow */
+        const sh=q.sh, S=(ctx.evt==="damaged"?{}:(f.c._S||{})), hum=p.i===H, ab=f.c.ab&&f.c.ab[0]?f.c.ab[0].n:"zdolność";
+        if(sh==="draw") drawEff(p,S.draw);
+        else if(sh==="gust") heaveHo(p,f);
+        else if(sh==="punk") punkUp(p,f,S.accel);
+        else if(sh==="tutor"){ if(hum){ const T2=S.tutor, opts=p.deck.filter(x=>x&&tutOk(T2,x)).map(x=>({c:x})).sort((u,w)=>u.c.n.localeCompare(w.c.n));
+            if(!opts.length) lg&&lg("W talii nie ma pasujących kart.");
+            else pick(`${f.c.n} – ${ab}: wybierz kartę z talii`,opts,0,Math.min(T2.n,opts.length),sel=>{ for(const s of sel){ p.deck.splice(p.deck.indexOf(s.c),1); p.hand.push(s.c); } shuffleArr(p.deck,r); lg&&lg(sel.length?`… bierzesz: ${sel.map(s=>nm(s.c)).join(", ")}.`:"… nic nie bierzesz."); }); }
+          else { const b=bestFromDeck(p,S.tutor); if(b) p.hand.push(b); } }
+        else if(sh==="stad"){ if(hum){ if(STAD){ const sc=STAD; ynPick(`${nm(f.c)}: odrzucić Stadion ${sc.c.n}?`,sc.c,y=>{ if(y&&STAD===sc){ stadOut(sc); STAD=null; lg&&lg(`… Stadion ${nm(sc.c)} odrzucony.`); } }); } }
+          else if(STAD&&STAD.p!==p){ stadOut(STAD); lg&&lg(`… ${nm(f.c)}: Stadion ${nm(STAD.c)} odrzucony.`); STAD=null; } }
+        else if(sh==="accel") accel(p,S.accel,f);
+        else if(sh==="dig") digDo(p,S.digE,hum);
+        else if(sh==="tdraw"){ const t=ctx.c, k=+(/draw (\d+) cards/i.exec(t.e||"")||[])[1]; lg&&lg(`… ${nm(t)}: ${esc(p.name)} dobiera ${k} karty.`); drawEff(p,{mode:"add",n:k}); }
+        else if(sh==="tfan"){ const fa=ctx.atk, A=ctx.o; if(fa&&A.bench.length){ const es=eCards(fa); if(es.length){ const g=A.bench.slice().sort((x,y)=>potential(x)-potential(y))[0]; moveE(fa,g,es[es.length-1],`… ${nm(f.tool)}:`); } } }
+        return nx(); }
+/* flow-cf11-35b-case-end */
       case "accel_do": { const A=Object.assign({},q.A), nm3=ctx.name||"Trener"; /* cf11 3.2b: funkcje starego akceleratora (accTg/accel/trumpetTg/trumpetDo/accPick); dołączenie z efektu nie zużywa p.att */
         if(p.i===H){ const tg=accTg(p,A);
           if(A.multi){ if(!tg.length||!p.discard.some(x=>x&&x.basicE)){ lg&&lg("… brak celu na Ławce albo Energii w kupce odrzuconych."); return nx(); }
@@ -1714,7 +1811,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
         const opts=p.deck.filter(ok).map(x=>({c:x})); ctx.sel=[];
         if(!opts.length){ fxLog("W talii nie ma pasujących kart."); ctx.noOpts=1; return nx(); }
 /* @if cf11 */
-        if(F31&&F31.c==="T"&&!F31.or&&p.i!==H&&ctx.c&&ctx.c._S&&ctx.c._S.tutor){ const Tu31=ctx.c._S.tutor; let L31; if(p.W.tpV) L31=supTutL(p,Tu31).filter(ok).slice(0,nmax); else { let b=null,bv=0; for(const d of p.deck){ if(!d||!ok(d)) continue; const v=cVal(p,d); if(v>bv){bv=v;b=d;} } L31=b?[b]:[]; } ctx.sel=L31; return nx(); } /* cf11 3.1: bot = selekcja tutora starego toru */
+        if(p.i!==H&&ctx.kind==="trainer"&&ctx.c&&ctx.c._S&&ctx.c._S.search&&(k0==="pokemon"||(F31&&F31.c==="P"&&!F31.or))){ const L36=cf36Sel(p,ctx.c._S.search,nmax); if(L36){ ctx.sel=L36; return nx(); } } /* cf11 3.6bot: bot = fetchP */ if(F31&&F31.c==="T"&&!F31.or&&p.i!==H&&ctx.c&&ctx.c._S&&ctx.c._S.tutor){ const Tu31=ctx.c._S.tutor; let L31; if(p.W.tpV) L31=supTutL(p,Tu31).filter(ok).slice(0,nmax); else { let b=null,bv=0; for(const d of p.deck){ if(!d||!ok(d)) continue; const v=cVal(p,d); if(v>bv){bv=v;b=d;} } L31=b?[b]:[]; } ctx.sel=L31; return nx(); } /* cf11 3.1: bot = selekcja tutora starego toru */
         if(F31&&F31.c==="P"&&!F31.or&&p.i!==H&&ctx.c&&ctx.c._S&&ctx.c._S.search){ const w31=wanted(p), got=[]; for(const nme of w31){ if(got.length>=nmax) break; const x=p.deck.find(d=>d&&d.n===nme&&ok(d)&&!got.includes(d)); if(x) got.push(x); } if(!got.length&&nmax>0&&all(p).length<4){ const x=p.deck.find(ok); if(x) got.push(x); } ctx.sel=got; return nx(); } /* cf11 3.1: bot = selekcja fetchP */
 /* @endif */
         if(ctx.kind!=="attack") opts.sort((x,y)=>x.c.n.localeCompare(y.c.n));
@@ -1738,7 +1835,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @endif */
       case "switch_gust": { if(!o.bench.length) return nx();
         const go=d=>{ o.bench.splice(o.bench.indexOf(d),1); (lsEnd(o.act),o.bench.push(o.act)); o.act=d; fxLog(`Wyciągasz ${nm(d.c)}.`); nx(); };
+/* @if cf11 */
+        if(p.i!==H){ const g36=cf36GustNo(ctx,p,o); if(g36===null) return nx(); /* cf11 3.6bot: bez celu gustPlan nic */ const d=g36||(o.act&&gustPlan(p,o))||o.bench[0]; return go(d); }
+/* @else */
         if(p.i!==H){ const d=(o.act&&gustPlan(p,o))||o.bench[0]; return go(d); }
+/* @endif */
         return pick("Którego Pokémona rywala wyciągnąć na Aktywnego?",o.bench.map(g=>({f:g,c:g.c})),1,1,sel=>go(sel[0].f)); }
     }
 /* @if !cf11 */
@@ -1807,7 +1908,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @endif */
   function fxListen(ctx,q,nx){ const f=ctx.f; if(f){ lsAdd(f,{ev:"damaged",T:T+1,n:q.n,c:f.c}); fxLog(`… ${nm(f.c)} odda ${q.n} znaczników obrażeń, jeśli oberwie w następnej turze.`); } return nx(); }
   function fxShield(ctx,q,nx){ const f=ctx.f; if(!f) return nx();
+/* @if cf11 */
+    if(q.all||q.kind){ f.shield={a1:1,T:T+1,kind:q.kind||"all"}; fxLog(`… ${nm(f.c)} jest chroniony w następnej turze rywala.`); }   /* cf11 3.5a: kind abil|evo|basic */
+/* @else */
     if(q.all){ f.shield={a1:1,T:T+1,kind:"all"}; fxLog(`… ${nm(f.c)} jest chroniony w następnej turze rywala.`); }
+/* @endif */
     else { f.guard={T:T+1,n:q.less}; fxLog(`… ${nm(f.c)} dostanie w następnej turze o ${q.less} mniej obrażeń.`); }
     return nx(); }
   function fxDebuff(ctx,q,nx){ const d=ctx.o.act; if(d&&d.dmg<hpOf(d)&&!rocky(d)){ d.weak={T:T+1,n:q.lessDamage}; fxLog(`… ataki ${nm(d.c)} zadadzą w następnej turze o ${q.lessDamage} mniej.`); } return nx(); }
@@ -1862,7 +1967,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
         case /^type:/.test(k): return k.slice(5).split("|").some(L=>(c.t||[]).includes(SYMT[L])); case /^name:/.test(k): return (c.n||"").startsWith(k.slice(5).replace(/'s$/,"")+"'s "); }
       return false; },
     zoneOk(z,tp,tf){ if(z==="any") return true; if(z==="active") return tp.act===tf; return tf===RUL_PB||tp.bench.includes(tf); },
+/* @if cf11 */
+    condOk(I){ const c=I.R.cond; if(!c) return true; if(c.k==="c35") return RUL35.ok(I,c.a,{s:I.bf,so:I.po},I); /* 35c */ if(c.k==="self_tool") return !!(I.bf&&I.bf.tool); if(c.k==="opp_has_ex") return all(P[1-I.po.i]).some(g=>g.c.ex||g.c.mega); return false; },
+/* @else */
     condOk(I){ const c=I.R.cond; if(!c) return true; if(c.k==="self_tool") return !!(I.bf&&I.bf.tool); if(c.k==="opp_has_ex") return all(P[1-I.po.i]).some(g=>g.c.ex||g.c.mega); return false; },
+/* @endif */
     tmatch(I,tp,tf){ const T0=I.R.target; if(!T0) return false; if(T0.self) return !!I.bf&&tf===I.bf; if(!tp||!tf) return false;
       if(T0.owner==="self"&&tp!==I.po) return false; if(T0.owner==="opp"&&tp===I.po) return false; if(!this.zoneOk(T0.zone||"any",tp,tf)) return false;
       if(tf===RUL_PB) return !(T0.filt||[]).length; for(const k of T0.filt||[]) if(!this.fOk(k,tf)) return false; return true; },
@@ -1899,6 +2008,93 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   };
   /* ---- punkty kontroli: stary tor + reguły (nazwy …0 = stary kod) ---- */
   function dmgOf(f,a,d,p,o){ if(!RUL.armed()) return dmgOf0(f,a,d,p,o); const x=RUL.mask(()=>dmgOf0(f,a,d,p,o)); return RUL.dmg(x,f,a,d,p,o); }
+/* @if cf11 */
+  /* flow-cf11-35c-eng-start */
+  /* ===== CardFlow 3.5c: silnik reguł s35 (HP, premie do obrażeń, koszt ataku). Wstawiane do domknięcia gry po `function dmgOf(`; M35 zadeklarowane przy toolFx. =====
+     Stary odpowiednik jest maskowany tylko na czas wywołania (RUL.mask; Narzędzia: M35 → toolFx = {}, bo toolFx ma pamięć podręczną c._tfx; Energie: tekst i nazwa karty). */
+  const RUL35={
+    curL:null, _fx:null,
+    /* globalna bramka: czy jakikolwiek zapisany flow ma regułę s35 (skan przy zmianie rozmiaru zbioru; reguła zwalidowana przez fxrCheck też włącza). Bez reguł s35 haki kosztują jedno porównanie. */
+    on(){ const C=window.CF11T35C; if(C&&C.seen) return true; let X=this._fx; if(!X){ X=this._fx=window.FLOWX; if(!X) return false; } const a=X.saved.size; if(this._ga!==a){ this._ga=a; let on=false; for(const fl of X.saved.values()){ if(!fl||!fl.effects) continue; for(const e of fl.effects){ if(e.nodes&&e.nodes.some(n=>n.cat==="rule"&&n.params&&n.params.s35)){ on=true; break; } } if(on) break; } this._go=on; } return this._go||window.CF11T35C.seen===true; },
+    own2(c,f){ const X=window.FLOWX; if(!c||!X||!X.saved) return null; const sv=X.saved.get(c.k); if(!sv){ const q=f&&f.owner&&typeof f.owner==="object"?f.owner:null; if(!(((q&&q.W&&q.W.flowOn)||X.flag)&&X.rtest.has(c.k))) return null; } const r=X.ruleOf(c,sv||null); return r&&r.ok?r:null; },
+    /* tania odpowiedź: czy Stadion, Narzędzie albo Energia TEGO Pokémona ma regułę s35 o danym `what` (f=null: tylko Stadion) */
+    pre(f,what){ if(STAD&&STAD.c){ const r=this.own2(STAD.c,null); if(r&&this.has(r,what)) return true; }
+      if(!f) return false; if(f.tool){ const r=this.own2(f.tool,f); if(r&&this.has(r,what)) return true; }
+      if(this.eOn()&&f.att) for(const e of f.att){ if(!e||e.c!=="E"||e.basicE) continue; const r=this.own2(e,f); if(r&&this.has(r,what)) return true; }
+      return false; },
+    /* PERF: zbiory ze zapisanych flow (nadzbiór: surowe węzły, bez walidacji) — `any(what)` false => żadna zapisana karta nie ma reguły s35 add o tym `what`, więc źródła/instancje można pominąć.
+       Unieważnianie: zapisy do FLOWX.saved (set/delete/clear) podbijają __v35; rozmiar zbioru jak w on(); X.flag albo W.flowOn któregoś gracza (karty testowe z rtest poza saved) wyłączają skrót (zwraca „możliwe”). */
+    _pk(){ const X=this._fx||(this._fx=window.FLOWX); if(!X) return null; const S=X.saved; if(!S||X.flag) return null; for(let i=0;i<P.length;i++){ const q=P[i]; if(q&&q.W&&q.W.flowOn) return null; }
+      if(X.__s35!==S){ X.__s35=S; X.__v35=(X.__v35||0)+1; for(const m of ["set","delete","clear"]){ const o=S[m]; S[m]=function(){ X.__v35++; return o.apply(this,arguments); }; } }
+      if(this._pv!==X.__v35||this._ps!==S.size){ this._pv=X.__v35; this._ps=S.size; const K=new Set(), EK=new Set(), RK=new Set(); let Sa=false;
+        for(const [k,fl] of S){ if(!fl||!fl.effects) continue; try{ const r=X.ruleOf({k},fl); if(r&&r.ok&&r.rules.length) RK.add(k); }catch(e){ RK.add(k); } for(const e of fl.effects){ if(e.kind==="energy") EK.add(k); for(const n of e.nodes||[]){ const R=n&&n.params; if(n.cat==="rule"&&R&&R.s35){ Sa=true; if(R.op==="add") K.add(R.what); } } } }
+        this._K=K; this._EK=EK; this._RK=RK; this._S=Sa; }
+      return this; },
+    any(what){ const z=this._pk(); return !z||z._K.has(what); },
+    has(r,what){ for(const x of r.rules) if(x.R.s35&&x.R.op==="add"&&x.R.what===what) return true; return false; },
+    /* czy jakakolwiek zapisana karta Energii ma regułę (pamięć po rozmiarze zbioru) */
+    eOn(){ const X=window.FLOWX, a=X.saved.size, b=X.rtest.size, c=X.flag?1:0; if(this._ea!==a||this._eb!==b||this._ec!==c){ this._ea=a; this._eb=b; this._ec=c; let on=false; for(const fl of X.saved.values()){ if(fl&&fl.effects&&fl.effects.some(e=>e.kind==="energy")){ on=true; break; } } if(!on&&(X.flag||b)) on=true; this._eo=on; } return this._eo; },
+    /* źródła s35 (Stadion, Narzędzie, Energie) Pokémona f z regułą o danym `what` → [instancje] albo null; tanie: bez insts() */
+    srcs(f,what){ let L=null, po=null; const get=()=>po||(po=ownP(f));
+      const take=(r,c,kind,bf,q)=>{ for(const x of r.rules) if(x.R.s35&&x.R.op==="add"&&x.R.what===what){ (L=L||[]).push({R:x.R,po:q,bf,c,kind,names:r.names}); } };
+      if(STAD&&STAD.c){ const r=this.own2(STAD.c,null); if(r) take(r,STAD.c,"stadium",null,STAD.p); }
+      if(f.tool){ const r=this.own2(f.tool,f); if(r&&!toolOff(f.tool)) take(r,f.tool,"tool",f,get()); }
+      if(this.eOn()&&f.att) for(const e of f.att){ if(!e||e.c!=="E"||e.basicE) continue; const r=this.own2(e,f); if(r) take(r,e,"energy",f,get()); }
+      return L; },
+    /* maska tylko na źródła L (hpOf0/cAdj0 zależą wyłącznie od Stadionu/Narzędzia/Energii tego Pokémona) */
+    maskSrc(L,fn){ const un=[]; try{ for(const I of L){ if(I.kind==="stadium"){ if(STAD&&STAD.c&&!STAD.c.__m35){ const sv=STAD.c; STAD.c=Object.assign({},sv,{n:"\u0001"+sv.n,e:"",_sup:"",_tx:"",__m35:1}); un.push(()=>{ STAD.c=sv; }); } }
+          else if(I.kind==="tool"){ if(!M35.has(I.c)){ M35.add(I.c); un.push(()=>M35.delete(I.c)); } }
+          else { const c=I.c; if(!c.__m35){ const e0=c.e, n0=c.n, s0=c._sup; c.e=""; c._sup=""; c.n="\u0001"+n0; c.__m35=1; un.push(()=>{ c.e=e0; c.n=n0; c._sup=s0; delete c.__m35; }); } } }
+        return fn(); } finally{ for(let i=un.length-1;i>=0;i--) un[i](); } },
+    atom(t,S,I){ const s=S.s, c=s&&s.c||{};
+      switch(t.w){
+        case "sh": return !!I.bf&&s===I.bf;
+        case "sown": return S.so===I.po;
+        case "sname": return (c.n||"").startsWith(t.v+" ");
+        case "spoison": return !!stOf(s).poison;
+        case "snorb": return RUL.fOk("norb",s);
+        case "stype": return (c.t||[]).includes(SYMT[t.v]);
+        case "sevo": return !!c.stage&&c.stage!=="Basic";
+        case "sstage": return c.stage===t.v;
+        case "stera": return !!c.tera;
+        case "sfuture": return /^Iron |Miraidon/.test(c.n||"");
+        case "snot": return c.n!==t.v;
+        case "dex": return !!(S.d&&S.d===S.o.act&&(S.d.c.ex||S.d.c.mega));
+        case "prz": { const q=I.po, o=q&&P[1-q.i]; return !!(q&&o&&q.prizes.length>o.prizes.length); } }
+      return false; },
+    ok(I,a,S){ for(const t of a) if(!this.atom(t,S,I)) return false; return true; },
+    /* HP: suma n reguł hp pasujących do Pokémona f */
+    hpAdd(f){ if(!this.any("hp")) return 0; const L=RUL.insts(); let s=0; const so=ownP(f); for(const I of L){ const R=I.R; if(R.s35&&R.op==="add"&&R.what==="hp"&&this.ok(I,R.a,{s:f,so},I)) s+=R.n; } return s; },
+    /* premie do obrażeń: wołane z dmgOf0 (przed Słabością), w masce RUL.mask */
+    dmg(f,a,d,p,o){ if(!o||d!==o.act||!this.any("attack_damage")||!this.on()||!RUL.armed()) return 0; const L=this.curL||RUL.insts(); let s=0; for(const I of L){ const R=I.R; if(!R.s35||R.op!=="add"||R.what!=="attack_damage") continue; if(this.ok(I,R.a,{s:f,so:p,d,o,p},I)) s+=R.n; } return s; },
+    /* koszt: sg>0 premie dodatnie (+{C}), sg<0 obniżki ({C} less; tylko, gdy koszt > suma kolorowych – jak stary tor) */
+    cost(f,a,sg){ if(!this.any("attack_cost")||!RUL.armed()) return a; const L=this.cl||this.curL||RUL.insts(); let so=null; for(const I of L){ const R=I.R; if(!R.s35||R.op!=="add"||R.what!=="attack_cost"||(sg>0?!(R.n>0):!(R.n<0))) continue; if(!so) so=ownP(f); if(!this.ok(I,R.a,{s:f,so},I)) continue;
+        if(sg>0) a=Object.assign({},a,{cost:(a.cost||0)+R.n}); else if((a.cost||0)>Object.values(a.need||{}).reduce((k,v)=>k+v,0)) a=Object.assign({},a,{cost:a.cost+R.n}); }
+      return a; }
+  };
+  { const insts0=RUL.insts, mask0=RUL.mask;
+    let busy=false;
+    RUL.insts=function(){ if(RUL35.useL){ const u=RUL35.useL; RUL35.useL=null; return u; } const z0=RUL35._pk(); if(z0&&!z0._RK.size) return []; /* PERF: żadna zapisana karta nie ma poprawnej reguły pasywnej → insts0 też zwróciłoby [] */ let out=insts0.call(this); { const z=z0; if(z&&!z._S&&!z._EK.size) return out; /* PERF: brak reguł s35 i energii z regułami w zapisanych flow */ } if(!RUL35.on()) return out; if(!busy&&out.some(I=>I.R.s35&&I.kind==="tool")){ busy=true; try{ out=out.filter(I=>!(I.R.s35&&I.kind==="tool"&&toolOff(I.c))); } finally{ busy=false; } } /* blokada Narzędzi gasi reguły s35 */ if(!RUL35.eOn()) return out; const EK=RUL35._pk()?RUL35._EK:null; if(EK&&!EK.size) return out;
+      for(const q of P){ if(!q) continue; for(const f of all(q)){ const A=f.att; if(!A||!A.length) continue; for(const e of A){ if(!e||e.c!=="E"||e.basicE||(EK&&!EK.has(e.k))) continue; const r=this.own(e,q)||RUL35.own2(e,f); if(r) for(const x of r.rules) if(x.kind==="energy") out.push({R:x.R,po:q,bf:f,c:e,kind:"energy",names:r.names}); } } }
+      return out; };
+    RUL.mask=function(fn){ if(!this.armed()) return fn(); if(!RUL35.on()) return mask0.call(this,fn); const L=this.insts(); if(!L.length) return fn(); const un=[], tl=RUL35.curL;
+      try{ for(const I of L){ if(!I.R.s35) continue;
+          if(I.kind==="tool"){ if(!M35.has(I.c)){ M35.add(I.c); un.push(()=>M35.delete(I.c)); } }
+          else if(I.kind==="ability"&&I.R.mS&&I.c._S){ const c=I.c, S0=c._S; if(!c.__m35s){ c._S=Object.assign({},S0); for(const k of I.R.mS) delete c._S[k]; c.__m35s=1; un.push(()=>{ c._S=S0; delete c.__m35s; }); } }
+          else if(I.kind==="energy"){ const c=I.c; if(!c.__m35){ const e0=c.e, n0=c.n, s0=c._sup; c.e=""; c._sup=""; c.n="\u0001"+n0; c.__m35=1; un.push(()=>{ c.e=e0; c.n=n0; c._sup=s0; delete c.__m35; }); } } }
+        RUL35.curL=L; RUL35.useL=L; return mask0.call(this,fn); }
+      finally{ RUL35.curL=tl; RUL35.useL=null; for(let i=un.length-1;i>=0;i--) un[i](); } };
+  }
+  const hpOf=f=>{ if(!RUL35.any("hp")||!RUL35.on()||!RUL.armed()) return hpOf0(f); const L=RUL35.srcs(f,"hp"); if(!L) return hpOf0(f); const x=RUL35.maskSrc(L,()=>hpOf0(f)); let n=0, so=null; for(const I of L){ if(!so) so=ownP(f); if(RUL35.ok(I,I.R.a,{s:f,so},I)) n+=I.R.n; } return x+n; };
+  function cAdj(f,a){ if(!RUL35.any("attack_cost")||!RUL35.on()||!RUL.armed()) return cAdj0(f,a); const L=RUL35.srcs(f,"attack_cost"); if(!L) return cAdj0(f,a); return RUL35.maskSrc(L,()=>{ RUL35.cl=L; try{ return cAdj0(f,a); } finally{ RUL35.cl=null; } }); }
+  RUL35.eAny=function(f){ if(!f||!f.att) return false; for(const e of f.att){ if(!e||e.c!=="E"||e.basicE) continue; if(this.own2(e,f)) return true; } return false; };
+  RUL35.stadFlow=function(what){ if(!RUL.armed()||!STAD||!STAD.c) return false; const r=this.own2(STAD.c,null); if(!r) return false; for(const x of r.rules) if(x.R.s35&&x.R.op==="cant"&&x.R.what===what) return true; return false; };
+  RUL35.stAny=function(f){ return RUL35.on()&&RUL.armed()&&["poison","burn","asleep","confused","paralyzed"].some(c=>RUL.stBlocked(f,c)); };
+  const FG35=()=>stadIs("Festival Grounds")&&!(RUL35.on()&&RUL35.stadFlow("status"));
+  const watchOn=()=>RUL.armed()&&RUL35.on()?RUL.mask(()=>watchOn0()):watchOn0();
+  function bubbly(f){ if(!RUL35.on()||!RUL.armed()||!RUL35.eOn()||!RUL35.eAny(f)) return bubbly0(f); return RUL.mask(()=>bubbly0(f)); }
+  /* flow-cf11-35c-eng-end */
+/* @endif */
 /* @if !cf11 */
   function rocky(d){ if(!RUL.armed()) return rocky0(d); if(RUL.mask(()=>rocky0(d))) return true; const q=P[cur]; return !!(q&&RUL.ownerOf(d)&&RUL.gate("effects",{tp:RUL.ownerOf(d),tf:d,src:{kind:"attack_effect",pl:q,f:q.act}})); }
 /* @else */
@@ -1981,6 +2177,22 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
   function fxReqMark(p,c){ const q=fxReqPl(c,"trainer"); if(q) CF11QR.mark(q,fxQx(p,c,"trainer")); }
   function fxReqWhy(c,kind,aName){ const p=P[H], q=fxReqPl(c,kind||"trainer",aName); return q?CF11QR.why(q,fxQx(p,c,kind||"trainer",kind==="attack"?p.act:null)):""; }
 /* flow-cf11-req-eng-end */
+/* flow-cf11-35b-eng-start */
+  /* ===== CardFlow 1.1g Fala 3.5b: efekty on_event przez flow (logika kształtów: window.CF11T35B). Decyzja i skutki = funkcje starego toru; flow jest wykonawcą (blok ev_do). ===== */
+  const ev35Nm=c=>{ const a=((c&&c.ab)||[]).find(x=>x&&x.ty==="Ability"); return a&&a.n||""; };
+  function fxEvPlan(c,evt,kind){ const X=window.FLOWX; if(!X||!c||!c.k||!X.saved||!window.CF11T35B||window.CF11T35B.off) return null; const sv=X.saved.get(c.k); if(!sv||!Array.isArray(sv.effects)) return null;
+    const an=kind==="ability"?ev35Nm(c):"", eff=sv.effects.find(e=>e&&e.kind===kind&&(kind==="tool"||e.name===an)&&e.v2&&e.v2.when&&e.v2.when.event===evt); if(!eff) return null;
+    const pl=X.compile(c,eff,"zapisany"); if(!pl.ok||!pl.evt||pl.evt.event!==evt){ if(!pl.ok&&X.warn) X.warn(c,eff,pl.why); return null; } return pl; }
+  /* ewolucja z ręki (evt "evolved") / zagranie z ręki na Ławkę ("put_on_bench"): true = efekt wykonany przez flow (stary tor pomija) */
+  function fxEvGo(p,f,evt,c,src){ if(src&&src!=="hand") return false; if(!f||!c) return false; const an=ev35Nm(c); if(!an) return false; const pl=fxEvPlan(c,evt,"ability"); if(!pl) return false;
+    if(evt==="evolved"||p.i!==H) gstat("ab:"+an); /* jak stary tor: boty 06 */
+    const ctx={p,o:P[1-p.i],f,def:null,c,a:null,kind:"trainer",name:an,X:0,h:0,n:0,pl,costSkip:false,sel:[],hum:p.i===H,phase:"T",evt}; window.FLOWX.last=ctx;
+    const U=window.FLOWX.used||(window.FLOWX.used={}); U[c.k+"|"+an]=(U[c.k+"|"+an]||0)+1; fxRun(ctx,pl.tree,()=>{}); return true; }
+  /* Narzędzie po obrażeniach od ataku (Aktywny, także przy KO): pa = atakujący gracz, pd = gracz z Narzędziem, d = Pokémon z Narzędziem, f = atakujący Pokémon (jak hurtFx(p,o,d,f)) */
+  function fxToolEv(pa,pd,d,f,sh){ const t=d&&d.tool; if(!t) return false; const pl=fxEvPlan(t,"damaged","tool"); if(!pl||pl.evt.sh!==sh) return false;
+    const ctx={p:pd,o:pa,f:d,atk:f,def:null,c:t,a:null,kind:"trainer",name:nm(t),X:0,h:0,n:0,pl,costSkip:false,sel:[],hum:pd.i===H,phase:"T",evt:"damaged"}; window.FLOWX.last=ctx;
+    const U=window.FLOWX.used||(window.FLOWX.used={}); U[t.k+"|tool"]=(U[t.k+"|tool"]||0)+1; fxRun(ctx,pl.tree,()=>{}); return true; }
+/* flow-cf11-35b-eng-end */
 /* flow-cf11-34-eng-start */
   /* ===== CardFlow 1.1g Fala 3.4: zdolności aktywowane przez flow (logika kształtów: window.CF11T34). Decyzja „czy użyć” = stary tor; flow wykonuje skutki. ===== */
   const abNm=f=>{ const a=((f&&f.c&&f.c.ab)||[]).find(x=>x&&x.ty==="Ability"); return a&&a.n||""; };
@@ -2007,7 +2219,7 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
   /* ===== CardFlow 1.1g P3b: move_cards / reveal / shuffle_into_deck (chosen_card) / draw_opp (logika w flow-cf11-mv.js: window.CF11M) ===== */
   const CF11MV=window.CF11M.makeRuntime({fxLog:s=>fxLog(s),esc:s=>esc(s),nm:c=>nm(c),draw:(p,n)=>draw(p,n),shuffleArr:a=>shuffleArr(a,r),cVal:(p,c)=>cVal(p,c),
     ask:(p,t,o,mn,mx,th)=>fxAsk(p,t,o,mn,mx,th),count:(ctx,sc)=>CF11SC.count(ctx,sc)});
-  CF11MV.install({RES_OK:CF11R.RES_OK,DID_SRC:window.CF11E.DID_SRC});
+  CF11MV.install({RES_OK:CF11R.RES_OK,DID_SRC:window.CF11E.DID_SRC}); CF11R.RES_OK.x35={pre:(c,q,n)=>q.k==="dcost"?CF11R.RES_OK.discard_hand.pre(c,q,n):null,post:(c,q,s,n)=>q.k==="dcost"?CF11R.RES_OK.discard_hand.post(c,q,s,n):{ok:true,n:null}};   /* cf11 3.5a: koszt dcost = discard_hand (did) */
 /* flow-cf11-mv-eng-end */
 /* @include js/cf11/ls-eng.js */
 /* flow-cf11-evolve-eng-start */
@@ -2083,10 +2295,18 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     let best=o.act, bv=-1; for(const d of tg){ const per=wr(d,X); if(d!==o.act&&benchSafe(o,d)||per<=0) continue; const need=Math.max(1,Math.ceil((hpOf(d)-d.dmg)/per)); const v=(need<=n?pk(need)*(d.c._prizes||1)*100:0)+(d===o.act?n*per/20:0); if(v>bv){bv=v;best=d;} }
     go(best); }
   // --- stany specjalne (Special Conditions) i przegląd między turami (Pokémon Checkup) ---
+/* @if cf11 */
+  const stOf=f=>{ if(f.st&&(f.st.sp||f.st.poison||f.st.burn)&&(f.e&&f.e.length&&FG35()||bubbly(f)||RUL35.stAny(f))) f.st=null; return f.st||(f.st={sp:null,poison:false,burn:false,parT:-1}); };
+/* @else */
   const stOf=f=>{ if(f.st&&(f.st.sp||f.st.poison||f.st.burn)&&(f.e&&f.e.length&&stadIs("Festival Grounds")||bubbly(f))) f.st=null; return f.st||(f.st={sp:null,poison:false,burn:false,parT:-1}); };
+/* @endif */
   const clearSt=f=>{ f.st={sp:null,poison:false,burn:false,parT:-1}; };
   const canAct=f=>{ const s=stOf(f); return s.sp!=="asleep"&&s.sp!=="paralyzed"; };
+/* @if cf11 */
+  function applyCond0(f,list){ if(f.e&&f.e.length&&FG35()||bubbly(f)) return; const s=stOf(f); for(const c of list){ if(c==="poison") s.poison=true; else if(c==="burn") s.burn=true; else { if(c==="confused"&&/This Pokémon can't be Confused/i.test(f.c._sup||"")) continue; if(c==="asleep"&&/This Pokémon can't be Asleep/i.test(f.c._sup||"")&&!wtOff(f)) continue; s.sp=c; if(c==="confused") s.cnfX=0; if(c==="paralyzed") s.parT=T; } } }
+/* @else */
   function applyCond0(f,list){ if(f.e&&f.e.length&&stadIs("Festival Grounds")||bubbly(f)) return; const s=stOf(f); for(const c of list){ if(c==="poison") s.poison=true; else if(c==="burn") s.burn=true; else { if(c==="confused"&&/This Pokémon can't be Confused/i.test(f.c._sup||"")) continue; if(c==="asleep"&&/This Pokémon can't be Asleep/i.test(f.c._sup||"")&&!wtOff(f)) continue; s.sp=c; if(c==="confused") s.cnfX=0; if(c==="paralyzed") s.parT=T; } } }
+/* @endif */
   const ST_PL={asleep:"śpi",paralyzed:"sparaliżowany",confused:"zdezorientowany",poison:"zatruty",burn:"poparzony"};
   function sandSt(){ for(const q of P){ const f=q.act, o=P[1-q.i]; let m; if(!f||wtOff(f)||!(m=(f.c._sup||"").match(/^During Pokémon Checkup, if this Pokémon is in the Active Spot, put (\d+) damage counters? on each of your opponent's Basic Pokémon/i))) continue; const L=all(o).filter(g=>g.c.sub==="Basic"&&g.dmg<hpOf(g)); if(!L.length) continue; for(const g of L) g.dmg+=10*m[1]; lg&&lg(`${nm(f.c)}: Sand Stream – ${m[1]} znaczniki obrażeń na każdym Podstawowym Pokémonie rywala.`); for(const g of L) if(g.dmg>=hpOf(g)&&all(o).includes(g)) ko(q,o,g); } } /* seria 126: Sand Stream */
   function checkup(){ frosFx(); sandSt(); for(const q of P){ const f=q.act; if(!f) continue; const s=stOf(f), o=P[1-q.i];
@@ -2621,7 +2841,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   const ownP=f=>f.owner&&typeof f.owner==="object"?f.owner:typeof f.owner==="number"?P[f.owner]:P.find(q=>all(q).includes(f));
   function wildOn(p){ return !!p&&all(p).some(g=>(g.c._S||{}).wild&&!wtOff(g)); }
   function effE(f){ if(!f.att||!wildOn(ownP(f))) return f.e; const x=f.att.filter(c=>c&&c.basicE&&c._etype==="Grass").length; return x?f.e.concat(Array(x).fill("Grass")):f.e; }
+/* @if cf11 */
+  function cAdj0(f,a){ if(!wtOff(f)&&(f.c.ab||[]).some(x=>/^If you have Tornadus, Thundurus, Landorus, and Enamorus in play, ignore all Colorless Energy in the costs of attacks/i.test(x.e||""))&&ownP(f)&&["Tornadus","Thundurus","Landorus","Enamorus"].every(nn=>all(ownP(f)).some(g=>g.c.n===nn))) a=Object.assign({},a,{cost:Object.values(a.need||{}).reduce((k,v)=>k+v,0)}); /* seria 75: Incarnate Solidarity */
+/* @else */
   function cAdj(f,a){ if(!wtOff(f)&&(f.c.ab||[]).some(x=>/^If you have Tornadus, Thundurus, Landorus, and Enamorus in play, ignore all Colorless Energy in the costs of attacks/i.test(x.e||""))&&ownP(f)&&["Tornadus","Thundurus","Landorus","Enamorus"].every(nn=>all(ownP(f)).some(g=>g.c.n===nn))) a=Object.assign({},a,{cost:Object.values(a.need||{}).reduce((k,v)=>k+v,0)}); /* seria 75: Incarnate Solidarity */
+/* @endif */
     { const cr=(a.e||"").match(/If this Pokémon has any damage counters on it, this attack can be used for \{([A-Z])\}/i); if(cr&&f.dmg>0&&SYMT[cr[1]]) a=Object.assign({},a,{need:{[SYMT[cr[1]]]:1},cost:1}); } /* seria 96: Cutting Riposte */
     if(/If this Pokémon is affected by a Special Condition, ignore all Energy in this attack's cost/i.test(a.e||"")){ const s0=stOf(f); if(s0.sp||s0.poison||s0.burn) a=Object.assign({},a,{need:{},cost:0}); } /* seria 96: Gutsy Swing */
     if(!wtOff(f)&&ownP(f)){ const ab=(f.c.ab||[]).map(z=>z.e||"").join(" "), q=ownP(f), o2=P[1-q.i]; let n=0, mm;
@@ -2630,11 +2854,18 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       else if((mm=ab.match(/^Attacks used by this Pokémon cost \{C\} less for each (.+?) card in your discard pile/i))) n=q.discard.filter(c=>c&&c.n===mm[1]).length; /* seria 98: Food Prep */
       if(n>0){ const nd=Object.assign({},a.need); if(nd.Colorless){ const k=Math.min(n,nd.Colorless); nd.Colorless-=k; if(!nd.Colorless) delete nd.Colorless; } a=Object.assign({},a,{need:nd,cost:Math.max(Object.values(nd).reduce((s2,v)=>s2+v,0),a.cost-n)}); } }
     if(/^Double-Edge$/.test(a.n)&&!wtOff(f)&&(f.c.ab||[]).some(x=>/^If you have any Tera Pokémon in play, this Pokémon can use the Double-Edge attack for \{P\}/i.test(x.e||""))&&ownP(f)&&all(ownP(f)).some(g=>g.c.tera)) a=Object.assign({},a,{need:{Psychic:1},cost:1}); /* seria 69: Glistening Bubbles */
+/* @if cf11 */
+    a=RUL35.cost(f,a,1); /* 35c */ if(f.c.tera&&stadIs("Nighttime Mine")) a=Object.assign({},a,{cost:(a.cost||0)+1}); // seria 20
+/* @else */
     if(f.c.tera&&stadIs("Nighttime Mine")) a=Object.assign({},a,{cost:(a.cost||0)+1}); // seria 20
+/* @endif */
     if(f.drum===T) a=Object.assign({},a,{cost:(a.cost||0)+1}); /* seria 51: Drum Beating */
     if(f.tool&&f.c.tera&&toolFx(f.tool).crys&&(a.cost||0)>0){ const nd=Object.assign({},a.need||{}), tot=Object.values(nd).reduce((k,v)=>k+v,0); if(a.cost<=tot){ const k=Object.keys(nd).sort((x,y)=>nd[y]-nd[x])[0]; if(k){ nd[k]--; if(!nd[k]) delete nd[k]; } } a=Object.assign({},a,{cost:a.cost-1,need:nd}); } // seria 33: Sparkling Crystal
     if(f.tool&&toolFx(f.tool).hopB&&/^Hop's /.test(f.c.n)&&(a.cost||0)>Object.values(a.need||{}).reduce((k,v)=>k+v,0)) a=Object.assign({},a,{cost:a.cost-1});
     if(f.tool&&toolFx(f.tool).cgain&&(a.cost||0)>Object.values(a.need||{}).reduce((k,v)=>k+v,0)){ const me=ownP(f), oo=me&&P.find(q=>q!==me); if(oo&&me.prizes.length>oo.prizes.length) a=Object.assign({},a,{cost:a.cost-1}); } /* seria 67: Counter Gain */ // seria 29: Hop's Choice Band
+/* @if cf11 */
+    a=RUL35.cost(f,a,-1); /* 35c */
+/* @endif */
     if(/ignore all Colorless Energy in the costs of attacks used by this Pokémon/i.test(f.c._sup||"")&&!wtOff(f)){ const me=ownP(f); if(me&&["Tornadus","Thundurus","Landorus","Enamorus"].every(n=>all(me).some(g=>g.c.n===n||g.c.n.startsWith(n+" ")))) a=Object.assign({},a,{cost:Object.values(a.need||{}).reduce((k,v)=>k+v,0)}); } // seria 19: Incarnate Solidarity
     const S=f.c._S||{}; if(!S.plasma||S.plasma.atk!==a.n||wtOff(f)) return a; const me=ownP(f), o=P.find(q=>q!==me); return o&&o.discard.some(c=>c&&/Colress/.test(c.n))?Object.assign({},a,{cost:1,need:{}}):a; }
   function hurtFx(p,o,d,f){ if(d!==o.act) return; let m; fanFx(p,o,d,f);
@@ -2649,7 +2880,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     if(f&&(d.c.t||[]).includes("Darkness")){ const k=all(o).filter(g=>/If your Active [^,]* is damaged by an attack from your opponent's Pokémon[^.]*?, place 1 damage counter on the Attacking Pokémon/i.test(g.c._sup||"")&&!wtOff(g)).length; if(k){ f.dmg+=10*k; lg&&lg(`… Spiteful Swirl: ${10*k} obrażeń dla ${nm(f.c)}.`); } } // seria 19
     if(f&&d.tool&&(d.c.t||[]).includes("Darkness")&&(m=(d.tool.e||"").match(/^If the \{D\} Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]*?, place (\d+) damage counters on the Attacking Pokémon/i))){ f.dmg+=10*m[1]; lg&&lg(`… ${nm(d.tool)}: ${nm(f.c)} dostaje ${m[1]} znaczniki obrażeń.`); } // seria 20
     if(f&&d.tool&&d===o.act&&(m=(d.tool.e||"").match(/^If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]*?, put (\d+) damage counters on the Attacking Pokémon\. If you placed any damage counters in this way, discard this card/i))){ f.dmg+=10*m[1]; lg&&lg(`… ${nm(d.tool)}: ${nm(f.c)} dostaje ${m[1]} znaczników obrażeń, Bomba odrzucona.`); o.discard.push(d.tool); d.tool=null; } /* seria 66: Deluxe Bomb */
+/* @if cf11 */
+    if(d.tool&&!fxToolEv(p,o,d,f,"tdraw")&&(m=(d.tool.e||"").match(/is damaged by an attack from your opponent's Pokémon[^.]*, draw (\d+) cards/i))&&(!/has Weakness to your opponent's Active Pokémon's type/i.test(d.tool.e)||f&&(d.c.w||[]).some(w=>(f.c.t||[]).includes(w.type)))){ /* seria 114: Adversity Policy */ lg&&lg(`… ${nm(d.tool)}: ${esc(o.name)} dobiera ${m[1]} karty.`); drawEff(o,{mode:"add",n:+m[1]}); }
+/* @else */
     if(d.tool&&(m=(d.tool.e||"").match(/is damaged by an attack from your opponent's Pokémon[^.]*, draw (\d+) cards/i))&&(!/has Weakness to your opponent's Active Pokémon's type/i.test(d.tool.e)||f&&(d.c.w||[]).some(w=>(f.c.t||[]).includes(w.type)))){ /* seria 114: Adversity Policy */ lg&&lg(`… ${nm(d.tool)}: ${esc(o.name)} dobiera ${m[1]} karty.`); drawEff(o,{mode:"add",n:+m[1]}); }
+/* @endif */
     let k=0; for(const x of d.att) if(x&&(m=(x.e||"").match(/is damaged by an attack from your opponent's Pokémon[^.]*, put (\d+) damage counters on the Attacking Pokémon/i))) k+=+m[1];
     if(k&&f){ f.dmg+=10*k; lg&&lg(`… Spiky Energy: ${nm(f.c)} dostaje ${k} znaczniki obrażeń.`); }
     if(f&&d.dmg>=hpOf(d)&&!wtOff(d)&&(m=(d.c._sup||"").match(/^If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, put (\d+) damage counters on the Attacking Pokémon/i))){ f.dmg+=10*m[1]; lg&&lg(`… ${nm(d.c)}: ${nm(f.c)} dostaje ${m[1]} znaczników obrażeń.`); } /* seria 37: Exploding Needles */
@@ -2680,7 +2915,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   const gtS1=(p,f)=>gtU(p.deck.filter(c=>c&&c.c==="P"&&c.ev===f.c.n&&c.stage==="Stage 1")), gtS2=(p,c)=>gtU(p.deck.filter(x=>x&&x.c==="P"&&x.ev===c.n&&x.stage==="Stage 2"));
   const gtB=p=>p.turns>1&&p.noEvo!==T?all(p).filter(f=>f.c.stage==="Basic"&&f.in<T&&f.ev!==T&&gtS1(p,f).length):[];
   const gtOk=p=>stadIs("Grand Tree")&&p.gtT!==T&&gtB(p).length>0;
+/* @if cf11 */
+  function gtEvo(p,f,c,who){ p.deck.splice(p.deck.indexOf(c),1); lg&&lg(`${who}: Grand Tree – ${nm(f.c)} ewoluuje w ${nm(c)}.`); (f.under||(f.under=[])).push(f.c); f.c=c; f.ev=T; lsEnd(f); evoClr(f); evoFx(p,f,"deck"); }
+/* @else */
   function gtEvo(p,f,c,who){ p.deck.splice(p.deck.indexOf(c),1); lg&&lg(`${who}: Grand Tree – ${nm(f.c)} ewoluuje w ${nm(c)}.`); (f.under||(f.under=[])).push(f.c); f.c=c; f.ev=T; lsEnd(f); evoClr(f); evoFx(p,f); }
+/* @endif */
   function gtUse(p){ if(!gtOk(p)) return; p.gtT=T; let best=null;
     for(const f of gtB(p)) for(const c of gtS1(p,f)){ const v=(gtS2(p,c).length?10:0)+(f===p.act?1:0); if(!best||v>best.v) best={f,c,v}; }
     gtEvo(p,best.f,best.c,esc(p.name)); const z=gtS2(p,best.c)[0]; if(z) gtEvo(p,best.f,z,esc(p.name)); shuffleArr(p.deck,r); }
@@ -2717,11 +2956,15 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @if !cf11 */
   const watchOn=()=>P.some(q=>all(q).some(g=>(g.c._S||{}).watch&&!wtOff(g)));
 /* @else */
-  const watchOn=()=>P.some(q=>all(q).some(g=>((g.c._S||{}).watch&&!wtOff(g))||(g.cfLk&&g.cfLk.move_counters>=T)))||(RUL.armed()&&RUL.cantAny("move_counters")); /* cf11 top8d */
+  const watchOn0=()=>P.some(q=>all(q).some(g=>((g.c._S||{}).watch&&!wtOff(g))||(g.cfLk&&g.cfLk.move_counters>=T)))||(RUL.armed()&&RUL.cantAny("move_counters")); /* cf11 top8d */
 /* @endif */
   const grooveOk=p=>!!p.act&&(p.act.c.ab||[]).some(a=>a.n==="Festival Lead")&&!wtOff(p.act)&&p.deck.some(Boolean);
   function grooveDo(p,c,who){ p.deck.splice(p.deck.indexOf(c),1); p.hand.push(c); shuffleArr(p.deck,r); lg&&lg(`${who}: Boom Boom Groove – bierze kartę z talii na rękę${p.i===H?` (${nm(c)})`:""}.`); }
+/* @if cf11 */
+  function fanFx(p,o,d,f){ if(fxToolEv(p,o,d,f,"tfan")) return; /* cf11 3.5b */ if(!d.tool||!/move an Energy from the Attacking Pokémon to 1 of your opponent's Benched Pokémon/i.test(d.tool.e||"")||!f||!p.bench.length) return; const es=eCards(f); if(!es.length) return;
+/* @else */
   function fanFx(p,o,d,f){ if(!d.tool||!/move an Energy from the Attacking Pokémon to 1 of your opponent's Benched Pokémon/i.test(d.tool.e||"")||!f||!p.bench.length) return; const es=eCards(f); if(!es.length) return;
+/* @endif */
     const g=p.bench.slice().sort((x,y)=>potential(x)-potential(y))[0]; moveE(f,g,es[es.length-1],`… ${nm(d.tool)}:`); }
   function lumDo(p,c,who){ p.lum=T; p.deck.splice(p.deck.indexOf(c),1); p.bench.push(put(p,c)); shuffleArr(p.deck,r); p.lumEnd=T; lg&&lg(`${who}: Lumiose City – ${nm(c)} z talii na Ławkę. Tura się kończy.`); }
   // --- seria 19 ---
@@ -2732,7 +2975,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @if fix_fossil */
   function bubbly(f){ return !!f&&isFos(f.c)||!!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
 /* @else */
+/* @if cf11 */
+  function bubbly0(f){ return !!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
+/* @else */
   function bubbly(f){ return !!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
+/* @endif */
 /* @endif */
   function ruleBox(c){ return !!(c.ex||c.mega||c.tera||/ (V|VMAX|VSTAR|GX|EX)$|^Radiant /.test(c.n)); }
   function abLock(f){ if(!f||!P||!P.length||!P.some(q=>q&&q.act&&/^(Flutter Mane|Iron Thorns ex)$/.test(q.act.c.n))) return false; const me=P.find(q=>q.act===f||q.bench.includes(f)); if(!me) return false; const op=P[1-me.i], A=op&&op.act;
@@ -3064,7 +3311,11 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
         if(S.dig.discRest){ const rest=top.filter(x=>!sel.some(s=>s.c===x)); for(const x of rest){ p.deck.splice(p.deck.lastIndexOf(x),1); p.discard.push(x); } if(rest.length) lg&&lg(`… na kupkę odrzuconych: ${rest.map(nm).join(", ")}.`); } shuffleArr(p.deck,r); lg&&lg(sel.length?`Bierzesz: ${sel.map(s=>nm(s.c)).join(", ")}.`:"Nie bierzesz żadnej karty."); }); return; }
     if(S.tutor){ if(S.tutor.ends){ p.lumEnd=T; lg&&lg("Ta karta kończy turę."); } /* seria 113: Boxed Order */ const ok=x=>tutOk(S.tutor,x); if(S.tutor.top) deckPick(ok,S.tutor.n,`Wybierz karty, które położysz na wierzch talii (do ${S.tutor.n})`,"top"); else deckPick(ok,S.tutor.n,`Wybierz kartę z talii (do ${S.tutor.n})`,"hand"); return; }
     if(S.recover){ const opts=p.discard.filter(x=>x&&x!==c&&((S.recover.p&&x.c==="P")||(S.recover.e&&x.basicE)||(S.recover.s&&x.c==="T"&&x.sub==="Supporter"))).map(x=>({c:x})); if(opts.length) pick(`Weź z kupki odrzuconych (do ${S.recover.n})`,opts,0,S.recover.n,sel=>{ for(const s of sel){ p.discard.splice(p.discard.indexOf(s.c),1); p.hand.push(s.c); } lg&&lg(sel.length?`Bierzesz z kupki odrzuconych: ${sel.map(s=>nm(s.c)).join(", ")}.`:"Nic nie bierzesz."); }); return; }
+/* @if cf11 */
+    if(S.salv){ const tg=salvTg(p); if(tg.length) pick("Salvatore: którą ewolucję wziąć z talii?",tg,1,1,sel=>{ const {f,c:x}=sel[0]; const o0=f.c; p.deck.splice(p.deck.indexOf(x),1); shuffleArr(p.deck,r); f.evF=f.c.n; (f.under||(f.under=[])).push(f.c); f.c=x; f.ev=T; lsEnd(f); evoClr(f); lg&&lg(`… ${nm(o0)} ewoluuje w ${nm(x)} prosto z talii.`); evoFx(p,f,"deck"); }); else { shuffleArr(p.deck,r); lg&&lg("… w talii nie ma pasującej ewolucji."); } return; }
+/* @else */
     if(S.salv){ const tg=salvTg(p); if(tg.length) pick("Salvatore: którą ewolucję wziąć z talii?",tg,1,1,sel=>{ const {f,c:x}=sel[0]; const o0=f.c; p.deck.splice(p.deck.indexOf(x),1); shuffleArr(p.deck,r); f.evF=f.c.n; (f.under||(f.under=[])).push(f.c); f.c=x; f.ev=T; lsEnd(f); evoClr(f); lg&&lg(`… ${nm(o0)} ewoluuje w ${nm(x)} prosto z talii.`); evoFx(p,f); }); else { shuffleArr(p.deck,r); lg&&lg("… w talii nie ma pasującej ewolucji."); } return; }
+/* @endif */
     if(S.blend){ const L=p.deck.filter(Boolean); pick(`${c.n}: które karty z talii odrzucić? (do ${S.blend})`,L.map(x=>({c:x})),0,Math.min(S.blend,L.length),sel=>{ for(const o1 of sel){ p.deck.splice(p.deck.indexOf(o1.c),1); p.discard.push(o1.c); } shuffleArr(p.deck,r); lg&&lg(sel.length?`… z talii na kupkę odrzuconych: ${sel.map(o1=>nm(o1.c)).join(", ")}.`:"… nic nie odrzucasz."); }); return; } // seria 26
     if(S.draw&&S.draw.preDisc&&p.hand.some(Boolean)){ pick(`${c.n}: które karty odrzucić przed dobieraniem? (możesz żadnej)`,p.hand.filter(Boolean).map(x=>({c:x})),0,p.hand.length,sel=>{ for(const o1 of sel){ const j=p.hand.indexOf(o1.c); if(j>=0) p.discard.push(p.hand.splice(j,1)[0]); } if(sel.length) lg&&lg(`… odrzucasz: ${sel.map(o1=>nm(o1.c)).join(", ")}.`); const k=drawEff(p,S.draw); lg&&lg(`… dobierasz ${k}.`); }); return; } // seria 21: Naveen
     if(S.kofu){ const L=p.hand.filter(Boolean); if(L.length<2){ lg&&lg("… za mało kart w ręce."); return; } pick(`${c.n}: które 2 karty położyć na spód talii?`,L.map(x=>({c:x})),2,2,sel=>{ for(const o1 of sel){ p.hand.splice(p.hand.indexOf(o1.c),1); p.deck.unshift(o1.c); } const k=drawEff(p,S.draw); lg&&lg(`… 2 karty na spód talii, dobierasz ${k}.`); }); return; } /* seria 77 */
@@ -3090,7 +3341,11 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
     lg&&lg(`<i>Efekt tej karty nie jest jeszcze obsługiwany w Gym – karta trafia na kupkę odrzuconych.</i>`); }
   function act(id){ const L=legal(), a=L.find(x=>x.id===id); if(!a) return false; const p=P[H], o=P[1-H];
     if(a.k==="end"){ return "end"; }
+/* @if cf11 */
+    if(a.k==="bench"){ const c=fromHand(p,a.hi); const f=put(p,c); p.bench.push(f); lg&&lg(`Ty: ${nm(c)} na Ławkę.`); const S=fxEvGo(p,f,"put_on_bench",c)?{}:(c._S||{}), ab=c.ab&&c.ab[0]?c.ab[0].n:"zdolność";
+/* @else */
     if(a.k==="bench"){ const c=fromHand(p,a.hi); const f=put(p,c); p.bench.push(f); lg&&lg(`Ty: ${nm(c)} na Ławkę.`); const S=c._S||{}, ab=c.ab&&c.ab[0]?c.ab[0].n:"zdolność";
+/* @endif */
       if(S.sshear) shearDo(p); if(S.oheal) ohealDo(p); /* seria 108 */
       if(S.snowSink&&STAD){ const sc=STAD; ynPick(`${nm(c)}: odrzucić Stadion ${sc.c.n}?`,sc.c,y=>{ /* bugi-b3 */ if(y&&STAD===sc){ stadOut(sc); STAD=null; lg&&lg(`… Stadion ${nm(sc.c)} odrzucony.`); } }); } if(S.digE) digDo(p,S.digE,true); if(S.vernier&&p.act&&p.act!==f) vernierH(p,f);
       const fromDeck=(flt,n,title)=>{ const opts=p.deck.filter(x=>x&&flt(x)).map(x=>({c:x})).sort((a,b)=>a.c.n.localeCompare(b.c.n)); if(!opts.length){ lg&&lg("W talii nie ma pasujących kart."); return; }
@@ -3211,7 +3466,11 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
   /* R1 stan gry jako dane (v:1). widok = 0/1 (ukrywa rękę rywala tego gracza) albo null (pełny). Czyste: bez r(), lg() i zmian stanu. */
   function stanGry(widok){
     const kar=c=>c?{n:c.n,k:c.k,c:c.c,r:(c.c==="P"?c.stage:c.sub)||null}:null;
+/* @if cf11 */
+    const stR=f=>{ const q=f.st; if(!q||!(q.sp||q.poison||q.burn)) return []; if(f.e&&f.e.length&&FG35()||bubbly(f)||RUL35.stAny(f)) return []; return [q.sp,q.poison&&"poison",q.burn&&"burn"].filter(Boolean); }; // jak stOf, ale bez zapisu
+/* @else */
     const stR=f=>{ const q=f.st; if(!q||!(q.sp||q.poison||q.burn)) return []; if(f.e&&f.e.length&&stadIs("Festival Grounds")||bubbly(f)) return []; return [q.sp,q.poison&&"poison",q.burn&&"burn"].filter(Boolean); }; // jak stOf, ale bez zapisu
+/* @endif */
     const koszt=(f,a)=>{ const z=(f.c.at||[]).find(x=>x&&x.n===a.n); if(z&&Array.isArray(z.cost)) return z.cost.slice(); const k=[]; for(const [t,n] of Object.entries(a.need||{})) for(let i=0;i<n;i++) k.push(t); while(k.length<(+a.cost||0)) k.push("Colorless"); return k; };
     const mon=(f,p,o)=>{ if(!f) return null; const hp=hpOf(f), inf=atkInfo(f,p,o), A=f===p.act;
       return {poz:A?"A":"L"+(p.bench.indexOf(f)+1),n:f.c.n,k:f.c.k,etap:f.c.stage||null,typ:(f.c.t||[]).slice(),pz:Math.max(0,hp-f.dmg),pz_max:hp,obrazenia:f.dmg,energie:(f.e||[]).slice(),energia_karty:(f.att||[]).filter(Boolean).map(c=>c.n),tool:f.tool?f.tool.n:null,stany:stR(f),

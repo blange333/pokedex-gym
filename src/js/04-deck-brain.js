@@ -324,7 +324,12 @@ function eProv(c){
     ifs.push({on:mm[1],units:mm[3]?Array(+mm[3]).fill("Any"):symUnits(mm[4])});
   c._prov=base; c._provIf=ifs;
 }
+/* @if cf11 */
+const provOn=(c,p)=>(!c.basicE&&window.CF11P35)?window.CF11P35(c,p,provOn0):provOn0(c,p); /* 35c */
+const provOn0=(c,p)=>{ if(!c._prov) eProv(c); for(const x of c._provIf) if(x.on==="Basic"?p.stage==="Basic":x.on==="Stage 2"?p.stage==="Stage 2":p.stage&&p.stage!=="Basic") return x.units; return c._prov; };
+/* @else */
 const provOn=(c,p)=>{ if(!c._prov) eProv(c); for(const x of c._provIf) if(x.on==="Basic"?p.stage==="Basic":x.on==="Stage 2"?p.stage==="Stage 2":p.stage&&p.stage!=="Basic") return x.units; return c._prov; };
+/* @endif */
 const bAmt=(fx,d,b)=>{ const v=b!=null?b:fx.bench; return fx.benchPerD?v*Math.floor(d.dmg/10):v; }; // seria 34: Strike the Sleeper
 const unitFits=(u,t)=>u===t||u==="Any"||(u.includes("|")&&u.split("|").includes(t));
 function parseAtk(a){
