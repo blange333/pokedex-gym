@@ -1,0 +1,47 @@
+/* PC: jednakowy górny panel w Pokédexie, Gym i Labie – logo, przełącznik trybów, przyciski modułu, na końcu Dzień/Noc i Retro.
+   Nazwa modułu jest już podświetlona w przełączniku, więc sam tytuł zostaje tylko dla czytników ekranu. */
+@media (min-width:761px){
+  :root:not(#hs) body>header.top,:root:not(#hs) .gtop{padding:12px 16px!important;gap:8px!important;align-items:center;min-height:72px;flex-wrap:wrap}
+  :root:not(#hs) body>header.top>h1,:root:not(#hs) .gtop>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);margin:0;padding:0;border:0}
+  :root:not(#hs) body>header.top .lens,:root:not(#hs) .gtop>.gbadge,:root:not(#hs) .gtop>.labbadge{flex:none;width:44px;height:44px;margin:0}
+  :root:not(#hs) body>header.top>#modeNav,:root:not(#hs) .gtop>#modeNav{flex:0 0 400px!important;margin:0!important}
+  :root:not(#hs) body>header.top>.sp,:root:not(#hs) .gtop>.sp{display:none!important}
+  :root:not(#hs) body>header.top>.lens{order:0} :root:not(#hs) body>header.top>#modeNav{order:1}
+  :root:not(#hs) body>header.top>#langSel,:root:not(#hs) body>header.top>[data-wizopen],:root:not(#hs) body>header.top>#deckToggle,:root:not(#hs) body>header.top>#decksBtn,:root:not(#hs) body>header.top>#modeSeg{order:3;flex:none}
+  :root:not(#hs) body>header.top>#langSel{margin-left:auto;padding:0 26px 0 10px;background-position:right 9px center}
+  :root:not(#hs) body>header.top>#themeBtn{order:4;flex:none;min-height:44px;padding:0 6px;gap:3px}
+  :root:not(#hs) body>header.top>#themeBtn .tsw-l::before{font-size:15px}
+  :root:not(#hs) body>header.top>#skinBtn{order:5;flex:none}
+  :root:not(#hs) body>header.top>.btn,:root:not(#hs) body>header.top>.langsel,:root:not(#hs) .gtop .gset .btn{min-height:44px}
+  :root:not(#hs) body>header.top>.btn{padding:0 10px}
+  :root:not(#hs) body>header.top #modeSeg button{padding:0 7px;font-size:13px}
+  :root:not(#hs) .gtop .gset{margin-left:auto}
+  :root[data-skin="gb"]:not(#hs) body>header.top .lens{width:44px;height:44px}
+}
+/* szeroki PC: trochę ciaśniej, żeby Pokédex (także w Retro, z szerszą czcionką) mieścił się w 1 rzędzie z zapasem */
+@media (min-width:1200px){
+  :root:not(#hs) body>header.top,:root:not(#hs) .gtop{gap:6px!important}
+  :root:not(#hs) body>header.top #modeSeg button{padding:0 5px}
+}
+/* węższy PC: w 1. rzędzie logo, tryby, Dzień/Noc i Retro; przyciski Pokédexu w 2. rzędzie */
+@media (min-width:761px) and (max-width:1199px){
+  :root:not(#hs) body>header.top::after{content:"";order:6;flex-basis:100%;height:0}
+  :root:not(#hs) body>header.top>#langSel,:root:not(#hs) body>header.top>[data-wizopen],:root:not(#hs) body>header.top>#deckToggle,:root:not(#hs) body>header.top>#decksBtn,:root:not(#hs) body>header.top>#modeSeg{order:7}
+  :root:not(#hs) body>header.top>#langSel{margin-left:0}
+  :root:not(#hs) body>header.top>#themeBtn{margin-left:auto}
+}
+@media (min-width:761px) and (max-width:1164px){
+  :root:not(#hs) #lab{max-width:none;margin-left:-8px;margin-right:-8px} /* Lab tak szeroki jak Gym i Pokédex (od 1165 px robi to #modWidth) */
+  :root:not(#hs) #lab .gtop{margin-left:-16px;margin-right:-16px}
+}
+/* telefon: pasek Labu tak szeroki jak w Gym i Pokédexie */
+@media (max-width:760px){
+  :root:not(#hs) #lab .gtop{margin-left:-24px;margin-right:-24px}
+}
+/* Lab: zielony pasek (Pokédex czerwony, Gym fioletowy); w Retro wszystkie trzy jednakowe */
+:root:not([data-skin="gb"]):not(#hs) #lab .gtop{background:linear-gradient(180deg,#2f7d4a,#1e5a34);border-bottom:4px solid #0c2e18;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+:root:not([data-skin="gb"]):not(#hs) #lab .gtop>#modeNav a[aria-current="page"]{background:#fff;color:#1e5a34;box-shadow:none}
+/* Gym: ciemny dolny brzeg zamiast żółtego – jak w Pokédexie i Labie */
+:root:not([data-skin="gb"]):not(#hs) #gym .gtop{border-bottom:4px solid #0e0b2a;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+/* Retro: Gym i Lab w tych samych kolorach paska co Pokédex */
+:root[data-skin="gb"]:not(#hs) .gtop{background:linear-gradient(180deg,var(--dex),var(--dex-2));border-bottom:4px solid var(--dex-edge);box-shadow:0 3px 0 rgba(0,0,0,.12)}

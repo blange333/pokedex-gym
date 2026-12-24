@@ -1,0 +1,10 @@
+/* Dotyk 44 px: gorny pasek, pola filtrow, chipy; zakladki Pokedexu bez przewijania (2026-11-26) */
+@media (max-width:620px){
+header.top #modeNav a,header.top #modeSeg button,header.top #langSel,header.top #skinBtn,header.top #themeBtn{min-height:44px!important;height:auto!important}
+header.top #themeBtn{min-width:44px}
+#resetTop,#moreBtn,#lab select{min-height:44px}
+#filters input:not([type=checkbox]):not([type=radio]):not([type=range]),#filters select,#sortSel{min-height:44px}
+.chips .chip{min-width:44px}
+.ctabs{gap:2px}
+.ctabs .ctab{padding-left:6px;padding-right:6px;flex:1 0 auto;justify-content:center}
+}

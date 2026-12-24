@@ -1,0 +1,37 @@
+/* przełącznik trybów w kolorowym nagłówku: przezroczyste tło jak przełączniki języka */
+:root:not(#hs) .top>#modeNav,:root:not(#hs) .gtop>#modeNav{margin:0;max-width:none;width:auto;flex:0 1 400px;padding:3px;gap:3px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.4);border-radius:14px;box-shadow:none}
+:root:not(#hs) .top>#modeNav a,:root:not(#hs) .gtop>#modeNav a{min-height:40px;font-size:14px;gap:5px;padding:0 6px;color:#fff;border-radius:11px}
+:root:not(#hs) .top>#modeNav a i,:root:not(#hs) .gtop>#modeNav a i{font-size:17px}
+:root:not(#hs) .top>#modeNav a:hover,:root:not(#hs) .gtop>#modeNav a:hover{background:rgba(255,255,255,.18)}
+:root:not(#hs) .top>#modeNav a:focus-visible,:root:not(#hs) .gtop>#modeNav a:focus-visible{outline-color:#fff}
+:root:not(#hs) .top>#modeNav a[aria-current="page"]{background:#fff;color:#a01818;box-shadow:none}
+:root:not(#hs) .gtop>#modeNav a[aria-current="page"]{background:#fff;color:var(--gym1,#3b2f8f);box-shadow:inset 0 -3px 0 var(--gold,#f2c94c)}
+:root[data-skin="gb"]:not(#hs) .top>#modeNav,:root[data-skin="gb"]:not(#hs) .gtop>#modeNav{background:rgba(0,0,0,.12);border:2px solid var(--gb0,#fff);border-radius:3px}
+:root[data-skin="gb"]:not(#hs) .top>#modeNav a,:root[data-skin="gb"]:not(#hs) .gtop>#modeNav a{color:var(--gb0,#fff);border-radius:2px}
+:root[data-skin="gb"]:not(#hs) .top>#modeNav a[aria-current="page"],:root[data-skin="gb"]:not(#hs) .gtop>#modeNav a[aria-current="page"]{background:var(--gb0,#fff);color:var(--gb3,#000);box-shadow:none}
+:root:not(#hs) .gtop>#modeNav{flex:0 1 380px}
+@media (min-width:761px){ :root:not(#hs) .gtop>#modeNav{margin-left:auto} }
+@media (max-width:760px){
+  /* Pokédex: rząd 1 = przełącznik trybów, rząd 2 = język, rząd 3 = Prosty/Zaawansowany + Retro + Dzień/Noc */
+  :root:not(#hs) body>header.top .lens,:root:not(#hs) body>header.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);margin:0;padding:0;border:0}
+  :root:not(#hs) body>header.top{grid-template-columns:minmax(0,1fr) auto auto}
+  :root:not(#hs) body>header.top>#modeNav{grid-column:1/-1;grid-row:1}
+  :root:not(#hs) body>header.top #langSeg{grid-row:2}
+  :root:not(#hs) body>header.top #modeSeg{grid-column:1;grid-row:3}
+  :root:not(#hs) body>header.top #skinBtn{grid-column:2;grid-row:3}
+  :root:not(#hs) body>header.top .tsw{grid-column:3;grid-row:3;gap:0;padding:0 4px}
+  :root:not(#hs) body>header.top .tsw-l{display:none}
+  :root:not(#hs) body>header.top #modeSeg button{padding:0 4px}
+  /* Gym i Lab: tytuł chowamy, w rzędzie zostaje przełącznik i dwa przyciski */
+  :root:not(#hs) .gtop>h1,:root:not(#hs) .gtop>.gbadge,:root:not(#hs) .gtop>.labbadge,:root:not(#hs) .gtop>.sp{display:none}
+  :root:not(#hs) .gtop>#modeNav{flex:1 1 auto;min-width:0}
+  :root:not(#hs) .gtop .gset{gap:6px}
+  :root:not(#hs) .gtop{gap:6px}
+}
+@media (max-width:480px){
+  :root:not(#hs) .gtop>#modeNav a{flex-direction:column;gap:1px;font-size:12px;padding:2px}
+  :root:not(#hs) .gtop>#modeNav a i{font-size:16px;line-height:1}
+}
+@media (max-width:380px){ :root:not(#hs) .top>#modeNav a{font-size:13px} }
+/* plansza: otwarte menu nie wystaje poza ekran */
+:root:not(#hs) body.gym-mode:has(.gb-wrap) .gtop{margin-left:calc(-1 * max(6px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(6px,env(safe-area-inset-right,0px)))}

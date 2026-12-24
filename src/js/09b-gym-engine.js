@@ -1,0 +1,1 @@
+function planOf(p){ try{ if(typeof PLANY==="undefined"||typeof TDECKS==="undefined") return null; const d=TDECKS.find(x=>x&&(x.name===p.name||x.name===(p.S&&p.S.name))); return d?PLANY[d.id]||null:null; }catch(e){ return null; } }

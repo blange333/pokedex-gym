@@ -1,0 +1,13 @@
+/* flow-szer-start */
+/* #flow było w kontenerze 1180 px z paddingiem – pasek .gtop węższy od ekranu. Teraz jak #gym/#lab: sekcja pełna szerokość, pasek na całą, treść wyśrodkowana. */
+:root:not(#hs) #flow{max-width:none!important;margin:0!important;padding:0!important}
+:root:not(#hs) #flow>#flowMain{max-width:1500px;margin-left:auto;margin-right:auto}
+@media (min-width:1165px){:root:not(#hs) #flow .fl-layout{grid-template-columns:340px minmax(0,1fr);gap:16px}
+/* obraz karty obok nagłówka (nie obok grafu); graf/stos/uwagi na całą prawą część */
+:root:not(#hs) #flow .fl-card{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:16px;row-gap:10px;align-items:start}
+:root:not(#hs) #flow .fl-card>.fl-body{display:contents}
+:root:not(#hs) #flow .fl-card>.fl-pic-d{grid-column:1;grid-row:1/span 2;width:220px;position:static}
+:root:not(#hs) #flow .fl-card .fl-head{grid-column:2;grid-row:1}
+:root:not(#hs) #flow .fl-card .fl-vsw{grid-column:2;grid-row:2}
+:root:not(#hs) #flow .fl-card .fl-body>:not(.fl-head):not(.fl-vsw){grid-column:1/-1;min-width:0}}
+/* flow-szer-end */

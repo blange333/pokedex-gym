@@ -1,0 +1,11 @@
+/* Gym: wieksze karty tam, gdzie jest miejsce (2026-11-26) */
+/* telefon: do 8 kart reka w dwoch rzedach, wieksze karty, bez przewijania w bok */
+@media (max-width:620px) and (min-height:740px){
+#gymMain .gb-hand:not(:has(> .gb-card:nth-of-type(9))){flex-wrap:wrap;justify-content:center;gap:8px 4px;overflow-x:visible;--ov:0px!important;--cw:clamp(34px,min(calc((100vw - 60px)/4.9),calc((100dvh - 600px)/2.9)),76px)}
+#gymMain .gb-hand:has(> .gb-card:nth-of-type(9)):not(:has(> .gb-card:nth-of-type(11))){flex-wrap:wrap;justify-content:center;gap:8px 4px;overflow-x:visible;--ov:0px!important;--cw:clamp(34px,min(calc((100vw - 60px)/5.4),calc((100dvh - 600px)/2.9)),76px)}
+#gymMain .gb-hand:not(:has(> .gb-card:nth-of-type(11))) .gb-card.gb-grp{margin-left:0}
+}
+/* duzy monitor: szersza plansza, gbFitPC sam dobierze wieksze karty */
+@media (min-width:1600px) and (min-height:900px){
+:root:not(#hs) #gym > #gymMain:has(.gb-wrap){max-width:min(1400px,100%)}
+}

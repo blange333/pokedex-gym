@@ -1,0 +1,6 @@
+/* PC: Pokédex, Gym i Lab – treść w tej samej kolumnie 1100 px, górny pasek na całą szerokość ekranu we wszystkich trzech */
+@media (min-width:1165px){
+  :root:not(#hs) #app.nodeck{max-width:1100px;margin-left:auto;margin-right:auto}
+  :root:not(#hs) #gym,:root:not(#hs) #lab{max-width:none;padding-left:0;padding-right:0}
+  :root:not(#hs) #gym>:not(.gtop),:root:not(#hs) #lab>:not(.gtop){max-width:1100px;margin-left:auto;margin-right:auto}
+}

@@ -1,0 +1,167 @@
+<!doctype html><meta charset="utf-8"><meta id="vp" name="viewport" content="width=device-width,initial-scale=1"><script>if(Math.min(screen.width,screen.height)<600)document.getElementById("vp").content="width=device-width,initial-scale=0.75"</script>
+<title>Pokédex – talie Pokémon TCG</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" data-font media="print" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+{{CSS_0}}</style>
+
+<style id="hdrSlim">
+{{CSS_1}}</style>
+<style id="mnavIn">
+{{CSS_2}}</style>
+<style id="langSelCss">
+{{CSS_3}}</style>
+<style id="labViewIn">
+{{CSS_4}}</style>
+<style id="modWidth">
+{{CSS_5}}</style>
+<style id="flowSzer">
+{{CSS_6}}</style>
+<style id="hdrSame">
+{{CSS_7}}</style>
+<style id="ui-dotyk">
+{{CSS_8}}</style>
+<style id="ui-gym-rozmiar">
+{{CSS_9}}</style>
+<style id="ui-dotyk2">
+{{CSS_10}}</style>
+<style id="ui-poprawki">
+{{CSS_11}}</style>
+<style>
+{{CSS_12}}</style>
+<nav class="mnav" id="modeNav" aria-label="Tryb pracy"><a href="#" data-mn="dex"><i aria-hidden="true">📖</i><span>Pokédex</span></a><a href="#gym" data-mn="gym"><i aria-hidden="true">🏟</i><span>Gym</span></a><a href="#lab" data-mn="lab"><i aria-hidden="true">🧪</i><span>Deck Lab</span></a><a href="#flow" data-mn="flow"><i aria-hidden="true">🧩</i><span>Karty</span></a></nav>
+<header class="top">
+  <span class="lens" aria-hidden="true"><i></i></span><span class="leds" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
+  <h1>Pokédex <small class="h1sub">talie Pokémon TCG · Standard <span id="hdrMarks"><span class="reg H">H</span><span class="reg I">I</span><span class="reg J">J</span></span></small></h1>
+  <span class="count adv-only" id="totalInfo"></span>
+  <span class="sp"></span>
+  <button class="btn only-narrow" id="openFilters" type="button" style="display:none">Filtry</button>
+  <div class="seg" id="langSeg" role="group" aria-label="Język tekstów">
+    <button type="button" data-l="pl">PL</button><button type="button" data-l="en">EN</button><button type="button" data-l="both">PL + EN</button><button type="button" data-l="learn" title="Tekst po angielsku – najedź lub stuknij słowo, by zobaczyć polskie znaczenie">Nauka EN</button>
+  </div>
+  <select id="langSel" class="langsel" aria-label="Język tekstów" title="Język tekstów na kartach"><option value="pl">PL</option><option value="en">EN</option><option value="both">PL + EN</option><option value="learn">Nauka EN</option></select>
+  <button class="btn" type="button" data-wizopen>Kreator talii</button>
+  <button class="btn" id="deckToggle" type="button">Talie</button>
+  <button class="btn" id="decksBtn" type="button" data-dkall title="Przegląd i zarządzanie wszystkimi taliami">Moje talie</button>
+  <button class="btn" id="dkfBtn" type="button" data-dkf title="Edytor talii na cały ekran">⛶ Edytor</button>
+  <div class="seg" id="modeSeg" role="group" aria-label="Tryb"><button type="button" data-m="0" title="Duże przyciski i mniej opcji – dla dzieci">Prosty</button><button type="button" data-m="1" title="Wszystkie filtry, statystyki, skróty klawiszowe (H)">Zaawansowany</button></div>
+  <button class="btn" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dzień / noc" title="Dzień / Noc">☀︎/☾</button>
+  <button class="btn skinbtn" id="skinBtn" type="button" aria-pressed="false" aria-label="Wygląd Retro" title="Wygląd retro – jak stare gry Pokémon na konsolę przenośną">🎮</button>
+</header>
+
+<div class="app nodeck" id="app">
+  <aside class="filters" id="filters" aria-label="Filtry">
+    <div class="fhead"><b>Filtry</b><button class="btn fclear" id="resetTop" type="button" disabled>✕ Wyczyść filtry</button></div>
+    <div class="fgroup"><label for="q">Szukaj</label><input id="q" type="search" placeholder="Nazwa, atak, efekt…"></div>
+    <div class="fgroup adv-only"><span class="lbl">Rodzaj</span><div class="chips" id="fCat"></div></div>
+    <div class="fgroup adv-only" id="gSub"><span class="lbl">Podtyp</span><div class="chips" id="fSub"></div></div>
+    <div class="fgroup adv-only" id="gRule"><span class="lbl">Zasady specjalne</span><div class="chips" id="fRule"></div></div>
+    <div class="fgroup" id="gType"><span class="lbl">Typ</span><div class="chips" id="fType"></div></div>
+    <div class="fgroup adv-only"><span class="lbl">Znak regulacyjny</span><div class="chips" id="fMark"></div></div>
+    <div class="fgroup adv-only"><label for="fSet">Dodatek</label><select id="fSet"><option value="">Wszystkie dodatki</option></select></div>
+    <div class="fgroup adv-only" id="gHp"><span class="lbl">HP</span><div class="row2"><input id="hpMin" type="number" min="0" step="10" placeholder="od" aria-label="HP od"><input id="hpMax" type="number" min="0" step="10" placeholder="do" aria-label="HP do"></div></div>
+    <details class="fgroup adv-only" id="moreF"><summary class="lbl">Więcej filtrów</summary><div class="mf">
+      <span class="lbl2">Karta ma</span><div class="chips"><button type="button" class="chip" data-mf="ab">zdolność (Ability)</button><button type="button" class="chip" data-mf="rb">Rule Box (ex, Mega, Tera)</button></div>
+      <span class="lbl2">Atak wymaga Energii</span><div class="chips" id="mfAtkT"></div>
+      <span class="lbl2">Najtańszy atak kosztuje</span><div class="row2"><select id="mfAtkOp" aria-label="Porównanie kosztu ataku"><option value="le">co najwyżej</option><option value="eq">dokładnie</option><option value="ge">co najmniej</option></select><input id="mfAtkN" type="number" min="0" max="5" placeholder="Energii" aria-label="Liczba Energii"></div>
+      <span class="lbl2">Koszt ucieczki</span><div class="row2"><select id="mfRcOp" aria-label="Porównanie kosztu ucieczki"><option value="le">co najwyżej</option><option value="eq">dokładnie</option><option value="ge">co najmniej</option></select><input id="mfRc" type="number" min="0" max="5" placeholder="Energii" aria-label="Koszt ucieczki"></div>
+      <span class="lbl2">Słabość</span><div class="chips" id="mfWeak"></div>
+      <span class="lbl2">Rzadkość druku</span><select id="mfRar" aria-label="Rzadkość druku"><option value="">Wszystkie</option></select>
+    </div></details>
+    <div class="fgroup adv-only"><span class="lbl">Widok</span><div class="chips"><button type="button" class="chip" id="fPrints">Wszystkie druki</button><button type="button" class="chip" id="fInDeck">Tylko w talii</button></div></div>
+    <button class="btn primary fdone" id="fDone" type="button">Pokaż karty</button>
+  </aside>
+
+  <main class="results">
+    <div class="ctabs" id="ctabs" role="tablist" aria-label="Rodzaj kart"><button type="button" role="tab" class="ctab A" data-ctab="">Standard</button><button type="button" role="tab" class="ctab P" data-ctab="P">Pokémony</button><button type="button" role="tab" class="ctab T" data-ctab="T">Trenerzy</button><button type="button" role="tab" class="ctab E" data-ctab="E">Energia</button><button type="button" role="tab" class="ctab AL" data-albtab aria-selected="false">♥ Mój album</button><button type="button" role="tab" class="ctab AR" data-arctab aria-selected="false">Wszystkie</button></div>
+    <div id="arcBox" hidden><p class="arcnote">Wszystkie karty: ze Standardu i starsze z bazy TCGdex (szukaj po angielsku). Karty z plakietką „poza Standardem” są tylko do oglądania i albumu – nie trafiają do talii ani do Gym.</p><form class="arcsearch" id="arcForm" role="search"><input id="arcQ" type="search" placeholder="Nazwa karty, np. Charizard" aria-label="Szukaj wszystkich kart po nazwie" autocomplete="off"><button class="btn primary" type="submit">Szukaj</button></form><p id="arcInfo" aria-live="polite"></p><div class="grid" id="arcGrid" aria-label="Wyniki: wszystkie karty"></div><div class="more"><button class="btn" type="button" id="arcMore" hidden>Pokaż więcej</button></div></div>
+    <div class="albbar" id="albBar" hidden></div>
+    <div class="rbar">
+      <form class="msearch arcsearch" id="qForm" role="search"><input id="q2" type="search" placeholder="Szukaj karty: nazwa, atak, efekt…" aria-label="Szukaj kart" autocomplete="off"><button class="btn primary" type="submit">Szukaj</button></form>
+      <span class="info" id="rInfo"></span>
+      <button class="btn undo-btn" type="button" id="gUndo" hidden title="Cofnij ostatnią zmianę w talii">↶ Cofnij</button>
+      <div class="seg adv-only" id="viewSeg" role="group" aria-label="Widok kart"><button type="button" data-v="list">Lista</button><button type="button" data-v="album">Album</button></div>
+      <input type="range" id="sizeR" class="adv-only" min="110" max="260" step="10" aria-label="Wielkość kart" title="Wielkość kart">
+      <label class="store adv-only" for="sortSel">Sortuj</label>
+      <select id="sortSel" class="adv-only">
+        <option value="set">Dodatek i numer</option>
+        <option value="new">Najnowsze</option>
+        <option value="name">Nazwa A–Z</option>
+        <option value="hp">HP malejąco</option>
+      </select>
+    </div>
+    <div class="loading" id="loading">Wczytuję karty…</div>
+    <div class="grid" id="grid" role="tabpanel" aria-label="Karty"></div>
+    <p class="empty" id="empty" hidden>Żadna karta nie pasuje do filtrów.<br><button class="btn" type="button" id="resetEmpty" style="margin-top:10px">✕ Wyczyść filtry</button></p>
+    <div class="more" id="more" hidden><button class="btn" type="button" id="moreBtn">Pokaż więcej</button></div>
+  </main>
+
+  <aside class="deck" id="deck" aria-label="Talia"></aside>
+</div>
+
+<section id="gym" hidden aria-label="Gym – pojedynki talii">
+  <header class="gtop"><span class="gbadge" aria-hidden="true"></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span>
+    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro">🎮</button></span></header>
+  <nav class="gtabs" id="gymTabs" role="tablist" aria-label="Gym"><button type="button" role="tab" data-gtab="play">🎮 Graj</button><button type="button" role="tab" data-gtab="ba">🎓 Battle Academy</button><button type="button" role="tab" data-gtab="mp">👥 Multiplayer</button><button type="button" role="tab" data-gtab="camp">🗺️ Przygoda</button></nav>
+  <div id="gymMain"></div>
+</section>
+<section id="flow" hidden aria-label="Karty – podgląd działania (CardFlow)">
+  <header class="gtop"><span class="labbadge" aria-hidden="true">🧩</span><h1>Karty <small>podgląd działania (CardFlow)</small></h1><span class="sp"></span>
+    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro">🎮</button></span></header>
+  <div id="flowMain"><p class="hint">Ładuję karty…</p></div>
+</section>
+<section id="lab" hidden aria-label="Deck Lab – ulepszanie talii">
+  <header class="gtop"><span class="labbadge" aria-hidden="true">🧪</span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
+    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro">🎮</button></span></header>
+  <p class="hint labintro">Wybierz talię i zablokuj karty, których nie chcesz zmieniać. Lab sam podmienia pozostałe karty, rozgrywa tysiące partii botów z wybranymi rywalami i zostawia tylko zmiany, które naprawdę pomagają.</p>
+  <div id="labMain"></div>
+</section>
+<footer>
+  <div>Dane: <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex API</a>, karty <span id="dataMarks">ze znakiem H, I lub J</span> oznaczone jako legalne w Standardzie, plus karty Basic Energy. Stan na <span id="dataDate">22.11.2026</span>. Brakujące w TCGdex dane najnowszych dodatków uzupełnione z <a href="https://limitlesstcg.com/cards" target="_blank" rel="noopener">Limitless TCG</a>, a popularność kart z turniejów na Limitless.</div>
+  <div>Polskie teksty to nieoficjalne tłumaczenie (karty nie są wydawane po polsku). Nazwy w talii i eksporcie są zawsze angielskie, bo tylko takie przyjmuje Pokémon TCG Live i turnieje.</div>
+  <div id="storeNote">Talie zapisują się w tej przeglądarce.</div>
+/* @if pages */
+  <div>Nieoficjalna aplikacja fanowska. Pokémon i Pokédex to znaki Nintendo, Creatures i GAME FREAK – aplikacja nie jest z nimi związana. Obrazki kart pochodzą z TCGdex.</div>
+/* @else */
+  <div>Nieoficjalna aplikacja fanowska. Pokémon i Pokédex to znaki Nintendo, Creatures i GAME FREAK – aplikacja nie jest z nimi związana.</div>
+/* @endif */
+</footer>
+
+<div class="modal" id="decksModal" hidden role="dialog" aria-modal="true" aria-labelledby="dkTitle">
+  <div class="mbox dkbox" id="dkBox"></div>
+</div>
+<div class="modal play" id="playModal" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="mbox pbox" id="pBox"></div>
+</div>
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="mbox" id="mBox"></div>
+  <button class="cnav prev" type="button" data-mnav="-1" aria-label="Poprzednia karta" title="Poprzednia karta (←)" hidden><span aria-hidden="true">‹</span></button><button class="cnav next" type="button" data-mnav="1" aria-label="Następna karta" title="Następna karta (→)" hidden><span aria-hidden="true">›</span></button>
+</div>
+<div class="modal" id="ioModal" hidden role="dialog" aria-modal="true" aria-labelledby="ioTitle">
+  <div class="mbox small" id="ioBox"></div>
+</div>
+<div class="modal wiz" id="wizModal" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="mbox wbox" id="wBox"></div>
+</div>
+<nav class="bnav" id="bnav" aria-label="Szybkie akcje">
+  <button type="button" id="bnFilters"><b>Filtry</b><small>typ, dodatek…</small></button>
+  <button type="button" class="primary" data-wizopen><b>Kreator</b><small>zbuduj talię</small></button>
+  <button type="button" id="bnDecks" data-dkall><b>Moje talie</b><small>lista talii</small></button>
+  <button type="button" id="bnDeck"><b>Talia</b><small>utwórz talię</small></button>
+</nav>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+{{JS2}}</script>
+<script>
+{{JS3}}</script>
+
+<style>
+{{CSS_13}}</style>
+
+<script>
+{{JS4}}</script>
+/* @if cf11 */
+/* @include html/cf11/review-flag.html */
+/* @endif */

@@ -1,0 +1,112 @@
+/* P1 #4: Stan myślenia bota */
+#gymMain .gb-side.op.thinking{border-color:var(--pop);box-shadow:inset 0 0 0 2px var(--pop),0 0 22px color-mix(in srgb,var(--pop) 45%,transparent);animation:gbthink 1.3s ease-in-out infinite}
+@keyframes gbthink{50%{box-shadow:inset 0 0 0 2px var(--pop),0 0 32px color-mix(in srgb,var(--pop) 70%,transparent)}}
+.gb-think-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--pop) 18%,var(--surface-2));border:1px solid color-mix(in srgb,var(--pop) 55%,transparent);color:var(--fg);font-weight:700;font-size:13.5px}
+.gb-spin{width:14px;height:14px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--pop) 30%,transparent);border-top-color:var(--pop);animation:gbspin .8s linear infinite;flex:none}
+@keyframes gbspin{to{transform:rotate(360deg)}}
+:root[data-skin="gb"] #gymMain .gb-side.op.thinking{animation:none;border:3px dashed var(--fg);box-shadow:none}
+:root[data-skin="gb"] .gb-think-badge{border-radius:4px;border:2px solid var(--fg);background:var(--surface)}
+@media (prefers-reduced-motion:reduce){#gymMain .gb-side.op.thinking,.gb-spin{animation:none}}
+/* P1 #5 & P2 #9: Przyciski Cofnij, Podpowiedź i ostrzeżenie Zakończ turę */
+.gb-undo,.gb-hintbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--fg);background:var(--surface)}
+.gb-undo:disabled,.gb-hintbtn:disabled{opacity:.38;cursor:default}
+.gb-undo:not(:disabled):hover,.gb-hintbtn:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+.gb-undo:focus-visible,.gb-hintbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-skin="gb"] .gb-undo,:root[data-skin="gb"] .gb-hintbtn{border-radius:4px;border:2px solid var(--fg)}
+.gb-end.gb-end-warn{background:var(--warn)!important;border-color:var(--warn)!important;color:#fff!important;animation:gbendw .35s ease}
+@keyframes gbendw{25%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.gb-end.gb-end-warn{animation:none}}
+.gb-hintbox{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-size:13px;line-height:1.35}
+.gb-hintbox ul{margin:2px 0 0;padding-left:18px;flex:1}.gb-hintbox b{display:block;font-size:13.5px}
+.gb-hintbox .gb-hx{all:unset;cursor:pointer;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:999px;background:var(--surface-2);font-weight:700;flex:none}
+:root[data-skin="gb"] .gb-hintbox{border:3px solid var(--fg);border-radius:6px;background:var(--surface)}
+/* P1 #6: Przypinany, przewijalny podgląd karty w Gym */
+.gb-zback{position:fixed;inset:0;z-index:2099;background:rgba(0,0,0,.48);backdrop-filter:blur(2px)}
+.gb-zback[hidden]{display:none}
+.gb-zoom.pinned{pointer-events:auto;left:50%!important;right:auto!important;top:50%;transform:translate(-50%,-50%)!important;width:min(380px,92vw)!important;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55);animation:none}
+.gb-zoom.pinned .gb-zc{width:min(240px,62vw)!important;align-self:center;box-shadow:var(--shadow)}
+.gb-zoom.pinned .gb-zi{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain;box-shadow:none;background:var(--bg)}
+.gb-zx{position:sticky;top:0;align-self:flex-end;z-index:3;margin:-4px -4px -28px 0;min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:700 18px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.gb-zx:hover{background:var(--surface-2)}.gb-zx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* @if !cf11 */
+.gb-zfoot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:center}
+/* @else */
+.gb-zfoot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+/* cf-review-flag-v1 */
+.gb-zflag[aria-pressed="true"]{border-color:#d97706;color:#b45309;background:rgba(245,158,11,.12)}
+.fl-revbar{margin:0 0 10px;border:1px solid #d97706;border-radius:12px;background:rgba(245,158,11,.08);font-size:13px}
+.fl-revbar[hidden]{display:none}
+.fl-revbar>summary{cursor:pointer;list-style:none;padding:8px 10px;font-weight:700;display:flex;align-items:center;gap:6px}
+.fl-revbar>summary::-webkit-details-marker{display:none}
+.fl-revbar>summary::after{content:"▾";margin-left:auto;opacity:.7;transition:transform .15s}
+.fl-revbar[open]>summary::after{transform:rotate(180deg)}
+.fl-revbody{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+.fl-revacts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.fl-revacts .btn{min-height:32px;padding:4px 10px;font-size:12px}
+.fl-revitem{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.fl-revmain{flex:1;min-width:0;line-height:1.35}
+.fl-revlink{font-weight:700;color:var(--accent);text-decoration:none}
+.fl-revlink:hover{text-decoration:underline}
+.fl-revmeta{color:var(--muted);font-size:12px;margin-left:6px}
+.fl-revnote{font-size:12.5px;margin-top:2px;word-break:break-word}
+.fl-revdel{all:unset;cursor:pointer;min-width:28px;min-height:28px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);color:var(--muted);font-size:13px}
+.fl-revdel:hover{color:var(--fg);background:var(--surface-2)}
+:root[data-skin="gb"] .fl-revbar{border:2px solid var(--fg);border-radius:6px}
+/* @endif */
+.gb-zfoot .btn{min-height:44px;width:100%;justify-content:center}
+:root[data-skin="gb"] .gb-zoom.pinned{border:3px solid var(--fg);border-radius:6px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+:root[data-skin="gb"] .gb-zx{border:2px solid var(--fg);border-radius:4px}
+/* P2 #7: Pasek filtrów w #gpPick */
+.gb-pkf{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.gb-pkf button{all:unset;box-sizing:border-box;cursor:pointer;padding:4px 11px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font:600 12.5px/1 var(--f-body)}
+.gb-pkf button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.gb-pkf button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-skin="gb"] .gb-pkf button{border:2px solid var(--fg);border-radius:4px}:root[data-skin="gb"] .gb-pkf button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+/* P2 #8: Klikalne pomijanie rzutu monetą */
+.gb-coinov.go{pointer-events:auto;cursor:pointer}
+.gb-coinskip{font-size:11px;color:var(--muted);opacity:.85;margin-top:2px}
+/* P2 #9: Pasek kroków w powtórkach #gym/odtworz */
+.gb-repbar{position:relative;z-index:90;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.gb-repbar .btn{min-width:44px;min-height:44px;padding:0 10px;justify-content:center;font-size:16px}
+.gb-reppos{font-size:13px;font-variant-numeric:tabular-nums;padding:0 6px;color:var(--fg)}.gb-reppos small{color:var(--muted)}
+:root[data-skin="gb"] .gb-repbar{border:3px solid var(--fg);border-radius:6px}
+/* P2 #11: Deck Lab – podsumowanie zmian netto */
+.labnet{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--accent);font-size:13.5px;line-height:1.4}
+/* P3 #15: Ukryty kontener aria-live dla czytników ekranu */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:480px){.gb-ohand .gb-backs{display:none}}
+/* Poprawki po testach 2026-12-08: jednolity górny panel i spójne przyciski ☀︎/☾ i 🎮 w Dex, Gym i Lab */
+:root:not(#hs) #gym,:root:not(#hs) #lab{max-width:none!important;margin:0!important;padding:0!important}
+:root:not(#hs) #gym>:not(.gtop),:root:not(#hs) #lab>:not(.gtop){max-width:1100px;margin-left:auto;margin-right:auto}
+:root:not(#hs) #gym:has(.gb-wrap)>:not(.gtop){max-width:1500px}
+:root:not(#hs) body>header.top,:root:not(#hs) #gym>.gtop,:root:not(#hs) #lab>.gtop{margin-top:0!important;margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)))!important}
+@media (max-width:620px){
+  :root:not(#hs) body.gym-mode:has(.gb-wrap) #gym>.gtop{margin-left:calc(-1 * max(6px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-1 * max(6px,env(safe-area-inset-right,0px)))!important}
+}
+/* Jednolite przyciski Dzień/Noc (☀︎/☾) i Retro (🎮) w Dex, Gym i Lab */
+:root:not(#hs) body>header.top #themeBtn,:root:not(#hs) body>header.top #skinBtn,:root:not(#hs) .gtop .gset .btn{
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:44px;padding:0 10px;
+  font:700 16px/1 var(--f-body)!important;border-radius:8px;border:1px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.14);color:#fff;cursor:pointer;white-space:nowrap;flex:none;box-sizing:border-box;
+}
+:root:not(#hs) body>header.top #skinBtn::before{content:none!important}
+:root:not(#hs) body>header.top #themeBtn:hover,:root:not(#hs) body>header.top #skinBtn:hover,:root:not(#hs) .gtop .gset .btn:hover{background:rgba(255,255,255,.26)}
+:root:not(#hs) body>header.top #themeBtn[aria-checked="true"],:root:not(#hs) body>header.top #skinBtn[aria-pressed="true"],:root:not(#hs) .gtop .gset .btn[aria-pressed="true"]{
+  background:rgba(255,255,255,.32);border-color:#fff;box-shadow:inset 0 0 0 1px #fff;
+}
+:root[data-skin="gb"]:not(#hs) body>header.top #themeBtn,:root[data-skin="gb"]:not(#hs) body>header.top #skinBtn,:root[data-skin="gb"]:not(#hs) .gtop .gset .btn{
+  border:2px solid var(--gb0,#fff);border-radius:3px;background:rgba(0,0,0,.14);color:var(--gb0,#fff);
+}
+:root[data-skin="gb"]:not(#hs) body>header.top #themeBtn[aria-checked="true"],:root[data-skin="gb"]:not(#hs) body>header.top #skinBtn[aria-pressed="true"],:root[data-skin="gb"]:not(#hs) .gtop .gset .btn[aria-pressed="true"]{
+  background:var(--gb0,#fff);color:var(--gb3,#000);box-shadow:none;
+}
+@media (max-width:760px){
+  :root:not(#hs) body>header.top,:root:not(#hs) .gtop{padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))!important;margin-bottom:10px!important;gap:6px!important}
+  :root:not(#hs) body>header.top{grid-template-columns:auto minmax(0,1fr) auto auto}
+  :root:not(#hs) body>header.top>#modeNav{grid-column:1/3;grid-row:1}
+  :root:not(#hs) body>header.top>#themeBtn{grid-column:3!important;grid-row:1!important;order:0!important}
+  :root:not(#hs) body>header.top>#skinBtn{grid-column:4!important;grid-row:1!important;order:0!important}
+  :root:not(#hs) body>header.top #langSel{grid-column:1;grid-row:2}
+  :root:not(#hs) body>header.top #modeSeg{grid-column:2/-1;grid-row:2}
+  :root:not(#hs) .gtop .gset{display:inline-flex;align-items:center;gap:6px;flex:none}
+}

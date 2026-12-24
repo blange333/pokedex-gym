@@ -1,0 +1,141 @@
+{
+ "template": "template.html",
+ "targets": {
+  "pages-live": {
+   "pages": true,
+   "cf11": false,
+   "fix_fossil": true,
+   "fix_boss": false,
+   "fix_trzy": false,
+   "konta_2b": false
+  },
+  "homelab-live": {
+   "pages": false,
+   "cf11": true,
+   "fix_fossil": false,
+   "fix_boss": false,
+   "fix_trzy": true,
+   "konta_2b": false
+  },
+  "pages": {
+   "pages": true,
+   "cf11": false,
+   "fix_fossil": true,
+   "fix_boss": true,
+   "fix_trzy": false,
+   "konta_2b": true
+  },
+  "homelab": {
+   "pages": false,
+   "cf11": true,
+   "fix_fossil": true,
+   "fix_boss": true,
+   "fix_trzy": true,
+   "konta_2b": true
+  },
+  "pages-cf11": {
+   "pages": true,
+   "cf11": true,
+   "fix_fossil": true,
+   "fix_boss": true,
+   "fix_trzy": false,
+   "konta_2b": true
+  }
+ },
+ "slots": {
+  "CSS_0": [
+   "css/00-base.css"
+  ],
+  "CSS_1": [
+   "css/10-hdrslim.css"
+  ],
+  "CSS_2": [
+   "css/11-mnavin.css"
+  ],
+  "CSS_3": [
+   "css/12-langselcss.css"
+  ],
+  "CSS_4": [
+   "css/20-labviewin.css"
+  ],
+  "CSS_5": [
+   "css/21-modwidth.css"
+  ],
+  "CSS_6": [
+   "css/22-flowszer.css"
+  ],
+  "CSS_7": [
+   "css/13-hdrsame.css"
+  ],
+  "CSS_8": [
+   "css/23-ui-dotyk.css"
+  ],
+  "CSS_9": [
+   "css/24-ui-gym-rozmiar.css"
+  ],
+  "CSS_10": [
+   "css/25-ui-dotyk2.css"
+  ],
+  "CSS_11": [
+   "css/26-ui-poprawki.css"
+  ],
+  "CSS_12": [
+   "css/30-talie-full.css"
+  ],
+  "JS2": [
+   "js/00-env.js",
+   "js/01a-platform-shim.js",
+   "js/02-pokedex-core.js",
+   "js/01b-platform-shim.js",
+   "js/03-decks-store.js",
+   "js/04-deck-brain.js",
+   "js/05-solo-sim.js",
+   "js/06-wizard-export.js",
+   "js/07-my-decks.js",
+   "js/09a-gym-engine.js",
+   "js/08a-ml-weights.js",
+   "js/09b-gym-engine.js",
+   "js/08b-ml-weights.js",
+   "js/09c-gym-engine.js",
+   "js/10-matchups-gym-bvb.js",
+   "js/11-cardflow-parser-ui.js",
+   "js/12-deck-lab.js",
+   "js/13-gym-play-mp.js",
+   "js/14-campaign-gba.js",
+   "js/15-gym-v2-ui.js",
+   "js/16-trial-archive-album.js",
+   "js/17-boot-events.js"
+  ],
+  "JS3": [
+   "js/18-talie-full.js"
+  ],
+  "CSS_13": [
+   {
+    "path": "css/40-konta-r3.css",
+    "flags": [
+     "!konta_2b"
+    ]
+   },
+   {
+    "path": "css/41-konta-2b.css",
+    "flags": [
+     "konta_2b"
+    ]
+   }
+  ],
+  "JS4": [
+   {
+    "path": "js/19-konta-r3.js",
+    "flags": [
+     "!konta_2b"
+    ]
+   },
+   {
+    "path": "js/19-konta-2b.js",
+    "flags": [
+     "konta_2b"
+    ]
+   }
+  ]
+ }
+}
