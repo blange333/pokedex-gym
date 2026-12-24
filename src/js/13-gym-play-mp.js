@@ -109,11 +109,12 @@ function gpSetupHtml(){ setTimeout(gpTrainWhy,0); const my=Object.values(DECKS).
    <div class="gvs" aria-hidden="true">VS</div>
    <label class="gside"><span>Talia rywala</span><select id="gpOpp"><optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt2("td"+i,d.name)).join("")}</optgroup><optgroup label="Talie z Pokédexa">${my.map(d=>opt2("my:"+d.id,d.name)).join("")}</optgroup></select></label></div>
    <p class="labml">Poziom bota</p>${botLvlHtml()}
-   <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">⚡ Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>
 /* @if pages */
-   <button class="btn primary gbig" type="button" data-gpstart>🎮 Zacznij partię</button>${pgKodHtml()}`; }
+   <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
+   <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>${pgKodHtml()}`; }
 /* @else */
-   <button class="btn primary gbig" type="button" data-gpstart>🎮 Zacznij partię</button>`; }
+   <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
+   <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>`; }
 /* @endif */
 
 /* p5-battle-academy: leniwe ładowanie Battle Academy 2024 + silnik lekcji dla dziecka */
@@ -291,9 +292,13 @@ function mpHeaders(){
 async function mpApi(path, method, body){
   const opt = {method: method||"GET", headers: mpHeaders()};
   if(body!==undefined) opt.body = JSON.stringify(body);
-  const r = await fetch(MP.base + path, opt);
-  const data = await r.json().catch(()=>({error:"bad_json"}));
-  return {ok: r.ok, status: r.status, data};
+  try{
+    const r = await fetch(MP.base + path, opt);
+    const data = await r.json().catch(()=>({error:"bad_json"}));
+    return {ok: r.ok, status: r.status, data};
+  }catch(e){
+    return {ok:false, status:0, data:{error:"network", message:"Brak połączenia z serwerem Multiplayer."}};
+  }
 }
 function mpStopPoll(){ if(MP.timer){ clearTimeout(MP.timer); MP.timer=null; } }
 function mpSchedulePoll(){
@@ -324,7 +329,7 @@ async function mpJoin(rid){
   try{
     const dv = MP.deck || GP.me || "td0";
     const dobj = gpDeckObj(dv);
-    if(!dobj){ toast("Wybierz talię przed wejściem."); return; }
+    if(!dobj){ MP.err = "Najpierw wybierz talię (brak załadowanych talii)."; renderGym(); return; }
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
     const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
     if(!r.ok){ toast("Nie udało się dołączyć: "+(r.data.error||r.status)); await mpRefreshRooms(); return; }
@@ -488,14 +493,14 @@ function gymMpHtml(){
       <button type="button" class="btn" ${canJoin?"":"disabled"} onclick="mpJoin('${esc(rm.id)}')">${canJoin?"Dołącz":"Zajęty"}</button>
     </div>`;
   }).join("");
-  return `<section class="dksec" style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
-    <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-      <label>Nick: <input type="text" value="${esc(MP.nick)}" maxlength="24" style="width:130px" onchange="MP.nick=this.value.trim()||'Gracz'"></label>
-      <label>Talia: <select onchange="MP.deck=this.value">${dOpts}</select></label>
+  return `<section class="dksec mp-lobby">
+    <div class="mp-bar">
+      <label class="mp-field">Nick: <input type="text" value="${esc(MP.nick)}" maxlength="24" onchange="MP.nick=this.value.trim()||'Gracz'"></label>
+      <label class="mp-field">Talia: <select onchange="MP.deck=this.value">${dOpts}</select></label>
       <button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button>
     </div>
-    ${MP.err?`<p style="color:#d94f2b">${esc(MP.err)}</p>`:""}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">${cards}</div>
+    ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
+    ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">Brak aktywnych pokoi. Kliknij „Odśwież” lub sprawdź połączenie.</p>`}
   </section>`;
 }
 

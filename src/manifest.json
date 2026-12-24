@@ -94,6 +94,7 @@
   ],
   "JS2": [
    "js/00-env.js",
+   "js/00b-ui-icons.js",
    "js/01a-platform-shim.js",
    "js/02-pokedex-core.js",
    "js/01b-platform-shim.js",
@@ -137,7 +138,8 @@
     "flags": [
      "konta_2b"
     ]
-   }
+   },
+   "css/42-ui-polish-anim.css"
   ],
   "JS4": [
    {
