@@ -1,0 +1,629 @@
+[
+{
+"id": "b1_27",
+"key": "a99dd72a5e",
+"name": "Psychic Draw",
+"card": "Alakazam",
+"kind": "ability",
+"v2": {
+"id": "b1_27",
+"card": "Alakazam",
+"kind": "ability",
+"sentences": [
+"Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may use this Ability.",
+"Draw 3 cards."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "evolved",
+"who": "own",
+"optional": true
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "played_card",
+"kind": "Pokémon",
+"from": "hand"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 3
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"notes": "Triggered when played from hand to evolve 1 of your Pokémon.",
+"approved": false,
+"source": "fala1-batch1-template",
+"template_from": "T09",
+"template_from_card": "TEMPLATE",
+"template_from_file": "cardflow-fala1-batch1-templates.json"
+}
+},
+{
+"id": "b1_28",
+"key": "196a660aec",
+"name": "Psychic Draw",
+"card": "Kadabra",
+"kind": "ability",
+"v2": {
+"id": "b1_28",
+"card": "Kadabra",
+"kind": "ability",
+"sentences": [
+"Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may use this Ability.",
+"Draw 2 cards."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "evolved",
+"who": "own",
+"optional": true
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "played_card",
+"kind": "Pokémon",
+"from": "hand"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 2
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"notes": "Triggered when played from hand to evolve 1 of your Pokémon.",
+"approved": false,
+"source": "fala1-batch1-template",
+"template_from": "T09",
+"template_from_card": "TEMPLATE",
+"template_from_file": "cardflow-fala1-batch1-templates.json"
+}
+},
+{
+"id": "S47",
+"key": "192190664f",
+"name": "Heave-Ho Catcher",
+"card": "Hariyama",
+"kind": "ability",
+"v2": {
+"id": "S47",
+"card": "Hariyama",
+"kind": "ability",
+"sentences": [
+"Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may use this Ability.",
+"Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "evolved",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "played_card",
+"kind": "Pokemon",
+"from": "hand"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "opp_bench",
+"scope": "chosen",
+"action": "gust"
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3b-v2"
+}
+},
+{
+"id": "S125",
+"key": "3671f9c0b4",
+"name": "Punk Up",
+"card": "Marnie's Grimmsnarl ex",
+"kind": "ability",
+"v2": {
+"id": "S125",
+"card": "Marnie's Grimmsnarl ex",
+"kind": "ability",
+"sentences": [
+"When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may search your deck for up to 5 Basic {D} Energy cards and attach them to your Marnie's Pokémon in any way you like.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "evolved",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"n": 5,
+"up_to": true,
+"filter": "Basic {D} Energy",
+"to": "chosen_card"
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "all_pokemon",
+"players": "own",
+"filter": "Marnie's",
+"action": "energy_attach",
+"from": "chosen_card",
+"if_succeeded": 0,
+"notes": "Attach up to 5 found Basic {D} Energy to own Marnie's Pokemon in any way you like."
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 1
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3d-singleton"
+}
+},
+{
+"id": "S154",
+"key": "731a91bd8b",
+"name": "Defiant Horn",
+"card": "Hop's Dubwool",
+"kind": "ability",
+"v2": {
+"id": "S154",
+"card": "Hop's Dubwool",
+"kind": "ability",
+"sentences": [
+"When you play this Pokémon from your hand to evolve 1 of your Pokémon during your turn, you may switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "evolved",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "opp_bench",
+"scope": "chosen",
+"action": "gust"
+}
+],
+"restrictions": [],
+"notes": "Triggers when played from hand to evolve 1 of your Pokemon during your turn.",
+"approved": false,
+"source": "fala1-batch3e-manual"
+}
+},
+{
+"id": "S01",
+"key": "391e795d52",
+"name": "Last-Ditch Catch",
+"card": "Meowth ex",
+"kind": "ability",
+"v2": {
+"id": "S01",
+"card": "Meowth ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, when you play this Pokémon from your hand onto your Bench, you may use this Ability.",
+"Search your deck for a Supporter card, reveal it, and put it into your hand.",
+"Then, shuffle your deck.",
+"You can't use more than 1 Ability that has \"Last-Ditch\" in its name each turn."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "put_on_bench",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "played_card",
+"kind": "Pokémon",
+"from": "hand"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "search_deck",
+"n": 1,
+"filter": "Supporter",
+"to": "hand"
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "own_player",
+"action": "reveal",
+"what": "chosen_card",
+"after": 0
+},
+{
+"i": 2,
+"sentence": 2,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 1
+}
+],
+"restrictions": [
+{
+"sentence": 3,
+"type": "once_per_turn",
+"scope": "same_name",
+"notes": "No more than 1 Ability that has 'Last-Ditch' in its name each turn."
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton"
+}
+},
+{
+"id": "S13",
+"key": "781032dc1a",
+"name": "Snow Sink",
+"card": "Chien-Pao",
+"kind": "ability",
+"v2": {
+"id": "S13",
+"card": "Chien-Pao",
+"kind": "ability",
+"sentences": [
+"When you play this Pokémon from your hand onto your Bench during your turn, you may discard a Stadium in play."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "put_on_bench",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "played_card",
+"kind": "Pokémon",
+"from": "hand"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "both_players",
+"action": "discard",
+"what": "stadium",
+"notes": "Discard the Stadium in play."
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3a-singleton"
+}
+},
+{
+"id": "S171",
+"key": "364479e232",
+"name": "Battle-Hardened",
+"card": "Bloodmoon Ursaluna",
+"kind": "ability",
+"v2": {
+"id": "S171",
+"card": "Bloodmoon Ursaluna",
+"kind": "ability",
+"sentences": [
+"When you play this Pokémon from your hand onto your Bench during your turn, you may attach up to 2 Basic {F} Energy cards from your hand to this Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "put_on_bench",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "this_pokemon",
+"action": "energy_attach",
+"from": "hand",
+"filter": "Basic {F} Energy",
+"n": 2,
+"up_to": true
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3e-manual"
+}
+},
+{
+"id": "S182",
+"key": "982d2d5a0b",
+"name": "Dig Dig Dig",
+"card": "Drilbur",
+"kind": "ability",
+"v2": {
+"id": "S182",
+"card": "Drilbur",
+"kind": "ability",
+"sentences": [
+"When you play this Pokémon from your hand onto your Bench during your turn, you may search your deck for up to 3 Basic {F} Energy cards and discard them.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "put_on_bench",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"to": "discard",
+"filter": "Basic {F} Energy",
+"n": 3,
+"up_to": true
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 0
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3e-manual"
+}
+},
+{
+"id": "S164",
+"key": "0470d556a5",
+"name": "Lucky Helmet",
+"card": "Lucky Helmet",
+"kind": "tool",
+"v2": {
+"id": "S164",
+"card": "Lucky Helmet",
+"kind": "tool",
+"sentences": [
+"If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), draw 2 cards."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "damaged",
+"who": "own"
+},
+"condition": {
+"op": "AND",
+"args": [
+{
+"subject": "attached_to",
+"predicate": "in_zone",
+"zone": "active"
+},
+{
+"subject": "attached_to",
+"predicate": "damaged_by_attack",
+"source": {
+"owner": "opp"
+}
+}
+]
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "draw",
+"n": 2,
+"notes": "Triggers even if this Pokemon is Knocked Out."
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3e-manual"
+}
+},
+{
+"id": "S163",
+"key": "614c22049c",
+"name": "Handheld Fan",
+"card": "Handheld Fan",
+"kind": "tool",
+"v2": {
+"id": "S163",
+"card": "Handheld Fan",
+"kind": "tool",
+"sentences": [
+"If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), move an Energy from the Attacking Pokémon to 1 of your opponent's Benched Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "damaged",
+"who": "own"
+},
+"condition": {
+"op": "AND",
+"args": [
+{
+"subject": "attached_to",
+"predicate": "in_zone",
+"zone": "active"
+},
+{
+"subject": "attached_to",
+"predicate": "damaged_by_attack",
+"source": {
+"owner": "opp"
+}
+}
+]
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "opp_bench",
+"scope": "chosen",
+"action": "energy_move",
+"from": "attached",
+"n": 1,
+"notes": "Move 1 Energy from the Attacking Pokemon (source) to 1 of opponent's Benched Pokemon; triggers even if this Pokemon is Knocked Out."
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3e-manual"
+}
+},
+{
+"id": "S19",
+"key": "bdd7907fec",
+"name": "Rapid Vernier",
+"card": "Iron Leaves ex",
+"kind": "ability",
+"v2": {
+"id": "S19",
+"card": "Iron Leaves ex",
+"kind": "ability",
+"sentences": [
+"When you play this Pokémon from your hand onto your Bench during your turn, you may switch it with your Active Pokémon.",
+"If you do, you may move any amount of Energy from your other Pokémon to this Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_event",
+"event": "put_on_bench",
+"who": "own",
+"during": "own_turn",
+"optional": true
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "played_card",
+"kind": "Pokémon",
+"from": "hand"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "this_pokemon",
+"action": "switch",
+"from": "bench",
+"to": "active",
+"notes": "Switch this Pokémon with your Active Pokémon."
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "this_pokemon",
+"action": "energy_move",
+"from": "attached",
+"to": "attached",
+"if_succeeded": 0,
+"may": true,
+"notes": "Move any amount of Energy from your other Pokémon to this Pokémon."
+}
+],
+"restrictions": [],
+"approved": false,
+"source": "fala1-batch3a-singleton"
+}
+}
+]

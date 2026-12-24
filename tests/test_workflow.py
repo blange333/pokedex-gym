@@ -41,6 +41,15 @@ class Workflow(unittest.TestCase):
         for fraza in ("build.py --target all", "build.py --check", "tests/test_prywatnosc.py", "tests/smoke-load.js", "tests/cover-cf11.js"):
             self.assertIn(fraza, t)
 
+    def test_pr_checks_testy_kart_i_dotyku(self):
+        t = (ROOT / ".github/workflows/pr-checks.yml").read_text(encoding="utf-8")
+        for fraza in ("tests/cf11/run.sh", "tests/cf11/zgodnosc.sh", "tests/dotyk.mjs", "--wstrzyknij=$bug", "actions/cache@v4", "timeout-minutes: 10"):
+            self.assertIn(fraza, t)
+        m = re.search(r"timeout-minutes:\s*(\d+)", t)
+        self.assertLessEqual(int(m.group(1)), 10)
+        for plik in ("tests/cf11/run.sh", "tests/cf11/zgodnosc.sh", "tests/cf11/zbuduj-ml.js", "tests/cf11/strona-f.js", "tests/dotyk.mjs", "tests/boty-node.js"):
+            self.assertTrue((ROOT / plik).is_file(), plik)
+
     def test_detektor(self):
         ok = "on:\n  pull_request:\n    branches: [main]\npermissions:\n  contents: read\njobs: {}\n"
         self.assertEqual(problemy(ok), [])

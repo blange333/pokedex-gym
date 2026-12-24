@@ -1,0 +1,1854 @@
+[
+{
+"id": "b1_30",
+"key": "6cfe229faf",
+"name": "Bouncy-Bounce Charge",
+"card": "Azurill",
+"kind": "ability",
+"v2": {
+"id": "b1_30",
+"card": "Azurill",
+"kind": "ability",
+"sentences": [
+"Search your deck for an Energy card and attach it to 1 of your Benched Pokémon.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"n": 1,
+"filter": "Energy",
+"to": "chosen_card"
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "own_bench",
+"scope": "chosen",
+"action": "energy_attach",
+"from": "chosen_card",
+"n": 1,
+"if_succeeded": 0
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 0
+}
+],
+"restrictions": [],
+"notes": "Template covers both attack and ability rows in Batch 1 mapping (cards.json duplicates Azurill Bouncy-Bounce Charge in at and ab).",
+"approved": false,
+"source": "fala1-batch1-template",
+"template_from": "T10",
+"template_from_card": "TEMPLATE",
+"template_from_file": "cardflow-fala1-batch1-templates.json",
+"meta": {
+"cardKey": "6cfe229faf",
+"karta": "Azurill",
+"rodzaj": "ability",
+"nazwa": "Bouncy-Bounce Charge",
+"zdania": [
+"Search your deck for an Energy card and attach it to 1 of your Benched Pokémon.",
+"Then, shuffle your deck."
+],
+"text": "Search your deck for an Energy card and attach it to 1 of your Benched Pokémon. Then, shuffle your deck.",
+"params": {
+"N": "1"
+}
+}
+}
+},
+{
+"id": "b2_06",
+"key": "70e7a4152c",
+"name": "Flip the Script",
+"card": "Fezandipiti ex",
+"kind": "ability",
+"v2": {
+"id": "b2_06",
+"card": "Fezandipiti ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if any of your Pokémon were Knocked Out during your opponent's last turn, you may draw 3 cards.",
+"You can't use more than 1 Flip the Script Ability each turn."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use",
+"during": "own_turn"
+},
+"condition": {
+"subject": "own_player",
+"predicate": "knocked_out_by_attack",
+"during": "opp_last_turn"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "draw",
+"n": 3
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+},
+{
+"sentence": 1,
+"type": "once_per_turn",
+"scope": "same_name"
+}
+],
+"notes": "Triggers if any own Pokémon was Knocked Out (attack or effect) during opponent's last turn; uses knocked_out_by_attack with backward during window.",
+"approved": false,
+"source": "fala1-batch2-direct",
+"prompt_id": "B06",
+"meta": {
+"cardKey": "70e7a4152c",
+"karta": "Fezandipiti ex",
+"rodzaj": "ability",
+"subtype": "ability",
+"nazwa": "Flip the Script",
+"zdania": [
+"Once during your turn, if any of your Pokémon were Knocked Out during your opponent's last turn, you may draw 3 cards.",
+"You can't use more than 1 Flip the Script Ability each turn."
+],
+"text": "Once during your turn, if any of your Pokémon were Knocked Out during your opponent's last turn, you may draw 3 cards. You can't use more than 1 Flip the Script Ability each turn.",
+"prompt_id": "B06"
+}
+},
+"arrange": {
+"ko": {
+"yes": [
+"Pidgey"
+],
+"no": [
+"Pidgey"
+]
+},
+"zone": "act"
+}
+},
+{
+"id": "b2_15",
+"key": "33f203d29c",
+"name": "Adrena-Brain",
+"card": "Munkidori",
+"kind": "ability",
+"v2": {
+"id": "b2_15",
+"card": "Munkidori",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if this Pokémon has any {D} Energy attached, you may move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use",
+"during": "own_turn"
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "has_energy",
+"type": "D"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "chosen",
+"owner": "opp",
+"action": "move_counters",
+"n": 3,
+"up_to": true,
+"from": "in_play",
+"to": "in_play",
+"notes": "Move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch2-direct",
+"prompt_id": "B15",
+"meta": {
+"cardKey": "33f203d29c",
+"karta": "Munkidori",
+"rodzaj": "ability",
+"subtype": "ability",
+"nazwa": "Adrena-Brain",
+"zdania": [
+"Once during your turn, if this Pokémon has any {D} Energy attached, you may move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon."
+],
+"text": "Once during your turn, if this Pokémon has any {D} Energy attached, you may move up to 3 damage counters from 1 of your Pokémon to 1 of your opponent's Pokémon.",
+"prompt_id": "B15"
+}
+}
+},
+{
+"id": "b2_18",
+"key": "6575999b39",
+"name": "Excited Dive",
+"card": "Talonflame ex",
+"kind": "ability",
+"v2": {
+"id": "b2_18",
+"card": "Talonflame ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if this Pokémon is in your hand, and if you have any Colorless Mega Evolution Pokémon ex in play, you may use this Ability.",
+"Put this Pokémon onto your Bench."
+],
+"flip": null,
+"requires": {
+"op": "AND",
+"args": [
+{
+"subject": "this_pokemon",
+"predicate": "in_zone",
+"zone": "hand"
+},
+{
+"subject": "own_player",
+"predicate": "in_play",
+"filter": {
+"tag": "Mega",
+"type": "C"
+}
+}
+]
+},
+"when": {
+"type": "on_use",
+"during": "own_turn"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "this_pokemon",
+"action": "put_into_play",
+"from": "hand",
+"to": "bench"
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"notes": "Requires any Colorless Mega Evolution Pokémon ex in play (filter matches m07 / schema Q10 in_play shape).",
+"approved": false,
+"source": "fala1-batch2-direct",
+"prompt_id": "B18",
+"meta": {
+"cardKey": "6575999b39",
+"karta": "Talonflame ex",
+"rodzaj": "ability",
+"subtype": "ability",
+"nazwa": "Excited Dive",
+"zdania": [
+"Once during your turn, if this Pokémon is in your hand, and if you have any Colorless Mega Evolution Pokémon ex in play, you may use this Ability.",
+"Put this Pokémon onto your Bench."
+],
+"text": "Once during your turn, if this Pokémon is in your hand, and if you have any Colorless Mega Evolution Pokémon ex in play, you may use this Ability. Put this Pokémon onto your Bench.",
+"prompt_id": "B18"
+}
+}
+},
+{
+"id": "S02",
+"key": "8b57769fe5",
+"name": "Run Errand",
+"card": "Mega Kangaskhan ex",
+"kind": "ability",
+"v2": {
+"id": "S02",
+"card": "Mega Kangaskhan ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability.",
+"Draw 2 cards.",
+"You can't use more than 1 Run Errand Ability each turn."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "in_zone",
+"zone": "active"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 2
+}
+],
+"restrictions": [
+{
+"sentence": 2,
+"type": "once_per_turn",
+"scope": "same_name",
+"notes": "No more than 1 Run Errand Ability each turn."
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "8b57769fe5",
+"karta": "Mega Kangaskhan ex",
+"rodzaj": "ability",
+"nazwa": "Run Errand",
+"zdania": [
+"Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability.",
+"Draw 2 cards.",
+"You can't use more than 1 Run Errand Ability each turn."
+],
+"text": "Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability. Draw 2 cards. You can't use more than 1 Run Errand Ability each turn.",
+"lists_w": 1203,
+"params": {}
+}
+},
+"arrange": {
+"zone": "act"
+}
+},
+{
+"id": "S03",
+"key": "4f9ba527d1",
+"name": "Run Away Draw",
+"card": "Dudunsparce",
+"kind": "ability",
+"v2": {
+"id": "S03",
+"card": "Dudunsparce",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may draw 3 cards.",
+"If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "draw",
+"n": 3
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "this_pokemon",
+"action": "shuffle_into_deck",
+"if_succeeded": 0,
+"notes": "Shuffle this Pokémon and all attached cards into your deck."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "4f9ba527d1",
+"karta": "Dudunsparce",
+"rodzaj": "ability",
+"nazwa": "Run Away Draw",
+"zdania": [
+"Once during your turn, you may draw 3 cards.",
+"If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck."
+],
+"text": "Once during your turn, you may draw 3 cards. If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck.",
+"lists_w": 1071,
+"params": {}
+}
+}
+},
+{
+"id": "S06",
+"key": "efc852a6c7",
+"name": "Recon Directive",
+"card": "Drakloak",
+"kind": "ability",
+"v2": {
+"id": "S06",
+"card": "Drakloak",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may look at the top 2 cards of your deck and put 1 of them into your hand.",
+"Put the other card on the bottom of your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "look_top",
+"n": 2
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "own_player",
+"action": "move_cards",
+"from": "looked_cards",
+"to": "hand",
+"n": 1,
+"after": 0
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "move_cards",
+"from": "looked_cards",
+"to": "bottom_of_deck",
+"n": 1,
+"after": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "efc852a6c7",
+"karta": "Drakloak",
+"rodzaj": "ability",
+"nazwa": "Recon Directive",
+"zdania": [
+"Once during your turn, you may look at the top 2 cards of your deck and put 1 of them into your hand.",
+"Put the other card on the bottom of your deck."
+],
+"text": "Once during your turn, you may look at the top 2 cards of your deck and put 1 of them into your hand. Put the other card on the bottom of your deck.",
+"lists_w": 649,
+"params": {}
+}
+}
+},
+{
+"id": "S11",
+"key": "dd32388372",
+"name": "Teal Dance",
+"card": "Teal Mask Ogerpon ex",
+"kind": "ability",
+"v2": {
+"id": "S11",
+"card": "Teal Mask Ogerpon ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach a Basic {G} Energy card from your hand to this Pokémon.",
+"If you attached Energy to a Pokémon in this way, draw a card."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "this_pokemon",
+"action": "energy_attach",
+"from": "hand",
+"n": 1,
+"filter": "Basic {G} Energy"
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 1,
+"if_succeeded": 0
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "dd32388372",
+"karta": "Teal Mask Ogerpon ex",
+"rodzaj": "ability",
+"nazwa": "Teal Dance",
+"zdania": [
+"Once during your turn, you may attach a Basic {G} Energy card from your hand to this Pokémon.",
+"If you attached Energy to a Pokémon in this way, draw a card."
+],
+"text": "Once during your turn, you may attach a Basic {G} Energy card from your hand to this Pokémon. If you attached Energy to a Pokémon in this way, draw a card.",
+"lists_w": 459,
+"params": {}
+}
+}
+},
+{
+"id": "S24",
+"key": "f4e0b85d00",
+"name": "Attract Customers",
+"card": "Tatsugiri",
+"kind": "ability",
+"v2": {
+"id": "S24",
+"card": "Tatsugiri",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand.",
+"Shuffle the other cards back into your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "in_zone",
+"zone": "active"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "look_top",
+"n": 6
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "own_player",
+"action": "move_cards",
+"from": "looked_cards",
+"to": "hand",
+"n": 1,
+"filter": "Supporter",
+"after": 0,
+"may": true,
+"notes": "Reveal a Supporter card found among looked cards and put it into your hand."
+},
+{
+"i": 2,
+"sentence": 0,
+"target": "own_player",
+"action": "reveal",
+"what": "chosen_card",
+"if_succeeded": 1
+},
+{
+"i": 3,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_into_deck",
+"from": "looked_cards",
+"after": 2
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "f4e0b85d00",
+"karta": "Tatsugiri",
+"rodzaj": "ability",
+"nazwa": "Attract Customers",
+"zdania": [
+"Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand.",
+"Shuffle the other cards back into your deck."
+],
+"text": "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand. Shuffle the other cards back into your deck.",
+"lists_w": 307,
+"params": {}
+}
+}
+},
+{
+"id": "S27",
+"key": "05409c2884",
+"name": "Subjugating Chains",
+"card": "Pecharunt ex",
+"kind": "ability",
+"v2": {
+"id": "S27",
+"card": "Pecharunt ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon.",
+"If you do, the new Active Pokémon is now Poisoned.",
+"You can't use more than 1 Subjugating Chains Ability each turn."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_bench",
+"scope": "chosen",
+"action": "switch",
+"from": "bench",
+"to": "active",
+"filter": "{D} Pokémon, not Pecharunt ex"
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "own_active",
+"action": "status",
+"cond": "Poisoned",
+"if_succeeded": 0,
+"notes": "The new Active Pokémon."
+}
+],
+"restrictions": [
+{
+"sentence": 2,
+"type": "once_per_turn",
+"scope": "same_name",
+"notes": "No more than 1 Subjugating Chains Ability each turn."
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "05409c2884",
+"karta": "Pecharunt ex",
+"rodzaj": "ability",
+"nazwa": "Subjugating Chains",
+"zdania": [
+"Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon.",
+"If you do, the new Active Pokémon is now Poisoned.",
+"You can't use more than 1 Subjugating Chains Ability each turn."
+],
+"text": "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon. If you do, the new Active Pokémon is now Poisoned. You can't use more than 1 Subjugating Chains Ability each turn.",
+"lists_w": 302,
+"params": {}
+}
+}
+},
+{
+"id": "S39",
+"key": "8db78d2335",
+"name": "Lunar Cycle",
+"card": "Lunatone",
+"kind": "ability",
+"v2": {
+"id": "S39",
+"card": "Lunatone",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if you have Solrock in play, you may discard a Basic {F} Energy card from your hand in order to use this Ability.",
+"Draw 3 cards.",
+"You can't use more than 1 Lunar Cycle Ability each turn."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": {
+"subject": "own_player",
+"predicate": "in_play",
+"name": "Solrock"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "discard",
+"what": "card_from_hand",
+"n": 1,
+"filter": "Basic {F} Energy",
+"role": "cost"
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 3,
+"if_succeeded": 0
+}
+],
+"restrictions": [
+{
+"sentence": 2,
+"type": "once_per_turn",
+"scope": "same_name",
+"notes": "No more than 1 Lunar Cycle Ability each turn."
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "8db78d2335",
+"karta": "Lunatone",
+"rodzaj": "ability",
+"nazwa": "Lunar Cycle",
+"zdania": [
+"Once during your turn, if you have Solrock in play, you may discard a Basic {F} Energy card from your hand in order to use this Ability.",
+"Draw 3 cards.",
+"You can't use more than 1 Lunar Cycle Ability each turn."
+],
+"text": "Once during your turn, if you have Solrock in play, you may discard a Basic {F} Energy card from your hand in order to use this Ability. Draw 3 cards. You can't use more than 1 Lunar Cycle Ability each turn.",
+"lists_w": 204,
+"params": {}
+}
+}
+},
+{
+"id": "S45",
+"key": "77a6eb2a94",
+"name": "Golden Flame",
+"card": "Ethan's Ho-Oh ex",
+"kind": "ability",
+"v2": {
+"id": "S45",
+"card": "Ethan's Ho-Oh ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach up to 2 Basic {R} Energy cards from your hand to 1 of your Benched Ethan's Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_bench",
+"scope": "chosen",
+"action": "energy_attach",
+"from": "hand",
+"n": 2,
+"up_to": true,
+"filter": "Basic {R} Energy to Ethan's Pokemon",
+"notes": "Attach up to 2 Basic {R} Energy cards from hand to 1 Benched Ethan's Pokemon."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3b-v2",
+"meta": {
+"cardKey": "77a6eb2a94",
+"karta": "Ethan's Ho-Oh ex",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Golden Flame",
+"zdania": [
+"Once during your turn, you may attach up to 2 Basic {R} Energy cards from your hand to 1 of your Benched Ethan's Pokémon."
+],
+"text": "Once during your turn, you may attach up to 2 Basic {R} Energy cards from your hand to 1 of your Benched Ethan's Pokémon.",
+"params": {}
+}
+},
+"arrange": {
+"handE": [
+"Fire",
+"Fire",
+"Fire"
+],
+"pk": [
+{
+"pref": "Ethan's",
+"zone": "bench"
+}
+]
+}
+},
+{
+"id": "S52",
+"key": "e641902ac7",
+"name": "Metallic Signal",
+"card": "Genesect ex",
+"kind": "ability",
+"v2": {
+"id": "S52",
+"card": "Genesect ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may search your deck for up to 2 Evolution {M} Pokémon, reveal them, and put them into your hand.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"n": 2,
+"up_to": true,
+"filter": "Evolution {M} Pokémon",
+"to": "hand"
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "own_player",
+"action": "reveal",
+"what": "chosen_card",
+"if_succeeded": 0
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 0
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3b-v2",
+"meta": {
+"cardKey": "e641902ac7",
+"karta": "Genesect ex",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Metallic Signal",
+"zdania": [
+"Once during your turn, you may search your deck for up to 2 Evolution {M} Pokémon, reveal them, and put them into your hand.",
+"Then, shuffle your deck."
+],
+"text": "Once during your turn, you may search your deck for up to 2 Evolution {M} Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
+"params": {}
+}
+},
+"arrange": {
+"dk": [
+"367a228a7f",
+"51cbf1acb6",
+"ce7a30ae38"
+]
+}
+},
+{
+"id": "S77",
+"key": "54d0f5bc59",
+"name": "Metal Maker",
+"card": "Metang",
+"kind": "ability",
+"v2": {
+"id": "S77",
+"card": "Metang",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may look at the top 4 cards of your deck and attach any number of Basic {M} Energy cards you find there to your Pokémon in any way you like.",
+"Shuffle the other cards and put them on the bottom of your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "look_top",
+"n": 4
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "all_pokemon",
+"players": "own",
+"action": "energy_attach",
+"from": "looked_cards",
+"filter": "Basic {M} Energy",
+"after": 0,
+"may": true,
+"notes": "Attach any number of Basic {M} Energy cards found there to own Pokemon in any way you like."
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "move_cards",
+"from": "looked_cards",
+"to": "bottom_of_deck",
+"after": 1,
+"notes": "Shuffle the other cards and put them on the bottom of own deck."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3b-v2",
+"meta": {
+"cardKey": "54d0f5bc59",
+"karta": "Metang",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Metal Maker",
+"zdania": [
+"Once during your turn, you may look at the top 4 cards of your deck and attach any number of Basic {M} Energy cards you find there to your Pokémon in any way you like.",
+"Shuffle the other cards and put them on the bottom of your deck."
+],
+"text": "Once during your turn, you may look at the top 4 cards of your deck and attach any number of Basic {M} Energy cards you find there to your Pokémon in any way you like. Shuffle the other cards and put them on the bottom of your deck.",
+"params": {}
+}
+}
+},
+{
+"id": "S84",
+"key": "338ab56261",
+"name": "Sinister Surge",
+"card": "Toxtricity",
+"kind": "ability",
+"v2": {
+"id": "S84",
+"card": "Toxtricity",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may use this Ability.",
+"Search your deck for a Basic {D} Energy card and attach it to 1 of your Benched {D} Pokémon.",
+"Then, shuffle your deck.",
+"If you attached Energy to a Pokémon in this way, place 2 damage counters on that Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "search_deck",
+"n": 1,
+"filter": "Basic {D} Energy",
+"to": "chosen_card"
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "own_bench",
+"scope": "chosen",
+"filter": {
+"type": "D"
+},
+"action": "energy_attach",
+"from": "chosen_card",
+"n": 1,
+"if_succeeded": 0
+},
+{
+"i": 2,
+"sentence": 2,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 0
+},
+{
+"i": 3,
+"sentence": 3,
+"target": "chosen",
+"owner": "own",
+"action": "counters",
+"n": 2,
+"if_succeeded": 1,
+"notes": "Place 2 damage counters on the Benched {D} Pokemon that had Energy attached by effect 1."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3c",
+"meta": {
+"cardKey": "338ab56261",
+"karta": "Toxtricity",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Sinister Surge",
+"zdania": [
+"Once during your turn, you may use this Ability.",
+"Search your deck for a Basic {D} Energy card and attach it to 1 of your Benched {D} Pokémon.",
+"Then, shuffle your deck.",
+"If you attached Energy to a Pokémon in this way, place 2 damage counters on that Pokémon."
+],
+"text": "Once during your turn, you may use this Ability. Search your deck for a Basic {D} Energy card and attach it to 1 of your Benched {D} Pokémon. Then, shuffle your deck. If you attached Energy to a Pokémon in this way, place 2 damage counters on that Pokémon.",
+"lists_w": 106
+}
+}
+},
+{
+"id": "S104",
+"key": "2234ceb418",
+"name": "Champion's Call",
+"card": "Cynthia's Gabite",
+"kind": "ability",
+"v2": {
+"id": "S104",
+"card": "Cynthia's Gabite",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may search your deck for a Cynthia's Pokémon, reveal it, and put it into your hand.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"n": 1,
+"filter": "Cynthia's Pokémon",
+"to": "hand"
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "own_player",
+"action": "reveal",
+"what": "chosen_card",
+"after": 0
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3c",
+"meta": {
+"cardKey": "2234ceb418",
+"karta": "Cynthia's Gabite",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Champion's Call",
+"zdania": [
+"Once during your turn, you may search your deck for a Cynthia's Pokémon, reveal it, and put it into your hand.",
+"Then, shuffle your deck."
+],
+"text": "Once during your turn, you may search your deck for a Cynthia's Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.",
+"lists_w": 68
+}
+},
+"arrange": {
+"dk": [
+"f4d486bc27",
+"2234ceb418",
+"0c34432851",
+"566506b7cd"
+]
+}
+},
+{
+"id": "S158",
+"key": "a1a87bdc0c",
+"name": "X-Boot",
+"card": "Steven's Metagross ex",
+"kind": "ability",
+"v2": {
+"id": "S158",
+"card": "Steven's Metagross ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may search your deck for a Basic {P} Energy card, a Basic {M} Energy card, or 1 of each and attach them to your {P} Pokémon and {M} Pokémon in any way you like.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"to": "chosen_card",
+"filter": "Basic {P} or {M} Energy",
+"n": 2,
+"up_to": true,
+"notes": "A Basic {P} Energy card, a Basic {M} Energy card, or 1 of each."
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "all_pokemon",
+"players": "own",
+"filter": "{P} or {M}",
+"action": "energy_attach",
+"from": "chosen_card",
+"n": 2,
+"up_to": true,
+"if_succeeded": 0,
+"notes": "Attach them to your {P} Pokemon and {M} Pokemon in any way you like."
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 0
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3e-manual",
+"meta": {
+"cardKey": "a1a87bdc0c",
+"karta": "Steven's Metagross ex",
+"rodzaj": "ability",
+"nazwa": "X-Boot",
+"zdania": [
+"Once during your turn, you may search your deck for a Basic {P} Energy card, a Basic {M} Energy card, or 1 of each and attach them to your {P} Pokémon and {M} Pokémon in any way you like.",
+"Then, shuffle your deck."
+],
+"text": "Once during your turn, you may search your deck for a Basic {P} Energy card, a Basic {M} Energy card, or 1 of each and attach them to your {P} Pokémon and {M} Pokémon in any way you like. Then, shuffle your deck.",
+"params": {}
+}
+}
+},
+{
+"id": "S167",
+"key": "25f32dd7ea",
+"name": "Charging Up",
+"card": "Team Rocket's Spidops",
+"kind": "ability",
+"v2": {
+"id": "S167",
+"card": "Team Rocket's Spidops",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach a Basic Energy card from your discard pile to this Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "this_pokemon",
+"action": "energy_attach",
+"from": "discard",
+"filter": "Basic Energy",
+"n": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3e-manual",
+"meta": {
+"cardKey": "25f32dd7ea",
+"karta": "Team Rocket's Spidops",
+"rodzaj": "ability",
+"nazwa": "Charging Up",
+"zdania": [
+"Once during your turn, you may attach a Basic Energy card from your discard pile to this Pokémon."
+],
+"text": "Once during your turn, you may attach a Basic Energy card from your discard pile to this Pokémon.",
+"params": {}
+}
+},
+"arrange": {
+"zone": "act",
+"disE": {
+"n": 3,
+"types": [
+"Fire",
+"Water",
+"Psychic"
+]
+}
+}
+},
+{
+"id": "S185",
+"key": "f0819dd100",
+"name": "Dynamotor",
+"card": "Eelektrik",
+"kind": "ability",
+"v2": {
+"id": "S185",
+"card": "Eelektrik",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_bench",
+"scope": "chosen",
+"action": "energy_attach",
+"from": "discard",
+"filter": "Basic {L} Energy",
+"n": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3e-manual",
+"meta": {
+"cardKey": "f0819dd100",
+"karta": "Eelektrik",
+"rodzaj": "ability",
+"nazwa": "Dynamotor",
+"zdania": [
+"Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon."
+],
+"text": "Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon.",
+"params": {}
+}
+},
+"arrange": {
+"disE": {
+"n": 3,
+"types": [
+"Lightning",
+"Fire",
+"Lightning"
+]
+}
+}
+},
+{
+"id": "S143",
+"key": "72b950e612",
+"name": "Aerial Draw",
+"card": "Toucannon",
+"kind": "ability",
+"v2": {
+"id": "S143",
+"card": "Toucannon",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may use this Ability.",
+"Draw a card."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3d-singleton",
+"meta": {
+"cardKey": "72b950e612",
+"karta": "Toucannon",
+"rodzaj": "ability",
+"nazwa": "Aerial Draw",
+"zdania": [
+"Once during your turn, you may use this Ability.",
+"Draw a card."
+],
+"text": "Once during your turn, you may use this Ability. Draw a card.",
+"lists_w": 42
+}
+}
+},
+{
+"id": "S02_lock",
+"key": "8b57769fe5",
+"name": "Run Errand",
+"card": "Mega Kangaskhan ex",
+"kind": "ability",
+"v2": {
+"id": "S02",
+"card": "Mega Kangaskhan ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability.",
+"Draw 2 cards.",
+"You can't use more than 1 Run Errand Ability each turn."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": {
+"subject": "this_pokemon",
+"predicate": "in_zone",
+"zone": "active"
+},
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 1,
+"target": "own_player",
+"action": "draw",
+"n": 2
+}
+],
+"restrictions": [
+{
+"sentence": 2,
+"type": "once_per_turn",
+"scope": "same_name",
+"notes": "No more than 1 Run Errand Ability each turn."
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "8b57769fe5",
+"karta": "Mega Kangaskhan ex",
+"rodzaj": "ability",
+"nazwa": "Run Errand",
+"zdania": [
+"Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability.",
+"Draw 2 cards.",
+"You can't use more than 1 Run Errand Ability each turn."
+],
+"text": "Once during your turn, if this Pokémon is in the Active Spot, you may use this Ability. Draw 2 cards. You can't use more than 1 Run Errand Ability each turn.",
+"lists_w": 1203,
+"params": {}
+}
+},
+"arrange": {
+"zone": "act",
+"lock": true
+}
+},
+{
+"id": "S03_lock",
+"key": "4f9ba527d1",
+"name": "Run Away Draw",
+"card": "Dudunsparce",
+"kind": "ability",
+"v2": {
+"id": "S03",
+"card": "Dudunsparce",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may draw 3 cards.",
+"If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "draw",
+"n": 3
+},
+{
+"i": 1,
+"sentence": 1,
+"target": "this_pokemon",
+"action": "shuffle_into_deck",
+"if_succeeded": 0,
+"notes": "Shuffle this Pokémon and all attached cards into your deck."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3a-singleton",
+"meta": {
+"cardKey": "4f9ba527d1",
+"karta": "Dudunsparce",
+"rodzaj": "ability",
+"nazwa": "Run Away Draw",
+"zdania": [
+"Once during your turn, you may draw 3 cards.",
+"If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck."
+],
+"text": "Once during your turn, you may draw 3 cards. If you drew any cards in this way, shuffle this Pokémon and all attached cards into your deck.",
+"lists_w": 1071,
+"params": {}
+}
+},
+"arrange": {
+"lock": true,
+"zone": "act"
+}
+},
+{
+"id": "S45_lock",
+"key": "77a6eb2a94",
+"name": "Golden Flame",
+"card": "Ethan's Ho-Oh ex",
+"kind": "ability",
+"v2": {
+"id": "S45",
+"card": "Ethan's Ho-Oh ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach up to 2 Basic {R} Energy cards from your hand to 1 of your Benched Ethan's Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_bench",
+"scope": "chosen",
+"action": "energy_attach",
+"from": "hand",
+"n": 2,
+"up_to": true,
+"filter": "Basic {R} Energy to Ethan's Pokemon",
+"notes": "Attach up to 2 Basic {R} Energy cards from hand to 1 Benched Ethan's Pokemon."
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3b-v2",
+"meta": {
+"cardKey": "77a6eb2a94",
+"karta": "Ethan's Ho-Oh ex",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Golden Flame",
+"zdania": [
+"Once during your turn, you may attach up to 2 Basic {R} Energy cards from your hand to 1 of your Benched Ethan's Pokémon."
+],
+"text": "Once during your turn, you may attach up to 2 Basic {R} Energy cards from your hand to 1 of your Benched Ethan's Pokémon.",
+"params": {}
+}
+},
+"arrange": {
+"handE": [
+"Fire",
+"Fire",
+"Fire"
+],
+"pk": [
+{
+"pref": "Ethan's",
+"zone": "bench"
+}
+],
+"lock": true,
+"zone": "act"
+}
+},
+{
+"id": "S52_lock",
+"key": "e641902ac7",
+"name": "Metallic Signal",
+"card": "Genesect ex",
+"kind": "ability",
+"v2": {
+"id": "S52",
+"card": "Genesect ex",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may search your deck for up to 2 Evolution {M} Pokémon, reveal them, and put them into your hand.",
+"Then, shuffle your deck."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_player",
+"action": "search_deck",
+"n": 2,
+"up_to": true,
+"filter": "Evolution {M} Pokémon",
+"to": "hand"
+},
+{
+"i": 1,
+"sentence": 0,
+"target": "own_player",
+"action": "reveal",
+"what": "chosen_card",
+"if_succeeded": 0
+},
+{
+"i": 2,
+"sentence": 1,
+"target": "own_player",
+"action": "shuffle_deck",
+"who": "own",
+"after": 0
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3b-v2",
+"meta": {
+"cardKey": "e641902ac7",
+"karta": "Genesect ex",
+"rodzaj": "ability",
+"source_kind": "ability",
+"nazwa": "Metallic Signal",
+"zdania": [
+"Once during your turn, you may search your deck for up to 2 Evolution {M} Pokémon, reveal them, and put them into your hand.",
+"Then, shuffle your deck."
+],
+"text": "Once during your turn, you may search your deck for up to 2 Evolution {M} Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.",
+"params": {}
+}
+},
+"arrange": {
+"dk": [
+"367a228a7f",
+"51cbf1acb6",
+"ce7a30ae38"
+],
+"lock": true,
+"zone": "act"
+}
+},
+{
+"id": "S167_lock",
+"key": "25f32dd7ea",
+"name": "Charging Up",
+"card": "Team Rocket's Spidops",
+"kind": "ability",
+"v2": {
+"id": "S167",
+"card": "Team Rocket's Spidops",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach a Basic Energy card from your discard pile to this Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "this_pokemon",
+"action": "energy_attach",
+"from": "discard",
+"filter": "Basic Energy",
+"n": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3e-manual",
+"meta": {
+"cardKey": "25f32dd7ea",
+"karta": "Team Rocket's Spidops",
+"rodzaj": "ability",
+"nazwa": "Charging Up",
+"zdania": [
+"Once during your turn, you may attach a Basic Energy card from your discard pile to this Pokémon."
+],
+"text": "Once during your turn, you may attach a Basic Energy card from your discard pile to this Pokémon.",
+"params": {}
+}
+},
+"arrange": {
+"zone": "act",
+"disE": {
+"n": 3,
+"types": [
+"Fire",
+"Water",
+"Psychic"
+]
+},
+"lock": true
+}
+},
+{
+"id": "S185_lock",
+"key": "f0819dd100",
+"name": "Dynamotor",
+"card": "Eelektrik",
+"kind": "ability",
+"v2": {
+"id": "S185",
+"card": "Eelektrik",
+"kind": "ability",
+"sentences": [
+"Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon."
+],
+"flip": null,
+"requires": null,
+"when": {
+"type": "on_use"
+},
+"condition": null,
+"mode": "if",
+"effects": [
+{
+"i": 0,
+"sentence": 0,
+"target": "own_bench",
+"scope": "chosen",
+"action": "energy_attach",
+"from": "discard",
+"filter": "Basic {L} Energy",
+"n": 1
+}
+],
+"restrictions": [
+{
+"sentence": 0,
+"type": "once_per_turn",
+"scope": "turn"
+}
+],
+"approved": false,
+"source": "fala1-batch3e-manual",
+"meta": {
+"cardKey": "f0819dd100",
+"karta": "Eelektrik",
+"rodzaj": "ability",
+"nazwa": "Dynamotor",
+"zdania": [
+"Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon."
+],
+"text": "Once during your turn, you may attach a Basic {L} Energy card from your discard pile to 1 of your Benched Pokémon.",
+"params": {}
+}
+},
+"arrange": {
+"disE": {
+"n": 3,
+"types": [
+"Lightning",
+"Fire",
+"Lightning"
+]
+},
+"lock": true,
+"zone": "act"
+}
+}
+]
