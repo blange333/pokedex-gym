@@ -393,10 +393,8 @@ body:not(.adv) .grid .tile .thart {
 
 /* --- H. ANIMDIRECTOR (bez kolizji z .gb-hot !important i .gb-hand --ov !important) --- */
 /* 1) Dwuwarstwowy pasek HP (żółty catch-up bar odporny na innerHTML) */
-.gb-hpb {
-  position: relative;
-  overflow: hidden;
-}
+/* .gb-hpb zostaje position:absolute z 00-base.css (pasek 4 px na dole karty); relative rozlewał go na całą kartę */
+.gb-hpb { overflow: hidden; }
 .gb-hpb .gb-hpb-lag {
   position: absolute;
   inset: 0 auto 0 0;
