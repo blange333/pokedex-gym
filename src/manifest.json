@@ -9,7 +9,8 @@
    "konta_2b": false,
    "bot_worker": false,
    "valnet_b64": false,
-   "fix_trzy": false
+   "fix_trzy": false,
+   "przygoda2": false
   },
   "homelab-live": {
    "pages": false,
@@ -19,7 +20,8 @@
    "konta_2b": false,
    "bot_worker": false,
    "valnet_b64": false,
-   "fix_trzy": true
+   "fix_trzy": true,
+   "przygoda2": true
   },
   "pages": {
    "pages": true,
@@ -29,7 +31,8 @@
    "konta_2b": true,
    "bot_worker": true,
    "valnet_b64": true,
-   "fix_trzy": false
+   "fix_trzy": false,
+   "przygoda2": false
   },
   "homelab": {
    "pages": false,
@@ -39,7 +42,8 @@
    "konta_2b": true,
    "bot_worker": true,
    "valnet_b64": true,
-   "fix_trzy": true
+   "fix_trzy": true,
+   "przygoda2": true
   },
   "pages-cf11": {
    "pages": true,
@@ -49,7 +53,8 @@
    "konta_2b": true,
    "bot_worker": true,
    "valnet_b64": true,
-   "fix_trzy": false
+   "fix_trzy": false,
+   "przygoda2": false
   }
  },
  "slots": {
@@ -119,6 +124,12 @@
     ]
    },
    "js/14-campaign-gba.js",
+   {
+    "path": "js/14b-przygoda2.js",
+    "flags": [
+     "przygoda2"
+    ]
+   },
    "js/15-gym-v2-ui.js",
    "js/15b-anim-director.js",
    "js/16-trial-archive-album.js",
@@ -140,7 +151,13 @@
      "konta_2b"
     ]
    },
-   "css/42-ui-polish-anim.css"
+   "css/42-ui-polish-anim.css",
+   {
+    "path": "css/43-przygoda2.css",
+    "flags": [
+     "przygoda2"
+    ]
+   }
   ],
   "JS4": [
    {

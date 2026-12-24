@@ -32,7 +32,22 @@
        "Nie poddawaj się — w ogniu wykuwają się mistrzowie!"
       ],
       "win": "Niesamowita walka! Zasłużyłeś na zwycięstwo!",
-      "lose": "Tym razem ogień Aloli był górą — spróbuj jeszcze raz!"
+      "lose": "Tym razem ogień Aloli był górą — spróbuj jeszcze raz!",
+      "ex": [
+       "Wielki Pokémon ex wchodzi do akcji! Czujesz żar?"
+      ],
+      "exMe": [
+       "Ooo, ex! Teraz robi się naprawdę gorąco!"
+      ],
+      "closeMe": [
+       "Jeszcze tylko trochę i mnie pokonasz! Nie zwalniaj!"
+      ],
+      "closeOp": [
+       "Mało mi brakuje, ale ogień jeszcze płonie!"
+      ],
+      "rematch": [
+       "Rewanż? Dorzucam drew do ogniska!"
+      ]
      },
      "arch": "Wulkan Aloli — baza Basic",
      "zywiol": "Fire"
@@ -60,7 +75,22 @@
        "Jeszcze możesz to odwrócić — kombinuj!"
       ],
       "win": "Wow, pokonałeś moją gorącą talię! Blaine już czeka!",
-      "lose": "Było blisko! Popraw strategię i wpadaj na rewanż!"
+      "lose": "Było blisko! Popraw strategię i wpadaj na rewanż!",
+      "ex": [
+       "Zobacz, kogo mam! Rozgrzewka skończona!"
+      ],
+      "exMe": [
+       "Ale numer, masz ex! Dobrze, że lubię gorąco!"
+      ],
+      "closeMe": [
+       "Ojej, zostało Ci tak mało nagród! Spokojnie, spokojnie…"
+      ],
+      "closeOp": [
+       "Jestem tuż przed metą! Gorąco, gorąco!"
+      ],
+      "rematch": [
+       "Rewanż! Tym razem się nie rozgrzewam, od razu płonę!"
+      ]
      },
      "arch": "Camerupt i podpalenie",
      "zywiol": "Fire"
@@ -88,7 +118,22 @@
        "Wulkan wybucha! Czy masz na to odpowiedź?"
       ],
       "win": "Brawo! Odznaka Wulkanu należy do Ciebie!",
-      "lose": "Nie martw się — każdy wielki trener wraca silniejszy!"
+      "lose": "Nie martw się — każdy wielki trener wraca silniejszy!",
+      "ex": [
+       "Moje największe ex wychodzi na pole. Zagadka: kto je zatrzyma?"
+      ],
+      "exMe": [
+       "Ho ho, ex po Twojej stronie! Stare płomienie to lubią."
+      ],
+      "closeMe": [
+       "Hmm, jesteś o krok od odznaki. Rozwiąż jeszcze jedną zagadkę!"
+      ],
+      "closeOp": [
+       "Prawie koniec! Ale stary Blaine nie powie hop za wcześnie."
+      ],
+      "rematch": [
+       "Rewanż? Podoba mi się! Nowa zagadka dla Ciebie."
+      ]
      },
      "arch": "Wielkie ex z ogniem: Gouging Fire, Ho-Oh, Reshiram",
      "zywiol": "Fire"
@@ -126,7 +171,22 @@
        "Prąd płynie na moją korzyść!"
       ],
       "win": "Niesamowite! Twoja taktyka przebiła moje obliczenia!",
-      "lose": "Nauka tym razem wygrała — ale wiem, że następnym razem dasz radę!"
+      "lose": "Nauka tym razem wygrała — ale wiem, że następnym razem dasz radę!",
+      "ex": [
+       "Uruchamiam prototyp ex! Wyniki będą ciekawe."
+      ],
+      "exMe": [
+       "Pokémon ex u Ciebie? Muszę przeliczyć szanse!"
+      ],
+      "closeMe": [
+       "Według moich pomiarów zostało Ci niewiele nagród!"
+      ],
+      "closeOp": [
+       "Wynik jest bliski! Jeszcze jedna poprawka i gotowe."
+      ],
+      "rematch": [
+       "Rewanż! Zmieniłem ustawienia w maszynie."
+      ]
      },
      "arch": "Wynalazca: Heliolisk i Pikachu ex",
      "zywiol": "Lightning"
@@ -154,7 +214,22 @@
        "Jeszcze nie koniec, zaskocz mnie!"
       ],
       "win": "To była świetna walka! Lt. Surge będzie pod wrażeniem!",
-      "lose": "Dobra próba — jeszcze jedna walka i mnie rozgryziesz!"
+      "lose": "Dobra próba — jeszcze jedna walka i mnie rozgryziesz!",
+      "ex": [
+       "Wchodzi mój ex. Poczuj napięcie w powietrzu!"
+      ],
+      "exMe": [
+       "Masz ex? W końcu godny przeciwnik!"
+      ],
+      "closeMe": [
+       "Zbliżasz się do końca. Ale ja jeszcze nie mówię pas."
+      ],
+      "closeOp": [
+       "Zostały mi ostatnie nagrody. Bądź czujny!"
+      ],
+      "rematch": [
+       "Rewanż! Tego właśnie chciałem."
+      ]
      },
      "arch": "Electivire ex i Luxray ex",
      "zywiol": "Lightning"
@@ -182,7 +257,22 @@
        "Moje Błyskawice są na prowadzeniu!"
       ],
       "win": "Zasłużona wygrana! Odznaka Pioruna jest Twoja!",
-      "lose": "Piorun uderzył mocniej — wróć i pokaż rewanż!"
+      "lose": "Piorun uderzył mocniej — wróć i pokaż rewanż!",
+      "ex": [
+       "Czas na ciężką artylerię! Wyjdź, ex!"
+      ],
+      "exMe": [
+       "No proszę, ex! Jak w prawdziwym wojsku!"
+      ],
+      "closeMe": [
+       "Hej, dzieciaku, prawie mnie masz! Trzymaj tempo!"
+      ],
+      "closeOp": [
+       "Jeszcze chwila i po sprawie! Trzymaj się mocno!"
+      ],
+      "rematch": [
+       "Rewanż, żołnierzu? Dobra decyzja! Do boju!"
+      ]
      },
      "arch": "Raichu i Pawmot (przyspieszona Energia)",
      "zywiol": "Lightning"
@@ -220,7 +310,22 @@
        "Już prawie mamy Twoje Nagrody!"
       ],
       "win": "Zespół R znów błysnął na niebie…!",
-      "lose": "Ha! Raz w życiu plan Zespołu R zadziałał!"
+      "lose": "Ha! Raz w życiu plan Zespołu R zadziałał!",
+      "ex": [
+       "Patrz, patrz! Mój najlepszy ex wchodzi na scenę!"
+      ],
+      "exMe": [
+       "Co?! Ty też masz ex? To niesprawiedliwe!"
+      ],
+      "closeMe": [
+       "Nie, nie, nie! Zostało Ci tak mało nagród?!"
+      ],
+      "closeOp": [
+       "Ha! Jeszcze moment i wygrywam! Prawie mi się udało!"
+      ],
+      "rematch": [
+       "Rewanż? Mam nowy plan. Tym razem na pewno wypali!"
+      ]
      },
      "arch": "Zespół R: Arbok i nietoperze",
      "zywiol": "Darkness"
@@ -248,7 +353,22 @@
        "Moja talia dzisiaj błyszczy!"
       ],
       "win": "Gratulacje! Sabrina czeka za drzwiami — powodzenia!",
-      "lose": "Udało się! Ale chętnie zagram z Tobą jeszcze raz!"
+      "lose": "Udało się! Ale chętnie zagram z Tobą jeszcze raz!",
+      "ex": [
+       "Mam coś specjalnego! Mój ex przychodzi z pomocą."
+      ],
+      "exMe": [
+       "Ojej, Pokémon ex! Teraz się zaczyna prawdziwy kłopot."
+      ],
+      "closeMe": [
+       "Ach, to już prawie koniec dla mnie! Spokojnie…"
+      ],
+      "closeOp": [
+       "O, to wygląda dobrze dla mnie! Aż trudno uwierzyć."
+      ],
+      "rematch": [
+       "Rewanż? Chętnie! Lubię grać z Tobą."
+      ]
      },
      "arch": "Trujący gang: Muk, Garbodor, Swalot",
      "zywiol": "Darkness"
@@ -276,7 +396,22 @@
        "Spójrz uważnie na stół — rozwiązanie jest blisko."
       ],
       "win": "Udowodniłeś swoją siłę. Odznaka Bagna należy do Ciebie.",
-      "lose": "Przyszłość można zmienić — spróbuj ponownie."
+      "lose": "Przyszłość można zmienić — spróbuj ponownie.",
+      "ex": [
+       "Przewidziałam to: mój ex wkracza do gry."
+      ],
+      "exMe": [
+       "Twój ex… Widziałam go w myślach, ale i tak robi wrażenie."
+      ],
+      "closeMe": [
+       "Zostały Ci ostatnie kroki. Nie widzę, czy zdążysz."
+      ],
+      "closeOp": [
+       "Czuję, że zbliżam się do końca. Ty też to czujesz?"
+      ],
+      "rematch": [
+       "Rewanż. Tym razem nie powiem Ci, co widzę."
+      ]
      },
      "arch": "Mega Gengar ex + Alakazam (Psychic)",
      "zywiol": "Darkness"
@@ -314,7 +449,22 @@
        "Nie odpuszczaj — pokaż serce trenera!"
       ],
       "win": "Świetna walka! Jesteś gotowy na Clair!",
-      "lose": "Smoki tym razem były silniejsze — wpadaj na rewanż!"
+      "lose": "Smoki tym razem były silniejsze — wpadaj na rewanż!",
+      "ex": [
+       "Wielki smok ex, chodź tu! Pokażemy mu siłę!"
+      ],
+      "exMe": [
+       "Wow, masz ex! Będzie ciekawie!"
+      ],
+      "closeMe": [
+       "Ojej, prawie wygrywasz! Ale ja się nie poddaję!"
+      ],
+      "closeOp": [
+       "Jeszcze troszkę i wygram! Smoki dają radę!"
+      ],
+      "rematch": [
+       "Rewanż, hurra! Moje smoki już się nie mogą doczekać!"
+      ]
      },
      "arch": "Axew → Haxorus (Fighting + Metal)",
      "zywiol": "Dragon"
@@ -342,7 +492,22 @@
        "Musisz zagrać idealnie, żeby to odwrócić!"
       ],
       "win": "Uznaję Twoją klasę. Przed Tobą już tylko Lance!",
-      "lose": "Byłeś blisko — wróć, gdy dopracujesz plan!"
+      "lose": "Byłeś blisko — wróć, gdy dopracujesz plan!",
+      "ex": [
+       "Mój ex to duma Sali. Zobaczysz, na co go stać."
+      ],
+      "exMe": [
+       "Ex po Twojej stronie. Szanuję to."
+      ],
+      "closeMe": [
+       "Jesteś tuż przed zwycięstwem. Nie potknij się teraz."
+      ],
+      "closeOp": [
+       "Jestem blisko końca. Ale nie ciesz się za wcześnie."
+      ],
+      "rematch": [
+       "Rewanż? Dobrze. Przygotuj się lepiej niż ostatnio."
+      ]
      },
      "arch": "Salamence ex i Altaria",
      "zywiol": "Dragon"
@@ -370,7 +535,22 @@
        "Pokaż mi swoją najlepszą kartę!"
       ],
       "win": "Niesamowite! Odznaka Smoka i droga do Ligi Indigo są Twoje!",
-      "lose": "Świetny pojedynek! Spróbuj jeszcze raz, jesteś już blisko!"
+      "lose": "Świetny pojedynek! Spróbuj jeszcze raz, jesteś już blisko!",
+      "ex": [
+       "Oto mój smok ex! Prawdziwa potęga wchodzi do gry."
+      ],
+      "exMe": [
+       "Twój ex jest silny! Tak właśnie walczą mistrzowie."
+      ],
+      "closeMe": [
+       "Jesteś o krok od odznaki! Pokaż, że na nią zasługujesz."
+      ],
+      "closeOp": [
+       "Zostało mi niewiele do końca. Wytrzymaj jeszcze chwilę!"
+      ],
+      "rematch": [
+       "Rewanż z mistrzem Smoków? Z przyjemnością!"
+      ]
      },
      "arch": "Dragapult ex (Fire + Psychic)",
      "zywiol": "Dragon"
@@ -409,7 +589,22 @@
       "Moja siła przeważa!"
      ],
      "win": "Pokonałeś pierwszą próbę Elity! Cynthia już czeka!",
-     "lose": "Wstań i walcz dalej — Liga należy do wytrwałych!"
+     "lose": "Wstań i walcz dalej — Liga należy do wytrwałych!",
+     "ex": [
+      "Mój ex ma żelazną wolę. Zmierz się z nim!"
+     ],
+     "exMe": [
+      "Ex po Twojej stronie. Dobre przygotowanie!"
+     ],
+     "closeMe": [
+      "Prawie mnie masz. Wytrzymaj do końca walki!"
+     ],
+     "closeOp": [
+      "Zbliżam się do końca. Pokaż, że masz hart ducha!"
+     ],
+     "rematch": [
+      "Rewanż. Trening czyni mistrza, więc zaczynajmy!"
+     ]
     },
     "arch": "Pięści Kanto: Hariyama, Annihilape, Hawlucha",
     "zywiol": "Fighting"
@@ -437,7 +632,22 @@
       "Każda tura uczy czegoś nowego!"
      ],
      "win": "Wspaniale! W wielkim finale czeka na Ciebie sam Ash!",
-     "lose": "To była piękna partia — spróbuj raz jeszcze!"
+     "lose": "To była piękna partia — spróbuj raz jeszcze!",
+     "ex": [
+      "Moja Garchomp ex jest gotowa. Tańczmy na polu!"
+     ],
+     "exMe": [
+      "Pokémon ex u Ciebie! Piękny wybór."
+     ],
+     "closeMe": [
+      "Jesteś blisko finału. Nie spiesz się i myśl spokojnie."
+     ],
+     "closeOp": [
+      "Zostało mi niewiele. Ale walka dopiero się rozkręca."
+     ],
+     "rematch": [
+      "Rewanż? Z radością zagram jeszcze raz."
+     ]
     },
     "arch": "Garchomp ex i Milotic",
     "zywiol": "Fighting"
@@ -465,7 +675,22 @@
       "Nie poddawaj się do ostatniej karty!"
      ],
      "win": "UDAŁO CI SIĘ! Jesteś nowym Mistrzem Ligi Indigo! To była najlepsza walka!",
-     "lose": "Ale walka! Następnym razem na pewno dasz radę — zróbmy rewanż!"
+     "lose": "Ale walka! Następnym razem na pewno dasz radę — zróbmy rewanż!",
+     "ex": [
+      "Wchodzi ex! Razem damy radę, drużyno!"
+     ],
+     "exMe": [
+      "Super, masz ex! To będzie świetna walka!"
+     ],
+     "closeMe": [
+      "Prawie mnie masz! Ale my się łatwo nie poddajemy!"
+     ],
+     "closeOp": [
+      "Jeszcze chwila i wygramy! Dawaj, drużyno!"
+     ],
+     "rematch": [
+      "Rewanż! Czekałem na to! Zaczynamy!"
+     ]
     },
     "arch": "Drużyna Asha: Mega Lucario ex + Pikachu ex",
     "zywiol": "Fighting"
