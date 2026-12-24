@@ -44,7 +44,12 @@ const FLOWX=window.FLOWX={ver:"4C+",saved:new Map(),drafts:new Map(),test:new Se
       this.srv.loaded=true; this.srv.n=this.saved.size; try{ if(typeof window.cfDfRefresh==="function") window.cfDfRefresh(); }catch(e){} }catch(e){} },
 /* @endif */
   /* kompilacja efektu IR -> {ok,why,tree}; tree = [{n,then,else}] */
+/* @if cf11 */
+  hold:new Set(["92c23927c7", "4b6dabf4ba", "d17e8306c8"]), /* cf11-hold */ /* Ultra Ball, Mew ex, Boss's Orders: decyzje bota inne niż w starym torze */
+  compile(c,eff,src){ if(c&&this.hold.has(c.k)) return {ok:false,why:"wstrzymane: bot wybiera inaczej niż dotąd",tree:[]}; let hit=this.cmp.get(eff); if(hit) return hit; const res=fxCompile(c,fxPre(eff),src); this.cmp.set(eff,res); return res; } };
+/* @else */
   compile(c,eff,src){ let hit=this.cmp.get(eff); if(hit) return hit; const res=fxCompile(c,fxPre(eff),src); this.cmp.set(eff,res); return res; } };
+/* @endif */
 FLOWX.init();
 /* Dozwolone bloki 4C: op -> funkcja walidująca parametry (true = obsługiwany) */
 const FX_COND_OK=new Set(["coin_heads","coin_tails","opp_active_ex","opp_has_damage","self_has_damage","hand_empty","hand_size","prizes_more","prizes_less","bench_ge","opp_bench_ge","stadium_in_play","no_stadium","self_in_active"]);
@@ -601,6 +606,9 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
   function trOk(p,c){ const S=c._S||{}, A=S.accel; // seria 20
 /* @else */
   function trOk(p,c){ if(!fxReq(p,c,"trainer")) return false; /* cf11 P4: requires/restrictions */ const S=c._S||{}, A=S.accel; // seria 20
+/* @endif */
+/* @if fix_trzy */
+    if(A&&A.tera&&!all(p).some(g=>g.c.tera)) return false; /* Glass Trumpet */
 /* @endif */
     if(S.last&&p.hand.some(x=>x&&x!==c)) return false; /* seria 113: Cassiopeia */
     if(S.mask&&!(p.discard.some(x=>maskOk(x,S.mask))&&all(p).some(g=>maskOk(g.c,S.mask)))) return false; /* seria 59 */
@@ -1191,14 +1199,22 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(fx.recE) q.push(nx=>{ const L=p.discard.filter(c=>c&&c.basicE); const fin=cs=>{ for(const c of cs){ p.discard.splice(p.discard.indexOf(c),1); p.hand.push(c); } lg&&lg(cs.length?`… z kupki odrzuconych na rękę: ${cs.map(nm).join(", ")}.`:"… nic nie wraca na rękę."); nx(); };
       if(!L.length) return fin([]); if(hum) return pick(`${a.n}: weź do ${fx.recE} Energii z kupki odrzuconych`,L.map(c=>({c})),0,Math.min(fx.recE,L.length),sel=>fin(sel.map(x=>x.c))); fin(L.slice().sort((x,y)=>cVal(p,y)-cVal(p,x)).slice(0,fx.recE)); }); /* boty 04 */
     if(fx.deckAtt) q.push(nx=>{ const D=fx.deckAtt, tg=()=>(D.self?(all(p).includes(f)?[f]:[]):D.bench?p.bench:all(p)).filter(Boolean), end=()=>{ shuffleArr(p.deck,r); nx(); }; /* seria 45 */
+/* @if fix_trzy */
+      const ok=ty=>c=>c&&(D.any?c.c==="E":c.basicE)&&(!ty||c._etype===ty), att=(g,c)=>{ p.deck.splice(p.deck.indexOf(c),1); g.att.push(c); g.e.push(...provOn(c,g.c)); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); };
+/* @else */
       const ok=ty=>c=>c&&c.basicE&&(!ty||c._etype===ty), att=(g,c)=>{ p.deck.splice(p.deck.indexOf(c),1); g.att.push(c); g.e.push(...provOn(c,g.c)); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); };
+/* @endif */
       if(!tg().length){ lg&&lg("… brak Pokémonów, do których można dołączyć."); return end(); }
       if(D.each){ for(const g of tg()){ const c=p.deck.find(ok(D.L[0].ty)); if(!c) break; att(g,c); } return end(); } /* seria 61: Overflowing Wishes */
       if(hum){ const cs=[]; const slot=i=>{ if(i>=D.L.length) return step(0); const S1=D.L[i], L=p.deck.filter(ok(S1.ty)); if(!L.length) return slot(i+1);
           pick(`${a.n}: wybierz do ${S1.n} ${S1.ty?S1.ty+" ":""}Energii z talii`,L.map(c=>({c})),0,Math.min(S1.n,L.length),sel=>{ cs.push(...sel.map(x=>x.c)); slot(i+1); }); };
         const step=i=>{ if(i>=cs.length) return end(); const G=tg(); if(G.length===1){ att(G[0],cs[i]); return step(i+1); } pickOne(`${a.n}: do którego Pokémona ${nm(cs[i])}?`,G.map(g=>({f:g,c:g.c})),s1=>{ att(s1.f,cs[i]); step(i+1); }); };
         return slot(0); }
+/* @if fix_trzy */
+      for(const S1 of D.L){ const L0=p.deck.filter(ok(S1.ty)), L=(D.any?L0.sort((x,y)=>(y.basicE?1:0)-(x.basicE?1:0)):L0).slice(0,S1.n); for(const c of L){ const G=tg().sort((x,y)=>potential(y)-potential(x)); att(G.find(g=>(g.c.t||[]).includes(c._etype))||G[0],c); } }
+/* @else */
       for(const S1 of D.L){ const L=p.deck.filter(ok(S1.ty)).slice(0,S1.n); for(const c of L){ const G=tg().sort((x,y)=>potential(y)-potential(x)); att(G.find(g=>(g.c.t||[]).includes(c._etype))||G[0],c); } }
+/* @endif */
       end(); });
     if(fx.kwaltz) q.push(nx=>{ let h=0; for(let i=0;i<fx.kwaltz.c;i++) if(flip(a.n)) h++; const k=h*fx.kwaltz.n, L=p.deck.filter(c=>c&&c.basicE);
       const att=(g,c)=>{ p.deck.splice(p.deck.indexOf(c),1); g.att.push(c); g.e.push(...provOn(c,g.c)); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); }, end=()=>{ shuffleArr(p.deck,r); nx(); };

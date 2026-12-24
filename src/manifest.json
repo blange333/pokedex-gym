@@ -6,6 +6,7 @@
    "cf11": false,
    "fix_fossil": true,
    "fix_boss": false,
+   "fix_trzy": false,
    "konta_2b": false
   },
   "homelab-live": {
@@ -13,6 +14,7 @@
    "cf11": true,
    "fix_fossil": false,
    "fix_boss": false,
+   "fix_trzy": true,
    "konta_2b": false
   },
   "pages": {
@@ -20,6 +22,7 @@
    "cf11": false,
    "fix_fossil": true,
    "fix_boss": true,
+   "fix_trzy": false,
    "konta_2b": true
   },
   "homelab": {
@@ -27,6 +30,7 @@
    "cf11": true,
    "fix_fossil": true,
    "fix_boss": true,
+   "fix_trzy": true,
    "konta_2b": true
   },
   "pages-cf11": {
@@ -34,6 +38,7 @@
    "cf11": true,
    "fix_fossil": true,
    "fix_boss": true,
+   "fix_trzy": false,
    "konta_2b": true
   }
  },

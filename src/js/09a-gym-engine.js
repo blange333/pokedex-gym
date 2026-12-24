@@ -155,6 +155,9 @@ function xAtkFx(a,t,fx){ let m;
   if((m=t.match(/^(?:You may s|S)earch your deck for (?:up to (\d+) cards|a card) and put (?:them|it) into your hand/i))) fx.tutorN=+(m[1]||1); // Talon Hunt, Puppet Pull; seria 59: Quick Gift
   if(/^Search your deck for a Pokémon, reveal it, and put it into your hand/i.test(t)) fx.findP=1; // Find a Friend
   if(/^Search your deck for an Energy card and attach it to 1 of your Benched \{G\} Pokémon/i.test(t)) fx.sendF=1; // Send Flowers
+/* @if fix_trzy */
+  if(/^Search your deck for an Energy card and attach it to 1 of your Benched Pokémon\./i.test(t)) fx.deckAtt={L:[{n:1,ty:""}],bench:true,self:false,any:1}; // Bouncy-Bounce Charge
+/* @endif */
   if((m=t.match(/^Put up to (\d+) (.+?) from your discard pile onto your Bench/i))) fx.comeGet={n:+m[1],name:m[2]}; // Come and Get You
   if((m=t.match(/^This attack does (\d+) damage to (\d+) of your opponent's Pokémon\. This attack's damage isn't affected by Weakness or Resistance/i))) fx.salvo={n:+m[2],d:+m[1],uniq:true}; // Twin Shotels
   if((m=t.match(/does (\d+) more damage for each \{G\} Energy attached to all of your Pokémon/i))) fx.perGAll=+m[1]; // Syrup Storm
@@ -199,7 +202,11 @@ function xAtkFx(a,t,fx){ let m;
   if(/^Move an Energy from this Pokémon to 1 of your Benched Pokémon/i.test(t)) fx.eMove=1; // Volt Cyclone
   if((m=t.match(/^Switch in 1 of your opponent's Benched Pokémon to the Active Spot\. If you do, this attack does (\d+) damage to the new Active Pokémon\. If you didn't play Xerosic's Machinations/i))){ fx.collude=+m[1]; fx.need="xer"; } // Colluding Tentacles
   if((m=t.match(/^Flip a coin\. If heads, this attack does (\d+) more damage, and heal (\d+) damage from this Pokémon/i))) fx.leaf=+m[2]; // Magical Leaf
+/* @if fix_trzy */
+  if((m=t.match(/^This attack does (\d+) damage to each of (\d+) of your opponent's Pokémon/i))) fx.salvo={n:+m[2],d:+m[1],uniq:true,wr:1}; /* fix-trzy-karty */ // Split Bomb
+/* @else */
   if((m=t.match(/^This attack does (\d+) damage to each of (\d+) of your opponent's Pokémon/i))) fx.salvo={n:+m[2],d:+m[1],uniq:true}; // Split Bomb
+/* @endif */
   if(/^If the Defending Pokémon is a Basic Pokémon, it can't attack during your opponent's next turn/i.test(t)) fx.stomp=1; // Blocking Stomp
   if((m=t.match(/^You may put (\d+) Energy attached to your opponent's Active Stage 2 Pokémon into their hand/i))) fx.horns=+m[1]; // Upthrusting Horns
   if((m=t.match(/During your opponent's next turn, the Defending Pokémon can't retreat\. During your next turn, the Defending Pokémon takes (\d+) more damage/i))) fx.trap=+m[1]; // Pouncing Trap

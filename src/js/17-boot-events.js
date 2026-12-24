@@ -73,7 +73,11 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
   try{
     const [d,pl,meta,bw]=await Promise.all([loadData("cards"),loadData("pl").catch(()=>({})),loadData("meta").catch(()=>null),FILE_MODE?loadData("bot-wagi").catch(()=>null):fetch("data/bot-wagi.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
     if(bw&&bw.w){ Object.assign(BOTW,bw.w); BOTW_INFO=bw; }
+/* @if fix_trzy */
+    PL=pl; SETS=d.sets; CARDS=d.cards; for(const c of CARDS) if(c.ab&&c.at){ const n=c.ab.length; c.ab=c.ab.filter(b=>!c.at.some(a=>a.n===b.n&&(a.e||"").trim()===(b.e||"").trim())); if(!c.ab.length&&n) delete c.ab; } /* dane: ten sam wpis jako atak i zdolnosc (Azurill) = tylko atak */
+/* @else */
     PL=pl; SETS=d.sets; CARDS=d.cards;
+/* @endif */
     if(meta&&meta.use&&Object.keys(meta.use).length>5) applyMeta(meta.use);
     META_DATA=meta||null; TDECKS=(meta&&meta.decks||[]).filter(d=>d.list&&d.list.length).slice(0,10);
     if(d.updated){ const dt=new Date(d.updated); if(!isNaN(dt)) $("#dataDate").textContent=dt.toLocaleDateString("pl-PL"); }

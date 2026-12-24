@@ -5,7 +5,7 @@
 | Cel | Co to jest |
 |---|---|
 | `pages-live` | bajt w bajt obecny `index.html` w tym repo |
-| `homelab-live` | na tym branchu (feat/cf11-fala3) bajt w bajt staging `gym-cf11-34.html` (Fale 2–3.4, sha256 cc9801e0…); produkcja z 2026-12-23 to stan z `feat/modular-build` |
+| `homelab-live` | bajt w bajt produkcja ~/docker/karty/site/index.html (sha256 cf7533cd…) = staging `gym-cf11-34.html` (Fale 2–3.4, sha256 cc9801e0…) + łatki `fix-trzy-karty` (flaga `fix_trzy`) i `cf11-hold` (w ramach flagi `cf11`) |
 | `pages` | Pages + poprawka #11 + Konta 2B |
 | `homelab` | serwer + poprawki #5, #6, #11 + Konta 2B |
 | `pages-cf11` | jak `pages`, z silnikiem CardFlow 1.1 |
@@ -16,7 +16,7 @@ python3 build.py --target homelab                 # dist/homelab/index.html
 python3 build.py --target homelab --flaga fix_boss=0
 ```
 
-Flagi: `pages`, `cf11`, `fix_fossil` (#5, #6), `fix_boss` (#11), `konta_2b`. W plikach źródłowych dyrektywy zajmują całą linię:
+Flagi: `pages`, `cf11` (silnik CF11, w tym lista wstrzymanych kart `cf11-hold` w `FLOWX.compile`), `fix_fossil` (#5, #6), `fix_boss` (#11), `fix_trzy` (Split Bomb, Azurill, Glass Trumpet; zmienia reguły gry; włączona dla `homelab`, `homelab-live`, wyłączona dla `pages*`: decyzja użytkownika), `konta_2b`. W plikach źródłowych dyrektywy zajmują całą linię:
 `/* @if FLAGA */`, `/* @if !FLAGA */`, `/* @else */`, `/* @endif */`, `/* @include ścieżka */`.
 
 - Pliki `src/js/00…17` tworzą jeden wspólny `<script>`: kolejność w manifeście ma znaczenie, nie owijaj ich w IIFE.
