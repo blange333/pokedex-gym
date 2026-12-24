@@ -12,7 +12,8 @@
    "valnet_b64": false,
    "fix_trzy": false,
    "fix_karty2": false,
-   "mp2": false
+   "mp2": false,
+   "edytor4e": false
   },
   "homelab-live": {
    "pages": false,
@@ -25,7 +26,8 @@
    "valnet_b64": false,
    "fix_trzy": true,
    "fix_karty2": true,
-   "mp2": true
+   "mp2": true,
+   "edytor4e": false
   },
   "pages": {
    "pages": true,
@@ -38,7 +40,8 @@
    "valnet_b64": true,
    "fix_trzy": false,
    "fix_karty2": false,
-   "mp2": false
+   "mp2": false,
+   "edytor4e": false
   },
   "homelab": {
    "pages": false,
@@ -51,7 +54,8 @@
    "valnet_b64": true,
    "fix_trzy": true,
    "fix_karty2": true,
-   "mp2": true
+   "mp2": true,
+   "edytor4e": true
   },
   "pages-cf11": {
    "pages": true,
@@ -64,7 +68,8 @@
    "valnet_b64": true,
    "fix_trzy": false,
    "fix_karty2": false,
-   "mp2": false
+   "mp2": false,
+   "edytor4e": false
   }
  },
  "slots": {

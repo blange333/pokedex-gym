@@ -1393,6 +1393,9 @@ function fcPaint(){ const c=CARDS.find(x=>x.k===FLOW.sel); const card=document.q
 /* flow-4b-end */
 /* @if cf11 */
 /* @include js/cf11/sandbox.js */
+/* @if edytor4e */
+/* @include js/cf11/edytor4e.js */
+/* @endif */
 /* @endif */
 /* flow-uwagi-start */
 /* CardFlow – uwagi użytkownika do kart (/api/card-notes) + filtr „Do pomocy” + plakietka „ma uwagi”. Tylko UI #flow; silnik gry bez zmian. */
