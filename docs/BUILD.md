@@ -16,7 +16,7 @@ python3 build.py --target homelab                 # dist/homelab/index.html
 python3 build.py --target homelab --flaga fix_boss=0
 ```
 
-Flagi: `pages`, `cf11` (silnik CF11, lista wstrzymanych kart `FLOWX.hold` jest teraz pusta), `fix_fossil` (#5, #6), `fix_boss` (#11), `fix_trzy` (Split Bomb, Azurill, Glass Trumpet; zmienia reguły gry; włączona dla `homelab`, `homelab-live`, wyłączona dla `pages*`: decyzja użytkownika), `konta_2b`, `bot_worker` (myślenie bota „trudny” w Web Workerze, #13; `src/js/13b-bot-worker.js`, testy `tests/p8-*.mjs`), `valnet_b64` (VAL_NET jako Base64 int8 + Float64, `tools/valnet_b64.py`). W plikach źródłowych dyrektywy zajmują całą linię:
+Flagi: `pages`, `cf11` (silnik CF11, lista wstrzymanych kart `FLOWX.hold` jest teraz pusta), `fix_fossil` (#5, #6), `fix_fossil2` (#16: rodzina Antique * Fossil wg tekstu karty: PŻ, typ, brak wycofania, odporność na Stany Specjalne i odrzucenie z gry tylko, gdy tekst to mówi; włączona dla `homelab` i `homelab-live`, wymusza `fix_fossil`; testy `tests/fossil-scen.js` i `tests/fossil-gry.js`), `fix_boss` (#11), `fix_trzy` (Split Bomb, Azurill, Glass Trumpet; zmienia reguły gry; włączona dla `homelab`, `homelab-live`, wyłączona dla `pages*`: decyzja użytkownika), `konta_2b`, `bot_worker` (myślenie bota „trudny” w Web Workerze, #13; `src/js/13b-bot-worker.js`, testy `tests/p8-*.mjs`), `valnet_b64` (VAL_NET jako Base64 int8 + Float64, `tools/valnet_b64.py`). W plikach źródłowych dyrektywy zajmują całą linię:
 `/* @if FLAGA */`, `/* @if !FLAGA */`, `/* @else */`, `/* @endif */`, `/* @include ścieżka */`.
 
 - Pliki `src/js/00…17` tworzą jeden wspólny `<script>`: kolejność w manifeście ma znaczenie, nie owijaj ich w IIFE.

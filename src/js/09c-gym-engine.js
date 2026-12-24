@@ -283,7 +283,11 @@ function makeGame(A,B,seed,log,opt){
 /* @endif */
   const mk=(S,i)=>({i,S,X:S.X,deck:(opt.noShuffle?S.list.map(c=>c&&typeof c==="object"?Object.assign({},c):c).reverse():shuffleArr(S.list.map(c=>c&&typeof c==="object"?Object.assign({},c):c),r)), /* p5-battle-academy */hand:[],discard:[],prizes:[],act:null,bench:[],sup:-1,att:-1,ret:-1,stad:-1,taken:0,mull:0,name:S.name,W:Object.assign({},BOTW,S.W||{})});
 /* @if fix_fossil */
+/* @if fix_fossil2 */
+  const P=[mk(A,0),mk(B,1)]; /* issue-6, #16: skamieliny wg tekstu karty */ let FOSP=null; const FOSTY={C:"Colorless",G:"Grass",R:"Fire",W:"Water",L:"Lightning",P:"Psychic",F:"Fighting",D:"Darkness",M:"Metal"}, isFos=c=>!!c&&c._fos===1, fosX=c=>isFos(c)?c._fosX:null, fosIn=c=>c===FOSP||P.some(q=>q.act&&q.act.c===c||q.bench.some(g=>g.c===c)); for(const q of P) for(const c of q.deck){ const m=c&&c.c==="T"&&c.sub==="Item"&&(c.e||"").match(/^Play this card as if it were an? (\d+)-HP Basic \{([CGRWLPFDM])\} Pokémon/i); if(!m) continue; const tx=c.e||""; Object.defineProperty(c,"_fosX",{value:{t:FOSTY[m[2].toUpperCase()],ret:/\bcan\'t retreat\b/i.test(tx),sc:/can\'t be affected by any Special Conditions/i.test(tx),di:/you may discard this card from play/i.test(tx)}}); Object.defineProperty(c,"_fos",{value:1}); for(const [k,on,off] of [["c","P","T"],["sub","Basic","Item"],["stage","Basic",undefined],["hp",+m[1],undefined],["t",[c._fosX.t],undefined],["rc",0,undefined],["_S",{},c._S||{}],["_sup","",c._sup||""]]) Object.defineProperty(c,k,{enumerable:true,configurable:true,get:()=>fosIn(c)?on:off}); }
+/* @else */
   const P=[mk(A,0),mk(B,1)]; /* issue-6: skamieliny */ let FOSP=null; const isFos=c=>!!c&&c._fos===1, fosIn=c=>c===FOSP||P.some(q=>q.act&&q.act.c===c||q.bench.some(g=>g.c===c)); for(const q of P) for(const c of q.deck){ const m=c&&c.c==="T"&&c.sub==="Item"&&(c.e||"").match(/^Play this card as if it were a (\d+)-HP Basic \{C\} Pokémon/i); if(!m) continue; Object.defineProperty(c,"_fos",{value:1}); for(const [k,on,off] of [["c","P","T"],["sub","Basic","Item"],["stage","Basic",undefined],["hp",+m[1],undefined],["t",["Colorless"],undefined],["rc",0,undefined],["_S",{},c._S||{}],["_sup","",c._sup||""]]) Object.defineProperty(c,k,{enumerable:true,configurable:true,get:()=>fosIn(c)?on:off}); }
+/* @endif */
 /* @else */
   const P=[mk(A,0),mk(B,1)];
 /* @endif */
@@ -1004,7 +1008,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   function attachEnergy(p){ if(p.att===T) return; { const a=attacker(p), ta=a&&topAtk(a); if(!(p.oo&&p.oo.e)&&(!ta||missing(a,ta).tot===0)) for(const g of all(p)){ const Ad=g.c._S&&g.c._S.adrena; if(!Ad||g.e.some(u=>unitFits(u,Ad.type))) continue; const x=p.hand.find(y=>y&&y.basicE&&provOn(y,g.c).some(u=>unitFits(u,Ad.type))); if(!x) continue; p.hand.splice(p.hand.indexOf(x),1); g.att.push(x); g.e=g.att.flatMap(y=>provOn(y,g.c)); p.att=T; lg&&lg(`${esc(p.name)}: ${nm(x)} do ${nm(g.c)}.`); return; } } /* boty 05: Adrena-Brain */ const L=all(p); let f=(p.LA&&p.LA.e!=null&&L[p.LA.e])||(p.oo&&p.oo.e&&L.length>1?L[Math.floor(r()*L.length)]:attacker(p)||p.act); if(p.W.emV&&f&&!(p.LA&&p.LA.e!=null)&&!(p.oo&&p.oo.e)&&p.hand.some(c=>c&&c.c==="E")){ const q=emPick(p,f); if(q) f=q; } if(p.W.rtE&&p.act&&!(p.LA&&p.LA.e!=null)&&!(p.oo&&p.oo.e)&&p.ret!==T&&p.bench.length&&p.act.noAtt!==T){ const o=P[1-p.i]; let now=null; try{ now=bestAtk(p.act,p,o); }catch(e){} if(!now||!(now.x>0)){ let rc=99; try{ rc=rcOf(p.act); }catch(e){} const ready=p.bench.some(g=>{ let a=null; try{ a=bestAtk(g,p,o); }catch(e){} return a&&a.x>0; }); if(ready&&rc-p.act.e.length===1&&!p.hand.some(c=>c&&switchCard(c))) f=p.act; } } /* E8: rtE */ if(!f||f.noAtt===T) return; if(LA_REC) LA_REC.e=L.indexOf(f); /* look */ if(attachFrom(p,p.hand,f,null)){ p.att=T; const c=f.att[f.att.length-1]; lg&&lg(`${esc(p.name)}: ${nm(c)} do ${nm(f.c)}.`); gnawFx(p,f); if(!all(p).includes(f)) return;
       const S=c&&!c.basicE&&c._S; if(S){ if(S.search&&/onto your Bench/i.test(c.e||"")) telep(p,c,f,false); else if(S.search){ fetchP(p,S.search); benchUp(p); } else if(S.draw&&!S.draw.cond) drawEff(p,S.draw); } } }
 /* @if fix_fossil */
+/* @if fix_fossil2 */
+  function fosOut(p,f,who){ lg&&lg(`${who}: ${nm(f.c)} odrzucony z gry.`); if(f===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(f),1); p.discard.push(f.c,...(f.under||[]),...f.att); if(f.tool) p.discard.push(f.tool); } function retreat(p,o){ if(p.act&&isFos(p.act.c)&&fosX(p.act.c).ret){ if(fosX(p.act.c).di&&p.bench.some(g=>!isFos(g.c)&&(bestAtk(g,p,o)||{x:0}).x>0)){ fosOut(p,p.act,esc(p.name)); promote(p,o); } return; } if(p.ret===T||RUL.cant("retreat",{tp:p,tf:p.act})||!p.act||(p.act.trap&&p.act.trap.ret===T)||!p.bench.length||!canAct(p.act)) return; const laR=p.LA&&p.LA.ret!=null, ws=laR?!!p.LA.ret:!(p.oo&&p.oo.ret)&&wantSwitch(p,o); if(LA_REC) LA_REC.ret=ws?1:0; if(!ws) return; const cost=rcOf(p.act); if(p.act.e.length<cost||cost>p.W.retMax&&!laR) return; /* look */
+/* @else */
   function fosOut(p,f,who){ lg&&lg(`${who}: ${nm(f.c)} odrzucony z gry.`); if(f===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(f),1); p.discard.push(f.c,...(f.under||[]),...f.att); if(f.tool) p.discard.push(f.tool); } function retreat(p,o){ if(p.act&&isFos(p.act.c)){ if(p.bench.some(g=>!isFos(g.c)&&(bestAtk(g,p,o)||{x:0}).x>0)){ fosOut(p,p.act,esc(p.name)); promote(p,o); } return; } if(p.ret===T||RUL.cant("retreat",{tp:p,tf:p.act})||!p.act||(p.act.trap&&p.act.trap.ret===T)||!p.bench.length||!canAct(p.act)) return; const laR=p.LA&&p.LA.ret!=null, ws=laR?!!p.LA.ret:!(p.oo&&p.oo.ret)&&wantSwitch(p,o); if(LA_REC) LA_REC.ret=ws?1:0; if(!ws) return; const cost=rcOf(p.act); if(p.act.e.length<cost||cost>p.W.retMax&&!laR) return; /* look */
+/* @endif */
 /* @else */
   function retreat(p,o){ if(p.ret===T||RUL.cant("retreat",{tp:p,tf:p.act})||!p.act||(p.act.trap&&p.act.trap.ret===T)||!p.bench.length||!canAct(p.act)) return; const laR=p.LA&&p.LA.ret!=null, ws=laR?!!p.LA.ret:!(p.oo&&p.oo.ret)&&wantSwitch(p,o); if(LA_REC) LA_REC.ret=ws?1:0; if(!ws) return; const cost=rcOf(p.act); if(p.act.e.length<cost||cost>p.W.retMax&&!laR) return; /* look */
 /* @endif */
@@ -1017,7 +1025,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(!o.legacy&&n>0&&f.att.some(x=>x&&x.n==="Legacy Energy")){ n--; o.legacy=1; lg&&lg(`… Legacy Energy: ${esc(p.name)} bierze o 1 nagrodę mniej.`); }
     if(n>0&&f.tool&&/If the Lillie's Pokémon this card is attached to is Knocked Out by damage from an attack/i.test(f.tool.e||"")&&f.c.n.startsWith("Lillie's ")&&P[cur]===p){ n--; lg&&lg(`… ${nm(f.tool)}: ${esc(p.name)} bierze o 1 nagrodę mniej.`); } // seria 18
 /* @if fix_fossil */
+/* @if fix_fossil2 */
+    if(n>0&&o.ahit===T&&STAD&&STAD.c.n==="Legendary Summit"&&(isFos(f.c)?fosX(f.c).t==="Colorless":(f.c.t||[]).includes("Colorless"))){ n--; lg&&lg(`… Legendary Summit: ${esc(p.name)} bierze o 1 nagrodę mniej.`); } /* seria 75 */
+/* @else */
     if(n>0&&o.ahit===T&&STAD&&STAD.c.n==="Legendary Summit"&&(isFos(f.c)||(f.c.t||[]).includes("Colorless"))){ n--; lg&&lg(`… Legendary Summit: ${esc(p.name)} bierze o 1 nagrodę mniej.`); } /* seria 75 */
+/* @endif */
 /* @else */
     if(n>0&&o.ahit===T&&STAD&&STAD.c.n==="Legendary Summit"&&(f.c.t||[]).includes("Colorless")){ n--; lg&&lg(`… Legendary Summit: ${esc(p.name)} bierze o 1 nagrodę mniej.`); } /* seria 75 */
 /* @endif */
@@ -2935,7 +2947,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @endif */
     for(const f of all(p)){ const S=f.c._S||{}; if(f.used===T||!f.c.ab||!f.c.ab.length||!onceOk(p,S)||wtOff(f)||!needInOk(p,S)) continue; if(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo&&drawOk(p,f,S.draw)&&!(S.draw.cost&&!p.hand.some(Boolean))&&!(S.draw.costE&&eCostI(f,S.draw.costE)<0)&&!(S.draw.self&&f===p.act&&!p.bench.length)||S.search&&!S.search.onPlay&&!S.search.onEvo&&!S.search.coin&&(!S.search.first||p.turns===1)||S.esearch&&!S.search||S.accel&&!S.accel.cond&&(!S.accel.needMega||all(p).some(g=>g.c.mega&&(g.c.t||[]).includes(S.accel.needMega)))&&!S.accel.onPlay&&!S.accel.onEvo&&(!S.accel.benchOnly||benchTg(p,S.accel).length&&deckHasE(p,S.accel))||S.lunar&&lunarOk(p,S)||S.gfin&&gfinL(p,f,S).length||S.bwind&&bwindL(P[1-p.i]).length||S.sslime&&P[1-p.i].act||S.theart&&thOk(f,S)||S.sseek&&p.deck.length||S.lcharge&&lchL(p,f).length||S.dsd&&p.deck.length||S.xheal&&megaG(p)&&all(p).some(g=>g.dmg>0)||S.awings&&f===p.act||S.cinv&&P[1-p.i].bench.length||S.awing&&f===p.act&&awingL(P[1-p.i]).length||S.hswitch&&all(p).length>1&&all(p).some(g=>eCards(g).some(x=>x.basicE))||S.adrena&&!watchOn()&&f.e.some(u=>unitFits(u,S.adrena.type))&&all(p).some(g=>g.dmg>0)||S.lovely&&all(p).some(g=>g.dmg>0)||S.juice&&(!S.juice.ty||f.e.includes(S.juice.ty))&&all(p).some(g=>g.dmg>0)||S.showT&&p.bench.includes(f)||S.skyT&&p.bench.length>0||S.gwing&&o.hand.some(Boolean)||S.whirl&&p.bench.length>0||S.scald&&f===p.act&&!!o.act&&!stOf(o.act).burn||S.skyH&&o.hand.some(Boolean)||S.distF&&f===p.act||S.calm&&f===p.act&&!!o.act&&stOf(o.act).sp!=="asleep"||S.healA&&(S.healA.self?f===p.act&&f.dmg>0:!!p.act&&p.act.dmg>0)||S.curse&&f!==p.act&&!damp()||S.emove&&emoveSrc(p,f,S.emove).some(x=>emoveTo(p,f,S.emove,x.f).length>0)||S.shuri&&f===p.act&&!!shuriE(p,S.shuri)&&all(o).length>0||S.swopp&&o.bench.length&&o.i!==opt.human||S.swapTop&&p.hand.length&&p.deck.length||S.tutor&&!S.tutor.onPlay&&!S.tutor.onEvo&&(!S.tutor.top||p.deck.length>0)&&f.c.ab.some(a=>/search your deck/i.test(a.e||""))&&(!S.tutor.active||f===p.act)&&(!S.tutor.empty||!p.hand.length) /* fix-crobat-nm */||S.dig&&!S.dig.onPlay&&!S.dig.onEvo&&(!S.dig.active||f===p.act)||S.chains&&chainsTg(p,f).length||S.groove&&grooveOk(p)||S.tele&&f===p.act&&p.bench.length) L.push({k:"ability",f,label:`Zdolność ${f.c.ab[0].n} – ${W(f)}`}); }
 /* @if fix_fossil */
+/* @if fix_fossil2 */
+    if(all(p).length>1) for(const f of all(p)) if(isFos(f.c)&&fosX(f.c).di) L.push({k:"fossil",f,label:`Odrzuć z gry ${W(f)}`}); if(p.act&&!(isFos(p.act.c)&&fosX(p.act.c).ret)&&p.bench.length&&p.ret!==T&&canAct(p.act)&&!RUL.cant("retreat",{tp:p,tf:p.act})&&!(p.act.trap&&p.act.trap.ret===T)&&p.act.e.length>=rcOf(p.act)) for(const f of p.bench) L.push({k:"retreat",f,label:`Wycofaj ${p.act.c.n} (koszt ${rcOf(p.act)}), wejdzie ${W(f)}`});
+/* @else */
     if(all(p).length>1) for(const f of all(p)) if(isFos(f.c)) L.push({k:"fossil",f,label:`Odrzuć z gry ${W(f)}`}); if(p.act&&!isFos(p.act.c)&&p.bench.length&&p.ret!==T&&canAct(p.act)&&!RUL.cant("retreat",{tp:p,tf:p.act})&&!(p.act.trap&&p.act.trap.ret===T)&&p.act.e.length>=rcOf(p.act)) for(const f of p.bench) L.push({k:"retreat",f,label:`Wycofaj ${p.act.c.n} (koszt ${rcOf(p.act)}), wejdzie ${W(f)}`});
+/* @endif */
 /* @endif */
 /* @if !cf11 */
     if(p.act&&(!firstTurn||(atkL(p.act).some(ft1)||debut(p.act)))&&canAct(p.act)) for(const x of atkInfo(p.act,p,o)) if(x.ok) L.push({k:"attack",ai:x.i,label:`Atak ${x.a.n}${x.a._from?` (z ${x.a._from})`:""} – ${x.xs} obrażeń${x.ko?" (pokona!)":""}`});
@@ -3164,7 +3180,15 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   function hamE(d,H){ return H&&H.spec?d.att.filter(x=>x&&x.c==="E"&&!x.basicE).pop():lastE(d); }
   function rabOn(q){ return !!q&&all(q).some(g=>/Prevent all damage from and effects of attacks from your opponent's Pokémon done to your Benched Pokémon/i.test(g.c._sup||"")&&!wtOff(g)); }
 /* @if fix_fossil */
+/* @if fix_fossil2 */
+/* @if cf11 */
+  function bubbly0(f){ return !!f&&isFos(f.c)&&fosX(f.c).sc||!!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
+/* @else */
+  function bubbly(f){ return !!f&&isFos(f.c)&&fosX(f.c).sc||!!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
+/* @endif */
+/* @else */
   function bubbly(f){ return !!f&&isFos(f.c)||!!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
+/* @endif */
 /* @else */
 /* @if cf11 */
   function bubbly0(f){ return !!f&&!!f.att&&(f.c.t||[]).includes("Water")&&f.att.some(x=>x&&/this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions/i.test(x.e||"")); }
