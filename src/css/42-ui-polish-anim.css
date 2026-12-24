@@ -441,6 +441,7 @@ body:not(.adv) .grid .tile .thart {
 .gb-wrap[data-stad-type="psychic"]   { outline: 2px solid rgba(168, 85, 247, 0.45); }
 .gb-wrap[data-stad-type="darkness"]  { outline: 2px solid rgba(71, 85, 105, 0.6); }
 .gb-wrap[data-stad-type="lightning"] { outline: 2px solid rgba(234, 179, 8, 0.5); }
+.gb-wrap[data-stad-type="neutral"]   { outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
 
 /* 4) Tryb Retro GB: skokowe klatki steps(4) zamiast miękkiego wygaszania */
 :root[data-skin="gb"] .gb-mon.gb-weak-burst::after {

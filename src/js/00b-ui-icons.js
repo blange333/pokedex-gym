@@ -16,7 +16,9 @@ const UI_SVG = {
   prize:    '<circle cx="8" cy="6.5" r="3.5"/><path d="M6 9.5L4.8 14 8 12.5 11.2 14 10 9.5"/>',
   stadium:  '<path d="M2.5 12.5h11M4 12.5V6l4-3 4 3v6.5M6.5 12.5V9h3v3.5"/>',
   supporter:'<circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/>',
-  speed:    '<path d="M9 2L4 9h4l-1 5 5-7H8z"/>'
+  speed:    '<path d="M9 2L4 9h4l-1 5 5-7H8z"/>',
+  volOn:    '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 5.6a3.5 3.5 0 0 1 0 4.8M13 3.8a6 6 0 0 1 0 8.4"/>',
+  volOff:   '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/>'
 };
 
 function uiIcon(name, cls = "") {

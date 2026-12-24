@@ -352,6 +352,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     }
     GB_FX.pzG=G; GB_FX.pz=pzNow;
   }catch(e){}
+  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1); }catch(e){}
   [0,1].forEach(i=>{ const k=b.deck[i]-a.deck[i]; if(k>=2&&b.deckR[i]) gbShuf(i?(a.ohand?[a.ohand]:null):(a.hand.length?a.hand:null),b.deckR[i],Math.min(k,7),b.side[i],lag?900:0,red,i); }); }
 function gbFxEl(cls,r,html){ const e=document.createElement("i"); e.className=cls; e.setAttribute("aria-hidden","true"); if(html!=null) e.innerHTML=html;
   if(r){ e.style.left=r.left+"px"; e.style.top=r.top+"px"; e.style.width=r.width+"px"; e.style.height=r.height+"px"; } document.body.appendChild(e); setTimeout(()=>e.remove(),6000); return e; }
@@ -421,7 +422,7 @@ function gbKoDmg(a,b,AK,dMe,dOp,red){ if(AK!==0&&AK!==1) return; const key=AK===
 function gbKoDead(a,b,forMe){ const sd=forMe?"1":"0", alive=new Set(); b.mons.forEach((m,k)=>{ if(k[0]===sd) alive.add(m.u); }); let best=null;
   a.mons.forEach((o,k)=>{ if(k[0]!==sd||alive.has(o.u)||!o.r) return; if(!best||k===sd+":-1") best={r:o.r,id:o.id,n:o.n,k}; }); return best; }
 /* spadanie do discardu + lot nagród (pozycje z DOM w chwili startu elementu pasa) */
-function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
+function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; try{ if(typeof gbSfx==="function") gbSfx("ko"); }catch(e){} const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
   const disc=W0.querySelector(`.gb-side.${sd} .gb-pile.disc`), dr=disc&&disc.getBoundingClientRect(), cen=r=>[r.left+r.width/2,r.top+r.height/2], bump=e=>{ if(e){ e.classList.remove("gb-bump"); void e.offsetWidth; e.classList.add("gb-bump"); } };
   if(red){ setTimeout(()=>bump(disc),Math.round(d*.5)); return; }
   try{ if(dead) gbCurHide(dead.k); }catch(e){}
@@ -437,7 +438,7 @@ function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; const s=d/nom,
     const el=gbFxEl("gb-koprz",{left:qx-W/2,top:qy-H/2,width:W,height:H}), op=forMe?1:.6;
     el.animate([{opacity:0,transform:"scale(.6)"},{opacity:op,transform:"scale(1)",offset:.08},
       {opacity:op,transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-(forMe?34:12))}px) rotate(${forMe?sg*10:0}deg) scale(${forMe?1.15:.9})`,offset:.5},
-      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1) bump(hand); }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
+      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1){ bump(hand); try{ if(typeof gbSfx==="function") gbSfx("prize"); }catch(e){} } }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
 function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const tgt=document.querySelector(forMe?"#gymMain .gb-side.op .gb-act":"#gymMain .gb-side.me .gb-act")||document.querySelector("#gymMain .gb-board");
   const brd=document.querySelector("#gymMain .gb-board");
