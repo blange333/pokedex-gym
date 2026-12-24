@@ -342,17 +342,17 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
   const neg=dm.filter(x=>x.dd<0), pos=dm.filter(x=>x.dd>0);
   if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red));
-  evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red));
+  evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); let hasKo=false;
   try{
     const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
     if(GB_FX.pzG===G && GB_FX.pz){
-      const dMe=pzNow[0]-GB_FX.pz[0], dOp=pzNow[1]-GB_FX.pz[1]; GB_FX.koNb=(AK===0||AK===1)?Date.now()+900+gbPad(PAD_ATK_PO):0;
+      const dMe=pzNow[0]-GB_FX.pz[0], dOp=pzNow[1]-GB_FX.pz[1]; hasKo=dMe>0||dOp>0; GB_FX.koNb=(AK===0||AK===1)?Date.now()+900+gbPad(PAD_ATK_PO):0;
       let pp=false; if(dMe>0||dOp>0){ try{ pp=gbKoDmg(a,b,AK,dMe,dOp,red); }catch(e){} }
       const kos=[]; if(dMe>0) kos.push([true,dMe]); if(dOp>0) kos.push([false,dOp]); if(AK===1) kos.reverse(); kos.forEach(k=>{ let dd=null; try{ dd=gbKoDead(a,b,k[0]); }catch(e){} try{ gbCurDmg(dd,k[0],AK,pp,red); }catch(e){} gbKoBurst(k[0],k[1],red,dd); });
     }
     GB_FX.pzG=G; GB_FX.pz=pzNow;
   }catch(e){}
-  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1); }catch(e){}
+  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo}); }catch(e){}
   [0,1].forEach(i=>{ const k=b.deck[i]-a.deck[i]; if(k>=2&&b.deckR[i]) gbShuf(i?(a.ohand?[a.ohand]:null):(a.hand.length?a.hand:null),b.deckR[i],Math.min(k,7),b.side[i],lag?900:0,red,i); }); }
 function gbFxEl(cls,r,html){ const e=document.createElement("i"); e.className=cls; e.setAttribute("aria-hidden","true"); if(html!=null) e.innerHTML=html;
   if(r){ e.style.left=r.left+"px"; e.style.top=r.top+"px"; e.style.width=r.width+"px"; e.style.height=r.height+"px"; } document.body.appendChild(e); setTimeout(()=>e.remove(),6000); return e; }
@@ -705,7 +705,7 @@ function gbZoomShow(src,pin){ const pid=src.dataset.gbz, p=PRINTS[pid]; if(!p) r
     z.removeAttribute("aria-hidden"); z.setAttribute("role","dialog"); z.setAttribute("aria-modal","true"); z.setAttribute("aria-label","Podgląd karty");
     const xb=document.createElement("button"); xb.type="button"; xb.className="gb-zx"; xb.textContent="✕"; xb.setAttribute("aria-label","Zamknij podgląd"); xb.onclick=()=>gbZoomHide(true); z.appendChild(xb);
   } else { z.setAttribute("aria-hidden","true"); z.removeAttribute("role"); z.removeAttribute("aria-modal"); }
-  const im=document.createElement("i"); im.className="gb-zc"; im.setAttribute("style",bg(p,"l")); z.appendChild(im);
+  const im=document.createElement("i"); im.className="gb-zc"; im.setAttribute("style",bg(p,"l")); try{ if(typeof gbHoloZoom==="function") gbHoloZoom(im,p); }catch(e){} z.appendChild(im);
   const info=gbZInfo(src), brief=pin?gbCardBrief(p):"";
   const body=info&&brief?info+`<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">`+brief:(info||brief);
   z.classList.toggle("wi",!!body); z.classList.toggle("fit",!!body);

@@ -459,6 +459,185 @@ body:not(.adv) .grid .tile .thart {
   .gb-mon.gb-weak-burst::after { animation: none !important; opacity: 0; }
 }
 
+/* --- I. VFX: ewolucja, trafienia, aury stanów, holo (nieblokujące; NIE ruszają box-shadow .gb-mon ani position .im) --- */
+.gb-vfx {
+  position: fixed;
+  z-index: var(--z-fx);
+  display: block;
+  pointer-events: none;
+  font-style: normal;
+}
+.gb-vfx i { position: absolute; display: block; }
+
+/* 1) Ewolucja */
+.gb-evo-fx .old,
+.gb-evo-fx .lit { inset: 0; border-radius: 6px; }
+.gb-evo-fx .old { animation: gbEvoOld 480ms linear both; }
+.gb-evo-fx .lit { background: radial-gradient(circle at 50% 45%, #fff 35%, #fff3c4); animation: gbEvoLit 480ms linear both; }
+.gb-evo-fx .ring {
+  left: 50%; top: 50%; width: 130%; aspect-ratio: 1; margin: -65% 0 0 -65%;
+  box-sizing: border-box; border: 3px solid #f7b500; border-radius: 50%;
+  animation: gbEvoRing 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.gb-evo-fx .sp {
+  left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px;
+  background: #f7a800; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: gbEvoSp 400ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+@keyframes gbEvoOld { 0% { opacity: 1; filter: brightness(1); } 30% { opacity: 1; filter: brightness(1.9); } 45%, 100% { opacity: 0; filter: brightness(1.9); } }
+@keyframes gbEvoLit { 0% { opacity: 0; } 32%, 46% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes gbEvoRing { 0%, 15% { transform: scale(0.35); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes gbEvoSp { 0% { transform: scale(0.4); opacity: 0; } 25% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0.6); opacity: 0; } }
+/* Retro: 3x stara -> jasny kontrast -> nowa */
+:root[data-skin="gb"] .gb-evo-fx .old { border-radius: 0; animation: gbEvoOldPx 160ms steps(1, end) 3 both; }
+:root[data-skin="gb"] .gb-evo-fx .lit { border-radius: 0; background: var(--surface); animation: gbEvoLitPx 160ms steps(1, end) 3 both; }
+:root[data-skin="gb"] .gb-evo-fx .ring { display: none; }
+:root[data-skin="gb"] .gb-evo-fx .sp {
+  width: 9px; height: 9px; clip-path: none; box-sizing: border-box;
+  background: var(--surface); border: 3px solid var(--fg);
+  animation: gbEvoSp 400ms steps(4, end) 80ms both;
+}
+@keyframes gbEvoOldPx { 0% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes gbEvoLitPx { 0% { opacity: 0; } 34% { opacity: 1; } 67%, 100% { opacity: 0; } }
+
+/* 2) Żywiołowe trafienia; --w = opóźnienie do momentu styku */
+.gb-elem-fx svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gb-elem-fx :is(.c, .w, .p) { transform-origin: 40px 40px; }
+.gb-elem-fx .c { animation: gbVPop 360ms cubic-bezier(0.16, 1, 0.3, 1) var(--w, 0ms) both; }
+.gb-elem-fx .c.late { animation-delay: calc(var(--w, 0ms) + 40ms); }
+.gb-elem-fx .c.rise { transform-origin: 40px 68px; animation-name: gbVRise; }
+.gb-elem-fx .c.spin { animation-name: gbVSpin; }
+.gb-elem-fx .c.slash { transform-origin: 14px 10px; animation-name: gbVSlash; }
+.gb-elem-fx .c.flick { animation: gbVFlick 360ms linear var(--w, 0ms) both; }
+.gb-elem-fx .w { animation: gbVRing 380ms cubic-bezier(0.16, 1, 0.3, 1) var(--w, 0ms) both; }
+.gb-elem-fx .w.late { animation-delay: calc(var(--w, 0ms) + 60ms); }
+.gb-elem-fx .p { animation: gbVFly 380ms cubic-bezier(0.16, 1, 0.3, 1) var(--w, 0ms) both; }
+.gb-elem-fx .s { stroke-dasharray: 1 1; animation: gbVDraw 340ms cubic-bezier(0.16, 1, 0.3, 1) var(--w, 0ms) both; }
+@keyframes gbVPop { 0% { transform: scale(0.25); opacity: 0; } 12% { opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
+@keyframes gbVRise { 0% { transform: scale(0.6, 0.15); opacity: 0; } 12% { opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.8, 1.12); opacity: 0; } }
+@keyframes gbVSpin { 0% { transform: rotate(-130deg) scale(0.3); opacity: 0; } 12% { opacity: 1; } 65% { opacity: 1; } 100% { transform: rotate(25deg) scale(1.05); opacity: 0; } }
+@keyframes gbVSlash { 0% { transform: scale(0); opacity: 1; } 65% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes gbVFlick { 0% { opacity: 0; } 1%, 22% { opacity: 1; } 23%, 36% { opacity: 0.1; } 37%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes gbVRing { 0% { transform: scale(0.25); opacity: 0; } 12% { opacity: 1; } 50% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes gbVFly { 0% { transform: scale(0.5); opacity: 0; } 12% { opacity: 1; } 65% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0.8); opacity: 0; } }
+@keyframes gbVDraw { 0% { stroke-dashoffset: 1; opacity: 1; } 65% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* Retro: 3 klatki sprite'a */
+.gb-elem-fx .f { fill: var(--fg); }
+.gb-elem-fx .o { fill: var(--surface); }
+.gb-elem-fx .k { fill: var(--pko); }
+.gb-elem-fx .f1 { animation: gbVPx 80ms steps(1, end) var(--w, 0ms) both; }
+.gb-elem-fx .f2 { animation: gbVPx 220ms steps(1, end) calc(var(--w, 0ms) + 80ms) both; }
+.gb-elem-fx .f3 { animation: gbVPx 100ms steps(1, end) calc(var(--w, 0ms) + 300ms) both; }
+@keyframes gbVPx { 0% { opacity: 0; } 1% { opacity: 1; } 100% { opacity: 0; } }
+/* Ciężki cios: rozjaśnienie samej grafiki */
+.gb-mon.gb-hitflash .im { animation: gbHitflash 70ms steps(1, end) var(--w, 0ms); }
+@keyframes gbHitflash { 0% { filter: brightness(1.9); } 100% { filter: none; } }
+
+/* 3) Aury stanów: ::after = krawędź i żar, ::before = bąbelki i „Zz”; zmienne pozwalają łączyć stany.
+      W pętlach zmieniają się TYLKO opacity i transform (cienie i gradienty są stałe).
+      Warstwy w .im leżą pod .gb-hp, .gb-hpb, .gb-tags i .gb-en */
+.gb-mon:has(.st-poison) {
+  --v-in: inset 0 0 0 2px rgba(150, 70, 220, 0.9), inset 0 0 10px rgba(150, 70, 220, 0.6);
+  --v-bub: radial-gradient(circle at 35% 35%, #ecd2ff 0 18%, #9b45dd 24% 62%, #4b1575 66% 78%, transparent 84%) 0 100% / 9px 9px no-repeat,
+    radial-gradient(circle at 35% 35%, #ecd2ff 0 18%, #9b45dd 24% 62%, #4b1575 66% 78%, transparent 84%) 9px 62% / 6px 6px no-repeat;
+}
+.gb-mon:has(.st-burn) {
+  --v-bg: linear-gradient(to top, rgba(190, 22, 0, 0.92), rgba(255, 90, 16, 0.75) 11%, rgba(255, 150, 40, 0.35) 22%, transparent 36%);
+}
+.gb-mon:has(.st-asleep) { --v-z: "Zz"; }
+/* paraliż: osobna warstwa ze stałym cieniem, miga samo opacity */
+.gb-mon:has(.st-paralyzed)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 6px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2.5px #ffe14a, inset 0 0 0 4px rgba(48, 34, 0, 0.75), inset 0 0 12px 4px rgba(255, 225, 74, 0.7);
+  opacity: 0.45;
+}
+.gb-mon:has(.st-poison, .st-burn) .im::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--v-bg, none);
+  box-shadow: var(--v-in, inset 0 0 0 0 transparent);
+}
+.gb-mon:has(.st-poison, .st-asleep) .im::before {
+  content: var(--v-z, "");
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 17px;
+  height: 42%;
+  pointer-events: none;
+  background: var(--v-bub, none);
+  color: #fff;
+  font: 900 12px/1 var(--f-display);
+  text-shadow: 0 0 2px #14264f, 0 1px 2px #14264f, 0 0 4px #14264f;
+}
+[data-vfx] .gb-mon:has(.st-poison, .st-burn) .im::after { animation: gbAuraGlow 2.4s ease-in-out var(--vt, 0ms) infinite; }
+[data-vfx] .gb-mon:has(.st-paralyzed)::before { animation: gbAuraPar 2.4s steps(1, end) var(--vt, 0ms) infinite; }
+[data-vfx] .gb-mon:has(.st-poison, .st-asleep) .im::before { animation: gbAuraUp 3s ease-in-out var(--vt, 0ms) infinite; }
+@keyframes gbAuraGlow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes gbAuraUp { 0% { transform: translateY(7px); opacity: 0; } 25%, 70% { opacity: 1; } 100% { transform: translateY(-3px); opacity: 0; } }
+@keyframes gbAuraPar { 0%, 92%, 97%, 100% { opacity: 0; } 88%, 94% { opacity: 1; } }
+:root[data-skin="gb"] .gb-mon:has(.st-poison) {
+  --v-in: inset 0 0 0 2px var(--fg), inset 0 0 0 4px var(--surface);
+  --v-bub: linear-gradient(var(--surface), var(--surface)) 2px calc(100% - 2px) / 4px 4px no-repeat, linear-gradient(var(--fg), var(--fg)) 0 100% / 8px 8px no-repeat,
+    linear-gradient(var(--fg), var(--fg)) 10px 60% / 5px 5px no-repeat;
+}
+:root[data-skin="gb"] .gb-mon:has(.st-burn) {
+  --v-bg: conic-gradient(from 135deg at 50% 0, var(--pko) 25%, transparent 0) 0 100% / 12px 12px repeat-x;
+}
+:root[data-skin="gb"] .gb-mon:has(.st-asleep) .im::before { color: var(--fg); text-shadow: 1px 0 var(--surface), -1px 0 var(--surface), 0 1px var(--surface), 0 -1px var(--surface); }
+:root[data-skin="gb"] [data-vfx] .gb-mon:has(.st-poison, .st-asleep) .im::before { animation-timing-function: steps(2, end); }
+:root[data-skin="gb"] [data-vfx] .gb-mon:has(.st-poison, .st-burn) .im::after { animation-timing-function: steps(2, jump-none); }
+:root[data-skin="gb"] .gb-mon:has(.st-paralyzed)::before { box-shadow: inset 0 0 0 4px var(--pko); }
+
+/* 4) Holo na ex / ACE SPEC (stół i podgląd); przycina .gb-sheen, nie .im */
+.gb-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gb-zc.gb-holo { position: relative; } /* .gb-zc jest domyślnie static */
+.gb-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0 -30%;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 32%, #ff9ad5 40%, #ffe98a 46%, #fff 50%, #8af0ff 55%, #b79bff 61%, transparent 69%);
+  animation: gbSheen 5.6s linear var(--sd, 0ms) infinite;
+}
+@keyframes gbSheen {
+  0% { transform: translateX(-85%); opacity: 0.32; }
+  19.6% { transform: translateX(85%); opacity: 0.32; }
+  19.7%, 100% { transform: translateX(85%); opacity: 0; }
+}
+:root[data-skin="gb"] .gb-sheen::before {
+  inset: auto auto 16px 4px;
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) 50% 50% / 3px 9px no-repeat,
+    linear-gradient(var(--surface), var(--surface)) 50% 50% / 9px 3px no-repeat,
+    linear-gradient(var(--fg), var(--fg)) 50% 50% / 9px 9px no-repeat,
+    linear-gradient(var(--fg), var(--fg)) 50% 50% / 3px 15px no-repeat,
+    linear-gradient(var(--fg), var(--fg)) 50% 50% / 15px 3px no-repeat;
+  animation: gbSheenPx 5.6s steps(1, end) var(--sd, 0ms) infinite;
+}
+@keyframes gbSheenPx { 0% { transform: scale(0.6); opacity: 1; } 3% { transform: none; opacity: 1; } 8%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-vfx, .gb-sheen { display: none !important; }
+  .gb-mon::before, .gb-mon .im::before, .gb-mon .im::after, .gb-mon.gb-hitflash .im { animation: none !important; }
+}
+
 .ui-ico{display:inline-block;vertical-align:-0.18em;flex:none;pointer-events:none}
 .gtabs button .ui-ico{margin-right:5px}
 :root[data-skin="gb"] .gtabs button[aria-selected="true"] .ui-ico{display:none}
