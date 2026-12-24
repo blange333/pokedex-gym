@@ -5,7 +5,7 @@
 | Cel | Co to jest |
 |---|---|
 | `pages-live` | bajt w bajt obecny `index.html` w tym repo |
-| `homelab-live` | bajt w bajt strona serwera domowego z 2026-12-23 |
+| `homelab-live` | na tym branchu (feat/cf11-fala3) bajt w bajt staging `gym-cf11-34.html` (Fale 2–3.4, sha256 cc9801e0…); produkcja z 2026-12-23 to stan z `feat/modular-build` |
 | `pages` | Pages + poprawka #11 + Konta 2B |
 | `homelab` | serwer + poprawki #5, #6, #11 + Konta 2B |
 | `pages-cf11` | jak `pages`, z silnikiem CardFlow 1.1 |
@@ -22,3 +22,5 @@ Flagi: `pages`, `cf11`, `fix_fossil` (#5, #6), `fix_boss` (#11), `konta_2b`. W p
 - Pliki `src/js/00…17` tworzą jeden wspólny `<script>`: kolejność w manifeście ma znaczenie, nie owijaj ich w IIFE.
 - Zmiana wspólna dla obu stron trafia poza `@if`; wtedy cele `*-live` przestają być zgodne z wdrożonymi plikami do czasu wdrożenia.
 - Gdy flaga jest włączona na stałe w obu miejscach, usuń ją razem z gałęzią `@else`.
+
+Moduły łatek CF11 Fal 3.0–3.4: `src/js/cf11/f30.js`…`f34.js` (dołączane w `09c-gym-engine.js` po `ls.js`, przed `evolve.js`). Kolejne łatki 35a–c: nowy plik `src/js/cf11/f35a.js` + `@include` w tym miejscu (kolejność = kolejność łańcucha), a zmiany w istniejących liniach przez `@if cf11` / `@else` / `@endif`.
