@@ -1016,6 +1016,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @endif */
     for(let k=0;k<cost;k++){ const c=p.act.att.pop(); if(c) p.discard.push(c); } p.act.e=p.act.att.flatMap(c=>provOn(c,p.act.c)); p.ret=T; doSwitch(p,o); }
   function ko(p,o,f){ // f należy do o, punkty bierze p
+    if(f!==o.act&&!o.bench.includes(f)) return; /* już poza grą: atakujący, który zszedł na Ławkę, był nokautowany dwa razy (druga Nagroda i utrata innego Pokémona z Ławki) */
     o.koT=T; if(o.koNT!==T){ o.koN=[]; o.koNT=T; } o.koN.push(f.c.n);
     let n=(f.c._prizes||1)+(p.xPrize===T?1:0)+(p.pollen&&p.pollen.T===T&&p.pollen.f===f?2:0)+(p.greedy===T&&f.c.stage==="Basic"?1:0)+(p.briar===T&&f===o.act&&p.act&&p.act.c.tera?1:0); if(o.ahit===T&&n>0&&p.act&&(p.act.c.ex||p.act.c.mega)&&(f.c.t||[]).includes("Darkness")&&all(o).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^If 1 of your \{D\} Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon ex, that player takes 1 fewer Prize card/i.test(x.e||"")))){ n--; lg&&lg(`… Shadowy Concealment: ${esc(p.name)} bierze o 1 nagrodę mniej.`); } /* seria 41 */ o.discard.push(f.c,...(f.under||[]),...f.att); if(f.tool) o.discard.push(f.tool);
     if(f===o.act&&n>0&&all(p).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^When your opponent's Active Pokémon is Knocked Out, flip a coin\. If heads, take 1 more Prize card/i.test(x.e||"")))&&flip("Wonder Kiss")){ n++; lg&&lg(`… Wonder Kiss: ${esc(p.name)} bierze 1 nagrodę więcej.`); } /* seria 62 */
