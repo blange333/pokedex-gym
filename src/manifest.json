@@ -13,7 +13,8 @@
    "fix_trzy": false,
    "fix_karty2": false,
    "mp2": false,
-   "edytor4e": false
+   "edytor4e": false,
+   "przygoda2": false
   },
   "homelab-live": {
    "pages": false,
@@ -27,7 +28,8 @@
    "fix_trzy": true,
    "fix_karty2": true,
    "mp2": true,
-   "edytor4e": false
+   "edytor4e": false,
+   "przygoda2": true
   },
   "pages": {
    "pages": true,
@@ -41,7 +43,8 @@
    "fix_trzy": false,
    "fix_karty2": false,
    "mp2": false,
-   "edytor4e": false
+   "edytor4e": false,
+   "przygoda2": false
   },
   "homelab": {
    "pages": false,
@@ -55,7 +58,8 @@
    "fix_trzy": true,
    "fix_karty2": true,
    "mp2": true,
-   "edytor4e": true
+   "edytor4e": true,
+   "przygoda2": true
   },
   "pages-cf11": {
    "pages": true,
@@ -69,7 +73,8 @@
    "fix_trzy": false,
    "fix_karty2": false,
    "mp2": false,
-   "edytor4e": false
+   "edytor4e": false,
+   "przygoda2": false
   }
  },
  "slots": {
@@ -145,6 +150,12 @@
     ]
    },
    "js/14-campaign-gba.js",
+   {
+    "path": "js/14b-przygoda2.js",
+    "flags": [
+     "przygoda2"
+    ]
+   },
    "js/15-gym-v2-ui.js",
    "js/15b-anim-director.js",
    "js/16-trial-archive-album.js",
@@ -167,6 +178,12 @@
     ]
    },
    "css/42-ui-polish-anim.css",
+   {
+    "path": "css/43-przygoda2.css",
+    "flags": [
+     "przygoda2"
+    ]
+   },
    {
     "path": "css/43-mp2.css",
     "flags": [

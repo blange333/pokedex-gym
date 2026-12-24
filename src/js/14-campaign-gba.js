@@ -538,6 +538,7 @@ function campTlaBoard(){
   return {cls:" has-tla", layer:`<div class="camp-tla" id="campTla" data-tla="${id}" aria-hidden="true"><i class="t0"></i><i class="t1"></i></div>`};
 }
 
+/* @if !przygoda2 */
 function campBannerHtml(G){
   if(!GP.camp || !G) return "";
   const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
@@ -582,6 +583,7 @@ function campBannerHtml(G){
     <button type="button" class="btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button>
   </div>`;
 }
+/* @endif */
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec"><p class="loading">Wczytuję Kampanię…</p></section>`; }
   if(CAMP.err) return `<section class="dksec"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
@@ -604,6 +606,9 @@ function gymCampHtml(){
   if(CAMP.view){
     const grp = CAMP.view==="indigo" ? CAMP.data.league : CAMP.data.gyms.find(x=>x.id===CAMP.view);
     if(grp){
+/* @if przygoda2 */
+      const rows = pg2RowsHtml(grp);
+/* @else */
       const rows = grp.steps.map((st, idx)=>{
         const done = campDone(st.id);
         const unlocked = idx===0 || campDone(grp.steps[idx-1].id);
@@ -613,12 +618,16 @@ function gymCampHtml(){
           <button type="button" class="btn" ${unlocked?"":"disabled"} style="${unlocked&&!done?'background:#c84321;color:#fff;font-weight:700':''}" onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?'🔒 Zablokowana':done?'↻ Zagraj znów':'⚔ Walcz!'}</button>
         </div>`;
       }).join("");
+/* @endif */
       return `<section class="dksec camp" style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <h3 style="margin:0">${grp.icon} ${esc(grp.name)} — ${esc(grp.badge)}</h3>
           <button type="button" class="btn" id="campBackSala" style="min-height:44px" onclick="CAMP.view=null;renderGym()">🗺️ Powrót do mapy</button>
         </div>
         <p style="margin:0;opacity:.85">${esc(grp.desc)}</p>
+/* @if przygoda2 */
+        ${pg2StatsHtml(grp)}
+/* @endif */
         ${campTrailMapHtml(grp)}
         ${rows}
       </section>`;
