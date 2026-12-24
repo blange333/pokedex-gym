@@ -222,7 +222,7 @@ function gbOverlay(G){
 const PAD_ATK_PRZED=300, PAD_ATK_PO=400, PAD_KO_PRZED=400, PAD_KO_PO=600, GBE_MAX=8000, GBE_MIN=120;
 /* tryb szybki ×0,6 (nie mniej niż 100 ms), reduced-motion: najwyżej 120 ms */
 function gbPad(x){ const red=matchMedia("(prefers-reduced-motion:reduce)").matches; return red?Math.min(120,x):Math.max(100,Math.round(x*gbQMul())); }
-const GBE_SEL=".gb-fly.in,.gb-fly.fl2,.gb-fly.out,.gb-trfly,.gb-kobanner,.gb-koring,.gb-banner,.gb-kofall,.gb-koprz";
+const GBE_SEL=".gb-fly.in,.gb-fly.fl2,.gb-fly.out,.gb-trfly,.gb-kobanner,.gb-koring,.gb-banner,.gb-kofall,.gb-koprz,.gb-curtain";
 const GBE={g:null,t0:0,ok:null,tm:null};
 function gbEndBusy(){ const n=Date.now(); return !!(GP.G&&!GP.skip&&(GB_FX.w||GBQ.q.length||n<GBQ.endAt||n<GBQ.spot||n<GBQ.hold||n<GB_FX.until||n<(GBQ.koDone||0)||GB_COIN.run||GB_COIN.q.length||document.querySelector(GBE_SEL))); }
 function gbEndPoll(G,ms){ clearTimeout(GBE.tm); GBE.tm=setTimeout(()=>{ if(GP.G!==G||!G.over||GBE.ok===G||GP.ovHide||GYM.tab!=="play") return; if(gbEndReady(G)) renderGym(); else gbEndPoll(G,80); },ms); }
@@ -293,15 +293,50 @@ function gbTrFly(t){ const p=PRINTS[bestPrint(t.c)]; if(!p) return; const red=ma
 /* efekty stołu: porównanie stołu przed i po odświeżeniu – ewolucja, obrażenia (i ich przesuwanie), tasowanie kart do talii */
 const GB_FX={until:0};
 function gbHold(ms){ GB_FX.until=Math.max(GB_FX.until,Date.now()+ms); }
-function gbFxSnap(){ try{ if(GYM.tab!=="play"||!GP.G) return null; const M=document.getElementById("gymMain"), B=M&&M.querySelector(".gb-board"); if(!B) return null;
+function gbFxSnap(){ try{ if(GYM.tab!=="play"||!GP.G) return null; const M=document.getElementById("gymMain"), B=M&&M.querySelector(".gb-board:not(.gb-curtain)"); if(!B) return null;
   const R=e=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null; };
   const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e)}));
   const num=q=>{ const e=B.querySelector(q); return e?+e.textContent||0:0; }, pile=w=>`.gb-side.${w} .gb-pile:not(.disc)`;
-  return {g:GP.G,mons,hand:[...M.querySelectorAll(".gb-hand [data-gph]")].slice(0,8).map(R).filter(Boolean),
+  return {g:GP.G,mons,hand:[...B.querySelectorAll(".gb-hand [data-gph]")].slice(0,8).map(R).filter(Boolean),
     deck:[num(pile("me")+" b"),num(pile("op")+" b")],deckR:[R(B.querySelector(pile("me"))),R(B.querySelector(pile("op")))],
     ohand:R(B.querySelector(".gb-ohand .gb-backs")),side:[R(B.querySelector(".gb-side.me")),R(B.querySelector(".gb-side.op"))]}; }catch(e){ return null; } }
 function gbEvOf(G,n){ for(const p of G.P) for(const v of Object.values(p)) if(Array.isArray(v)) for(const c of v){ const x=c&&(c.c&&typeof c.c==="object"?c.c:c); if(x&&x.n===n&&x.ev) return x.ev; } return ""; }
-function gbFx(a,b){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
+/* ===== zasłona nokautu (gym-anim-ko-plansza) ===== */
+const GB_CUR={el:null,g:null,t0:0,sides:[],tm:null,x:0,y:0,sy:0,sx:0};
+function gbCurGrab(){ try{ if((GYM.tab!=="play"&&!(GYM.tab==="mp"&&GP.pvp))||!GP.G) return null; const B=document.querySelector("#gymMain .gb-board:not(.gb-curtain)"); if(!B) return null; const r=B.getBoundingClientRect(); return r.width?{n:B,r:{left:r.left,top:r.top,width:r.width,height:r.height},sy:scrollY,sx:scrollX}:null; }catch(e){ return null; } }
+function gbCurBg(from){ for(let e=from;e&&e.nodeType===1;e=e.parentElement){ const c=getComputedStyle(e).backgroundColor; if(c&&c!=="transparent"&&!/,\s*0\)$/.test(c)) return c; } return "#000"; }
+/* stary węzeł planszy -> zasłona; wołane z gbFx przed lunge, gdy wykryto nokaut */
+function gbCurMount(ob,red){ if(red||!ob||!ob.n||ob.n.isConnected) return false; const G=GP.G;
+  if(GB_CUR.el&&GB_CUR.g===G) return true;
+  if(GB_CUR.el) gbCurEnd(true,true);
+  const w=document.querySelector("#gymMain .gb-wrap"), nb=w&&w.querySelector(".gb-board:not(.gb-curtain)"); if(!nb) return false;
+  const n=ob.n, st=n.style; n.classList.add("gb-curtain"); n.setAttribute("aria-hidden","true"); n.setAttribute("inert",""); n.removeAttribute("id"); n.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  st.position="fixed"; st.margin="0"; st.boxSizing="border-box"; st.left=ob.r.left+"px"; st.top=ob.r.top+"px"; st.width=ob.r.width+"px"; st.height=ob.r.height+"px"; st.overflow="hidden"; st.zIndex="65"; st.pointerEvents="none"; st.background=gbCurBg(w);
+  nb.before(n); Object.assign(GB_CUR,{el:n,g:G,t0:Date.now(),sides:[],x:ob.r.left,y:ob.r.top,sy:ob.sy,sx:ob.sx}); document.body.classList.add("gb-kocur");
+  clearInterval(GB_CUR.tm); GB_CUR.tm=setInterval(gbCurTick,40); return true; }
+/* kolejne renderGym zastępują DOM planszy – zasłona wraca na nowe miejsce */
+function gbCurKeep(){ const c=GB_CUR; if(!c.el) return true; if(c.el.isConnected) return true; const w=document.querySelector("#gymMain .gb-wrap"), nb=w&&w.querySelector(".gb-board:not(.gb-curtain)"); if(!nb) return false; nb.before(c.el); return true; }
+function gbCurTick(){ const c=GB_CUR; if(!c.el) return; const n=Date.now(), G=GP.G;
+  if(G!==c.g||GP.skip||(GYM.tab!=="play"&&!(GYM.tab==="mp"&&GP.pvp))||n-c.t0>9500||!gbCurKeep()) return gbCurEnd(true);
+  if(n-c.t0<200) return;
+  const ko=GBQ.q.some(i=>i.k==="ko"&&i.g===G)||(GBQ.cur&&GBQ.cur.k==="ko"&&n<GBQ.curEnd);
+  if(!ko&&!document.querySelector(".gb-kofall,.gb-koprz,.gb-kobanner,.gb-koring")) gbCurEnd(false); }
+/* koniec zasłony; force = przerwanie (tap, bezpiecznik, nowa partia): kasuje też resztę nokautu */
+function gbCurEnd(force,silent){ const c=GB_CUR; if(!c.el) return; clearInterval(c.tm); c.tm=null; const el=c.el, sides=c.sides, G=c.g; c.el=null; c.sides=[]; try{ el.remove(); }catch(e){} document.body.classList.remove("gb-kocur");
+  if(force&&!silent){ try{ document.querySelectorAll(".gb-kofall,.gb-koprz,.gb-kobanner,.gb-koring").forEach(e=>e.remove()); GBQ.q=GBQ.q.filter(i=>!(i.k==="ko"&&i.g===G)); if(GBQ.cur&&GBQ.cur.k==="ko"){ const n=Date.now(); GBQ.curEnd=Math.min(GBQ.curEnd,n); GBQ.endAt=Math.min(GBQ.endAt,n+120); clearTimeout(GBQ.t); GBQ.t=null; gbQKick(120); } }catch(e){} }
+  if(!silent){ try{ if(!force&&!matchMedia("(prefers-reduced-motion:reduce)").matches) sides.forEach(sd=>{ const m=document.querySelector(`#gymMain .gb-side.${sd} .gb-act .gb-mon`); if(m&&m.animate) m.animate([{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"}); }); }catch(e){} try{ gpPickSync(); }catch(e){} } }
+function gbCurMon(key){ return GB_CUR.el?GB_CUR.el.querySelector(`.gb-mon[data-gbm="${key}"]`):null; }
+function gbCurHide(key){ const m=gbCurMon(key); if(m) m.style.visibility="hidden"; }
+function gbCurPrz(forMe,idx,fl){ const t0=Date.now(), go=()=>{ const c=GB_CUR.el; if(!c) return; if(fl&&fl.isConnected&&+getComputedStyle(fl).opacity<=.05&&Date.now()-t0<8000) return requestAnimationFrame(go); const sl=c.querySelectorAll(`.gb-side.${forMe?"me":"op"} .gb-prizes i`)[idx]; if(sl) sl.classList.add("gone"); }; requestAnimationFrame(go); } /* slot gone w chwili, gdy karta Nagrody staje sie widoczna (start lotu) */
+/* pokonany: PŻ w zasłonie schodzą do 0; gdy liczby obrażeń nie pokazał atak (Ławka, trucizna, zdolność) – pokaż pozostałe PŻ nad nim */
+function gbCurDmg(dd,forMe,AK,pp,red){ if(!GB_CUR.el) return; GB_CUR.sides.push(forMe?"op":"me"); if(!dd) return; const m=gbCurMon(dd.k); if(!m) return; const h=m.querySelector(".gb-hp"), bar=m.querySelector(".gb-hpb i"), rem=h?parseInt(h.textContent,10):0;
+  const act=AK===0?"1:-1":AK===1?"0:-1":""; if(!(pp&&dd.k===act)&&rem>0&&dd.r){ gbDmgPop({m:{r:dd.r},k:dd.k,dd:rem},red); GBQ.spot=Math.min(GBQ.spot,Date.now()+100); }
+  if(h){ h.textContent="0"; h.classList.add("low"); } if(bar) bar.style.width="0%"; }
+document.addEventListener("scroll",()=>{ const c=GB_CUR; if(c.el){ c.el.style.top=(c.y+c.sy-scrollY)+"px"; c.el.style.left=(c.x+c.sx-scrollX)+"px"; } },{passive:true});
+window.addEventListener("resize",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
+window.addEventListener("orientationchange",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
+document.addEventListener("pointerdown",()=>{ const c=GB_CUR; if(!c.el||Date.now()-c.t0<450) return; gbCurEnd(true); const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click",sw,{capture:true,once:true}); setTimeout(()=>document.removeEventListener("click",sw,true),600); },true);
+function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
   const lag=document.querySelector(".gb-trfly")?850:0, evo=[], dm=[];
   b.mons.forEach((m,k)=>{ const o=a.mons.get(k); if(!o||!m.r) return; const ev=o.u===m.u&&o.n!==m.n&&!!m.ev&&(m.ev===o.n||gbEvOf(G,m.ev)===o.n);
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
@@ -312,8 +347,8 @@ function gbFx(a,b){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP
     const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
     if(GB_FX.pzG===G && GB_FX.pz){
       const dMe=pzNow[0]-GB_FX.pz[0], dOp=pzNow[1]-GB_FX.pz[1]; GB_FX.koNb=(AK===0||AK===1)?Date.now()+900+gbPad(PAD_ATK_PO):0;
-      if(dMe>0||dOp>0){ try{ gbKoDmg(a,b,AK,dMe,dOp,red); }catch(e){} }
-      const kos=[]; if(dMe>0) kos.push([true,dMe]); if(dOp>0) kos.push([false,dOp]); if(AK===1) kos.reverse(); kos.forEach(k=>{ let dd=null; try{ dd=gbKoDead(a,b,k[0]); }catch(e){} gbKoBurst(k[0],k[1],red,dd); });
+      let pp=false; if(dMe>0||dOp>0){ try{ pp=gbKoDmg(a,b,AK,dMe,dOp,red); }catch(e){} }
+      const kos=[]; if(dMe>0) kos.push([true,dMe]); if(dOp>0) kos.push([false,dOp]); if(AK===1) kos.reverse(); kos.forEach(k=>{ let dd=null; try{ dd=gbKoDead(a,b,k[0]); }catch(e){} try{ gbCurDmg(dd,k[0],AK,pp,red); }catch(e){} gbKoBurst(k[0],k[1],red,dd); });
     }
     GB_FX.pzG=G; GB_FX.pz=pzNow;
   }catch(e){}
@@ -343,7 +378,7 @@ function gbQRun(){ GBQ.t=null; const now=Date.now();
     try{ it.run(d); }catch(e){} gbQKick(d+(it.gap!=null?it.gap:GBQ_GAP)); return; } }
 async function gbQIdle(){ for(let k=0;k<70&&!GP.skip&&Date.now()<GBQ.curEnd;k++) await new Promise(r=>setTimeout(r,50)); await gbKoIdle(); }
 /* czeka, aż oczekujący/trwający NOKAUT (i jego oddech) zniknie z pasa; maks. 9 s */
-async function gbKoIdle(){ const t0=Date.now(); while(!GP.skip&&GP.G&&Date.now()-t0<9000){ const n=Date.now(), c=GBQ.cur&&GBQ.cur.k==="ko"&&n<GBQ.endAt; if(!(GBQ.q.some(i=>i.k==="ko"&&i.g===GP.G)||c||document.querySelector(".gb-kofall,.gb-koprz"))) break; await new Promise(r=>setTimeout(r,50)); } }
+async function gbKoIdle(){ const t0=Date.now(); while(!GP.skip&&GP.G&&Date.now()-t0<9000){ const n=Date.now(), c=GBQ.cur&&GBQ.cur.k==="ko"&&n<GBQ.endAt; if(!(GBQ.q.some(i=>i.k==="ko"&&i.g===GP.G)||c||document.querySelector(".gb-kofall,.gb-koprz,.gb-curtain"))) break; await new Promise(r=>setTimeout(r,50)); } }
 document.addEventListener("pointerdown",()=>{ GBQ.inp=Date.now(); const c=GBQ.cur, n=Date.now(); if(c&&c.dismiss&&n<GBQ.curEnd&&n-c.t0>450){ try{ c.dismiss(); }catch(e){} GBQ.curEnd=n; GBQ.endAt=n+120; clearTimeout(GBQ.t); GBQ.t=null; gbQKick(120); } },true);
 function gbBannerRun(it,d){ const el=document.createElement("div"); el.className="gb-banner "+(it.k==="end"?"end":"start"); el.setAttribute("aria-hidden","true"); el.textContent=it.text; el.style.animationDuration=(d/1000)+"s";
   document.body.appendChild(el); it.dismiss=()=>el.remove(); setTimeout(()=>el.remove(),d+100); }
@@ -381,7 +416,7 @@ function gbKoBurst(forMe, delta, red, dead){ const G=GP.G; if(GBQ.q.some(i=>i.k=
 /* liczba obrażeń na miejscu pokonanego Pokémona (znika ze stołu, więc zwykły diff jej nie pokazuje) */
 function gbKoDmg(a,b,AK,dMe,dOp,red){ if(AK!==0&&AK!==1) return; const key=AK===0?"1:-1":"0:-1", o=a.mons.get(key), m=b.mons.get(key); if(!o||!o.r||(m&&m.u===o.u)) return; if(AK===0?dMe<=0:dOp<=0) return;
   const L=GP.log||[], n=GP.logN||L.length; let dd=0; for(let i=Math.min(n,L.length)-1;i>=0&&i>=n-8;i--){ const mm=plain(L[i]).match(/atakuje „[^”]+” za (\d+)/); if(mm){ dd=+mm[1]; break; } }
-  if(dd>0) gbDmgPop({m:{r:o.r},k:key,dd},red); }
+  if(dd>0){ gbDmgPop({m:{r:o.r},k:key,dd},red); return true; } }
 /* pokonany Pokémon (dawny prostokąt i druk) z migawki przed odświeżeniem: na stronie pokonanego zniknął element o unikalnym id */
 function gbKoDead(a,b,forMe){ const sd=forMe?"1":"0", alive=new Set(); b.mons.forEach((m,k)=>{ if(k[0]===sd) alive.add(m.u); }); let best=null;
   a.mons.forEach((o,k)=>{ if(k[0]!==sd||alive.has(o.u)||!o.r) return; if(!best||k===sd+":-1") best={r:o.r,id:o.id,n:o.n,k}; }); return best; }
@@ -389,19 +424,20 @@ function gbKoDead(a,b,forMe){ const sd=forMe?"1":"0", alive=new Set(); b.mons.fo
 function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
   const disc=W0.querySelector(`.gb-side.${sd} .gb-pile.disc`), dr=disc&&disc.getBoundingClientRect(), cen=r=>[r.left+r.width/2,r.top+r.height/2], bump=e=>{ if(e){ e.classList.remove("gb-bump"); void e.offsetWidth; e.classList.add("gb-bump"); } };
   if(red){ setTimeout(()=>bump(disc),Math.round(d*.5)); return; }
+  try{ if(dead) gbCurHide(dead.k); }catch(e){}
   if(dead&&dead.r&&dr&&dr.width){ const r=dead.r, W=Math.round(Math.max(40,Math.min(r.width,100))), H=Math.round(W*88/63), [cx,cy]=cen(r), [tx,ty]=cen(dr), p=PRINTS[dead.id], T=Math.round(1350*s), dx=Math.round(tx-cx), dy=Math.round(ty-cy), sc=(Math.max(dr.width*.8,14)/W).toFixed(3);
     const mk=(att,ox,oy)=>{ const g=gbFxEl("gb-kofall"+(att?" att":""),{left:cx-W/2+ox,top:cy-H/2+oy,width:W,height:H}); if(!att&&p) g.style.cssText+=";"+bg(p,"l");
-      g.animate([{transform:"scale(1.12)",opacity:0,filter:"brightness(2.2)"},{transform:"scale(1)",opacity:1,filter:"brightness(1)",offset:.1},{transform:"scale(1)",opacity:1,filter:"brightness(1)",offset:.667,easing:"cubic-bezier(.5,0,.9,.6)"},
+      g.animate([{transform:"scale(1.12)",opacity:1,filter:"brightness(2.2)"},{transform:"scale(1)",opacity:1,filter:"brightness(1)",offset:.1},{transform:"scale(1)",opacity:1,filter:"brightness(1)",offset:.667,easing:"cubic-bezier(.5,0,.9,.6)"},
         {transform:`translate(${dx}px,${dy}px) rotate(${att?-8:16}deg) scale(${sc})`,opacity:.9}],{duration:T,fill:"forwards"}).onfinish=()=>{ g.remove(); GBQ.koDone=Date.now()+900; if(!att) bump(disc); }; return g; };
     mk(true,-6,5); mk(true,5,8); mk(false,0,0); }
-  const side=W0.querySelector(`.gb-side.${forMe?"me":"op"}`), slots=[...W0.querySelectorAll(`.gb-side.${forMe?"me":"op"} .gb-prizes i`)], gone=slots.filter(e=>e.classList.contains("gone")), use=(gone.length?gone:slots).slice(-Math.min(delta,6));
+  const side=W0.querySelector(`.gb-side.${forMe?"me":"op"}`), slots=[...W0.querySelectorAll(`.gb-side.${forMe?"me":"op"} .gb-prizes i`)].filter(e=>!e.closest(".gb-curtain")), gone=slots.filter(e=>e.classList.contains("gone")), use=(gone.length?gone:slots).slice(-Math.min(delta,6));
   let hand=forMe?W0.querySelector(".gb-hand"):W0.querySelector(".gb-ohand .gb-backs"); if(!forMe&&!(hand&&hand.getBoundingClientRect().width)) hand=W0.querySelector(".gb-ohand"); const hr=(hand&&hand.getBoundingClientRect())||(side&&side.getBoundingClientRect());
   if(!hr||!hr.width||!use.length) return; const [hx,hy]=cen(hr), n=use.length;
   use.forEach((e,j)=>{ const q=e.getBoundingClientRect(); if(!q.width) return; const W=Math.max(26,Math.round(q.width*(forMe?1.5:1.1))), H=Math.round(W*88/63), [qx,qy]=cen(q), dx=Math.round(hx-qx+(j-(n-1)/2)*14), dy=Math.round(hy-qy), sg=j%2?1:-1;
     const el=gbFxEl("gb-koprz",{left:qx-W/2,top:qy-H/2,width:W,height:H}), op=forMe?1:.6;
     el.animate([{opacity:0,transform:"scale(.6)"},{opacity:op,transform:"scale(1)",offset:.08},
       {opacity:op,transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-(forMe?34:12))}px) rotate(${forMe?sg*10:0}deg) scale(${forMe?1.15:.9})`,offset:.5},
-      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1) bump(hand); }; }); }
+      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1) bump(hand); }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
 function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const tgt=document.querySelector(forMe?"#gymMain .gb-side.op .gb-act":"#gymMain .gb-side.me .gb-act")||document.querySelector("#gymMain .gb-board");
   const brd=document.querySelector("#gymMain .gb-board");
@@ -579,7 +615,7 @@ document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("
   else if(d.gbtop!=null){ const o=document.body.classList.toggle("gb-topopen"); t.setAttribute("aria-expanded",String(o)); GB_FIT.key=""; GB_FIT.done=false; gbFit(); }
   else if(d.gbanim!=null){ GP.speed=((GP.speed||0)+1)%3; GP.anim=GP.speed>0; try{ localStorage.setItem("gymSpeed",String(GP.speed)); localStorage.setItem("gymAnim",GP.anim?"1":"0"); }catch(e){} if(!GP.anim){ GP.skip=true; if(GB_COIN.wake) GB_COIN.wake(); } const spd=GB_SPD[GP.speed]; t.setAttribute("aria-pressed",String(GP.anim)); t.setAttribute("aria-label","Tempo tury rywala: "+spd[1]); t.title="Tempo tury rywala: "+spd[1]+" (kliknij, aby zmienić)"; t.innerHTML=`${spd[0]} <span>${spd[1]}</span>`; toast("Tempo tury rywala: "+spd[1]+"."); }
   else if(d.gbskip!=null){ GP.skip=true; if(GB_COIN.wake) GB_COIN.wake(); }
-  else if(d.gbundo!=null){ gbUndo(); }
+  else if(d.gbundo!=null){ try{ gbCurEnd(true,true); }catch(e){} gbUndo(); }
   else if(d.gbhint!=null){ const L=gbL(); if(!L.length){ toast("Podpowiedź jest dostępna w Twojej turze."); return; } GP.hint=GP.hint&&GP.hint.T===G.T?null:{T:G.T,lines:gbHintBuild(G,L)}; renderGym(); }
   else if(d.gbhintx!=null){ GP.hint=null; renderGym(); }
   else if(d.gpkf!=null){ const pk=document.getElementById("gpPick"); if(!pk) return; pk.querySelectorAll("[data-gpkf]").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); const cat=d.gpkf; pk.querySelectorAll("[data-gpk],[data-gpro]").forEach(b=>{ b.hidden=!!(cat&&b.dataset.gpcat!==cat); }); }
