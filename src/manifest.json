@@ -9,7 +9,8 @@
    "konta_2b": false,
    "bot_worker": false,
    "valnet_b64": false,
-   "fix_trzy": false
+   "fix_trzy": false,
+   "fix_karty2": false
   },
   "homelab-live": {
    "pages": false,
@@ -19,7 +20,8 @@
    "konta_2b": false,
    "bot_worker": false,
    "valnet_b64": false,
-   "fix_trzy": true
+   "fix_trzy": true,
+   "fix_karty2": true
   },
   "pages": {
    "pages": true,
@@ -29,7 +31,8 @@
    "konta_2b": true,
    "bot_worker": true,
    "valnet_b64": true,
-   "fix_trzy": false
+   "fix_trzy": false,
+   "fix_karty2": false
   },
   "homelab": {
    "pages": false,
@@ -39,7 +42,8 @@
    "konta_2b": true,
    "bot_worker": true,
    "valnet_b64": true,
-   "fix_trzy": true
+   "fix_trzy": true,
+   "fix_karty2": true
   },
   "pages-cf11": {
    "pages": true,
@@ -49,7 +53,8 @@
    "konta_2b": true,
    "bot_worker": true,
    "valnet_b64": true,
-   "fix_trzy": false
+   "fix_trzy": false,
+   "fix_karty2": false
   }
  },
  "slots": {
