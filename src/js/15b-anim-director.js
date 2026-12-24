@@ -1,6 +1,7 @@
 /* src/js/15b-anim-director.js — Warstwa widokowa AnimDirector (bez zmian w silniku/botach) */
 const GB_HP_PREV = new Map();
 let GB_HP_GAME = null;
+let GB_LOG_SEEN = 0;
 
 function gbAnimOff() {
   try {
@@ -12,7 +13,7 @@ function gbAnimOff() {
 /* 1) Dwuwarstwowy pasek HP (.gb-hpb-lag) */
 function gbHpLagSync(G) {
   try {
-    if (GB_HP_GAME !== G) { GB_HP_PREV.clear(); GB_HP_GAME = G; }
+    if (GB_HP_GAME !== G) { GB_HP_PREV.clear(); GB_HP_GAME = G; GB_LOG_SEEN = 0; }
     const B = document.querySelector("#gymMain .gb-board:not(.gb-curtain)");
     if (!B) return;
     const off = gbAnimOff();
@@ -51,13 +52,16 @@ const GB_WEAK_RE = /(słabość|słabości|weakness|×\s*2|\bx2\b)/i;
 function gbHasWeakLog() {
   try {
     const cap = (typeof GP !== "undefined" && GP.cap) ? String(GP.cap) : "";
-    if (GB_WEAK_RE.test(cap)) return true;
     const lg = (typeof GP !== "undefined" && Array.isArray(GP.log)) ? GP.log : [];
-    const n = lg.length;
-    for (let i = Math.max(0, n - 4); i < n; i++) {
+    const end = (typeof GP !== "undefined" && GP.logN != null) ? GP.logN : lg.length;
+    const start = Math.max(GB_LOG_SEEN, end - 3, 0);
+    let hit = GB_WEAK_RE.test(cap);
+    for (let i = start; i < Math.min(end, lg.length); i++) {
       const txt = typeof lg[i] === "string" ? lg[i] : (lg[i] && lg[i].t) || "";
-      if (GB_WEAK_RE.test(txt)) return true;
+      if (GB_WEAK_RE.test(txt)) { hit = true; break; }
     }
+    GB_LOG_SEEN = end;
+    return hit;
   } catch (e) {}
   return false;
 }
