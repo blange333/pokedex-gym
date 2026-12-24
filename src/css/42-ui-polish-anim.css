@@ -395,8 +395,9 @@ body:not(.adv) .grid .tile .thart {
 
 /* --- H. ANIMDIRECTOR (bez kolizji z .gb-hot !important i .gb-hand --ov !important) --- */
 /* 1) Dwuwarstwowy pasek HP (żółty catch-up bar odporny na innerHTML) */
-/* .gb-hpb zostaje position:absolute z 00-base.css (pasek 4 px na dole karty); relative rozlewał go na całą kartę */
-.gb-hpb { overflow: hidden; }
+.gb-hpb {
+  overflow: hidden;
+}
 .gb-hpb .gb-hpb-lag {
   position: absolute;
   inset: 0 auto 0 0;
@@ -435,12 +436,13 @@ body:not(.adv) .grid .tile .thart {
 }
 
 /* 3) Subtelne zabarwienie krawędzi maty od aktywnego Stadionu */
-.gb-wrap[data-stad-type="fire"]      { outline: 2px solid rgba(239, 68, 68, 0.45); }
-.gb-wrap[data-stad-type="water"]     { outline: 2px solid rgba(59, 130, 246, 0.45); }
-.gb-wrap[data-stad-type="grass"]     { outline: 2px solid rgba(34, 197, 94, 0.45); }
-.gb-wrap[data-stad-type="psychic"]   { outline: 2px solid rgba(168, 85, 247, 0.45); }
-.gb-wrap[data-stad-type="darkness"]  { outline: 2px solid rgba(71, 85, 105, 0.6); }
-.gb-wrap[data-stad-type="lightning"] { outline: 2px solid rgba(234, 179, 8, 0.5); }
+.gb-wrap[data-stad-type="fire"]      { outline: 2px solid rgba(239, 68, 68, 0.45); outline-offset: -2px; }
+.gb-wrap[data-stad-type="water"]     { outline: 2px solid rgba(59, 130, 246, 0.45); outline-offset: -2px; }
+.gb-wrap[data-stad-type="grass"]     { outline: 2px solid rgba(34, 197, 94, 0.45); outline-offset: -2px; }
+.gb-wrap[data-stad-type="psychic"]   { outline: 2px solid rgba(168, 85, 247, 0.45); outline-offset: -2px; }
+.gb-wrap[data-stad-type="darkness"]  { outline: 2px solid rgba(71, 85, 105, 0.6); outline-offset: -2px; }
+.gb-wrap[data-stad-type="lightning"] { outline: 2px solid rgba(234, 179, 8, 0.5); outline-offset: -2px; }
+.gb-wrap[data-stad-type="neutral"]   { outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: -2px; }
 
 /* 4) Tryb Retro GB: skokowe klatki steps(4) zamiast miękkiego wygaszania */
 :root[data-skin="gb"] .gb-mon.gb-weak-burst::after {

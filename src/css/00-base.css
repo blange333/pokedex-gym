@@ -1195,6 +1195,9 @@ body.gb-drag,body.gb-drag *{cursor:grabbing!important}
 @keyframes gbkoring{0%{opacity:1;transform:translate(-50%,-50%) scale(.25)}60%{opacity:.95;transform:translate(-50%,-50%) scale(1.45)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}}
 .gb-kobanner{position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;padding:16px 36px;border-radius:16px;background:linear-gradient(135deg,#ca8a04,#ea580c);color:#fff;font:900 28px/1.1 var(--f-display);letter-spacing:.03em;border:3px solid #fef08a;text-shadow:0 2px 8px rgba(0,0,0,.45);box-shadow:0 16px 46px rgba(0,0,0,.55);opacity:0;animation:gbkoban 1.95s ease forwards}
 .gb-kobanner.bad{background:linear-gradient(135deg,#991b1b,#dc2626);border-color:#fecaca}
+body.gb-kocur #gymMain .gb-ov,body.gb-kocur #gpPick{visibility:hidden!important}
+body.gb-kocur #gymMain .gb-board:not(.gb-curtain){visibility:hidden}
+.gb-board.gb-curtain{pointer-events:none!important;user-select:none;isolation:isolate}
 .gb-kofall,.gb-koprz{position:fixed;z-index:9990;pointer-events:none;display:block;border-radius:6px;background-size:cover;background-position:center;will-change:transform,opacity}
 .gb-kofall{background-color:var(--surface-2);box-shadow:0 0 0 2px #fff,0 6px 16px rgba(0,0,0,.5)}
 .gb-kofall.att{z-index:9989;background-image:linear-gradient(135deg,#3557b7,#1c2d6b);box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.4)}
