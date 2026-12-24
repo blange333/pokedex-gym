@@ -40,7 +40,9 @@ const FLOWX=window.FLOWX={ver:"4C+",saved:new Map(),drafts:new Map(),test:new Se
   async load(){ try{ const r=await fetch("api/card-flows",{cache:"no-store"}); if(!r.ok) return; const L=await r.json(); const arr=Array.isArray(L)?L:(L&&(L.flows||L.items))||[];
 /* @endif */
 /* @if cf11 */
-      for(const it of arr){ const k=it.cardKey||it.k; if(!k) continue; if(it.approved===false){ this.drafts.set(k,it); continue; } try{ const rr=await fetch("api/card-flows/"+encodeURIComponent(k),{cache:"no-store"}); if(rr.ok){ const d=await rr.json(); if(d&&/^cardflow\/v1(\.1)?$/.test(d.schema)){ try{ window.FG.migrate(d); if(window.CF11UI&&window.CF11UI.regFlow) window.CF11UI.regFlow(d); /* cf11 P6c load */ }catch(e){} if(d.approved===true) this.saved.set(k,d); else this.drafts.set(k,d); } } }catch(e){} }
+      const got=new Map(), kol=arr.filter(it=>(it.cardKey||it.k)&&it.approved!==false); let nr=0; /* pobieranie po 8 naraz; zapis do saved w kolejności listy */
+      await Promise.all(Array.from({length:8},async()=>{ while(nr<kol.length){ const k=kol[nr++], id=k.cardKey||k.k; try{ const rr=await fetch("api/card-flows/"+encodeURIComponent(id),{cache:"no-store"}); if(rr.ok) got.set(id,await rr.json()); }catch(e){} } }));
+      for(const it of arr){ const k=it.cardKey||it.k; if(!k) continue; if(it.approved===false){ this.drafts.set(k,it); continue; } const d=got.get(k); if(d&&/^cardflow\/v1(\.1)?$/.test(d.schema)){ try{ window.FG.migrate(d); if(window.CF11UI&&window.CF11UI.regFlow) window.CF11UI.regFlow(d); /* cf11 P6c load */ }catch(e){} if(d.approved===true) this.saved.set(k,d); else this.drafts.set(k,d); } }
       this.srv.loaded=true; this.srv.n=this.saved.size; try{ if(typeof window.cfDfRefresh==="function") window.cfDfRefresh(); }catch(e){} }catch(e){} },
 /* @endif */
   /* kompilacja efektu IR -> {ok,why,tree}; tree = [{n,then,else}] */
@@ -170,7 +172,11 @@ Object.assign(FX_OPS,{
     return p.who==="defending"&&p.turn==="opp_next"&&(p.what==="retreat"||p.what==="attack"); }  /* 4C+: Obrońca nie może się wycofać / atakować */
 });
 /* 4C nie wywoływało load() – zapisane flow z serwera nigdy nie trafiały do FLOWX.saved. 4C+: wczytanie przy starcie (nieblokujące; tylko approved:true trafia do gry). */
-try{ FLOWX.load(); }catch(e){}
+/* partia (także powtórka, Multiplayer i bot w tle) czeka na komplet kart: inaczej reguły zmieniałyby się w trakcie gry */
+FLOWX.rdone=false; FLOWX.ready=(async()=>{ try{ await FLOWX.load(); }catch(e){} FLOWX.rdone=true; })();
+let FLOW_CZEKA=0;
+function flowGotowe(dalej){ if(FLOWX.rdone) return true; if(FLOW_CZEKA) return false; FLOW_CZEKA=1; try{ toast("Wczytuję karty…"); }catch(e){}
+  Promise.race([FLOWX.ready,new Promise(r=>setTimeout(r,8000))]).then(()=>{ FLOW_CZEKA=0; FLOWX.rdone=true; dalej(); }); return false; }
 
 /* flow-4cplus-core-end */
 /* flow-4f-core-start */
@@ -1926,7 +1932,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @endif */
       case "move_card": { const sel=ctx.sel||[], top=[]; for(const x of sel){ const i=p.deck.indexOf(x); if(i>=0) p.deck.splice(i,1); else continue;
 /* @if cf11 */
-          if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&!cf38Old(ctx,p,"search")&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); /* cf11 3.8bot */ else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
+          if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); /* cf11 3.8bot */ else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
 /* @else */
           if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
 /* @endif */
@@ -3363,7 +3369,7 @@ function haulDo(p,H,hum){ const A=p.discard.filter(x=>haulOk(x,H)&&x.c==="P"), B
   const two=a=>{ if(!B.length) return go(a); pick(`Great Haul Net: które Energie wtasować? (do ${H.n})`,B.map(c=>({c})),0,Math.min(H.n,B.length),s=>go(a.concat(s.map(x=>x.c)))); };
   if(!A.length) return two([]); pick(`Great Haul Net: które Pokémony wtasować? (do ${H.n})`,A.map(c=>({c})),0,Math.min(H.n,A.length),s=>two(s.map(x=>x.c))); }
 function ironDo(p,I){ p.ironD={T:T+1,n:I.n,ty:I.ty}; lg&&lg(`… W następnej turze rywala ${I.ty?"Pokémony "+I.ty:"wszystkie twoje Pokémony"} dostają o ${I.n} mniej obrażeń.`); } /* seria 41: Iron Defender */
-  function scoopDo(p,g){ const L=[g.c,...g.att.filter(Boolean)]; if(g.tool) L.push(g.tool); p.hand.push(...L); if(g===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(g),1); lg&&lg(`… ${nm(g.c)} wraca na rękę razem z dołączonymi kartami (${L.length} ${plKart(L.length)}).`); } /* seria 45: Scoop Up Cyclone */
+  function scoopDo(p,g){ const L=[g.c,...(g.under||[]),...g.att.filter(Boolean)]; if(g.tool) L.push(g.tool); p.hand.push(...L); if(g===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(g),1); lg&&lg(`… ${nm(g.c)} wraca na rękę razem z dołączonymi kartami (${L.length} ${plKart(L.length)}).`); } /* seria 45: Scoop Up Cyclone */
   function laserDo(p,o,L){ const d=o.act; if(!d) return; if(rocky(d)){ lg&&lg(`… ${nm(d.c)} jest chroniony przed efektami.`); return; } applyCond(d,L); lg&&lg(`… ${nm(d.c)}: ${L.map(x=>ST_PL[x]).join(", ")}.`); } /* seria 46: Dangerous Laser */
   function xItemPlan(p,o,c){ const S=c._S;
   if(S&&S.haul){ const k=p.discard.filter(x=>haulOk(x,S.haul)).length; return k>=3||k&&p.deck.length<12?()=>haulDo(p,S.haul,false):null; } /* seria 64 */

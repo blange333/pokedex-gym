@@ -4963,7 +4963,11 @@ Object.assign(FX_OPS,{
     return p.who==="defending"&&p.turn==="opp_next"&&(p.what==="retreat"||p.what==="attack"); }  /* 4C+: Obrońca nie może się wycofać / atakować */
 });
 /* 4C nie wywoływało load() – zapisane flow z serwera nigdy nie trafiały do FLOWX.saved. 4C+: wczytanie przy starcie (nieblokujące; tylko approved:true trafia do gry). */
-try{ FLOWX.load(); }catch(e){}
+/* partia (także powtórka, Multiplayer i bot w tle) czeka na komplet kart: inaczej reguły zmieniałyby się w trakcie gry */
+FLOWX.rdone=false; FLOWX.ready=(async()=>{ try{ await FLOWX.load(); }catch(e){} FLOWX.rdone=true; })();
+let FLOW_CZEKA=0;
+function flowGotowe(dalej){ if(FLOWX.rdone) return true; if(FLOW_CZEKA) return false; FLOW_CZEKA=1; try{ toast("Wczytuję karty…"); }catch(e){}
+  Promise.race([FLOWX.ready,new Promise(r=>setTimeout(r,8000))]).then(()=>{ FLOW_CZEKA=0; FLOWX.rdone=true; dalej(); }); return false; }
 
 /* flow-4cplus-core-end */
 /* flow-4f-core-start */
@@ -7140,7 +7144,7 @@ function haulDo(p,H,hum){ const A=p.discard.filter(x=>haulOk(x,H)&&x.c==="P"), B
   const two=a=>{ if(!B.length) return go(a); pick(`Great Haul Net: które Energie wtasować? (do ${H.n})`,B.map(c=>({c})),0,Math.min(H.n,B.length),s=>go(a.concat(s.map(x=>x.c)))); };
   if(!A.length) return two([]); pick(`Great Haul Net: które Pokémony wtasować? (do ${H.n})`,A.map(c=>({c})),0,Math.min(H.n,A.length),s=>two(s.map(x=>x.c))); }
 function ironDo(p,I){ p.ironD={T:T+1,n:I.n,ty:I.ty}; lg&&lg(`… W następnej turze rywala ${I.ty?"Pokémony "+I.ty:"wszystkie twoje Pokémony"} dostają o ${I.n} mniej obrażeń.`); } /* seria 41: Iron Defender */
-  function scoopDo(p,g){ const L=[g.c,...g.att.filter(Boolean)]; if(g.tool) L.push(g.tool); p.hand.push(...L); if(g===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(g),1); lg&&lg(`… ${nm(g.c)} wraca na rękę razem z dołączonymi kartami (${L.length} ${plKart(L.length)}).`); } /* seria 45: Scoop Up Cyclone */
+  function scoopDo(p,g){ const L=[g.c,...(g.under||[]),...g.att.filter(Boolean)]; if(g.tool) L.push(g.tool); p.hand.push(...L); if(g===p.act) p.act=null; else p.bench.splice(p.bench.indexOf(g),1); lg&&lg(`… ${nm(g.c)} wraca na rękę razem z dołączonymi kartami (${L.length} ${plKart(L.length)}).`); } /* seria 45: Scoop Up Cyclone */
   function laserDo(p,o,L){ const d=o.act; if(!d) return; if(rocky(d)){ lg&&lg(`… ${nm(d.c)} jest chroniony przed efektami.`); return; } applyCond(d,L); lg&&lg(`… ${nm(d.c)}: ${L.map(x=>ST_PL[x]).join(", ")}.`); } /* seria 46: Dangerous Laser */
   function xItemPlan(p,o,c){ const S=c._S;
   if(S&&S.haul){ const k=p.discard.filter(x=>haulOk(x,S.haul)).length; return k>=3||k&&p.deck.length<12?()=>haulDo(p,S.haul,false):null; } /* seria 64 */
@@ -9193,7 +9197,7 @@ function labWkShim(base){ /* uruchamiane w Workerze przed kodem strony: atrapa D
   self.requestAnimationFrame=f=>setTimeout(f,16); self.getComputedStyle=()=>D; self.innerWidth=1200; self.innerHeight=800;
   for(const k of ["IntersectionObserver","ResizeObserver","MutationObserver","Image","Audio","HTMLElement","Element","Node","Event","CustomEvent","DOMParser","alert","confirm","prompt","scrollTo","open","print","CSS","visualViewport","screen","speechSynthesis","Option"]) if(!(k in self)) self[k]=D;
   const f0=self.fetch.bind(self); self.fetch=(u,o)=>o&&o.method&&o.method!=="GET"?Promise.reject(new Error("robotnik: tylko odczyt")):f0(typeof u==="string"?new URL(u,base).href:u,o);
-  self.onmessage=e=>{ const m=e.data; if(m.k==="ready"){ let r=false; try{ r=!!READY; }catch(x){} postMessage({k:"ready",r}); return; }
+  self.onmessage=e=>{ const m=e.data; if(m.k==="ready"){ let r=false; try{ r=!!READY&&FLOWX.rdone!==false; }catch(x){} postMessage({k:"ready",r}); return; }
     if(m.k==="w"){ try{ postMessage({k:"res",id:m.id,r:labWork(m.j)}); }catch(x){ postMessage({k:"err",id:m.id,e:String(x&&x.message||x)}); } } }; }
 function labWkPool(n){ const S=[...document.scripts].find(s=>!s.src&&s.textContent.includes("function labWkShim")); if(!S) throw new Error("brak kodu strony");
   const url=URL.createObjectURL(new Blob([`(${labWkShim})(${JSON.stringify(location.href)});\n`+S.textContent],{type:"text/javascript"}));
@@ -9611,7 +9615,7 @@ function gpDeckObj(v){ const d=!v?null:v.startsWith("td")?tdDeck(+v.slice(2)):DE
 function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n]=(...a)=>{ const k=G.rngN();
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
-function gpStart(){ if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
@@ -9623,7 +9627,7 @@ async function gpReplayLoad(f){ GYM.tab="play"; let rep;
   try{ const q=await fetch("gym-odtworz/"+encodeURIComponent(f)+(f.endsWith(".json")?"":".json"),{cache:"no-store"}); if(!q.ok) throw 0; rep=await q.json(); }
   catch(e){ toast("Nie ma takiego zgłoszenia do odtworzenia: "+f); renderGym(); return; }
   gpReplay(rep,f); }
-function gpReplay(rep,f){ const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
+function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
   const A=duelSide(R.decks[0]), B=duelSide(R.decks[1]); A.W=B.W=Object.assign({},BOTW_DEF,R.bw||{}); if(R.bwB) B.W=Object.assign({},BOTW_DEF,R.bwB); B.look=R.lookB!=null?R.lookB:(R.lvl==="trudny"?1:0); GP.G=null; GP.coinMute=true; setTimeout(()=>{ GP.coinMute=false; },0); GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.saved=true; GP.busy=false; GP.endAfterPend=false;
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
@@ -9966,6 +9970,7 @@ function mpApplyCall(rec){
 function mpSyncRoom(){
   const rm = MP.room; if(!rm) return;
   if((rm.status==="setup"||rm.status==="playing") && !GP.pvp && rm.decks && rm.decks[0] && rm.decks[1]){
+    if(!flowGotowe(mpSyncRoom)) return;
     mpInitLocalGame(rm);
   }
   if(GP.pvp && rm.calls && rm.calls.length){

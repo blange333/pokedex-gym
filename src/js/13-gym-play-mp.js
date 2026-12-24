@@ -24,9 +24,9 @@ function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
 /* @if pages */
-function gpStart(){ if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @else */
-function gpStart(){ GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @endif */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
@@ -39,7 +39,7 @@ async function gpReplayLoad(f){ GYM.tab="play"; let rep;
   try{ const q=await fetch("gym-odtworz/"+encodeURIComponent(f)+(f.endsWith(".json")?"":".json"),{cache:"no-store"}); if(!q.ok) throw 0; rep=await q.json(); }
   catch(e){ toast("Nie ma takiego zgłoszenia do odtworzenia: "+f); renderGym(); return; }
   gpReplay(rep,f); }
-function gpReplay(rep,f){ const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
+function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
   const A=duelSide(R.decks[0]), B=duelSide(R.decks[1]); A.W=B.W=Object.assign({},BOTW_DEF,R.bw||{}); if(R.bwB) B.W=Object.assign({},BOTW_DEF,R.bwB); B.look=R.lookB!=null?R.lookB:(R.lvl==="trudny"?1:0); GP.G=null; GP.coinMute=true; setTimeout(()=>{ GP.coinMute=false; },0); GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.saved=true; GP.busy=false; GP.endAfterPend=false;
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
@@ -403,6 +403,7 @@ function mpApplyCall(rec){
 function mpSyncRoom(){
   const rm = MP.room; if(!rm) return;
   if((rm.status==="setup"||rm.status==="playing") && !GP.pvp && rm.decks && rm.decks[0] && rm.decks[1]){
+    if(!flowGotowe(mpSyncRoom)) return;
     mpInitLocalGame(rm);
   }
   if(GP.pvp && rm.calls && rm.calls.length){
