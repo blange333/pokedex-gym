@@ -16,7 +16,7 @@ const TGT={zone:"any",owner:"both",filt:[],guess:false};
 const W="while_in_play";
 const REM=/(?: \((?:Pokémon ex, Pokémon V, etc\. have Rule Boxes\.)\))?/.source;
 /* zamknięta lista atomów (nazwa → czy ma argument v) */
-const ATOMS={sh:0,sown:0,sname:1,spoison:0,snorb:0,stype:1,sevo:0,sstage:1,stera:0,sfuture:0,snot:1,dex:0,prz:0};
+const ATOMS={sh:0,sown:0,sname:1,spoison:0,snorb:0,stype:1,sevo:0,sstage:1,stera:0,sfuture:0,snot:1,dex:0,dexh:0,anyd:0,prz:0};
 const WHATS=["hp","attack_damage","attack_cost"];
 function atomsOk(a){ return Array.isArray(a)&&a.every(t=>isObj(t)&&Object.prototype.hasOwnProperty.call(ATOMS,t.w)&&(ATOMS[t.w]?typeof t.v==="string"&&t.v.length>0:t.v===undefined)); }
 /* walidator reguły s35 (wołany z fxrCheck na stronie): "" = silnik wykonuje */
@@ -39,7 +39,7 @@ add({grp:"hp",id:"hp-gravity",kind:"stadium",re:/^Each Stage 2 Pokémon in play 
 /* ===== grupa 2: premie do obrażeń (przed Słabością) ===== */
 const DM=(n,a,d)=>rule("attack_damage",n,a,d);
 add({grp:"dmg",id:"dmg-bangle",kind:"tool",re:new RegExp("^If the Pokémon this card is attached to doesn't have a Rule Box, the attacks it uses do (\\d+) more damage to your opponent's Active Pokémon ex \\(before applying Weakness and Resistance\\)\\."+REM+"$"),
-  cond:{op:"AND",args:[{op:"NOT",args:[{subject:"attached_to",predicate:"has_rule_box"}]},{subject:"opp_active",predicate:"has_tag",tag:"ex"}]},effF:m=>[{target:"opp_active",action:"damage",n:+m[1],op:"+"}],R:m=>[DM(+m[1],[SH,{w:"snorb"},{w:"dex"}],"bez Reguły Boxa: +"+m[1]+" w Aktywnego ex")]});
+  cond:{op:"AND",args:[{op:"NOT",args:[{subject:"attached_to",predicate:"has_rule_box"}]},{subject:"opp_active",predicate:"has_tag",tag:"ex"}]},effF:m=>[{target:"opp_active",action:"damage",n:+m[1],op:"+"}],R:m=>[DM(+m[1],[SH,{w:"snorb"},{w:"dexh"}],"bez Reguły Boxa: +"+m[1]+" w Aktywnego ex")]});
 add({grp:"dmg",id:"dmg-mochi",kind:"tool",re:/^Attacks used by the Poisoned Pokémon this card is attached to do (\d+) more damage to your opponent's Active Pokémon \(before applying Weakness and Resistance\)\.$/,
   cond:{subject:"attached_to",predicate:"has_special_condition",cond:"Poisoned"},effF:m=>[{target:"opp_active",action:"damage",n:+m[1],op:"+"}],R:m=>[DM(+m[1],[SH,{w:"spoison"}],"zatruty nosiciel +"+m[1])]});
 add({grp:"dmg",id:"dmg-cynthia",kind:"ability",re:/^Attacks used by your Cynthia's Pokémon do (\d+) more damage to your opponent's Active Pokémon \(before applying Weakness and Resistance\)\.$/,
@@ -79,7 +79,7 @@ ET("en-mist","Prevent all effects of attacks used by your opponent's Pokémon do
 ET("en-rocky","Prevent all effects of attacks used by your opponent's Pokémon done to the \\{\\1\\} Pokémon this card is attached to\\.(?: \\(Existing effects are not removed\\. Damage is not an effect\\.\\))?$",m=>[{target:"attached_to",action:"prevent_effects",from:["attacks"],who:"opp",exclude_damage:true,condition:tc(m)}],m=>[PV([{w:"stype",v:m[1]}])]);
 ET("en-bubbly","The \\{\\1\\} Pokémon this card is attached to recovers from all Special Conditions and can't be affected by any Special Conditions\\.$",m=>[{target:"attached_to",action:"remove_status",cond:"all",condition:tc(m)},{target:"attached_to",action:"lock",what:"status",condition:tc(m)}],m=>[CT("status",SELF,{sts:["all"],cond:{k:"c35",a:[{w:"stype",v:m[1]}]},desc:"{"+m[1]+"} nosiciel: bez stanów"})]);
 ET("en-grass","The \\{\\1\\} Pokémon this card is attached to gets \\+(\\d+) HP\\.$",m=>[{target:"attached_to",action:"hp_bonus",n:+m[2],condition:tc(m)}],m=>[rule("hp",+m[2],[SH,{w:"stype",v:m[1]}],"{"+m[1]+"} nosiciel +"+m[2]+" HP")]);
-ET("en-voltaic","Attacks used by the \\{\\1\\} Pokémon this card is attached to do (\\d+) more damage to your opponent's Active Pokémon \\(before applying Weakness and Resistance\\)\\.$",m=>[{target:"opp_active",action:"damage",n:+m[2],op:"+",timing:"before_damage",condition:tc(m)}],m=>[DM(+m[2],[SH,{w:"stype",v:m[1]}],"{"+m[1]+"} nosiciel +"+m[2])]);
+ET("en-voltaic","Attacks used by the \\{\\1\\} Pokémon this card is attached to do (\\d+) more damage to your opponent's Active Pokémon \\(before applying Weakness and Resistance\\)\\.$",m=>[{target:"opp_active",action:"damage",n:+m[2],op:"+",timing:"before_damage",condition:tc(m)}],m=>[DM(+m[2],[SH,{w:"stype",v:m[1]},{w:"anyd"}],"{"+m[1]+"} nosiciel +"+m[2])]);
 add({grp:"en",id:"en-prism",kind:"energy",re:/^As long as this card is attached to a Pokémon, it provides \{C\} Energy\. If this card is attached to a Basic Pokémon, this card provides every type of Energy but provides only 1 Energy at a time\.$/,cond:null,
   eff:[PROV("C"),{target:"attached_to",action:"energy_provides",types:"all",amount:1,condition:{subject:"attached_to",predicate:"is_basic"},replaces:0}],
   R:()=>[{s35:1,op:"provides",base:["Colorless"],ifBasic:["Any"],target:SELF,source:ANY_SRC,scope:W,desc:"Basic: każdy typ, 1 Energia"}]});

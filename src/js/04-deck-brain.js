@@ -325,7 +325,7 @@ function eProv(c){
   c._prov=base; c._provIf=ifs;
 }
 /* @if cf11 */
-const provOn=(c,p)=>(!c.basicE&&window.CF11P35)?window.CF11P35(c,p,provOn0):provOn0(c,p); /* 35c */
+const provOn=(c,p)=>(!c.basicE&&typeof CF11P35==="function")?CF11P35(c,p,provOn0):provOn0(c,p); /* 35c */
 const provOn0=(c,p)=>{ if(!c._prov) eProv(c); for(const x of c._provIf) if(x.on==="Basic"?p.stage==="Basic":x.on==="Stage 2"?p.stage==="Stage 2":p.stage&&p.stage!=="Basic") return x.units; return c._prov; };
 /* @else */
 const provOn=(c,p)=>{ if(!c._prov) eProv(c); for(const x of c._provIf) if(x.on==="Basic"?p.stage==="Basic":x.on==="Stage 2"?p.stage==="Stage 2":p.stage&&p.stage!=="Basic") return x.units; return c._prov; };

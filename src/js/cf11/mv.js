@@ -120,7 +120,7 @@ function makeRuntime(env){
   const DEST={bottom_of_deck:"na spód talii",top_of_deck:"na wierzch talii",deck:"do talii (talia przetasowana)",hand:"na rękę"};
   function moveChoose(ctx,q,nx){ const X=ctx.p, fromHand=q.from==="hand", zone=fromHand?X.hand:X.discard;
     const src=zone.filter(c=>c&&(fromHand||cardOk(c,q.filter))), zn=fromHand?"z ręki":"ze stosu kart odrzuconych";
-    const k=Math.min(q.n,src.length);
+    const k=Math.min((window.CF38_OLD&&!ctx.hum&&ctx.kind==="trainer"&&q.from==="discard"?1:q.n),src.length); /* cf11 3.8bot: opcja CF38_OLD */
     if(k<=0){ env.fxLog(src.length||!has(q,"filter")?`… ${env.esc(X.name)} nie ma kart ${fromHand?"na ręce":"w stosie kart odrzuconych"} – nic się nie dzieje.`:`… ${env.esc(X.name)}: brak pasujących kart w stosie kart odrzuconych (${env.esc(q.filter)}).`); return nx(); }
     const fin=cards=>{ const moved=[]; for(const c of cards){ const i=zone.indexOf(c); if(i>=0){ zone.splice(i,1); moved.push(c); } }
       if(moved.length){
