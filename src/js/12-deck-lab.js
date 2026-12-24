@@ -187,8 +187,14 @@ function labWkShim(base){ /* uruchamiane w Workerze przed kodem strony: atrapa D
   const f0=self.fetch.bind(self); self.fetch=(u,o)=>o&&o.method&&o.method!=="GET"?Promise.reject(new Error("robotnik: tylko odczyt")):f0(typeof u==="string"?new URL(u,base).href:u,o);
   self.onmessage=e=>{ const m=e.data; if(m.k==="ready"){ let r=false; try{ r=!!READY; }catch(x){} postMessage({k:"ready",r}); return; }
     if(m.k==="w"){ try{ postMessage({k:"res",id:m.id,r:labWork(m.j)}); }catch(x){ postMessage({k:"err",id:m.id,e:String(x&&x.message||x)}); } } }; }
+/* @if bot_worker */
+function labWkUrl(extra){ const S=[...document.scripts].find(s=>!s.src&&s.textContent.includes("function labWkShim")); if(!S) throw new Error("brak kodu strony");
+  return URL.createObjectURL(new Blob([`(${labWkShim})(${JSON.stringify(location.href)});\n`+S.textContent+(extra||"")],{type:"text/javascript"})); } /* wspólne dla puli labu i Workera bota */
+function labWkPool(n){ const url=labWkUrl();
+/* @else */
 function labWkPool(n){ const S=[...document.scripts].find(s=>!s.src&&s.textContent.includes("function labWkShim")); if(!S) throw new Error("brak kodu strony");
   const url=URL.createObjectURL(new Blob([`(${labWkShim})(${JSON.stringify(location.href)});\n`+S.textContent],{type:"text/javascript"}));
+/* @endif */
   const P={url,ws:[],free:[],q:[],cb:{},seq:0,err:null,ok:0};
   for(let i=0;i<n;i++){ const w=new Worker(url); P.ws.push(w);
     w.onmessage=e=>{ const m=e.data; if(m.k==="ready"){ if(m.r&&!w._ok){ w._ok=1; P.ok++; P.free.push(w); labWkPoolPump(P); } return; }

@@ -6,40 +6,50 @@
    "cf11": false,
    "fix_fossil": true,
    "fix_boss": false,
-   "fix_trzy": false,
-   "konta_2b": false
+   "konta_2b": false,
+   "bot_worker": false,
+   "valnet_b64": false,
+   "fix_trzy": false
   },
   "homelab-live": {
    "pages": false,
    "cf11": true,
    "fix_fossil": false,
    "fix_boss": false,
-   "fix_trzy": true,
-   "konta_2b": false
+   "konta_2b": false,
+   "bot_worker": false,
+   "valnet_b64": false,
+   "fix_trzy": true
   },
   "pages": {
    "pages": true,
    "cf11": false,
    "fix_fossil": true,
    "fix_boss": true,
-   "fix_trzy": false,
-   "konta_2b": true
+   "konta_2b": true,
+   "bot_worker": true,
+   "valnet_b64": true,
+   "fix_trzy": false
   },
   "homelab": {
    "pages": false,
    "cf11": true,
    "fix_fossil": true,
    "fix_boss": true,
-   "fix_trzy": true,
-   "konta_2b": true
+   "konta_2b": true,
+   "bot_worker": true,
+   "valnet_b64": true,
+   "fix_trzy": true
   },
   "pages-cf11": {
    "pages": true,
    "cf11": true,
    "fix_fossil": true,
    "fix_boss": true,
-   "fix_trzy": false,
-   "konta_2b": true
+   "konta_2b": true,
+   "bot_worker": true,
+   "valnet_b64": true,
+   "fix_trzy": false
   }
  },
  "slots": {
@@ -101,6 +111,12 @@
    "js/11-cardflow-parser-ui.js",
    "js/12-deck-lab.js",
    "js/13-gym-play-mp.js",
+   {
+    "path": "js/13b-bot-worker.js",
+    "flags": [
+     "bot_worker"
+    ]
+   },
    "js/14-campaign-gba.js",
    "js/15-gym-v2-ui.js",
    "js/16-trial-archive-album.js",
