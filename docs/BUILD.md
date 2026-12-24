@@ -24,3 +24,5 @@ Flagi: `pages`, `cf11` (silnik CF11, lista wstrzymanych kart `FLOWX.hold` jest t
 - Gdy flaga jest włączona na stałe w obu miejscach, usuń ją razem z gałęzią `@else`.
 
 Moduły łatek CF11 Fal 3.0–3.4: `src/js/cf11/f30.js`…`f34.js` (dołączane w `09c-gym-engine.js` po `ls.js`, przed `evolve.js`). Fale 3.5–3.6: `f35c.js` (przed `f34.js`), `f35b.js`, `f35.js`, `f36atk.js` (po `f34.js`) i `f36bot.js` (w części silnika, `@include` w `09c`). Kolejne łatki: nowy plik w `src/js/cf11/` + `@include` w tym miejscu (kolejność = kolejność łańcucha), a zmiany w istniejących liniach przez `@if cf11` / `@else` / `@endif`.
+
+Fale 3.7–4.0: `f37.js`, `f38a.js` (`@include` po `f36atk.js`), `f40.js` i `f39.js` (w tej kolejności, po `f38a.js`, przed `evolve.js`; kolejność jak w stagingu: blok 4.0 przed 3.9), `f38bot.js` (część botowa, `@include` w `09c` obok `f36bot.js`). Bloki `case` silnika (`x37`, `x38`, `x39`, `x40`) i blok `eng` Fali 3.9 są wpisane wprost w `09c-gym-engine.js` w obrębie `@if cf11`; zmiany we wspólnych liniach (Stadiony Spikemuth, Surfing Beach, Prism Tower) są za `@if cf11` / `@else`.

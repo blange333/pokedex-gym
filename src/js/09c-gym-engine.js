@@ -263,6 +263,8 @@ for(const k of ["2f630f4668"]) FLOWX.test.add(k);
 /* @include js/cf11/f36atk.js */
 /* @include js/cf11/f37.js */
 /* @include js/cf11/f38a.js */
+/* @include js/cf11/f40.js */
+/* @include js/cf11/f39.js */
 /* @include js/cf11/evolve.js */
 /* @endif */
 
@@ -1666,7 +1668,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
       case "damage_per": { const k=fxCount(ctx,q); ctx.X+=q.n*(k||0); ctx.touched=1; return nx(); }
 /* @else */
       case "damage": ctx.X=(q.mod==="×"||q.mod==="x")?0:q.n; fxIgn(ctx,q); return nx();
-      case "damage_plus": if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
+      case "damage_plus": if(q.o40){ /* 4.0: kopie gałęzi starego toru: fromBench = bonOk fromBench, koSix = dmgOf0 fx.koSix (pozostałe PŻ, bez W/R) */ if(q.o40==="fromBench"&&!(p.act===f&&p.actAtStart!==f)) return nx(); if(q.o40==="koSix"){ const dd=o.act; ctx.X=dd&&dd.dmg===10*q.n?Math.max(0,hpOf(dd)-dd.dmg):0; ctx.noW=1; ctx.noR=1; ctx.pierce=1; ctx.touched=1; return nx(); } } if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
       case "damage_per": { const k=fxCount(ctx,q); ctx.X+=q.n*(k||0); ctx.touched=1; fxIgn(ctx,q); return nx(); }
       case "ignore_effects": { if(q.what==="weakness") ctx.noW=1; else if(q.what==="resistance") ctx.noR=1; else if(q.what==="weakness_resistance"){ ctx.noW=1; ctx.noR=1; } else ctx.pierce=1; return nx(); } /* cf11 ignore-fx */
 /* @endif */
@@ -1677,6 +1679,47 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
           for(let rep=0;rep<(A.often?8:1);rep++){ const g=A.self?f:A.bench?accPick(p,A):attacker(p); if(!g||!(!A.self||li(p,f.c)>=0||potential(f)>0)) break; const k=accel(p,A,g); if(!k) break; if(!A.often) f.used=T; } return nx(); }
         if(A.benchOnly){ pick(`${f.c.n}: na którego Pokémona z Ławki przyłączyć Energię?${A.counters?` (dostanie ${A.counters} znaczniki obrażeń)`:""}`,benchTg(p,A).map(g=>({f:g,c:g.c})),1,1,sel=>{ benchAccel(p,A,f,sel[0].f,"Ty"); nx(); }); return; }
         { const tg=A.self?[f]:accTg(p,A), go=g=>{ const k=accel(p,A,g,true); lg&&lg(`Przyłączono ${k} Energii.`); nx(); }; if(tg.length>1) pick(`${f.c.n}: do którego Pokémona przyłączyć Energię?`,tg.map(g=>({f:g,c:g.c})),1,1,sel=>go(sel[0].f)); else go(tg[0]||null); return; } }
+      /* flow-cf11-39-case-start */
+      case "x39": { /* cf11 3.9: skutki zdolności wykonuje kopia gałęzi starego toru (człowiek: act(); bot: useAbilities0) */
+        const S=f?f.c._S:null;
+        switch(q.k){
+          case "accelDraw": {   /* S.accelDraw (Teal Dance) */
+            if(ctx.bot){ lg&&lg(`${esc(p.name)}: zdolność ${f.c.ab[0].n}.`); if(accel(p,S.accel,f)) drawEff(p,S.draw); return nx(); }
+            const k=accel(p,S.accel,f); if(k){ lg&&lg(`… przyłączasz Energię do ${nm(f.c)}.`); const h0=p.hand.length; drawEff(p,S.draw); const dk=p.hand.length-h0; lg&&lg(`… dobierasz ${dk} ${dk===1?"kartę":dk<5?"karty":"kart"}.`); } else lg&&lg("… nie masz na ręce pasującej podstawowej Energii – nic nie dobierasz.");
+            return nx(); }
+          case "lunar": lunarUse(p,S,ctx.bot?esc(p.name):"Ty"); return nx();   /* S.lunar (Lunar Cycle) */
+          case "recon": {   /* S.draw z recon (Recon Directive) */
+            if(ctx.bot){ drawEff(p,S.draw); return nx(); }
+            const h0=p.hand.length; drawEff(p,S.draw); const dk=p.hand.length-h0; lg&&lg(dk>0?`… dobierasz ${dk} ${dk===1?"kartę":dk<5?"karty":"kart"}.`:`… masz teraz ${p.hand.length} kart na ręce.`);
+            return nx(); }
+          case "dig": {   /* S.dig (Attract Customers); bot nie używa */
+            const top=(S.dig.bottom?p.deck.slice(0,S.dig.look):p.deck.slice(-S.dig.look)).filter(x=>digOk(S.dig,x));
+            return pick(`Oglądasz ${S.dig.look} kart – weź do ${S.dig.k}`,top.map(x=>({c:x})),0,S.dig.k,sel=>{ if(S.dig.pt){ const f1=digPT(S.dig); sel=sel.filter(s=>f1(s.c)); } for(const s of sel){ p.deck.splice(p.deck.lastIndexOf(s.c),1); p.hand.push(s.c); } shuffleArr(p.deck,r); lg&&lg(sel.length?`Bierzesz: ${sel.map(s=>nm(s.c)).join(", ")}.`:"Nie bierzesz żadnej karty."); nx(); }); }
+          case "vern": { if(ctx.hum){ if(p.act&&p.act!==f) vernierH(p,f); } else vernierB(p,f); return nx(); }   /* S.vernier (Rapid Vernier): zagranie z ręki na Ławkę – człowiek vernierH, bot vernierB (jak stary tor) */
+          case "spk": {   /* Spikemuth Gym (S126): bot = kopia stad20, człowiek = kopia act() (p.spk=T ustawione przed wywołaniem) */
+            if(ctx.bot){ const L=p.deck.filter(spkC), w=wanted(p), c1=L.find(x=>w.includes(x.n))||L[0]; p.spk=T; p.deck.splice(p.deck.indexOf(c1),1); p.hand.push(c1); shuffleArr(p.deck,r); lg&&lg(`${esc(p.name)}: Spikemuth Gym – bierze ${nm(c1)}.`); return nx(); }
+            return pickOne("Spikemuth Gym: którego Pokémona Marnie's wziąć?",p.deck.filter(spkC).map(c1=>({c:c1})),s1=>{ p.deck.splice(p.deck.indexOf(s1.c),1); p.hand.push(s1.c); shuffleArr(p.deck,r); lg&&lg(`Ty: Spikemuth Gym – bierzesz ${nm(s1.c)}.`); nx(); }); }
+          case "surf": {   /* Surfing Beach (S161): bot = kopia stad20 (p.surfB=T przed wywołaniem), człowiek = kopia act() */
+            if(ctx.bot){ swapAct(p,ctx.abTg.tg); return nx(); }
+            return pickOne("Surfing Beach: kto ma wejść na Aktywnego?",p.bench.filter(isW).map(g1=>({f:g1,c:g1.c})),s1=>{ swapAct(p,s1.f,"Ty"); nx(); }); }
+          case "prism": {   /* Prism Tower (S71): człowiek, dwie akcje: prismS (2 karty z ręki) i prism (ta karta + 1 inna); bot nie używa */
+            const W=ctx.abTg||{};
+            if(W.m==="prismS") return pick("Prism Tower: wybierz 2 karty do odrzucenia",p.hand.filter(Boolean).map(x=>({c:x})),2,2,sel=>{ for(const s1 of sel){ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); } p.prism=T; const d=p.deck.pop(); if(d) p.hand.push(d); lg&&lg(`Ty: Prism Tower – odrzucasz ${sel.map(x=>nm(x.c)).join(" i ")}, dobierasz kartę.`); nx(); });
+            const c1=W.c; return pickOne("Prism Tower: którą drugą kartę odrzucić?",p.hand.filter(Boolean).map(x=>({c:x})),s1=>{ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); const d=p.deck.pop(); if(d) p.hand.push(d); lg&&lg(`Ty: Prism Tower – odrzucasz ${nm(c1)} i ${nm(s1.c)}, dobierasz kartę.`); nx(); }); }
+          case "chains": {   /* S.chains (Subjugating Chains) */
+            if(ctx.bot){ if(ctx.abTg) chainsDo(p,ctx.abTg,esc(p.name)); return nx(); }
+            return pickOne(`${f.c.ab[0].n}: którego Pokémona z Ławki zamienić z Aktywnym? (zostanie Zatruty)`,chainsTg(p,f).map(g=>({f:g,c:g.c})),s1=>{ chainsDo(p,s1.f,"Ty"); nx(); }); }
+        } return nx(); }
+      /* flow-cf11-39-case-end */
+      /* flow-cf11-40-case-start */
+      case "x40": { /* cf11 4.0: skutki wykonuje kopia gałęzi starego toru */
+        switch(q.k){
+          case "xPrize": { p.xPrize=T; return nx(); }   /* kopia: p.xPrize=T z tekstu ataku (atak() ustawia to przed obrażeniami; tu idempotentnie) */
+          case "azSw": { const old=p.act, c0=ctx.c; if(!old||!p.bench.length) return nx();   /* kopia gałęzi starego toru: człowiek – pick „Kto ma wejść” (9834), bot – doSwitch (7845); oba kończą azFx */
+            if(ctx.hum) return pick("Kto ma wejść na Aktywnego?",p.bench.map(g=>({f:g,c:g.c})),1,1,sel=>{ const b=sel[0].f; p.bench.splice(p.bench.indexOf(b),1); clearSt(p.act); lsEnd(p.act); (lsEnd(p.act),p.bench.push(p.act)); p.act=b; azFx(p,old,c0); nx(); });
+            doSwitch(p,o,c0); return nx(); }
+        } return nx(); }
+      /* flow-cf11-40-case-end */
       /* flow-cf11-38a-case-start */
       case "x38": { /* cf11 3.8a: skutki wykonuje kopia gałęzi starego toru */
         switch(q.k){
@@ -2337,6 +2380,27 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
   function fxAbBot(p,f,S){ const pl=fxAbPlan(f); if(!pl) return false;
     const W=fxAbWants(p,f,S,pl.ab.sh); if(W){ if(pl.ab.sh!=="accel"){ f.used=T; markOnce(p,S); } fxAbGo(p,P[1-p.i],f,true,()=>{ if(pl.ab.sh==="accel"&&f.used===T) markOnce(p,S); },W); } return true; }   /* akcelerator: f.used ustawia dopiero skuteczne przyłączenie (jak stary tor) */
 /* flow-cf11-34-eng-end */
+/* flow-cf11-39-eng-start */
+  /* ===== CardFlow 1.1g Fala 3.9: decyzja bota dla zdolności x39 (kopia warunków gałęzi useAbilities0 starego toru) ===== */
+  function fxAb39K(pl){ const it=(pl.tree||[]).find(x=>x&&x.n&&x.n.op==="x39"); return it?it.n.params.k:null; }
+  function fxAb39Wants(p,f,S,k){
+    if(k==="accelDraw") return p.hand.some(x=>x&&x.basicE&&S.accel.types.includes(x._etype))&&p.hand.length<7;
+    if(k==="lunar") return lunarOk(p,S)&&(p.att===T||lunarCards(p,S).length>=2)&&(S.draw.mode==="refill"?p.hand.length<=S.draw.n-3:p.hand.length<8);
+    if(k==="recon") return !!(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo&&drawOk(p,f,S.draw)&&!(S.draw.cost&&p.hand.length<2)&&!(S.draw.cost>=2)&&!(S.draw.costE&&eCostI(f,S.draw.costE)<0)&&!(S.draw.self&&f===p.act&&!p.bench.length)&&p.hand.length<7);
+    if(k==="chains"){ const oo=P[1-p.i], sc=g=>{ const b=bestAtk(g,p,oo); return b?b.x+(b.ko?500:0):0; }, g=chainsTg(p,f).filter(g=>sc(g)>0).sort((x,y)=>sc(y)-sc(x))[0];
+      return g&&p.act&&(p.act===f||sc(g)>sc(p.act)+20)?{tg:g}:false; }
+    return false;   /* dig (Attract Customers): stary tor bota nie używa tej zdolności */
+  }
+  { const ab34=fxAbBot; fxAbBot=function(p,f,S){ const pl=fxAbPlan(f); if(!pl||!pl.ab||pl.ab.sh!=="x39") return ab34(p,f,S);
+    const W=fxAb39Wants(p,f,S,fxAb39K(pl)); if(W){ f.used=T; markOnce(p,S); fxAbGo(p,P[1-p.i],f,true,null,W===true?null:W); } return true; }; }   /* 3.9 */
+
+  /* Stadiony „raz na turę każdego gracza” (S126 Spikemuth Gym, S161 Surfing Beach, S71 Prism Tower): skutki akcji Stadionu wykonuje flow (blok x39); legalność, limit (p.spk/p.surfB/p.prism) i decyzja bota = stary tor */
+  function fxStPlan(c){ const X=window.FLOWX; if(!X||!c||!c.k||!X.saved||!window.CF11T39||window.CF11T39.off) return null; const sv=X.saved.get(c.k); if(!sv||!Array.isArray(sv.effects)) return null;
+    const eff=sv.effects.find(e=>e&&e.kind==="stadium"); if(!eff) return null; const pl=X.compile(c,eff,"zapisany"); if(!pl.ok||!pl.st39){ if(!pl.ok&&X.warn) X.warn(c,eff,pl.why); return null; } return pl; }
+  function fxStGo(p,o,k,bot,W){ const c=STAD&&STAD.c; const pl=c?fxStPlan(c):null; if(!pl||pl.st39!==k) return false;
+    const ctx={p,o,f:null,def:null,c,a:null,kind:"trainer",name:nm(c),X:0,h:0,n:0,pl,costSkip:false,sel:[],hum:p.i===H,phase:"T",bot:!!bot,abTg:W||null}; window.FLOWX.last=ctx;
+    const U=window.FLOWX.used||(window.FLOWX.used={}); U[c.k+"|stadium"]=(U[c.k+"|stadium"]||0)+1; fxRun(ctx,pl.tree,()=>{}); return true; }
+/* flow-cf11-39-eng-end */
 /* flow-cf11-mv-eng-start */
   /* ===== CardFlow 1.1g P3b: move_cards / reveal / shuffle_into_deck (chosen_card) / draw_opp (logika w flow-cf11-mv.js: window.CF11M) ===== */
   const CF11MV=window.CF11M.makeRuntime({fxLog:s=>fxLog(s),esc:s=>esc(s),nm:c=>nm(c),draw:(p,n)=>draw(p,n),shuffleArr:a=>shuffleArr(a,r),cVal:(p,c)=>cVal(p,c),
@@ -3031,8 +3095,13 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   function isW(g){ return !!g&&(g.c.t||[]).includes("Water"); }
   function spkOk(p){ return stadIs("Spikemuth Gym")&&p.spk!==T&&p.deck.some(spkC); }
   function surfOk(p){ return stadIs("Surfing Beach")&&p.surfB!==T&&isW(p.act)&&p.bench.some(isW); }
+/* @if cf11 */
+  function stad20(p){ const o=P[1-p.i]; if(spkOk(p)&&!fxStGo(p,o,"spk",true)){ const L=p.deck.filter(spkC), w=wanted(p), c=L.find(x=>w.includes(x.n))||L[0]; p.spk=T; p.deck.splice(p.deck.indexOf(c),1); p.hand.push(c); shuffleArr(p.deck,r); lg&&lg(`${esc(p.name)}: Spikemuth Gym – bierze ${nm(c)}.`); }
+    if(surfOk(p)&&o){ const sc=g=>{ const b=bestAtk(g,p,o); return b?b.x+(b.ko?500:0):-1; }; const b=p.bench.filter(isW).sort((x,y)=>sc(y)-sc(x))[0]; if(b&&sc(b)>sc(p.act)){ p.surfB=T; if(fxStGo(p,o,"surf",true,{tg:b})){} else swapAct(p,b); } } }
+/* @else */
   function stad20(p){ const o=P[1-p.i]; if(spkOk(p)){ const L=p.deck.filter(spkC), w=wanted(p), c=L.find(x=>w.includes(x.n))||L[0]; p.spk=T; p.deck.splice(p.deck.indexOf(c),1); p.hand.push(c); shuffleArr(p.deck,r); lg&&lg(`${esc(p.name)}: Spikemuth Gym – bierze ${nm(c)}.`); }
     if(surfOk(p)&&o){ const sc=g=>{ const b=bestAtk(g,p,o); return b?b.x+(b.ko?500:0):-1; }; const b=p.bench.filter(isW).sort((x,y)=>sc(y)-sc(x))[0]; if(b&&sc(b)>sc(p.act)){ p.surfB=T; swapAct(p,b); } } }
+/* @endif */
   const gtU=L=>L.filter((c,i)=>L.findIndex(x=>x.k===c.k)===i); /* seria 38: Grand Tree */
   const gtS1=(p,f)=>gtU(p.deck.filter(c=>c&&c.c==="P"&&c.ev===f.c.n&&c.stage==="Stage 1")), gtS2=(p,c)=>gtU(p.deck.filter(x=>x&&x.c==="P"&&x.ev===c.n&&x.stage==="Stage 2"));
   const gtB=p=>p.turns>1&&p.noEvo!==T?all(p).filter(f=>f.c.stage==="Basic"&&f.in<T&&f.ev!==T&&gtS1(p,f).length):[];
@@ -3486,14 +3555,27 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
     else if(a.k==="tool"){ const c=fromHand(p,a.hi); a.f.tool=c; lg&&lg(`Ty: ${nm(c)} do ${nm(a.f.c)}.`); }
     else if(a.k==="academy"){ const c=fromHand(p,a.hi); p.deck.push(c); p.acad=T; lg&&lg(`Ty: Academy at Night – kładziesz kartę z ręki na wierzch talii.`); }
     else if(a.k==="academyS"){ pickOne("Academy at Night: którą kartę położyć na wierzch talii?",p.hand.filter(Boolean).map(x=>({c:x})),s1=>{ p.hand.splice(p.hand.indexOf(s1.c),1); p.deck.push(s1.c); p.acad=T; lg&&lg(`Ty: Academy at Night – kładziesz kartę z ręki na wierzch talii.`); }); }
+/* @if cf11 */
+    else if(a.k==="prismS"){ if(fxStGo(p,P[1-p.i],"prism",false,{m:"prismS"})){} else pick("Prism Tower: wybierz 2 karty do odrzucenia",p.hand.filter(Boolean).map(x=>({c:x})),2,2,sel=>{ for(const s1 of sel){ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); } p.prism=T; const d=p.deck.pop(); if(d) p.hand.push(d); lg&&lg(`Ty: Prism Tower – odrzucasz ${sel.map(x=>nm(x.c)).join(" i ")}, dobierasz kartę.`); }); }
+/* @else */
     else if(a.k==="prismS"){ pick("Prism Tower: wybierz 2 karty do odrzucenia",p.hand.filter(Boolean).map(x=>({c:x})),2,2,sel=>{ for(const s1 of sel){ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); } p.prism=T; const d=p.deck.pop(); if(d) p.hand.push(d); lg&&lg(`Ty: Prism Tower – odrzucasz ${sel.map(x=>nm(x.c)).join(" i ")}, dobierasz kartę.`); }); }
+/* @endif */
     else if(a.k==="prism"){ const c=fromHand(p,a.hi); p.discard.push(c); p.prism=T;
+/* @if cf11 */
+      if(fxStGo(p,P[1-p.i],"prism",false,{m:"prism",c})){} else pickOne("Prism Tower: którą drugą kartę odrzucić?",p.hand.filter(Boolean).map(x=>({c:x})),s1=>{ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); const d=p.deck.pop(); if(d) p.hand.push(d); lg&&lg(`Ty: Prism Tower – odrzucasz ${nm(c)} i ${nm(s1.c)}, dobierasz kartę.`); }); }
+/* @else */
       pickOne("Prism Tower: którą drugą kartę odrzucić?",p.hand.filter(Boolean).map(x=>({c:x})),s1=>{ p.hand.splice(p.hand.indexOf(s1.c),1); p.discard.push(s1.c); const d=p.deck.pop(); if(d) p.hand.push(d); lg&&lg(`Ty: Prism Tower – odrzucasz ${nm(c)} i ${nm(s1.c)}, dobierasz kartę.`); }); }
+/* @endif */
     else if(a.k==="stadium"){ const c=fromHand(p,a.hi); p.stad=T; if(STAD) stadOut(STAD); stadSet(p,c); lg&&lg(`Ty: Stadion ${nm(c)}${stadImpl(c.n)?"":" <i>(efekt tego Stadionu nie jest jeszcze obsługiwany)</i>"}.`); for(const q of P) benchTrim(q); }
     else if(a.k==="dive"){ const c=fromHand(p,a.hi); p.bench.push(put(p,c)); lg&&lg(`Ty: ${nm(c)} – ${esc(c.ab[0].n)}: na Ławkę.`); }
     else if(a.k==="lumiose"){ pickOne("Lumiose City: którego Podstawowego Pokémona położyć na Ławce? (tura się skończy)",p.deck.filter(c=>c&&isBasic(c)).map(c=>({c})),s1=>lumDo(p,s1.c,"Ty")); }
+/* @if cf11 */
+    else if(a.k==="spikemuth"){ p.spk=T; if(fxStGo(p,P[1-p.i],"spk",false)){} else pickOne("Spikemuth Gym: którego Pokémona Marnie's wziąć?",p.deck.filter(spkC).map(c=>({c})),s1=>{ p.deck.splice(p.deck.indexOf(s1.c),1); p.hand.push(s1.c); shuffleArr(p.deck,r); lg&&lg(`Ty: Spikemuth Gym – bierzesz ${nm(s1.c)}.`); }); }
+    else if(a.k==="surfbeach"){ p.surfB=T; if(fxStGo(p,P[1-p.i],"surf",false)){} else pickOne("Surfing Beach: kto ma wejść na Aktywnego?",p.bench.filter(isW).map(f=>({f,c:f.c})),s1=>swapAct(p,s1.f,"Ty")); }
+/* @else */
     else if(a.k==="spikemuth"){ p.spk=T; pickOne("Spikemuth Gym: którego Pokémona Marnie's wziąć?",p.deck.filter(spkC).map(c=>({c})),s1=>{ p.deck.splice(p.deck.indexOf(s1.c),1); p.hand.push(s1.c); shuffleArr(p.deck,r); lg&&lg(`Ty: Spikemuth Gym – bierzesz ${nm(s1.c)}.`); }); }
     else if(a.k==="surfbeach"){ p.surfB=T; pickOne("Surfing Beach: kto ma wejść na Aktywnego?",p.bench.filter(isW).map(f=>({f,c:f.c})),s1=>swapAct(p,s1.f,"Ty")); }
+/* @endif */
     else if(a.k==="levincia"){ const E=p.discard.filter(c=>c&&c.basicE&&c._etype==="Lightning"); pick("Levincia: które Energie wziąć na rękę?",E.map(c=>({c})),0,Math.min(2,E.length),s=>levDo(p,s.map(x=>x.c),"Ty")); } /* seria 63 */
     else if(a.k==="commC") ccDo(p,"Ty");
     else if(a.k==="buzz") bbDo(p,true);
