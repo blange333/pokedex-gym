@@ -6,8 +6,13 @@
 (function(root){
 "use strict";
 const has=(o,k)=>o!=null&&typeof o==="object"&&Object.prototype.hasOwnProperty.call(o,k);
+/* @if cf11 */
+const DID_SRC=new Set(["draw","draw_until","choose_cards","move_card","discard_energy","discard_hand","mill","switch_self","switch_gust","damage","damage_plus","damage_per","counters","heal","status","shuffle_deck","prize_mod","shuffle_into_deck","may"]);
+const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails"]); /* cf11 ignore-fx */
+/* @else */
 const DID_SRC=new Set(["draw","draw_until","move_card","discard_energy","discard_hand","mill","switch_self","switch_gust","damage","damage_plus","damage_per","counters","heal","status","shuffle_deck","prize_mod","shuffle_into_deck","may"]);
 const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects"]); /* cf11 ignore-fx */
+/* @endif */
 const isD=it=>it.n.cat==="if"?[...(it.then||[]),...(it.else||[])].every(isD):FXD.has(it.n.op);
 
 /* kompilator: did/may tylko z src:"v2" (U1) i z liczbowym i/ref; inaczej ten sam powód co dawniej ("warunek did"/"warunek may") */

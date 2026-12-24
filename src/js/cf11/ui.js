@@ -41,7 +41,11 @@ function treeText(g,ind){
   const k=kindOf(g); const args=Array.isArray(g&&g.args)?g.args:(g&&g.arg?[g.arg]:[]);
   let r=p+({AND:"ORAZ (wszystkie naraz)",OR:"LUB (co najmniej jedno)",NOT:"NIE (nie może być)"}[k]||String(g&&g.op))+":\n"; for(const a of args) r+=treeText(a,ind+1); return r; }
 /* ---------- widok pojedynczego węzła IR ---------- */
+/* @if cf11 */
+const TRIG={onAttack:["⚔️","Użycie ataku"],onPlay:["🃏","Zagranie karty"],onActivate:["👆","Użycie zdolności"],onEvolve:["🧬","Po ewolucji"],onBench:["🪑","Po zagraniu z ręki na Ławkę"],onKO:["💀","Po Znokautowaniu"],passive:["♾️","Efekt ciągły"],onEvent:["📡","Po zdarzeniu"]};
+/* @else */
 const TRIG={onAttack:["⚔️","Użycie ataku"],onPlay:["🃏","Zagranie karty"],onActivate:["👆","Użycie zdolności"],onEvolve:["🧬","Po ewolucji"],onBench:["🪑","Po wejściu na Ławkę"],onKO:["💀","Po Znokautowaniu"],passive:["♾️","Efekt ciągły"],onEvent:["📡","Po zdarzeniu"]};
+/* @endif */
 const STAT={asleep:"Uśpiony (Asleep)",burned:"Poparzony (Burned)",confused:"Skonfundowany (Confused)",paralyzed:"Sparaliżowany (Paralyzed)",poisoned:"Zatruty (Poisoned)"};
 const WIN={opp_next_turn:"następna tura rywala",own_next_turn:"Twoja następna tura",until_end_of_turn:"do końca tury",while_in_play:"dopóki w grze",until_leaves_active:"dopóki Aktywny"};
 const E_SYM={G:"🍃 Trawiasta",R:"🔥 Ognista",W:"💧 Wodna",L:"⚡ Elektryczna",P:"👁️ Psychiczna",F:"👊 Walcząca",D:"🌑 Mroczna",M:"🛡️ Stalowa",C:"⚪ Bezbarwna",N:"🐉 Smocza",Y:"✨ Baśniowa"}; function fmtESym(s){ return String(s).replace(/\{([GRWLPFDMCNY])\}/g,(_,c)=>E_SYM[c]||_); }
@@ -105,7 +109,11 @@ function model(e){
     return L; }
   const start=(e.nodes||[]).find(n=>n.cat==="trigger");
   const items=start?walk(start.id):[];
+/* @if cf11 */
+  return {requires:e.requires||(e.v2&&e.v2.requires)||null,items,noStack:(e.restrictions||(e.v2&&e.v2.restrictions)||[]).some(r=>r&&r.type==="no_stack")}; }   /* fala2: no_stack */
+/* @else */
   return {requires:e.requires||(e.v2&&e.v2.requires)||null,items}; }
+/* @endif */
 /* ---------- widok Klocki ---------- */
 function nodeHtml(n,d){
   const lab=n.after?`<div class="c11-didl">↳ po poprzednim kroku</div>`:"";
@@ -113,6 +121,10 @@ function nodeHtml(n,d){
   if(n.gate){ return `<div class="c11-row" style="--d:${d}">${lab}<div class="c11-gate"><div class="c11-gh">❓ BRAMKA — jeśli:</div>${treeHtml(n.gate)}</div></div>`+n.kids.map(k=>nodeHtml(k,d+1)).join("")+(n.els.length?`<div class="c11-row c11-else" style="--d:${d}"><div class="c11-didl c11-no">W przeciwnym razie:</div></div>`+n.els.map(k=>nodeHtml(k,d+1)).join(""):""); }
   const tags=n.tags&&n.tags.length?`<div class="c11-tags">${n.tags.map(k=>`<span class="c11-chip c11-${k[0]}">${esc(k[1])}</span>`).join("")}</div>`:"";
   const box=`<div class="c11-row" style="--d:${d}">${lab}<div class="c11-n c11-c-${n.c}${n.tile?" c11-tile c11-"+n.tile:""}${n.may?" c11-mayn":""}"><div class="c11-ic">${n.ic}</div><div class="c11-t"><b>${esc(n.t)}</b>${n.d?`<small>${esc(n.d)}</small>`:""}${tags}</div>${n.may?`<div class="c11-qm" title="opcjonalne (decyduje gracz)">?</div>`:""}</div></div>`; return n.did?`<div class="c11-did-grp" role="group" aria-label="Jeśli poprzedni krok się udał"><div class="c11-did-gh">↳ Jeśli poprzedni krok się udał:</div>${box}</div>`:n.may?`<div class="c11-did-grp" role="group" aria-label="Opcjonalnie" style="border-left-color:#9b6dd9;border-color:rgba(155,109,217,.55);background:rgba(155,109,217,.08)"><div class="c11-did-gh" style="color:#c9a8f5">❓ Opcjonalnie (możesz):</div>${box}</div>`:box; }
+/* @if cf11 */
+const NOSTACK_TXT="Nie kumuluje się — nawet przy kilku kopiach w grze liczy się raz.";   /* fala2: restrictions[no_stack] (Hop's Snorlax: Extra Helpings) */
+const noStackHtml=()=>`<div class="c11-req c11-nostack" role="note"><i>♻️</i><div><b>Nie kumuluje się</b><small>${esc(NOSTACK_TXT)}</small></div></div>`;
+/* @endif */
 function reqHtml(rq,now){ if(!rq) return ""; const l=isLeaf(rq)?leaf(rq):null; const hs=isLeaf(rq)&&rq.var==="hand_size"?" (bez tej karty)":""; const txt=l?l[0]+hs+" "+l[1]:"złożony warunek (drzewo poniżej)";
   return `<div class="c11-req" role="note"><i>🚫</i><div><b>Warunek zagrania: ${esc(txt)}</b><small>${now?esc(now):"Karta nie daje się zagrać, dopóki warunek (requires) nie jest spełniony."}</small></div></div>`; }
 function groupLasting(items){
@@ -142,6 +154,9 @@ function textView(m){
     if(n.gate){ let s=p+(pre?pre+"\n"+p:"")+"JEŚLI:\n"+treeText(n.gate,ind+1)+p+"WTEDY:\n"; for(const k of n.kids) s+=nd(k,ind+1); if(n.els.length){ s+=p+"W PRZECIWNYM RAZIE:\n"; for(const k of n.els) s+=nd(k,ind+1); } else s+=p+"W PRZECIWNYM RAZIE: nic.\n"; return s; }
     return p+(++i)+". "+n.ic+" "+pre+n.t+(n.d?" — "+n.d:"")+tg+(n.may?" (? opcjonalne)":"")+"\n"; };
   if(m.requires) r+="WARUNEK ZAGRANIA:\n"+treeText(m.requires,1)+"\n";
+/* @if cf11 */
+  if(m.noStack) r+="NIE KUMULUJE SIĘ: "+NOSTACK_TXT+"\n";
+/* @endif */
   for(const n of groupLasting(m.items)){
     if(n.lasting){ r+=lastingHead(n.lasting)+"\n"; for(const k of n.kids) r+=nd(k,1); }
     else r+=nd(n,0);
@@ -233,7 +248,11 @@ function render(card,ae,fview,opts){
   const head=`<header><span class="fl-kind">${KIND[v2.kind]||esc(v2.kind)}</span><b>${esc(v2.name||ae.name)}</b>${cost}${dm}<span class="fl-chip c11-pill${raw?" c11-warn":""}">${raw?"flow v2 · uncertain":"flow v2"}</span></header>`;
   const sw=`<div class="c11-vsw" role="group" aria-label="Widok flow v2">${VIEWS.map(([k,l])=>`<button type="button" data-c11v="${k}" aria-pressed="${k===dv}">${l}</button>`).join("")}</div>`;
   const src=ae.srcText||v2.srcText||"";
+/* @if cf11 */
+  return `<article class="fl-eff c11-eff st-${raw?"raw":"full"}" data-eid="${esc(ae.id||v2.id||"")}" data-c11="1" data-c11m="${esc(opts.stamp||"")}">${head}<p class="fl-src c11-src">${opts.srcHtml||esc(src)}</p>${sw}${reqHtml(m.requires,opts.now)}${m.noStack?noStackHtml():""}`
+/* @else */
   return `<article class="fl-eff c11-eff st-${raw?"raw":"full"}" data-eid="${esc(ae.id||v2.id||"")}" data-c11="1" data-c11m="${esc(opts.stamp||"")}">${head}<p class="fl-src c11-src">${opts.srcHtml||esc(src)}</p>${sw}${reqHtml(m.requires,opts.now)}`
+/* @endif */
    +`<div class="c11-pane" data-c11p="stk"${dv==="stk"?"":" hidden"}>${stackHtml(m)}</div><pre class="c11-txt" data-c11p="txt"${dv==="txt"?"":" hidden"}>${esc(textView(m))}</pre>`
    +`<div class="c11-pane" data-c11p="gr"${dv==="gr"?"":" hidden"}><div class="c11-gr">${graphSvg(m,v2.name||ae.name)}</div><div class="c11-gleg">Graf: ◇ bramka (tak/nie) · ▭ akcja · ? opcjonalne · × N skala · przewiń w bok, jeśli szeroki</div></div></article>`; }
 /* przełącznik widoków (delegacja; tylko w obrębie <article data-c11>) */

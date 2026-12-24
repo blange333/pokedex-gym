@@ -59,6 +59,10 @@ function opOk(n,k){ const q=(n&&n.params)||{}; if(!Number.isInteger(q.i)) return
       if(q.from==="looked_cards"){ if(q.tgt!=="own_player"||!LK_TGT_BOTTOM.has(q.to)) return false;   /* L2/L3 (P3d) */
         if(q.to==="hand") return (posInt(q.n)||q.n==="any_number")&&onlyKeys(q,["from","to","tgt","i","n","filter"])&&(!has(q,"filter")||(typeof q.filter==="string"&&Object.prototype.hasOwnProperty.call(FILTERS,q.filter)));
         return (!has(q,"n")||posInt(q.n))&&onlyKeys(q,["from","to","tgt","i","n"]); }
+/* @if cf11 */
+      if(q.from==="prizes") return q.to==="bottom_of_deck"&&q.n==="prize_count"&&q.tgt==="own_player"&&onlyKeys(q,["from","to","tgt","i","n"]);   /* fala2 S131: Nagrody -> spód talii */
+      if(q.from==="top_of_deck") return q.to==="prizes"&&q.n==="prize_count"&&q.tgt==="own_player"&&onlyKeys(q,["from","to","tgt","i","n"]);   /* fala2 S131: wierzch talii -> Nagrody */
+/* @endif */
       if(q.from==="hand"&&!has(q,"n")) return MOVE_TO.has(q.to)&&MOVE_TGT.has(q.tgt)&&onlyKeys(q,["from","to","tgt","i"]);   /* S1 (P3b): cała ręka */
       if(q.from==="hand") return posInt(q.n)&&HAND_N_TO.has(q.to)&&onlyKeys(q,["from","to","tgt","i","n","who"])&&                /* S2: n kart z własnej ręki */
         ((q.tgt==="own_player"&&!has(q,"who"))||(q.tgt==="both_players"&&q.who==="each_player"));
@@ -93,6 +97,10 @@ function rewrite(eff){
     const lk=(n.op==="move_cards"&&q.from==="looked_cards")||isLooked(n);
     if(lk&&!L.some(x=>isEff(x,"look_top")&&x.params.i<q.i)) return {why:n.op+" z looked_cards bez wcześniejszego look_top"};
     if(isRevChosen(n)&&!L.some(x=>isEff(x,"move_cards")&&x.params.from==="looked_cards"&&x.params.to==="hand"&&x.params.i<q.i)) return {why:"reveal chosen_card bez wcześniejszego move_cards looked_cards->hand"}; }
+/* @if cf11 */
+  for(const n of L){ if(!n||n.cat!=="effect"||n.op!=="move_cards") continue; const q=n.params||{};   /* fala2 S131: liczba Nagród zapamiętana krokiem Nagrody->talia */
+    if(q.from==="top_of_deck"&&q.to==="prizes"&&!L.some(x=>isEff(x,"move_cards")&&x.params.from==="prizes"&&x.params.to==="bottom_of_deck"&&x.params.i<q.i)) return {why:"move_cards top_of_deck->prizes bez wcześniejszego prizes->bottom_of_deck"}; }
+/* @endif */
   return touched?{eff:Object.assign({},eff,{nodes:out})}:{eff}; }
 function wrapCompile(prev){ return function(c,eff,src){ const r=rewrite(eff); if(r.why) return {ok:false,why:r.why,tree:null,src}; return prev(c,r.eff,src); }; }
 
@@ -158,7 +166,18 @@ function makeRuntime(env){
     env.shuffleArr(X.deck); Lk.cards=[]; env.fxLog(`… ${env.esc(X.name)} tasuje pozostałe obejrzane karty (${n}) z powrotem do talii.`); return nx(); }
   function revealChosen(ctx,q,nx){ const L=ctx.picked||[]; env.fxLog(L.length?`… ${env.esc(ctx.p.name)} pokazuje rywalowi: ${L.map(env.nm).join(", ")}.`:`… ${env.esc(ctx.p.name)}: nie ma czego pokazać.`); return nx(); }
 
+/* @if cf11 */
+  /* fala2 S131 (Redeemable Ticket): Nagrody (przetasowane) na spód talii; potem tyle kart z wierzchu talii zakrytych jako Nagrody (liczba zapamiętana PRZED krokiem 0: ctx.pcap) */
+  function prizesToDeck(ctx,q,nx){ const X=ctx.p, L=(X.prizes||[]).filter(Boolean); ctx.pcap=L.length;
+    if(!L.length){ env.fxLog(`… ${env.esc(X.name)} nie ma Nagród – nic się nie dzieje.`); return nx(); }
+    X.prizes.length=0; env.shuffleArr(L); X.deck.unshift(...L); env.fxLog(`… ${env.esc(X.name)} tasuje swoje Nagrody (${L.length}) i wkłada je na spód talii.`); return nx(); }
+  function deckToPrizes(ctx,q,nx){ const X=ctx.p, want=ctx.pcap||0, k=Math.min(want,X.deck.length);
+    if(k<=0){ env.fxLog(`… ${env.esc(X.name)}: brak kart do odłożenia jako Nagrody.`); return nx(); }
+    const L=X.deck.splice(X.deck.length-k,k); X.prizes.push(...L); env.fxLog(`… ${env.esc(X.name)} odkłada ${k} ${kw(k)} z wierzchu talii zakrytych jako Nagrody.`); return nx(); }
+  function moveCards(ctx,q,nx){ if(q.from==="prizes") return prizesToDeck(ctx,q,nx); if(q.from==="top_of_deck") return deckToPrizes(ctx,q,nx); if(q.from==="looked_cards") return moveLooked(ctx,q,nx); if(has(q,"n")) return moveChoose(ctx,q,nx);
+/* @else */
   function moveCards(ctx,q,nx){ if(q.from==="looked_cards") return moveLooked(ctx,q,nx); if(has(q,"n")) return moveChoose(ctx,q,nx);
+/* @endif */
     const X=who(ctx,q), L=handArr(X);
     if(!L.length){ env.fxLog(`… ${env.esc(X.name)} nie ma kart na ręce – nic się nie dzieje.`); return nx(); }
     X.hand.length=0;
@@ -192,7 +211,11 @@ function makeRuntime(env){
 
   /* wpisy tabeli sukcesu (P2: ctx.res) dla operacji P3b; wołane przez CF11R.RES_OK (ten sam obiekt) */
   const tgtOf=(c,q)=>(q.tgt==="own_player"||q.tgt==="both_players")?c.p:c.o;
+/* @if cf11 */
+  const srcN=(c,q)=>q.from==="prizes"?(c.p.prizes||[]).filter(Boolean).length:q.from==="top_of_deck"?c.p.deck.length:q.from==="looked_cards"?lkCount(c):q.from==="discard"?tgtOf(c,q).discard.filter(Boolean).length:handN(tgtOf(c,q));
+/* @else */
   const srcN=(c,q)=>q.from==="looked_cards"?lkCount(c):q.from==="discard"?tgtOf(c,q).discard.filter(Boolean).length:handN(tgtOf(c,q));
+/* @endif */
   const delta=(f)=>({pre:f.pre,post:(c,q,s)=>{ const k=f.diff(c,q,s); return {ok:k>0,n:Math.max(0,k)}; }});
   const RES={
     reveal:{pre:(c,q)=>q.what==="chosen_card"?0:handN(tgtOf(c,q)),post:(c,q,s)=>q.what==="chosen_card"?{ok:(c.picked||[]).length>0,n:(c.picked||[]).length}:({ok:s>0,n:s})},
