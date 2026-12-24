@@ -289,6 +289,7 @@ function mpHeaders(){
 /* @endif */
   return h;
 }
+/* @if !mp2 */
 async function mpApi(path, method, body){
   const opt = {method: method||"GET", headers: mpHeaders()};
   if(body!==undefined) opt.body = JSON.stringify(body);
@@ -300,7 +301,9 @@ async function mpApi(path, method, body){
     return {ok:false, status:0, data:{error:"network", message:"Brak połączenia z serwerem Multiplayer."}};
   }
 }
+/* @endif */
 function mpStopPoll(){ if(MP.timer){ clearTimeout(MP.timer); MP.timer=null; } }
+/* @if !mp2 */
 function mpSchedulePoll(){
   mpStopPoll();
   if(typeof document!=="undefined" && document.visibilityState==="hidden") return;
@@ -315,15 +318,19 @@ function mpSchedulePoll(){
   }
   MP.timer = setTimeout(mpPollOnce, ms);
 }
+/* @endif */
 if(typeof document!=="undefined"){
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") mpPollOnce(); else mpStopPoll(); });
 }
+/* @if !mp2 */
 async function mpRefreshRooms(){
   const r = await mpApi("", "GET");
   if(r.ok && r.data.rooms){ MP.rooms = r.data.rooms; MP.err = ""; }
   else MP.err = "Błąd pokoi (" + (r.data.error||r.status) + ")";
   renderGym(); mpSchedulePoll();
 }
+/* @endif */
+/* @if !mp2 */
 async function mpJoin(rid){
   if(MP.busy) return; MP.busy = true;
   try{
@@ -337,6 +344,8 @@ async function mpJoin(rid){
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
+/* @endif */
+/* @if !mp2 */
 async function mpToggleReady(){
   if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
   try{
@@ -347,17 +356,22 @@ async function mpToggleReady(){
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
+/* @endif */
+/* @if !mp2 */
 async function mpLeave(){
   mpStopPoll();
   if(MP.rid&&MP.token) await mpApi("/"+MP.rid+"/leave", "POST", {});
   MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null;
   GYM.tab="mp"; await mpRefreshRooms();
 }
+/* @endif */
+/* @if !mp2 */
 async function mpRematch(){
   if(!MP.rid||!MP.token) return;
   const r = await mpApi("/"+MP.rid+"/rematch", "POST", {});
   if(r.ok && r.data.room){ MP.room=r.data.room; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null; GYM.tab="mp"; renderGym(); mpSchedulePoll(); }
 }
+/* @endif */
 function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
@@ -415,6 +429,7 @@ function mpSyncRoom(){
     mpApi("/"+MP.rid+"/move", "POST", {expected_seq: MP.seq, call: ["over", GP.G.over.w, GP.G.over.why||"prizes"]});
   }
 }
+/* @if !mp2 */
 async function mpSendMove(call){
   if(!MP.rid||!MP.token) return;
   const r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq: MP.seq, call});
@@ -424,6 +439,8 @@ async function mpSendMove(call){
   }
   if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); renderGym(); mpSchedulePoll(); }
 }
+/* @endif */
+/* @if !mp2 */
 async function mpPollOnce(){
   if(MP.rid){
     const r = await mpApi("/"+MP.rid+"?since="+MP.seq, "GET");
@@ -433,6 +450,8 @@ async function mpPollOnce(){
   }
   mpSchedulePoll();
 }
+/* @endif */
+/* @if !mp2 */
 function mpBannerHtml(){
   if(!GP.pvp||!MP.room) return "";
   const G = GP.G, rm = MP.room;
@@ -458,6 +477,8 @@ function mpBannerHtml(){
     <button type="button" class="btn" onclick="mpLeave()">Opuść / Poddaj się</button>
   </div>`;
 }
+/* @endif */
+/* @if !mp2 */
 function gymMpHtml(){
   if(!MP.rooms && !MP.err){ mpRefreshRooms(); return `<section class="dksec"><p class="loading">Wczytuję 4 pokoje Multiplayer…</p></section>`; }
   const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -504,6 +525,7 @@ function gymMpHtml(){
     ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">Brak aktywnych pokoi. Kliknij „Odśwież” lub sprawdź połączenie.</p>`}
   </section>`;
 }
+/* @endif */
 
 
 /* p-kampania: prototyp kampanii 4 Sale -> 4 Odznaki -> Liga Indigo */

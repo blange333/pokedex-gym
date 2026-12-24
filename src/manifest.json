@@ -11,7 +11,8 @@
    "bot_worker": false,
    "valnet_b64": false,
    "fix_trzy": false,
-   "fix_karty2": false
+   "fix_karty2": false,
+   "mp2": false
   },
   "homelab-live": {
    "pages": false,
@@ -23,7 +24,8 @@
    "bot_worker": false,
    "valnet_b64": false,
    "fix_trzy": true,
-   "fix_karty2": true
+   "fix_karty2": true,
+   "mp2": true
   },
   "pages": {
    "pages": true,
@@ -35,7 +37,8 @@
    "bot_worker": true,
    "valnet_b64": true,
    "fix_trzy": false,
-   "fix_karty2": false
+   "fix_karty2": false,
+   "mp2": false
   },
   "homelab": {
    "pages": false,
@@ -47,7 +50,8 @@
    "bot_worker": true,
    "valnet_b64": true,
    "fix_trzy": true,
-   "fix_karty2": true
+   "fix_karty2": true,
+   "mp2": true
   },
   "pages-cf11": {
    "pages": true,
@@ -59,7 +63,8 @@
    "bot_worker": true,
    "valnet_b64": true,
    "fix_trzy": false,
-   "fix_karty2": false
+   "fix_karty2": false,
+   "mp2": false
   }
  },
  "slots": {
@@ -123,6 +128,12 @@
    "js/12-deck-lab.js",
    "js/13-gym-play-mp.js",
    {
+    "path": "js/13c-mp2.js",
+    "flags": [
+     "mp2"
+    ]
+   },
+   {
     "path": "js/13b-bot-worker.js",
     "flags": [
      "bot_worker"
@@ -150,7 +161,13 @@
      "konta_2b"
     ]
    },
-   "css/42-ui-polish-anim.css"
+   "css/42-ui-polish-anim.css",
+   {
+    "path": "css/43-mp2.css",
+    "flags": [
+     "mp2"
+    ]
+   }
   ],
   "JS4": [
    {
