@@ -101,7 +101,7 @@
      "avatar": "🕶️",
      "bg": "#9e2a1c",
      "deck": "ct-fire-3",
-     "lvlJunior": "sredni",
+     "lvlJunior": "latwy",
      "lvlPro": "trudny",
      "quote": "Czas na zagadkę i gorącą walkę o Odznakę Wulkanu!",
      "react": {
@@ -336,7 +336,7 @@
      "avatar": "🚀",
      "bg": "#5948a8",
      "deck": "ct-dark-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "I to podwójne! Moja talia jeszcze Cię zaskoczy!",
      "react": {
@@ -379,7 +379,7 @@
      "avatar": "🔮",
      "bg": "#4b2e83",
      "deck": "ct-dark-3",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Widziałam już Twój następny ruch… udowodnij, że się mylę!",
      "react": {
@@ -432,7 +432,7 @@
      "avatar": "🌺",
      "bg": "#2e8b57",
      "deck": "ct-dragon-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Moje Smoki nie odpuszczają — pokaż, co potrafisz!",
      "react": {
@@ -475,7 +475,7 @@
      "avatar": "🐲",
      "bg": "#1f6f54",
      "deck": "ct-dragon-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Tylko najlepsi trenerzy przechodzą tę Salę!",
      "react": {
@@ -518,7 +518,7 @@
      "avatar": "🦸",
      "bg": "#1a4d6e",
      "deck": "ct-dragon-3",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Oto prawdziwa potęga Smoków — walczymy o Odznakę Smoka!",
      "react": {
@@ -572,7 +572,7 @@
      "avatar": "🌊",
      "bg": "#1d4ed8",
      "deck": "ct-water-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Przypływ nadchodzi! Sprawdźmy, czy ustoisz przed falą z Galaru!",
      "react": {
@@ -615,7 +615,7 @@
      "avatar": "💧",
      "bg": "#0284c7",
      "deck": "ct-water-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Każda walka jest jak taniec na wodzie. Pokaż mi swój styl!",
      "react": {
@@ -658,7 +658,7 @@
      "avatar": "❄️",
      "bg": "#1e3a8a",
      "deck": "ct-water-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Lód i fala nie wybaczają błędów. Walczymy o Odznakę Kaskady!",
      "react": {
@@ -712,7 +712,7 @@
      "avatar": "🌱",
      "bg": "#15803d",
      "deck": "ct-grass-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Moje trawiaste Pokémony aż rwą się do walki! Gotowy na zielony start?",
      "react": {
@@ -755,7 +755,7 @@
      "avatar": "🍃",
      "bg": "#166534",
      "deck": "ct-grass-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Najlepsza talia jest jak świetne danie: liczy się dobra Energia i wyczucie czasu!",
      "react": {
@@ -798,7 +798,7 @@
      "avatar": "🌸",
      "bg": "#14532d",
      "deck": "ct-grass-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "normalny",
      "lvlPro": "trudny",
      "quote": "W cieniu szklarni kwitną najpotężniejsze Pokémony. Walczymy o Odznakę Tęczy!",
      "react": {
@@ -852,7 +852,7 @@
      "avatar": "🌙",
      "bg": "#7e22ce",
      "deck": "ct-psychic-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Gwiazdy pokazują drogę… ale zwycięstwo zależy od Twojej myśli!",
      "react": {
@@ -895,7 +895,7 @@
      "avatar": "🎭",
      "bg": "#6b21a8",
      "deck": "ct-psychic-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Wytrenowałem umysł w wielu regionach. Przejrzysz moje iluzje?",
      "react": {
@@ -938,7 +938,7 @@
      "avatar": "🔮",
      "bg": "#581c87",
      "deck": "ct-psychic-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Zachowaj spokój — tylko czysta taktyka da Ci Odznakę Duszy!",
      "react": {
@@ -992,7 +992,7 @@
      "avatar": "⛏️",
      "bg": "#9a3412",
      "deck": "ct-fighting-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "W Oreburgh uczymy się, że prawdziwa siła jest twarda jak skała!",
      "react": {
@@ -1035,7 +1035,7 @@
      "avatar": "🥋",
      "bg": "#b45309",
      "deck": "ct-fighting-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Poczuj rytm walki! Moje Lucario ex i Medicham ex nie zwalniają tempa!",
      "react": {
@@ -1078,7 +1078,7 @@
      "avatar": "🪨",
      "bg": "#7c2d12",
      "deck": "ct-fighting-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Moja obrona nie pęka od lat. Udowodnij, że zasługujesz na Odznakę Głazu!",
      "react": {
@@ -1132,7 +1132,7 @@
     "avatar": "🥊",
     "bg": "#8c4a1c",
     "deck": "ct-league-1",
-    "lvlJunior": "normalny",
+    "lvlJunior": "sredni",
     "lvlPro": "trudny",
     "quote": "Witaj w Lidze Indigo! Sprawdźmy hart ducha Twojej talii!",
     "react": {
@@ -1175,7 +1175,7 @@
     "avatar": "⭐",
     "bg": "#3b3b5c",
     "deck": "ct-league-2",
-    "lvlJunior": "normalny",
+    "lvlJunior": "sredni",
     "lvlPro": "trudny",
     "quote": "Niesamowita podróż… ale do finału dzieli Cię jeszcze ta walka!",
     "react": {
@@ -1218,7 +1218,7 @@
     "avatar": "🧢",
     "bg": "#c82333",
     "deck": "ct-league-3",
-    "lvlJunior": "trudny",
+    "lvlJunior": "sredni",
     "lvlPro": "trudny",
     "quote": "Zawsze chciałem zawalczyć z takim trenerem! Wybieram Cię — dajmy z siebie wszystko!",
     "react": {
@@ -1357,7 +1357,7 @@
     "avatar": "🔥",
     "bg": "#b8452a",
     "deck": "ct-johto-3",
-    "lvlJunior": "trudny",
+    "lvlJunior": "normalny",
     "lvlPro": "trudny",
     "quote": "Przyjechałem z daleka po ten puchar. Daj z siebie wszystko!",
     "react": {

@@ -110,8 +110,8 @@
     ],
     "ab": [
      {
-      "n": "Evolution Edge",
-      "npl": "Przewaga Ewolucji",
+      "n": "Static Shock",
+      "npl": "Ładunek Zwrotny",
       "e": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon.",
       "epl": "Jeśli ten Pokémon jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 2 znaczniki obrażeń na atakującym Pokémonie.",
       "ty": "Ability"
@@ -128,7 +128,7 @@
       ],
       "d": "160",
       "e": "During your next turn, this Pokémon can't use Overload.",
-      "epl": "W Twojej następnej turze ten Pokémon nie może użyć ataku Overload."
+      "epl": "W Twojej następnej turze ten Pokémon nie może użyć ataku Przeciążenie."
      }
     ],
     "w": [
@@ -152,8 +152,8 @@
     ],
     "ab": [
      {
-      "n": "Evolution Edge",
-      "npl": "Przewaga Ewolucji",
+      "n": "Static Shock",
+      "npl": "Ładunek Zwrotny",
       "e": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
       "epl": "Jeśli ten Pokémon jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 3 znaczniki obrażeń na atakującym Pokémonie.",
       "ty": "Ability"
@@ -170,7 +170,7 @@
       ],
       "d": "190",
       "e": "During your next turn, this Pokémon can't use Overload.",
-      "epl": "W Twojej następnej turze ten Pokémon nie może użyć ataku Overload."
+      "epl": "W Twojej następnej turze ten Pokémon nie może użyć ataku Przeciążenie."
      }
     ],
     "w": [
@@ -903,8 +903,8 @@
     ],
     "ab": [
      {
-      "n": "Waterproof Rock",
-      "npl": "Wodoodporna Skała",
+      "n": "Unbreakable Rock",
+      "npl": "Niezłomna Skała",
       "e": "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.",
       "epl": "Jeśli ten Pokémon ma pełne PŻ i zostałby pokonany obrażeniami z ataku, nie zostaje pokonany i zostaje mu 10 PŻ.",
       "ty": "Ability"
@@ -945,8 +945,8 @@
     ],
     "ab": [
      {
-      "n": "Waterproof Rock",
-      "npl": "Wodoodporna Skała",
+      "n": "Unbreakable Rock",
+      "npl": "Niezłomna Skała",
       "e": "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.",
       "epl": "Jeśli ten Pokémon ma pełne PŻ i zostałby pokonany obrażeniami z ataku, nie zostaje pokonany i zostaje mu 10 PŻ.",
       "ty": "Ability"
