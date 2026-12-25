@@ -902,11 +902,24 @@ function tlaDraw(k,v,f){
   { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
-/* szeroki ekran: scena pośrodku, boki domknięte lustrzanym odbiciem (kafelek 320×112 powtarza się bez szwu), więc nie trzeba jej rozciągać na cały stół */
-const TLA_MQ = "@media (orientation:landscape),(min-width:700px)";
+/* Szeroki ekran: jedna scena pośrodku (bez drugiego słońca i wulkanu). Boki = krótkie lustrzane odbicie od krawędzi aż do najspokojniejszego
+   pasa krajobrazu (niebo, woda, trybuny, ziemia), a dalej ten pas tam i z powrotem. Sąsiednie kolumny zawsze pochodzą ze sceny, więc nie ma szwów. */
+const TLA_MQ = "@media (orientation:landscape),(min-width:700px)", TLA_PANO = 1120;
+const TLA_KOL = {};
+function tlaKolumny(id, px){ /* kolejność kolumn sceny dla całej panoramy */
+  if(TLA_KOL[id]) return TLA_KOL[id];
+  const W = TLA_W, H = TLA_H, rozn = (a,b)=>{ let q = 0; for(let y=0;y<H;y+=2){ const i = (y*W+a)*4, k = (y*W+b)*4; q += Math.abs(px[i]-px[k])+Math.abs(px[i+1]-px[k+1])+Math.abs(px[i+2]-px[k+2]); } return q/(H/2); };
+  /* spokojny pas w skrajnych 40 kolumnach: im równiejszy i szerszy, tym lepiej; główne motywy (słońce, wulkan, puchar) leżą bliżej środka */
+  const ocena = (a,n)=>{ let q = 0, m = 0; for(let x=a;x<a+n;x++){ const r = rozn(x,a+(n>>1)); q += r; m = Math.max(m,r); } return q/n+m*.5-n*.9; };
+  let L = [0,8], P = [W-8,8], bl = 1e9, bp = 1e9; for(const n of [8,12,16,20,24]) for(let c=0;c+n<=40;c++){ const l = ocena(c,n)+c*.6, r = ocena(W-c-n,n)+c*.6; if(l<bl){ bl = l; L = [c,n]; } if(r<bp){ bp = r; P = [W-c-n,n]; } }
+  const bok = (TLA_PANO-W)/2, rg = tlaRng(id.length*31+id.charCodeAt(id.length-1)); /* w pasie zawracamy w losowych miejscach, żeby nie było widać powtórek */
+  const idz = (start,krok,a,b)=>{ const o = []; let x = start, d = krok, cel = d>0 ? b : a; while(o.length<bok){ o.push(x); if((d>0&&x>=cel)||(d<0&&x<=cel)){ d = -d; const pol = (a+b)>>1; cel = d>0 ? pol+Math.floor(rg()*(b-pol+1)) : a+Math.floor(rg()*(pol-a+1)); if((d>0&&cel<=x)||(d<0&&cel>=x)) cel = d>0 ? b : a; if(x===cel) d = 0; if(!d) d = x>=b ? -1 : 1; } x = Math.max(Math.min(a,start),Math.min(Math.max(b,start),x+d)); } return o; };
+  const lewo = idz(0,1,L[0],L[0]+L[1]-1).reverse(), prawo = idz(W-1,-1,P[0],P[0]+P[1]-1);
+  return TLA_KOL[id] = lewo.concat(Array.from({length:W},(_,x)=>x), prawo); }
 function tlaWide(k,v,f){ return new Promise(ok=>{ const im = new Image(), done = u=>ok(u); im.onerror = ()=>done(im.src); im.onload = ()=>{ try{
-  const c = document.createElement("canvas"); c.width = TLA_W*2; c.height = TLA_H; const x = c.getContext("2d"), h = TLA_W/2; x.imageSmoothingEnabled = false;
-  x.drawImage(im,h,0); x.save(); x.scale(-1,1); x.drawImage(im,0,0,h,TLA_H,-h,0,h,TLA_H); x.drawImage(im,h,0,h,TLA_H,-TLA_W*2,0,h,TLA_H); x.restore(); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
+  const s = document.createElement("canvas"); s.width = TLA_W; s.height = TLA_H; const sx = s.getContext("2d",{willReadFrequently:true}); sx.drawImage(im,0,0);
+  const kol = tlaKolumny(k+"-"+v, sx.getImageData(0,0,TLA_W,TLA_H).data), c = document.createElement("canvas"); c.width = TLA_PANO; c.height = TLA_H; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  kol.forEach((q,i)=>x.drawImage(s,q,0,1,TLA_H,i,0,1,TLA_H)); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
 function campTlaId(stepId){ const m = TLA_MAP[stepId]; return m ? m[0]+"-"+m[1] : ""; }
 function campTlaCss(){
   let st = document.getElementById("campTlaCss");
@@ -1076,7 +1089,7 @@ function campResetDlg(){ const old = document.getElementById("campResetDlg"); if
   document.body.append(dl); dl.addEventListener("close",()=>dl.remove());
   dl.addEventListener("click",e=>{ if(e.target===dl){ dl.close(); return; } const b = e.target.closest && e.target.closest("[data-camprst]"); if(!b) return; const w = b.dataset.camprst;
     if(!b.classList.contains("pewny")){ dl.querySelectorAll(".pewny").forEach(x=>{ x.classList.remove("pewny"); x.textContent = x.dataset.txt; }); b.dataset.txt = b.textContent; b.classList.add("pewny"); b.textContent = "Na pewno? Dotknij jeszcze raz"; return; }
-    all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
+    all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(true); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
   try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }

@@ -2412,7 +2412,7 @@ body:not(.adv) .grid .tile .thart {
   .gb-board.has-tla .camp-tla i {
     inset: 0 0 auto 0;
     width: auto;
-    height: min(56%, 440px);
+    height: min(56%, max(440px, 12vw));
     aspect-ratio: auto;
     background-size: auto 100%;
     background-position: 50% 0;

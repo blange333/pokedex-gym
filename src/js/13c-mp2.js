@@ -62,7 +62,7 @@ function mpErrTxt(r){
   if(r.status === 0) return "Brak połączenia. Spróbuj za chwilę.";
   if(r.status >= 500) return "Serwer ma kłopot. Spróbuj za chwilę.";
   const e = r.data && r.data.error;
-  return ({room_full:"Pokój jest już pełny.", room_in_game:"W tym pokoju trwa gra.", unknown_room:"Nie ma takiego pokoju.", invalid_token:"Twoje miejsce wygasło. Wejdź do pokoju jeszcze raz."})[e] || ("Nie udało się (" + (e || r.status) + ").");
+  return ({room_full:"Pokój jest już pełny.", room_in_game:"W tym pokoju trwa gra.", unknown_room:"Nie ma takiego pokoju.", invalid_token:"Twoje miejsce wygasło. Wejdź do pokoju jeszcze raz.", not_playing:"Serwer zgubił start gry. Wyjdźcie obaj z pokoju i zacznijcie jeszcze raz.", not_in_setup:"Ten wybór jest już zapisany."})[e] || ("Nie udało się (" + (e || r.status) + ").");
 }
 function mpNoteNet(r){
   const was = MP.fails > 0;
@@ -75,7 +75,7 @@ function mpNoteNet(r){
   }
 }
 async function mpApi(path, method, body, token){
-  const h = mpHeaders(); if(token) h["X-Seat-Token"] = token;
+  const h = mpHeaders(); if(token==="-") delete h["X-Seat-Token"]; else if(token) h["X-Seat-Token"] = token;
   const opt = {method: method||"GET", headers: h};
   if(body!==undefined) opt.body = JSON.stringify(body);
   let ac = null, tm = null;
@@ -102,24 +102,35 @@ function mpSchedulePoll(){
     if(MP.room.status==="setup") ms = 1500;
     else if(MP.room.status==="playing"){
       const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
-      ms = myTurn ? 15000 : 1500;
+      ms = myTurn ? 5000 : 1500; /* w swojej turze: szybciej widać, że rywal wyszedł */
     }
   }
   if(MP.fails > 0) ms = Math.max(ms, mpBackoff());
   MP.timer = setTimeout(mpPollOnce, ms);
 }
 if(typeof window!=="undefined") window.addEventListener("online", ()=>{ if(MP.fails>0 && (MP.rid || GYM.tab==="mp")) mpPollOnce(); });
+/* dwa żądania w tej samej chwili mogły się na serwerze nadpisać: jeśli zginęło „Jestem gotowy” albo wybór na start, wyślij je jeszcze raz (serwer nie liczy ich podwójnie) */
+async function mpPonow(){
+  const rm = MP.room, gen = MP.gen; if(!rm || !MP.token || MP.busy || MP.sending) return;
+  const me = (rm.players||[]).find(x=>x.seat===MP.seat); let r = null;
+  if((rm.status==="lobby"||rm.status==="waiting") && MP.gotowy && me && !me.ready) r = await mpApi("/"+MP.rid+"/ready", "POST", {ready:true});
+  else if(rm.status==="setup" && MP.setupDone && MP.setupCall && Date.now()-MP.setupT > 4000){ MP.setupT = Date.now(); r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq:0, call:MP.setupCall}); }
+  if(r && gen===MP.gen && r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); mpRysuj(); }
+}
 async function mpPollOnce(){
   if(MP.polling) return;
   MP.polling = true; mpStopPoll();
   const gen = MP.gen, rid = MP.rid;
   try{
     if(rid){
-      const r = await mpApi("/"+rid+"?since="+MP.seq, "GET");
+      /* Odpytywanie z żetonem miejsca zapisuje stan pokoju na serwerze i mogło cofnąć ruch rywala zrobiony w tej samej chwili (pierwszy gracz nie mógł potem nic zagrać).
+         Dlatego zwykle pytamy bez żetonu, a „jestem w pokoju” wysyłamy rzadko i nigdy podczas wyboru na start. */
+      const zyje = !(MP.room && MP.room.status==="setup") && Date.now()-(MP.zyl||0) > 25000; if(zyje) MP.zyl = Date.now();
+      const r = await mpApi("/"+rid+"?since="+MP.seq, "GET", undefined, zyje ? MP.token : "-");
       if(gen!==MP.gen || rid!==MP.rid) return;
       if(r.ok && r.data.room){
-        if(r.data.room.my_seat==null && MP.token){ mpWyrzucony(); return; }
-        MP.room = r.data.room; mpSyncRoom(); mpRysuj();
+        if(zyje && r.data.room.my_seat==null){ mpWyrzucony(); return; }
+        MP.room = r.data.room; mpSyncRoom(); mpRysuj(); await mpPonow();
       }
     } else if(GYM.tab==="mp"){
       await mpRefreshRooms(true); return;
@@ -148,7 +159,7 @@ async function mpJoin(rid){
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
     const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
     if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
-    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; mpZapamietaj();
+    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; MP.zyl = Date.now(); MP.gotowy = false; MP.setupCall = null; mpZapamietaj();
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
@@ -157,6 +168,7 @@ async function mpToggleReady(){
   try{
     const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
     const next = !(meP&&meP.ready);
+    MP.gotowy = next; /* gdyby serwer zgubił kliknięcie, odpytywanie je ponowi */
     const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
     if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
     else toast(mpErrTxt(r));
@@ -280,7 +292,7 @@ function gymMpHtml(){
   if(MP.nick==="Gracz") MP.nick = ustImie(pgKod());
 /* @endif */
   if(!MP.rid && !MP.spr){ MP.spr = true; mpWroc(); }
-  if(!MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
+  if(!MP.rid && !MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
   const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
   if(!MP.deck) MP.deck = GP.me || (my.length?"my:"+my[0].id:"td0");
   if(MP.rid && MP.room){
