@@ -3126,3 +3126,18 @@ body:not(.adv) .grid .tile .thart {
 #gymMain:has(.gb-wrap) .mp-gtxt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.25; }
 #gym #gymMain:has(.gb-wrap) .mp-gbar .btn { min-height: 44px; padding: 0 10px; flex: none; }
 @media (max-width: 620px) { #gymMain:has(.gb-wrap) .mp-gtxt { font-size: 13px; } #gymMain:has(#mpBar) .gb-wrap { margin-top: -10px; } }
+
+/* Karty bossów: zapowiedź w Sali, opis w powiększeniu, rada o talii */
+.camp-bossr { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.camp-bossb { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 5px 12px 5px 6px; border: 2px solid #c98f14; border-radius: 10px; background: color-mix(in srgb, #ffd24a 22%, var(--surface)); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.camp-bossb i { flex: none; width: 34px; aspect-ratio: 63 / 88; border-radius: 4px; background: center / cover no-repeat; }
+.camp-bossb span { display: grid; line-height: 1.2; min-width: 0; }
+.camp-bossb small { font-size: 11.5px; opacity: 0.8; }
+.camp-bossb b { font-size: 13.5px; }
+.camp-bossb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.camp-bossop { font-size: 14px; line-height: 1.35; }
+.camp-bossop p { margin: 6px 0 0; }
+.camp-bossop u { text-decoration: none; background: #b3211b; color: #fff; border-radius: 5px; font-size: 11.5px; font-weight: 800; padding: 2px 6px; }
+.camp-rada { margin: 8px 0 0; padding: 9px 12px; border-left: 4px solid #c98f14; border-radius: 8px; background: color-mix(in srgb, #ffd24a 18%, var(--surface)); font-size: 14px; }
+:root[data-skin="gb"] .camp-bossb, :root[data-skin="gb"] .camp-rada { border-color: var(--fg); border-radius: 3px; background: var(--surface); }
+.camp-bossop p > :not(b, u, br) { vertical-align: middle; }

@@ -184,6 +184,8 @@ jobs:
           node tests/cover-cf11.js
           node tests/log-bota.js
           node tests/grimsley.js
+          node tests/bossy-karty.js
+          node tests/bossy-stadiony.js
           node tests/multi-zgodnosc.js dist/pages-live/index.html 16
 
       - name: UI polish regression tests (headless)
@@ -263,6 +265,9 @@ jobs:
 
       - name: Przygoda – osobny postęp, gwiazdki, Liga Johto
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/przygoda-postep.mjs
+
+      - name: Karty bossów w walce i w Sali
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/bossy-walka.mjs
 
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs

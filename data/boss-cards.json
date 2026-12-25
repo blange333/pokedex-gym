@@ -710,12 +710,12 @@
   {
    "id": "boss-grass-3",
    "step": "grass-3",
-   "n": "Aromatic Gloom",
-   "npl": "Aromatyczny Gloom",
+   "n": "Aromatic Vileplume",
+   "npl": "Aromatyczny Vileplume",
    "art": "img/boss/grass-3.webp",
    "junior": {
     "k": "boss-grass-3-junior",
-    "n": "Aromatic Gloom",
+    "n": "Aromatic Vileplume",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -756,7 +756,7 @@
    },
    "pro": {
     "k": "boss-grass-3-pro",
-    "n": "Aromatic Gloom",
+    "n": "Aromatic Vileplume",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",

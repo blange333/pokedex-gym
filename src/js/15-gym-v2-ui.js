@@ -789,10 +789,11 @@ function gbZoomShow(src,pin){ const pid=src.dataset.gbz, p=PRINTS[pid]; if(!p) r
     const xb=document.createElement("button"); xb.type="button"; xb.className="gb-zx"; xb.innerHTML=uiIcon("close"); xb.setAttribute("aria-label","Zamknij podgląd"); xb.onclick=()=>gbZoomHide(true); z.appendChild(xb);
   } else { z.setAttribute("aria-hidden","true"); z.removeAttribute("role"); z.removeAttribute("aria-modal"); }
   const im=document.createElement("i"); im.className="gb-zc"; im.setAttribute("style",bg(p,"l")); try{ if(typeof gbHoloZoom==="function") gbHoloZoom(im,p); }catch(e){} z.appendChild(im);
-  const info=gbZInfo(src), brief=pin?gbCardBrief(p):"";
+  const info=GP.G?gbZInfo(src):"", brief=p.bossC?campBossOpis(p.bossC):pin?gbCardBrief(p):"";
   const body=info&&brief?info+`<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">`+brief:(info||brief);
   z.classList.toggle("wi",!!body); z.classList.toggle("fit",!!body);
-  let d=null; if(body||pin){
+  let d=null; if(p.bossC){ d=document.createElement("div"); d.className="gb-zi"; d.innerHTML=body; z.appendChild(d); } /* karty bossa nie ma w Pokédexie: opis od razu, bez „Pełny opis karty” */
+  else if(body||pin){
     d=document.createElement("div"); d.className="gb-zi";
 /* @if !cf11 */
     d.innerHTML=(body||"")+(pin?`<div class="gb-zfoot"><button type="button" class="btn" data-gbzfull="${esc(pid)}">${uiIcon("book")} Pełny opis karty</button></div>`:"");

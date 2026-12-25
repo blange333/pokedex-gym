@@ -287,6 +287,7 @@
     "Twoje miejsce w pokoju wygasło.": "Your seat in the room has expired.",
     "Poddać partię i wyjść z pokoju?": "Concede and leave the room?",
     "Poddaj się": "Concede",
+    "Karta bossa": "Boss card", "Stadion bossa": "Boss Stadium", "Ta talia jest na początek podróży. Wypróbuj gotową talię z listy albo zbuduj własną.": "This deck is for the start of your journey. Try a ready-made deck from the list or build your own.",
     "↺ Wyzeruj postęp": "↺ Reset progress", "Wyzerować postęp?": "Reset progress?", "Na pewno? Dotknij jeszcze raz": "Are you sure? Tap again", "Przygoda zaczyna się od nowa.": "The Adventure starts over.", "Postęp Ligi wyzerowany.": "League progress reset.", ". Drugi poziom zostaje bez zmian.": ". The other level stays unchanged.",
     "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!": "My Water Pokémon have been waiting for a battle like this! Don't get swept away!",
     "Ojej! Moja fala się rozbiła!": "Oh no! My wave just broke!",

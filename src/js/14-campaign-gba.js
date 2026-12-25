@@ -1446,6 +1446,19 @@ function campResetDlg(){ const old = document.getElementById("campResetDlg"); if
     if(!b.classList.contains("pewny")){ dl.querySelectorAll(".pewny").forEach(x=>{ x.classList.remove("pewny"); x.textContent = x.dataset.txt; }); b.dataset.txt = b.textContent; b.classList.add("pewny"); b.textContent = "Na pewno? Dotknij jeszcze raz"; return; }
     all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(true); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
   try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
+/* „Ma kartę bossa”: miniatura i nazwa pod rywalem; dotknięcie pokazuje kartę */
+function campBossChip(st, unlocked){
+  if(!BOSSK.dane){ if(!BOSSK.czeka){ BOSSK.czeka = campBossDane().then(d=>{ if(d && GYM.tab==="camp" && !GP.G) renderGym(); }); } return ""; }
+  const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const en = typeof S!=="undefined" && S.lang==="en", z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id);
+  const b = (art,k,co,n)=>`<button type="button" class="camp-bossb" onclick="campBossPokaz('${esc(st.id)}',${k})"><i style="background-image:url(${esc(art)})" aria-hidden="true"></i><span><small>${co}</small><b>${esc(n)}</b></span></button>`;
+  return `<div class="camp-bossr">${b(w.art,0,"Karta bossa",en?w.n:w.npl)}${z?b(z.art,1,"Stadion bossa",en?z.card.n:z.card.npl):""}</div>`;
+}
+/* talia startowa od 4. Sali wygrywa rzadko (pomiar), więc podpowiadamy zmianę; niczego nie blokujemy */
+function campTaliaRada(){
+  if(!/^ba24-/.test(CAMP.deck||"")) return ""; const wygrane = CAMP.data.gyms.filter(g=>campBadgeWon(g)).length, i = CAMP.view ? CAMP.data.gyms.findIndex(g=>g.id===CAMP.view) : -1;
+  if(!(wygrane>=3 || i>=3 || (CAMP.view && i<0))) return "";
+  return `<p class="camp-rada" role="note">Ta talia jest na początek podróży. Wypróbuj gotową talię z listy albo zbuduj własną.</p>`;
+}
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }
   if(CAMP.err) return `<section class="dksec camp"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
@@ -1490,6 +1503,7 @@ function gymCampHtml(){
                 </div>
                 <div class="camp-dlg${done?" is-win":""}">„${esc(quote)}”</div>
                 ${st.arch?`<div class="camp-step-arch">🎴 ${esc(st.arch)}</div>`:""}
+                ${campBossChip(st, unlocked)}
 /* @if przygoda2 */
                 ${unlocked&&pg2Stat(st.id).t?`<small class="pg2-st">${esc(pg2Fmt(pg2Stat(st.id)))}</small>`:""}
 /* @endif */
@@ -1512,6 +1526,7 @@ function gymCampHtml(){
 /* @if przygoda2 */
         ${pg2StatsHtml(grp)}
 /* @endif */
+        ${campTaliaRada()}
         ${campTrailMapHtml(grp)}
         ${rows}
       </section>`;
@@ -1580,8 +1595,9 @@ function gymCampHtml(){
       <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
       <div class="camp-deck-row">
         <label for="campDeckSel">${typeof uiIcon==="function"?uiIcon("hand"):""}<span>Twoja talia</span></label>
-        <select id="campDeckSel" onchange="CAMP.deck=this.value">${dOpts}</select>
+        <select id="campDeckSel" onchange="CAMP.deck=this.value;renderGym()">${dOpts}</select>
       </div>
+      ${campTaliaRada()}
       ${campRankBarHtml(stats)}
       ${stats.done ? `<button type="button" class="lnk camp-rstb" onclick="campResetDlg()">↺ Wyzeruj postęp</button>` : ""}
       ${campBadgeCaseHtml()}

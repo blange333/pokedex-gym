@@ -5032,6 +5032,7 @@ function uiIcon(name, cls = "") {
     "Twoje miejsce w pokoju wygasło.": "Your seat in the room has expired.",
     "Poddać partię i wyjść z pokoju?": "Concede and leave the room?",
     "Poddaj się": "Concede",
+    "Karta bossa": "Boss card", "Stadion bossa": "Boss Stadium", "Ta talia jest na początek podróży. Wypróbuj gotową talię z listy albo zbuduj własną.": "This deck is for the start of your journey. Try a ready-made deck from the list or build your own.",
     "↺ Wyzeruj postęp": "↺ Reset progress", "Wyzerować postęp?": "Reset progress?", "Na pewno? Dotknij jeszcze raz": "Are you sure? Tap again", "Przygoda zaczyna się od nowa.": "The Adventure starts over.", "Postęp Ligi wyzerowany.": "League progress reset.", ". Drugi poziom zostaje bez zmian.": ". The other level stays unchanged.",
     "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!": "My Water Pokémon have been waiting for a battle like this! Don't get swept away!",
     "Ojej! Moja fala się rozbiła!": "Oh no! My wave just broke!",
@@ -21796,15 +21797,28 @@ async function campSideFor(id){
 }
 /* Karty bossów (data/boss-cards.json): tylko w talii rywala w Przygodzie, nigdy w Pokédexie, taliach gracza ani Multiplayer */
 const BOSSK = {dane:null};
-async function campBossKarta(stepId, diff){
+async function campBossDane(){
   if(!BOSSK.dane){ try{ const r = await fetch("data/boss-cards.json", {cache:"no-cache"}); if(!r.ok) return null; BOSSK.dane = await r.json(); }catch(e){ return null; } }
+  return BOSSK.dane;
+}
+const campBossWpis = stepId=>BOSSK.dane ? (BOSSK.dane.cards||[]).find(x=>x.step===stepId)||null : null;
+async function campBossKarta(stepId, diff){
+  if(!await campBossDane()) return null;
   const w = (BOSSK.dane.cards||[]).find(x=>x.step===stepId); if(!w) return null;
   const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
-  c.boss = 1; PRINTS[c.k].art = w.art; const karty = [c];
-  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; karty.push(d); }
+  c.boss = 1; PRINTS[c.k].art = w.art; PRINTS[c.k].bossC = c; c.npl = w.npl; const karty = [c];
+  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; PRINTS[d.k].bossC = d; karty.push(d); }
   return karty;
 }
+/* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra (na obrazku są oba) */
+function campBossOpis(c){
+  const en = typeof S!=="undefined" && S.lang==="en", t = x=>gbTx({e: en ? x.e : (x.epl||x.e)}), n = x=>esc(en ? x.n : (x.npl||x.n));
+  if(c.sub==="Stadium") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
+  return `<div class="camp-bossop"><b>${n(c)}</b> · ${c.hp} PŻ${(c.ab||[]).map(a=>`<p><u>Zdolność</u> <b>${n(a)}</b><br>${t(a)}</p>`).join("")}${(c.at||[]).map(a=>`<p>${a.cost.map(eIcon).join("")} <b>${n(a)}</b> <b>${esc(a.d)}</b><br>${t(a)}</p>`).join("")}</div>`;
+}
+/* podgląd karty bossa z ekranu Sali */
+async function campBossPokaz(stepId, ktora){ const L = await campBossKarta(stepId, CAMP.diff), c = L && L[ktora||0]; if(!c) return; const e = document.createElement("i"); e.dataset.gbz = c.k; gbZoomShow(e, true); }
 /* karta bossa wchodzi za jedną kopię najliczniejszej karty Trenera, więc talia dalej ma 60 kart */
 function campBossDoTalii(side, c){
   const ile = new Map(); for(const x of side.list) if(x && x.c==="T" && !x.boss) ile.set(x.n,(ile.get(x.n)||0)+1);
@@ -23595,6 +23609,19 @@ function campResetDlg(){ const old = document.getElementById("campResetDlg"); if
     if(!b.classList.contains("pewny")){ dl.querySelectorAll(".pewny").forEach(x=>{ x.classList.remove("pewny"); x.textContent = x.dataset.txt; }); b.dataset.txt = b.textContent; b.classList.add("pewny"); b.textContent = "Na pewno? Dotknij jeszcze raz"; return; }
     all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(true); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
   try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
+/* „Ma kartę bossa”: miniatura i nazwa pod rywalem; dotknięcie pokazuje kartę */
+function campBossChip(st, unlocked){
+  if(!BOSSK.dane){ if(!BOSSK.czeka){ BOSSK.czeka = campBossDane().then(d=>{ if(d && GYM.tab==="camp" && !GP.G) renderGym(); }); } return ""; }
+  const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const en = typeof S!=="undefined" && S.lang==="en", z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id);
+  const b = (art,k,co,n)=>`<button type="button" class="camp-bossb" onclick="campBossPokaz('${esc(st.id)}',${k})"><i style="background-image:url(${esc(art)})" aria-hidden="true"></i><span><small>${co}</small><b>${esc(n)}</b></span></button>`;
+  return `<div class="camp-bossr">${b(w.art,0,"Karta bossa",en?w.n:w.npl)}${z?b(z.art,1,"Stadion bossa",en?z.card.n:z.card.npl):""}</div>`;
+}
+/* talia startowa od 4. Sali wygrywa rzadko (pomiar), więc podpowiadamy zmianę; niczego nie blokujemy */
+function campTaliaRada(){
+  if(!/^ba24-/.test(CAMP.deck||"")) return ""; const wygrane = CAMP.data.gyms.filter(g=>campBadgeWon(g)).length, i = CAMP.view ? CAMP.data.gyms.findIndex(g=>g.id===CAMP.view) : -1;
+  if(!(wygrane>=3 || i>=3 || (CAMP.view && i<0))) return "";
+  return `<p class="camp-rada" role="note">Ta talia jest na początek podróży. Wypróbuj gotową talię z listy albo zbuduj własną.</p>`;
+}
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }
   if(CAMP.err) return `<section class="dksec camp"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
@@ -23639,6 +23666,7 @@ function gymCampHtml(){
                 </div>
                 <div class="camp-dlg${done?" is-win":""}">„${esc(quote)}”</div>
                 ${st.arch?`<div class="camp-step-arch">🎴 ${esc(st.arch)}</div>`:""}
+                ${campBossChip(st, unlocked)}
                 ${unlocked&&pg2Stat(st.id).t?`<small class="pg2-st">${esc(pg2Fmt(pg2Stat(st.id)))}</small>`:""}
               </div>
             </div>
@@ -23657,6 +23685,7 @@ function gymCampHtml(){
           <span>${esc(gLore ? gLore.story : grp.desc)}</span>
         </div>
         ${pg2StatsHtml(grp)}
+        ${campTaliaRada()}
         ${campTrailMapHtml(grp)}
         ${rows}
       </section>`;
@@ -23725,8 +23754,9 @@ function gymCampHtml(){
       <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
       <div class="camp-deck-row">
         <label for="campDeckSel">${typeof uiIcon==="function"?uiIcon("hand"):""}<span>Twoja talia</span></label>
-        <select id="campDeckSel" onchange="CAMP.deck=this.value">${dOpts}</select>
+        <select id="campDeckSel" onchange="CAMP.deck=this.value;renderGym()">${dOpts}</select>
       </div>
+      ${campTaliaRada()}
       ${campRankBarHtml(stats)}
       ${stats.done ? `<button type="button" class="lnk camp-rstb" onclick="campResetDlg()">↺ Wyzeruj postęp</button>` : ""}
       ${campBadgeCaseHtml()}
@@ -24611,10 +24641,11 @@ function gbZoomShow(src,pin){ const pid=src.dataset.gbz, p=PRINTS[pid]; if(!p) r
     const xb=document.createElement("button"); xb.type="button"; xb.className="gb-zx"; xb.innerHTML=uiIcon("close"); xb.setAttribute("aria-label","Zamknij podgląd"); xb.onclick=()=>gbZoomHide(true); z.appendChild(xb);
   } else { z.setAttribute("aria-hidden","true"); z.removeAttribute("role"); z.removeAttribute("aria-modal"); }
   const im=document.createElement("i"); im.className="gb-zc"; im.setAttribute("style",bg(p,"l")); try{ if(typeof gbHoloZoom==="function") gbHoloZoom(im,p); }catch(e){} z.appendChild(im);
-  const info=gbZInfo(src), brief=pin?gbCardBrief(p):"";
+  const info=GP.G?gbZInfo(src):"", brief=p.bossC?campBossOpis(p.bossC):pin?gbCardBrief(p):"";
   const body=info&&brief?info+`<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">`+brief:(info||brief);
   z.classList.toggle("wi",!!body); z.classList.toggle("fit",!!body);
-  let d=null; if(body||pin){
+  let d=null; if(p.bossC){ d=document.createElement("div"); d.className="gb-zi"; d.innerHTML=body; z.appendChild(d); } /* karty bossa nie ma w Pokédexie: opis od razu, bez „Pełny opis karty” */
+  else if(body||pin){
     d=document.createElement("div"); d.className="gb-zi";
     const _cfRfGym=pin&&document.body.classList.contains("gym-mode")&&typeof GP!=="undefined"&&GP&&GP.G;const _cfRfOn=_cfRfGym&&window.cfReviewFlags&&window.cfReviewFlags.list().some(x=>x.cardKey===p.k);d.innerHTML=(body||"")+(pin?`<div class="gb-zfoot"><button type="button" class="btn" data-gbzfull="${esc(pid)}">${uiIcon("book")} Pełny opis karty</button>${_cfRfGym?`<button type="button" class="btn gb-zflag" data-gbzflag="${esc(p.k)}" aria-pressed="${_cfRfOn?"true":"false"}">${_cfRfOn?`${uiIcon("flag")} W review (edytuj)`:`${uiIcon("flag")} Oznacz do review`}</button>`:""}</div>`:"");
     if(pin){ const fb=d.querySelector("[data-gbzfull]"); if(fb) fb.onclick=()=>{ gbZoomHide(true); openCard(pid); }; const rb=d.querySelector("[data-gbzflag]"); if(rb) rb.onclick=()=>{ if(!window.cfReviewFlags) return; const cur=window.cfReviewFlags.list().find(x=>x.cardKey===p.k); const note=window.prompt("Krótka notatka do review (opcjonalnie):",cur&&cur.note?cur.note:""); if(note===null) return; const turn=(typeof GP!=="undefined"&&GP&&GP.G&&GP.G.T!=null)?GP.G.T:null; const nm=(BYKEY[p.k]&&BYKEY[p.k].n)||p.k; window.cfReviewFlags.add({cardKey:p.k,cardName:nm,note:note.trim(),turn}); rb.setAttribute("aria-pressed","true"); rb.innerHTML=`${uiIcon("flag")} W review (edytuj)`; if(typeof toast==="function") toast(cur?"Zaktualizowano flagę review: "+nm:"Oznaczono do review: "+nm); }; }
@@ -29018,6 +29049,21 @@ body:not(.adv) .grid .tile .thart {
 #gymMain:has(.gb-wrap) .mp-gtxt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.25; }
 #gym #gymMain:has(.gb-wrap) .mp-gbar .btn { min-height: 44px; padding: 0 10px; flex: none; }
 @media (max-width: 620px) { #gymMain:has(.gb-wrap) .mp-gtxt { font-size: 13px; } #gymMain:has(#mpBar) .gb-wrap { margin-top: -10px; } }
+
+/* Karty bossów: zapowiedź w Sali, opis w powiększeniu, rada o talii */
+.camp-bossr { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.camp-bossb { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 5px 12px 5px 6px; border: 2px solid #c98f14; border-radius: 10px; background: color-mix(in srgb, #ffd24a 22%, var(--surface)); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.camp-bossb i { flex: none; width: 34px; aspect-ratio: 63 / 88; border-radius: 4px; background: center / cover no-repeat; }
+.camp-bossb span { display: grid; line-height: 1.2; min-width: 0; }
+.camp-bossb small { font-size: 11.5px; opacity: 0.8; }
+.camp-bossb b { font-size: 13.5px; }
+.camp-bossb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.camp-bossop { font-size: 14px; line-height: 1.35; }
+.camp-bossop p { margin: 6px 0 0; }
+.camp-bossop u { text-decoration: none; background: #b3211b; color: #fff; border-radius: 5px; font-size: 11.5px; font-weight: 800; padding: 2px 6px; }
+.camp-rada { margin: 8px 0 0; padding: 9px 12px; border-left: 4px solid #c98f14; border-radius: 8px; background: color-mix(in srgb, #ffd24a 18%, var(--surface)); font-size: 14px; }
+:root[data-skin="gb"] .camp-bossb, :root[data-skin="gb"] .camp-rada { border-color: var(--fg); border-radius: 3px; background: var(--surface); }
+.camp-bossop p > :not(b, u, br) { vertical-align: middle; }
 /* Przygoda 2: statystyki, rewanż. Kolory tylko ze zmiennych motywu (jasny/ciemny/Retro). */
 .pg2-bar{margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:100%;box-sizing:border-box}
 .pg2-bar.pg2-win{border-color:#2e8b57}.pg2-bar.pg2-lose{border-color:#c84321}

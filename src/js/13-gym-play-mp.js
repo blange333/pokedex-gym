@@ -1002,15 +1002,28 @@ async function campSideFor(id){
 }
 /* Karty bossów (data/boss-cards.json): tylko w talii rywala w Przygodzie, nigdy w Pokédexie, taliach gracza ani Multiplayer */
 const BOSSK = {dane:null};
-async function campBossKarta(stepId, diff){
+async function campBossDane(){
   if(!BOSSK.dane){ try{ const r = await fetch("data/boss-cards.json", {cache:"no-cache"}); if(!r.ok) return null; BOSSK.dane = await r.json(); }catch(e){ return null; } }
+  return BOSSK.dane;
+}
+const campBossWpis = stepId=>BOSSK.dane ? (BOSSK.dane.cards||[]).find(x=>x.step===stepId)||null : null;
+async function campBossKarta(stepId, diff){
+  if(!await campBossDane()) return null;
   const w = (BOSSK.dane.cards||[]).find(x=>x.step===stepId); if(!w) return null;
   const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
-  c.boss = 1; PRINTS[c.k].art = w.art; const karty = [c];
-  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; karty.push(d); }
+  c.boss = 1; PRINTS[c.k].art = w.art; PRINTS[c.k].bossC = c; c.npl = w.npl; const karty = [c];
+  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; PRINTS[d.k].bossC = d; karty.push(d); }
   return karty;
 }
+/* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra (na obrazku są oba) */
+function campBossOpis(c){
+  const en = typeof S!=="undefined" && S.lang==="en", t = x=>gbTx({e: en ? x.e : (x.epl||x.e)}), n = x=>esc(en ? x.n : (x.npl||x.n));
+  if(c.sub==="Stadium") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
+  return `<div class="camp-bossop"><b>${n(c)}</b> · ${c.hp} PŻ${(c.ab||[]).map(a=>`<p><u>Zdolność</u> <b>${n(a)}</b><br>${t(a)}</p>`).join("")}${(c.at||[]).map(a=>`<p>${a.cost.map(eIcon).join("")} <b>${n(a)}</b> <b>${esc(a.d)}</b><br>${t(a)}</p>`).join("")}</div>`;
+}
+/* podgląd karty bossa z ekranu Sali */
+async function campBossPokaz(stepId, ktora){ const L = await campBossKarta(stepId, CAMP.diff), c = L && L[ktora||0]; if(!c) return; const e = document.createElement("i"); e.dataset.gbz = c.k; gbZoomShow(e, true); }
 /* karta bossa wchodzi za jedną kopię najliczniejszej karty Trenera, więc talia dalej ma 60 kart */
 function campBossDoTalii(side, c){
   const ile = new Map(); for(const x of side.list) if(x && x.c==="T" && !x.boss) ile.set(x.n,(ile.get(x.n)||0)+1);
