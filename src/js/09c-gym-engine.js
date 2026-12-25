@@ -30,7 +30,11 @@ const FLOWX=window.FLOWX={ver:"4C+",saved:new Map(),drafts:new Map(),test:new Se
   warn(c,eff,why){ const k=(c&&c.k)+"|"+(eff&&eff.name); if(this.warns[k]) return; this.warns[k]=why; try{ console.warn("CardFlow 4C: "+(c&&c.n)+" / "+(eff&&eff.name)+" – flow nieaktywny (fallback do parsera): "+why); }catch(e){} },
   /* wczytanie zapisanych flow z serwera (4B); nieblokujące, błędy ignorowane */
 /* @if pages */
+/* @if cf11 */
+  async load(){ try{ const r=await fetch("data/card-flows.json",{cache:"no-cache"}); if(!r.ok) return; const L=await r.json(); const arr=Array.isArray(L)?L:(L&&(L.flows||L.items))||[]; /* strona publiczna: zatwierdzone karty z pliku (tools/karty_cardflow.py) */
+/* @else */
   async load(){ if(PAGES) return; try{ const r=await fetch("api/card-flows",{cache:"no-store"}); if(!r.ok) return; const L=await r.json(); const arr=Array.isArray(L)?L:(L&&(L.flows||L.items))||[];
+/* @endif */
 /* @endif */
 /* @if !cf11 */
       for(const it of arr){ const k=it.cardKey||it.k; if(!k) continue; if(it.approved===false){ this.drafts.set(k,it); continue; } try{ const rr=await fetch("api/card-flows/"+encodeURIComponent(k),{cache:"no-store"}); if(rr.ok){ const d=await rr.json(); if(d&&/^cardflow\/v1(\.1)?$/.test(d.schema)){ try{ window.FG.migrate(d); }catch(e){} if(d.approved===true) this.saved.set(k,d); else this.drafts.set(k,d); } } }catch(e){} }
