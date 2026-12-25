@@ -736,3 +736,93 @@ body:not(.adv) .grid .tile .thart {
     box-sizing: border-box;
   }
 }
+
+/* Skok do nokautów (KO) w pasku powtórki */
+.gb-repko{
+  flex:1 1 100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  max-width:100%;
+  padding-top:6px;
+  margin-top:2px;
+  border-top:1px solid var(--line);
+  box-sizing:border-box;
+}
+.gb-repbar .gb-repko-btn{
+  min-width:44px;
+  min-height:36px;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.1;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface2, var(--surface));
+  color:var(--fg);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.gb-repbar .gb-repko-btn small{
+  font-weight:600;
+  color:var(--muted);
+  margin-left:2px;
+}
+.gb-repbar .gb-repko-btn.is-cur{
+  border-color:#dc2626;
+  background:#dc2626;
+  color:#fff;
+}
+.gb-repbar .gb-repko-btn.is-cur small{
+  color:rgba(255,255,255,.9);
+}
+.gb-repko-info{
+  font-size:12px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  color:var(--fg);
+  padding:0 4px;
+  white-space:nowrap;
+}
+.gb-repko-info.is-cur{
+  color:#dc2626;
+}
+:root[data-theme="dark"] .gb-repbar .gb-repko-btn{
+  border-color:rgba(255,255,255,.2);
+  background:rgba(255,255,255,.06);
+}
+:root[data-theme="dark"] .gb-repbar .gb-repko-btn.is-cur{
+  border-color:#ef4444;
+  background:#dc2626;
+  color:#fff;
+}
+:root[data-theme="dark"] .gb-repko-info.is-cur{
+  color:#f87171;
+}
+:root[data-skin="gb"] .gb-repko{
+  border-top:2px solid var(--fg);
+}
+:root[data-skin="gb"] .gb-repbar .gb-repko-btn{
+  border:2px solid var(--fg);
+  border-radius:4px;
+  background:var(--surface);
+  color:var(--fg);
+}
+:root[data-skin="gb"] .gb-repbar .gb-repko-btn.is-cur{
+  background:var(--fg);
+  color:var(--surface);
+  border-color:var(--fg);
+}
+:root[data-skin="gb"] .gb-repbar .gb-repko-btn.is-cur small{
+  color:var(--surface);
+}
+:root[data-skin="gb"] .gb-repko-info.is-cur{
+  text-decoration:underline;
+  color:var(--fg);
+}
+@media (max-width:520px){
+  .gb-repko{ gap:6px; }
+  .gb-repbar .gb-repko-btn{ min-height:44px; min-width:44px; padding:6px 10px; }
+}
