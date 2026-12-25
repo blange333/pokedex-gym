@@ -28,6 +28,7 @@ function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(t
 /* @else */
 function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @endif */
+  GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
@@ -39,7 +40,7 @@ async function gpReplayLoad(f){ GYM.tab="play"; let rep;
   try{ const q=await fetch("gym-odtworz/"+encodeURIComponent(f)+(f.endsWith(".json")?"":".json"),{cache:"no-store"}); if(!q.ok) throw 0; rep=await q.json(); }
   catch(e){ toast("Nie ma takiego zgłoszenia do odtworzenia: "+f); renderGym(); return; }
   gpReplay(rep,f); }
-function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
+function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; } GP.camp=null;
   const A=duelSide(R.decks[0]), B=duelSide(R.decks[1]); A.W=B.W=Object.assign({},BOTW_DEF,R.bw||{}); if(R.bwB) B.W=Object.assign({},BOTW_DEF,R.bwB); B.look=R.lookB!=null?R.lookB:(R.lvl==="trudny"?1:0); GP.G=null; GP.coinMute=true; setTimeout(()=>{ GP.coinMute=false; },0); GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.saved=true; GP.busy=false; GP.endAfterPend=false;
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
@@ -376,7 +377,7 @@ function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
   const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat});
-  GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }

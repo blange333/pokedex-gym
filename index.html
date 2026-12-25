@@ -1160,6 +1160,11 @@ body.gb-drag,body.gb-drag *{cursor:grabbing!important}
 #gpPick .gp-ro{opacity:.4;filter:grayscale(.85);cursor:default}
 #gpPick .gp-n,#gpPick .gp-s{position:absolute;top:3px;font-style:normal;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:999px;background:var(--pop,#d6452b);color:#fff;z-index:2;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 #gpPick .gp-n:empty{display:none}
+/* Energia do wyboru: mały portret Pokémona, do którego jest dołączona (wycinek ilustracji karty) */
+#gpPick .gp-own{position:absolute;top:3px;left:3px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55);background:var(--surface-2);overflow:hidden;z-index:2;pointer-events:none}
+#gpPick .gp-ownn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gpPick .gp-own b{position:absolute;left:-7px;top:-6px;width:44px;height:61px;background-repeat:no-repeat}
+:root[data-skin="gb"] #gpPick .gp-own{border-radius:3px;border-color:var(--fg);box-shadow:none}
 #gpPick .gp-n{right:3px}#gpPick .gp-s{left:3px;background:var(--ok,#1f7a52)}#gpPick .gp-s:empty{display:none}
 :root[data-skin="gb"] #gpPick .gp-n,:root[data-skin="gb"] #gpPick .gp-s{border-radius:3px;border:2px solid var(--fg);background:var(--bg,#fff);color:var(--fg);box-shadow:none}
 .gb-dlg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -7357,7 +7362,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     p.prizes=p.deck.splice(p.deck.length-6,6); }
   function finishSetup(){ let wt=null; for(const p of P){ const o=P[1-p.i]; if(!o.mull) continue; if(H!=null&&p.i===H){ wt={p,k:o.mull}; continue; } draw(p,o.mull); } /* bugi-b2: mulligan – dobranie opcjonalne */
     if(wt){ const base=wt.p.hand.find(Boolean)||wt.p.deck[wt.p.deck.length-1]; const fin2=()=>{ cur=(opt.first!=null?opt.first:(r()<.5?0:1)); first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); };
-      if(base&&!(typeof GP!=="undefined"&&GP&&GP.pvp)){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n});
+      if(base&&!(typeof GP!=="undefined"&&GP&&GP.pvp)){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n,rew:1}); /* rew: okno pokazuje rewers, nie kartę */
         pick(`Rywal miał mulligan ×${wt.k}: możesz dobrać ${wt.k===1?"1 dodatkową kartę":"do "+wt.k+" dodatkowych kart"}.`,ops,1,1,sel=>{ const n=sel[0].y; if(n) draw(wt.p,n); lg&&lg(n?`Mulligan rywala: dobierasz ${n} ${n===1?"dodatkową kartę":"dodatkowe karty"}.`:"Mulligan rywala: nie dobierasz dodatkowych kart."); fin2(); }); return; }
       draw(wt.p,wt.k); fin2(); return; } // zasady: za każdy mulligan rywala 1 karta (opcjonalnie – bot i gracz zawsze biorą)
     cur=(opt.first!=null?opt.first:(r()<.5?0:1)); first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); }
@@ -13523,6 +13528,7 @@ function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
 function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+  GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
@@ -13534,7 +13540,7 @@ async function gpReplayLoad(f){ GYM.tab="play"; let rep;
   try{ const q=await fetch("gym-odtworz/"+encodeURIComponent(f)+(f.endsWith(".json")?"":".json"),{cache:"no-store"}); if(!q.ok) throw 0; rep=await q.json(); }
   catch(e){ toast("Nie ma takiego zgłoszenia do odtworzenia: "+f); renderGym(); return; }
   gpReplay(rep,f); }
-function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
+function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; } GP.camp=null;
   const A=duelSide(R.decks[0]), B=duelSide(R.decks[1]); A.W=B.W=Object.assign({},BOTW_DEF,R.bw||{}); if(R.bwB) B.W=Object.assign({},BOTW_DEF,R.bwB); B.look=R.lookB!=null?R.lookB:(R.lvl==="trudny"?1:0); GP.G=null; GP.coinMute=true; setTimeout(()=>{ GP.coinMute=false; },0); GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.saved=true; GP.busy=false; GP.endAfterPend=false;
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
@@ -13836,7 +13842,7 @@ function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
   const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat});
-  GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
@@ -15303,8 +15309,11 @@ function gbPickIsDeck(P0,G){ const dk=G.P[0].deck, o=P0.options; if(!dk||!dk.len
   const k=o.length; if(k<dk.length){ const top=new Set(dk.slice(-k)), bot=new Set(dk.slice(0,k)); if(o.every(x=>top.has(x.c))||o.every(x=>bot.has(x.c))) return false; } return true; }
 function gbKeyCmp(a,b){ for(let j=0;j<a.length;j++){ if(a[j]<b[j]) return -1; if(a[j]>b[j]) return 1; } return 0; }
 /* kolejność kafelków: [{o,i} | {o,ro:1,n}] – i = oryginalny indeks opcji; g = grupa kopii (tylko gdy kopii >1), dup = ukryty duplikat grupy, n = liczba kopii */
+/* Pokémon, do którego dołączona jest Energia z okna wyboru (pola opcji: f, src, g, d); null = Energia z ręki, talii lub kupki */
+function gbPickOwn(o){ if(!o||!o.c||o.c.c!=="E") return null; for(const k of ["f","src","g","d"]){ const f=o[k]; if(f&&f.c&&f.c.c==="P"&&Array.isArray(f.att)) return f; } return null; }
+function gbPickOwnWh(f,G){ const q=G.P[0].act===f||G.P[0].bench.includes(f)?G.P[0]:G.P[1]; return f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(f)+1}`; }
 function gbPickOrder(P0,G){ const opts=P0.options, plain=opts.map((o,i)=>({o,i}));
-  if(!opts.length||opts.some(o=>o.f||!o.c)) return plain;
+  if(!opts.length||opts.some(o=>o.f||!o.c||gbPickOwn(o))) return plain;
   const kk=r=>String(r.o.c.k||r.o.c.n||""), cmp=(a,b)=>gbKeyCmp(gbKey(a.o.c),gbKey(b.o.c))||(kk(a)<kk(b)?-1:kk(a)>kk(b)?1:0)||((a.ro?1:0)-(b.ro?1:0))||((a.i||0)-(b.i||0));
   let rows=plain.slice();
   if(P0.max>1){ const gs=new Map(); rows.sort(cmp); rows.forEach(r=>{ const k=kk(r), g=gs.get(k); if(!g) gs.set(k,{n:1,first:r}); else{ g.n++; r.dup=true; } });
@@ -15336,7 +15345,7 @@ function gbOverlay(G){
     const nP=P0.options.filter(o=>o.c&&o.c.c==="P").length, nT=P0.options.filter(o=>o.c&&o.c.c==="T").length, nE=P0.options.filter(o=>o.c&&o.c.c==="E").length;
     const pkBar=P0.options.length>10?`<div class="gb-pkf" role="group" aria-label="Filtruj opcje"><button type="button" data-gpkf="" aria-pressed="true">Wszystkie (${P0.options.length})</button>${nP?`<button type="button" data-gpkf="P" aria-pressed="false">Pokémon (${nP})</button>`:""}${nT?`<button type="button" data-gpkf="T" aria-pressed="false">Trener (${nT})</button>`:""}${nE?`<button type="button" data-gpkf="E" aria-pressed="false">Energia (${nE})</button>`:""}</div>`:"";
     const canU=gbUndoIdx()>=0;
-    return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg${GP.pkAll===P0?" gp-all":""}" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${gbPickOrder(P0,G).map(({o,i,ro,n,g,dup})=>{ if(ro) return gbPickRo(o,n); const q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard${dup?" gp-dup":""}" data-gpk="${i}"${g?` data-gpg="${esc(g)}"`:""} data-gpcat="${esc((o.c&&o.c.c)||"")}" data-gbz="${bestPrint(o.c)}" data-i="${i}" aria-pressed="false" style="${gpPic(o.c)}">${o.f?gbMini(o.f,G):""}${g?`<em class="gp-n">${dup?"":"×"+n}</em>`:""}<span>${esc(o.c.n)}${where?`<br>${where}`:""}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button>${gbPickAllBtn(P0,G)}<button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
+    return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg${GP.pkAll===P0?" gp-all":""}" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${gbPickOrder(P0,G).map(({o,i,ro,n,g,dup})=>{ if(ro) return gbPickRo(o,n); const own=gbPickOwn(o), q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard${dup?" gp-dup":""}" data-gpk="${i}"${g?` data-gpg="${esc(g)}"`:""} data-gpcat="${esc((o.c&&o.c.c)||"")}" ${o.rew?"":`data-gbz="${bestPrint(o.c)}" `}data-i="${i}" aria-pressed="false"${own?` aria-label="${esc(`${o.c.n} – ${own.c.n}, ${gbPickOwnWh(own,G)}`)}"`:""} style="${o.rew?"background:var(--back)":gpPic(o.c)}">${own?`<i class="gp-own" aria-hidden="true"><b style="${gpPic(own.c)}"></b></i>`:o.f?gbMini(o.f,G):""}${g?`<em class="gp-n">${dup?"":"×"+n}</em>`:""}<span>${own?`<b class="gp-ownn">${esc(own.c.n)}</b>${gbPickOwnWh(own,G)}`:esc(o.c.n)+(where?`<br>${where}`:"")}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button>${gbPickAllBtn(P0,G)}<button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
   return ""; }
 /* ===== koniec partii po animacji + „oddech" (gym-anim-koend) ===== */
 /* STAŁE ODDECHU [ms] (jedno miejsce): przed atakiem bota (po podpisie karty) / po ataku (przed KO lub kolejnym komunikatem pasa) / przed NOKAUT (po liczbie obrażeń) / po NOKAUT (przed kolejnym komunikatem, nagrodą, popupem końca) */

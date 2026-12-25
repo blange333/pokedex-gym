@@ -1157,6 +1157,11 @@ body.gb-drag,body.gb-drag *{cursor:grabbing!important}
 #gpPick .gp-ro{opacity:.4;filter:grayscale(.85);cursor:default}
 #gpPick .gp-n,#gpPick .gp-s{position:absolute;top:3px;font-style:normal;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:999px;background:var(--pop,#d6452b);color:#fff;z-index:2;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 #gpPick .gp-n:empty{display:none}
+/* Energia do wyboru: mały portret Pokémona, do którego jest dołączona (wycinek ilustracji karty) */
+#gpPick .gp-own{position:absolute;top:3px;left:3px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.55);background:var(--surface-2);overflow:hidden;z-index:2;pointer-events:none}
+#gpPick .gp-ownn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gpPick .gp-own b{position:absolute;left:-7px;top:-6px;width:44px;height:61px;background-repeat:no-repeat}
+:root[data-skin="gb"] #gpPick .gp-own{border-radius:3px;border-color:var(--fg);box-shadow:none}
 #gpPick .gp-n{right:3px}#gpPick .gp-s{left:3px;background:var(--ok,#1f7a52)}#gpPick .gp-s:empty{display:none}
 :root[data-skin="gb"] #gpPick .gp-n,:root[data-skin="gb"] #gpPick .gp-s{border-radius:3px;border:2px solid var(--fg);background:var(--bg,#fff);color:var(--fg);box-shadow:none}
 .gb-dlg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
