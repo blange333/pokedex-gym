@@ -2079,10 +2079,6 @@ header.top #themeBtn{min-width:44px}
 /* gym-talie-full */
 .dkfbar,.dkftabs{display:none}
 .dkfopen{display:inline-flex}
-#dkfBtn{display:inline-flex}
-@media (max-width:760px){.top #dkfBtn{display:none!important}}
-@media (min-width:761px){:root:not(#hs) body>header.top>#dkfBtn{order:3;flex:none;min-height:44px;padding:0 8px}}
-@media (min-width:761px) and (max-width:1199px){:root:not(#hs) body>header.top>#dkfBtn{order:7}}
 html.dkf,html.dkf body{overflow:hidden!important;height:100%}
 body.dkfull{padding-bottom:0!important;padding-left:0!important;padding-right:0!important}
 body.dkfull>header.top,body.dkfull>.mnav,body.dkfull>footer,body.dkfull>.bnav{display:none!important}
@@ -2090,8 +2086,8 @@ body.dkfull .dkfopen,body.dkfull #dCollapse,body.dkfull #deckToggle{display:none
 :root{--dkfbh:52px}
 @media (max-height:480px){:root{--dkfbh:48px}}
 body.dkfull #app{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;z-index:26;background:var(--bg);display:grid;gap:0;padding:0;box-sizing:border-box;
-  grid-template-columns:minmax(250px,22%) minmax(0,1fr) minmax(340px,30%);grid-template-rows:auto minmax(0,1fr);align-items:stretch;overflow:hidden}
-body.dkfull #app.nodeck{grid-template-columns:minmax(250px,22%) minmax(0,1fr) minmax(340px,30%)}
+  grid-template-columns:minmax(230px,20%) minmax(460px,1.15fr) minmax(360px,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;overflow:hidden}
+body.dkfull #app.nodeck{grid-template-columns:minmax(230px,20%) minmax(460px,1.15fr) minmax(360px,1fr)}
 body.dkfull .app.nodeck .deck{display:flex}
 body.dkfull .app::after,body.dkfull .app:not(.nodeck)::after{display:none!important}
 /* pasek górny */
@@ -2110,10 +2106,22 @@ body.dkfull .dkfbar{display:flex;grid-column:1/-1;grid-row:1;align-items:center;
 .dkfcnt b{font-family:var(--f-display);font-size:22px;line-height:1}
 .dkfcnt.full{border-color:var(--ok);color:var(--ok)}.dkfcnt.over{border-color:var(--bad);color:var(--bad)}
 .dkfonly2,.dkfonly1{display:none}
-/* kolumny */
+/* kolumny: filtry (lewo) | edytor talii (środek) | katalog kart (prawo) */
 body.dkfull .filters{grid-column:1;grid-row:2;position:static;max-height:none;height:auto;min-height:0;border-radius:0;box-shadow:none;border-top:0;border-right:1px solid var(--line);transform:none;width:auto;z-index:auto;overflow:auto;padding-top:14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-body.dkfull .results{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px))}
-body.dkfull .deck{grid-column:3;grid-row:2;position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-height:none!important;min-height:0;border-radius:0!important;border-top:0;box-shadow:none;border-left:1px solid var(--line);z-index:auto!important;overflow:auto;overscroll-behavior:contain;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding-right:env(safe-area-inset-right,0px)}
+body.dkfull .deck{grid-column:2;grid-row:2;position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-height:none!important;min-height:0;border-radius:0!important;border-top:0;box-shadow:none;background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);z-index:auto!important;overflow:auto;overscroll-behavior:contain;padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px))!important}
+body.dkfull .results{grid-column:3;grid-row:2;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;border-left:0;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 14px}
+@media (min-width:700px){
+  body.dkfull .deck>:is(.dhead,.dlist,.dstats,.dhist,.dmaybe,.dnotes,.dtools,.dfoot){padding-inline:0}
+  body.dkfull .deck>.dhead{padding-top:2px}
+}
+@media (min-width:1280px){
+  body.dkfull #app .dlist{gap:6px;padding-top:10px;padding-bottom:14px}
+  body.dkfull #app .dsec{padding:14px 6px 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+  body.dkfull #app .dline{gap:12px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  body.dkfull #app .dline:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--bg))}
+  body.dkfull #app .dline .nm{font-size:14.5px;line-height:1.3}
+  body.dkfull #app .dline .nm small{font-size:11.5px;margin-top:2px}
+}
 body.dkfull .deck.collapsed .dlist,body.dkfull .deck.collapsed .dstats,body.dkfull .deck.collapsed .dname,body.dkfull .deck.collapsed .dcount,body.dkfull .deck.collapsed .dfoot,body.dkfull .deck.collapsed .issues,body.dkfull .deck.collapsed .dhead .r,body.dkfull .deck.collapsed .dsplit,body.dkfull .deck.collapsed .dqa{display:revert}
 body.dkfull #fDone{display:none}
 body.dkfull .rbar .msearch{display:flex;gap:8px}
@@ -2137,14 +2145,14 @@ body.dkfull .dsug .sgq .sgsub{width:44px;min-width:44px;height:44px}
 body.dkfull #app :is(.dline .mini,.mbline .mini){width:44px;min-height:61px}
 body.dkfull #app .dline .nm{font-size:14px}
 body.dkfull #app .qty b{min-width:26px;font-size:16px}
-/* węższe okna: filtry jako szuflada */
+/* węższe okna: filtry jako szuflada, edytor talii po lewej */
 @media (max-width:999px){
-  body.dkfull #app,body.dkfull #app.nodeck{grid-template-columns:minmax(0,1fr) minmax(320px,44%)}
+  body.dkfull #app,body.dkfull #app.nodeck{grid-template-columns:minmax(360px,52%) minmax(0,1fr)}
   body.dkfull .filters{position:absolute;grid-column:auto;grid-row:auto;left:0;top:calc(var(--dkfbh) + env(safe-area-inset-top,0px));bottom:0;width:min(330px,88vw);transform:translateX(-105%);transition:transform .2s;z-index:12;border-right:0;box-shadow:none}
   body.dkfull .filters.open{transform:none;box-shadow:0 0 0 100vmax var(--scrim)}
   body.dkfull #fDone{display:inline-flex}
-  body.dkfull .results{grid-column:1}
-  body.dkfull .deck{grid-column:2}
+  body.dkfull .deck{grid-column:1;border-left:0;border-right:1px solid var(--line);padding-left:max(18px,env(safe-area-inset-left,0px))!important}
+  body.dkfull .results{grid-column:2;border-left:0}
   body.dkfull .dkfonly2{display:inline-flex}
 }
 /* telefon w pionie: jedna kolumna + zakładki dolne */
@@ -2152,7 +2160,7 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
   body.dkfull #app,body.dkfull #app.nodeck{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
   body.dkfull .results,body.dkfull .deck{grid-column:1;grid-row:2}
   body.dkfull[data-dkt="cards"] .deck,body.dkfull[data-dkt="deck"] .results{display:none}
-  body.dkfull .deck{border-left:0}
+  body.dkfull .deck{border-left:0;border-right:0;padding:0 env(safe-area-inset-right,0px) calc(10px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)!important}
   body.dkfull .dkftabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;grid-column:1;grid-row:3;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.18);z-index:6}
   .dkftabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;border:0;border-radius:12px;background:transparent;color:var(--fg);font-weight:700;font-size:14px;cursor:pointer;min-width:0}
   .dkftabs button small{font-size:11px;color:var(--muted);font-weight:600}
@@ -2173,6 +2181,21 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 @media (max-height:480px){ body.dkfull .ctabs,body.dkfull .rbar{position:static!important;margin-top:0} }
 :root[data-skin="gb"] body.dkfull .dkfbar,:root[data-skin="gb"] body.dkfull .dkftabs{border-color:var(--fg);box-shadow:none}
 :root[data-skin="gb"] .dkfb,:root[data-skin="gb"] .dkfcnt{border:2px solid var(--fg);border-radius:4px}
+:root[data-skin="gb"] body.dkfull #app .filters,:root[data-skin="gb"] body.dkfull #app .deck{border:0!important;border-radius:0;box-shadow:none}
+:root[data-skin="gb"] body.dkfull #app .filters{border-right:3px solid var(--fg)!important}
+:root[data-skin="gb"] body.dkfull #app .filters.open{box-shadow:0 0 0 100vmax var(--scrim)}
+:root[data-skin="gb"] body.dkfull #app .deck{border-left:3px solid var(--fg)!important;border-right:3px solid var(--fg)!important;background:var(--surface)}
+@media (max-width:999px){
+  :root[data-skin="gb"] body.dkfull #app .deck{border-left:0!important}
+}
+@media (max-width:699px){
+  :root[data-skin="gb"] body.dkfull #app .deck{border-right:0!important}
+}
+@media (min-width:1280px){
+  :root[data-skin="gb"] body.dkfull #app .dsec{border-bottom:2px solid var(--fg)}
+  :root[data-skin="gb"] body.dkfull #app .dline{border:2px solid var(--fg);border-radius:3px;background:var(--bg)}
+  :root[data-skin="gb"] body.dkfull #app .dline:hover{border-color:var(--fg);box-shadow:2px 2px 0 var(--sh)}
+}
 @media (prefers-reduced-motion:reduce){body.dkfull .filters{transition:none}}
 </style>
 <nav class="mnav" id="modeNav" aria-label="Tryb pracy"><a href="#" data-mn="dex"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H13v12H5.5A2.5 2.5 0 0 1 3 11.5z"/><path d="M6 5h4.5M6 8h4.5"/></svg><span>Pokédex</span></a><a href="#gym" data-mn="gym"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l5.5 3.2v5.6L8 14l-5.5-3.2V5.2z"/><circle cx="8" cy="8" r="2.2"/></svg><span>Gym</span></a><a href="#lab" data-mn="lab"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg><span>Deck Lab</span></a><a href="#flow" data-mn="flow"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg><span>Karty</span></a></nav>
@@ -2187,9 +2210,8 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
   </div>
   <select id="langSel" class="langsel" aria-label="Język tekstów" title="Język tekstów na kartach"><option value="pl">PL</option><option value="en">EN</option><option value="both">PL + EN</option><option value="learn">Nauka EN</option></select>
   <button class="btn" type="button" data-wizopen>Kreator talii</button>
-  <button class="btn" id="deckToggle" type="button">Talie</button>
+  <button class="btn" id="deckToggle" type="button" title="Otwórz edytor talii">Talie</button>
   <button class="btn" id="decksBtn" type="button" data-dkall title="Przegląd i zarządzanie wszystkimi taliami">Moje talie</button>
-  <button class="btn" id="dkfBtn" type="button" data-dkf title="Edytor talii na cały ekran"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg> Edytor</button>
   <div class="seg" id="modeSeg" role="group" aria-label="Tryb"><button type="button" data-m="0" title="Duże przyciski i mniej opcji – dla dzieci">Prosty</button><button type="button" data-m="1" title="Wszystkie filtry, statystyki, skróty klawiszowe (H)">Zaawansowany</button></div>
   <button class="btn" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dzień / noc" title="Dzień / Noc">☀︎/☾</button>
   <button class="btn skinbtn" id="skinBtn" type="button" hidden aria-pressed="false" aria-label="Wygląd Retro" title="Wygląd retro – jak stare gry Pokémon na konsolę przenośną"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button>
@@ -4716,7 +4738,7 @@ function serverCol(){ const u=id=>"api/decks/"+encodeURIComponent(id);
 const stripDeck=d=>{const o={name:d.name,cards:d.cards,updated:d.updated||Date.now(),ver:d.ver||0}; for(const k of ["star","atk","notes","log","maybe"]) if(d[k]&&(typeof d[k]!=="object"||Object.keys(d[k]).length)) o[k]=d[k]; return o;};
 function paintStoreNote(){ pgSyncRep(); const el=$("#storeNote"); if(!el) return; if(PAGES&&store==="server"){ el.innerHTML="Talie zapisują się na Twoim koncie (kod), więc są takie same na każdym urządzeniu, na którym wpiszesz ten kod."+pgNoteHtml(); return; } if(PAGES&&store==="local"&&ZBIERACZ_URL){ el.innerHTML="Talie zapisują się w tej przeglądarce."+(pgKod()?" Konto niedostępne (zły kod lub brak połączenia).":"")+pgNoteHtml(); return; }
   el.textContent=store==="db"?"Talie zapisują się na Twoim koncie claude.ai i widzisz je tylko Ty. Gdy zapis na koncie jest niedostępny, zostają w tej przeglądarce.":store==="server"?`Talie zapisują się w programie (${STORE_LBL.server}), więc są takie same na każdym urządzeniu, które go używa.`:FILE_MODE?"Talie zapisują się w tej przeglądarce (Pokédex otwarty z pliku). Nie czyść danych przeglądarki, bo talie znikną.":"Talie zapisują się w tej przeglądarce."; }
-function pickActive(){ const a=activeId(); DECK=DECKS[a]||null; if(DECK&&!deckOpenSet){ deckOpen=innerWidth>760; deckCollapsed=innerWidth<=1100; } $("#app").classList.toggle("nodeck",!deckOpen); }
+function pickActive(){ const a=activeId(); DECK=DECKS[a]||null; if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; } else if(DECK&&!deckOpenSet){ deckOpen=innerWidth>760; deckCollapsed=innerWidth<=1100; } $("#app").classList.toggle("nodeck",!deckOpen); }
 /* zapisy talii: jedna kolejka na talię, wersja (ver) chroni przed nadpisaniem zmian z innego urządzenia (409), usunięte talie nie wracają (410) */
 const SAVE_Q={}, INFLIGHT=new Set(), GONE_LOCAL=new Set();
 function qDeck(id,run){ SAVE_Q[id]=(SAVE_Q[id]||Promise.resolve()).then(run,run); return SAVE_Q[id]; }
@@ -4804,8 +4826,8 @@ function deckStats(){
 }
 let deckOpen=false, deckCollapsed=false, deckOpenSet=false, saveWarned=false;
 function renderDeck(){
-  const el=$("#deck"), qaF=document.activeElement&&document.activeElement.id==="dqaIn"?document.activeElement.selectionStart:null; $("#app").classList.toggle("nodeck",!deckOpen);
-  $("#deckToggle").setAttribute("aria-pressed",deckOpen);
+  const el=$("#deck"), qaF=document.activeElement&&document.activeElement.id==="dqaIn"?document.activeElement.selectionStart:null; const effOpen=innerWidth>1100?true:deckOpen; if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; } $("#app").classList.toggle("nodeck",!effOpen);
+  $("#deckToggle").setAttribute("aria-pressed",String(Boolean(window.DKF&&window.DKF.on)));
   const opts=Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>`<option value="${d.id}"${DECK&&d.id===DECK.id?" selected":""}>${esc(d.name)}</option>`).join("");
   let h=`<div class="dhead"><div class="r" style="display:flex"><select id="deckSel" aria-label="Wybierz talię"><option value="">— wybierz talię —</option>${opts}</select><button class="btn" type="button" id="dNew">Nowa</button><button class="btn only-narrow" type="button" id="dCollapse" aria-label="${innerWidth<=760?"Zamknij panel talii":"Zwiń panel talii"}">${innerWidth<=760?"Zamknij ✕":deckCollapsed?"▲":"▼"}</button></div>`;
   if(DECK&&deckCollapsed&&innerWidth>760){ h+=`<div class="dmini"><b>${deckInfo().n}</b>/60 · ${esc(DECK.name)}</div>`; }
@@ -4850,7 +4872,7 @@ function bindDeck(){
   $("#dNew").onclick=()=>{snap("nowa talia");newDeck(nextDeckName());deckSwitched();$("#dName")&&$("#dName").select();};
   const un=$("#dUndo"); if(un) un.onclick=undo; const rd=$("#dRedo"); if(rd) rd.onclick=redo; paintUndo();
   const no=$("#dNotes"); if(no) no.oninput=()=>{ DECK.notes=no.value; clearTimeout(no._t); no._t=setTimeout(()=>persist(DECK),600); };
-  const col=$("#dCollapse"); if(col) col.onclick=()=>{ if(innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); return; } deckCollapsed=!deckCollapsed;renderDeck();};
+  const col=$("#dCollapse"); if(col) col.onclick=()=>{ if(innerWidth>1100) return; if(innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); return; } deckCollapsed=!deckCollapsed;renderDeck();};
   const n=$("#dName"); if(n){ n.oninput=()=>{ const v=n.value.trim().slice(0,60)||"Bez nazwy"; if(DECK&&DECK.name!==v){ DECK.name=v; clearTimeout(n._t); n._t=setTimeout(()=>{ persist(DECK); updateBnav(); },400); } }; n.onchange=()=>{ clearTimeout(n._t); const v=n.value.trim().slice(0,60)||"Bez nazwy"; if(DECK){ DECK.name=v; persist(DECK); updateBnav(); } }; }
   const ex=$("#dExport"); if(ex) ex.onclick=()=>showExport(DECK);
   const im=$("#dImport")||$("#dImport2"); if(im) im.onclick=showImport;
@@ -21440,7 +21462,8 @@ document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{ VIEW=b.d
 $("#sizeR").addEventListener("input",e=>{ TILE=+e.target.value; lsSet("ptcg-tile",TILE); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); });
 $("#moreBtn").onclick=renderMore; io.observe($("#more"));
 const toggleDeck=()=>{deckOpen=!deckOpen;deckOpenSet=true;deckCollapsed=false;renderDeck();updateBnav();};
-$("#deckToggle").onclick=toggleDeck; $("#bnDeck").onclick=toggleDeck;
+$("#deckToggle").onclick=()=>window.DKF?(window.DKF.on?window.DKF.leave(false):window.DKF.enter("cards")):toggleDeck(); $("#bnDeck").onclick=toggleDeck;
+window.addEventListener("resize",()=>{ if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; if($("#app").classList.contains("nodeck")||$("#deck").classList.contains("collapsed")) renderDeck(); } });
 $("#bnFilters").onclick=()=>$("#filters").classList.toggle("open"); $("#fDone").onclick=()=>{$("#filters").classList.remove("open"); window.scrollTo({top:0});};
 $("#app").addEventListener("click",e=>{ if(e.target.id==="app"&&deckOpen&&innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); } });
 let errShown=0; const errToast=m=>{ if(errShown++<2) toast("Ups, coś poszło nie tak: "+m); };
@@ -21556,6 +21579,7 @@ document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[d
     on=true; prevOpen=deckOpen; B.classList.add("dkfull"); H.classList.add("dkf");
     rodzaj(true);
     deckOpen=true; deckOpenSet=true; deckCollapsed=false;
+    const dt=g("#deckToggle"); if(dt) dt.setAttribute("aria-pressed",String(on));
     try{ renderDeck(); updateBnav(); }catch(e){ console.error(e); }
     setTab(tab||(narrow()&&DECK?"deck":"cards"));
     try{ history.pushState({dkf:1},"",location.href); }catch(e){}
@@ -21567,7 +21591,8 @@ document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[d
     rodzaj(false);
     B.classList.remove("dkfull"); H.classList.remove("dkf"); delete B.dataset.dkt; g("#filters").classList.remove("open");
     if(ownFs&&document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} } ownFs=false;
-    deckOpen=innerWidth<=760?false:prevOpen; deckOpenSet=true;
+    deckOpen=innerWidth>1100?true:(innerWidth<=760?false:prevOpen); deckCollapsed=innerWidth>1100?false:deckCollapsed; deckOpenSet=true;
+    const dt=g("#deckToggle"); if(dt) dt.setAttribute("aria-pressed",String(on));
     try{ renderDeck(); updateBnav(); rerenderGrid(); }catch(e){ console.error(e); }
     if(!fromPop&&history.state&&history.state.dkf){ popBusy=true; history.back(); }
   }
