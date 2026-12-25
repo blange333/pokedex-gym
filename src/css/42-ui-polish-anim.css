@@ -3058,3 +3058,19 @@ body:not(.adv) .grid .tile .thart {
 :root[data-skin="gb"] .camp-bfx { background: var(--fg); color: var(--bg); }
 :root[data-skin="gb"] .camp-bfx > b { color: var(--bg); }
 :root[data-skin="gb"] .camp-bfx .od { animation-timing-function: steps(8, end); }
+
+/* Rewersy kart rywala w Przygodzie */
+.gb-wrap[data-rewers] .gb-side.op, .gb-wrap[data-rewers] .gb-ohand { --back: var(--backop); }
+
+/* Panorama: na szerokim ekranie scena wypełnia całe okno, także boki obok stołu i logu */
+@media (min-width: 1100px) {
+  .gb-board.has-tla .camp-tla { position: fixed; border-radius: 0; box-shadow: none; }
+  .gb-board.has-tla .camp-tla .camp-tla-fx { border-radius: 0; }
+  #gymMain:has(.gb-board.has-tla) :is(#campBar, #mpBar, .mp-net) { position: relative; z-index: 1; }
+}
+
+/* Multiplayer: pasek pokoju w jednym rzędzie, żeby stół mieścił się na telefonie */
+#gymMain:has(.gb-wrap) .mp-gbar { margin: 0; padding: 2px 8px; flex-wrap: nowrap; gap: 8px; }
+#gymMain:has(.gb-wrap) .mp-gtxt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.25; }
+#gym #gymMain:has(.gb-wrap) .mp-gbar .btn { min-height: 44px; padding: 0 10px; flex: none; }
+@media (max-width: 620px) { #gymMain:has(.gb-wrap) .mp-gtxt { font-size: 13px; } #gymMain:has(#mpBar) .gb-wrap { margin-top: -10px; } }

@@ -892,7 +892,7 @@ function tlaHarrison(R,f,rg){ /* Srebrna Konferencja: stadion pod Mt. Silver, zn
   R(0,64,TLA_W,48,"#9aa9c0"); R(0,64,TLA_W,2,"#f2f6fc"); for(let y=70;y<TLA_H;y+=7) R(0,y,TLA_W,3,"#8fa0b9"); R(20,68,120,42,"#2e7a56"); for(let y=68;y<110;y+=8) R(20,y,120,4,"#35875f"); R(20,68,120,1,"#fff"); R(20,109,120,1,"#fff"); R(20,68,1,42,"#fff"); R(139,68,1,42,"#fff"); R(80,68,1,42,"#fff"); tlaDisc(R,80,88,11,"#fff"); tlaDisc(R,80,88,10,"#35875f"); tlaTri(R,80,81,10,11,"#e4ebf5"); R(77,92,7,2,"#e4ebf5");
 }
 const TLA_SC = {"fire-0":tlaKiawe,"fire-1":tlaFlannery,"elec-2":tlaSurge,"dark-0":tlaJessie,"dark-1":tlaJames,"dark-2":tlaSabrina,"dragon-0":tlaIris,"dragon-1":tlaClair,"dragon-2":tlaLance,
-  "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg),"league-3":tlaMisty,"league-4":tlaGary,"league-5":tlaHarrison};
+  "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg),"league-3":tlaMisty,"league-4":tlaGary,"league-5":tlaHarrison,"league-6":tlaBruno};
 /* tlaBruno (dojo) i tlaCynthia (ruiny) zachowane w kodzie, nieużywane (wpisy usunięte z TLA_SC na prośbę: cała Liga na stadionie) */
 function tlaDraw(k,v,f){
   const c = document.createElement("canvas"); c.width = TLA_W; c.height = TLA_H; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
@@ -933,10 +933,17 @@ function campTlaEnsure(id){
   tlaWide(k,+v,0).then(w0=>tlaWide(k,+v,1).then(w1=>{ st.textContent += `\n${TLA_MQ}{.gb-board.has-tla .camp-tla[data-tla="${id}"] .t0{background-image:url(${w0})}.gb-board.has-tla .camp-tla[data-tla="${id}"] .t1{background-image:url(${w1})}}`; }));
   st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
+/* rewersy kart rywala w Przygodzie: kolor trenera i znak jego Sali albo Ligi (tylko widok; Twoje karty bez zmian) */
+const TLA_RW = {fire:'<path d="M32 26c4 9 12 13 12 23a12 12 0 0 1-24 0c0-6 4-9 6-14 2 3 3 5 3 7 3-4 4-9 3-16z"/>',elec:'<path d="M36 24 20 48h11l-4 18 17-25H33z"/>',dark:'<path d="M38 26a20 20 0 1 0 8 27 15 15 0 0 1-8-27z"/>',dragon:'<path d="M16 28l9 9 7-13 7 13 9-9-4 26-12 9-12-9z"/>',league:'<path d="M20 28h24v10a12 12 0 0 1-24 0zM30 50h4v8h7v5H23v-5h7z"/><path d="M20 31h-6c0 8 3 11 8 12M44 31h6c0 8-3 11-8 12" fill="none" stroke="#fff" stroke-width="3"/>',woda:'<path d="M32 24c8 12 14 18 14 27a14 14 0 0 1-28 0c0-9 6-15 14-27z"/>',lisc:'<path d="M32 22c4 8 12 6 14 8-2 6-2 10 2 13-6 1-10 4-12 9l-2-1v13h-4V51l-2 1c-2-5-6-8-12-9 4-3 4-7 2-13 2-2 10 0 14-8z"/>',znicz:'<path d="M32 22c2 9 12 12 12 22a12 12 0 0 1-24 0c0-10 10-13 12-22zM24 58h16v4H24z"/>'}, TLA_RWC = {};
+function campRewers(){ const c = typeof GP!=="undefined" && !GP.pvp && GP.camp, st = c && c.step; if(!st) return "";
+  if(TLA_RWC[st.id]) return TLA_RWC[st.id]; const z = {"johto-1":"woda","johto-2":"lisc","johto-3":"znicz"}[st.id] || String(st.id).split("-")[0], k = /^#[0-9a-f]{6}$/i.test(st.bg||"") ? st.bg : "#39424f", n = +String(st.id).split("-")[1]||1;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 89.400" preserveAspectRatio="none"><rect width="64" height="89.400" fill="#f4f1e6"/><rect x="3" y="3" width="58" height="83.400" rx="4" fill="${k}"/><path d="M3 45 61 12v66L3 ${86}z" fill="#000" fill-opacity=".16"/>${n===3?'<rect x="6" y="6" width="52" height="77.400" rx="3" fill="none" stroke="#ffd24a" stroke-width="2"/>':""}<circle cx="32" cy="44.700" r="23" fill="#000" fill-opacity=".22"/><circle cx="32" cy="44.700" r="23" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><g fill="#fff">${TLA_RW[z]||TLA_RW.league}</g></svg>`;
+  return TLA_RWC[st.id] = `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29")}") center/100% 100% no-repeat`; }
+const campRewersAttr = ()=>{ const r = campRewers(); return r ? ` data-rewers style="--backop:${esc(r)}"` : ""; };
 /* kontrakt: zwraca {cls, layer} dla planszy walki kampanii; poza kampanią puste */
 function campTlaBoard(){
-  const c = (typeof GP!=="undefined") && GP.camp; if(!c || !c.step) return {cls:"", layer:""};
-  const id = campTlaId(c.step.id); if(!id) return {cls:"", layer:""};
+  const pv = (typeof GP!=="undefined") && GP.pvp, c = !pv && (typeof GP!=="undefined") && GP.camp; if(!pv && (!c || !c.step)) return {cls:"", layer:""};
+  const id = pv ? ({"1":"league-6","2":"league-3","3":"elec-2","4":"league-2"})[String(pv.rid)] : campTlaId(c.step.id); /* Multiplayer: Pewter, Cerulean, Vermilion, Indigo */ if(!id) return {cls:"", layer:""};
   const [k, v] = id.split("-");
   const isBoss = +v%3 === 2;
   campTlaEnsure(id);

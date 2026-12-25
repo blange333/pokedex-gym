@@ -7,6 +7,55 @@ MP.polling = false;
 MP.wake = null;    // przerywa czekanie przed kolejną próbą ruchu (powrót sieci, „Spróbuj teraz”)
 MP.sending = null; // ruch w drodze (jeden naraz)
 MP.pick = false;   // lista talii rozwinięta
+/* Odświeżanie w tle nie może przeszkadzać: rysujemy tylko, gdy coś się zmieniło, i nigdy w trakcie pisania imienia ani przeciągania karty */
+function mpZajety(){ const a = document.activeElement; return !!(a && a.closest && a.closest("#gymMain .mp-lobby") && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || (typeof GBD!=="undefined" && !!GBD.on); }
+function mpRysuj(){
+  const rm = MP.room, sig = JSON.stringify(MP.rid ? [MP.rid, MP.seq, rm&&rm.status, rm&&rm.players, rm&&rm.winner, MP.setupDone, MP.fails>0] : [MP.rooms, MP.err, MP.fails>0]);
+  if(sig===MP.sig && document.querySelector("#gymMain .mp-lobby, #gymMain .gb-wrap")) return;
+  if(mpZajety()){ MP.odloz = true; return; }
+  MP.sig = sig; MP.odloz = false; renderGym();
+}
+document.addEventListener("focusout", ()=>setTimeout(()=>{ if(MP.odloz && !mpZajety()) mpRysuj(); }, 60));
+/* miejsce w pokoju zapamiętane w przeglądarce: po awarii albo odświeżeniu wracasz do swojej gry */
+const MP_MIEJSCE = "ptcg-mp-miejsce";
+function mpZapamietaj(){ try{ if(MP.rid && MP.token) localStorage.setItem(MP_MIEJSCE, JSON.stringify({rid:MP.rid, seat:MP.seat, token:MP.token, t:Date.now()})); else localStorage.removeItem(MP_MIEJSCE); }catch(e){} }
+async function mpWroc(){
+  if(MP.rid || MP.wraca) return false; let m = null; try{ m = JSON.parse(localStorage.getItem(MP_MIEJSCE)||"null"); }catch(e){}
+  if(!m || !m.token || Date.now()-m.t > 864e5){ if(m) mpZapamietaj(); return false; }
+  MP.wraca = true; const gen = MP.gen;
+  try{
+    const r = await mpApi("/"+m.rid+"?since=0", "GET", undefined, m.token);
+    if(gen!==MP.gen || MP.rid) return false;
+    if(mpNetErr(r)) return false;
+    const rm = r.data && r.data.room;
+    if(!r.ok || !rm || rm.my_seat==null){ mpZapamietaj(); return false; }
+    if(GYM.tab!=="mp" && (rm.status==="waiting"||rm.status==="lobby"||rm.status==="finished")){ await mpApi("/"+m.rid+"/leave", "POST", {}, m.token); mpZapamietaj(); return false; } /* gracz jest gdzie indziej: zwolnij miejsce */
+    MP.rid = String(m.rid); MP.seat = rm.my_seat; MP.token = m.token; MP.room = rm; MP.seq = 0; MP.setupDone = false; MP.err = "";
+    if(rm.status==="setup"||rm.status==="playing"){
+      const cm = GP.coinMute; GP.coinMute = true; GP.noFx = true; /* odtwarzamy całą partię naraz, bez monet i efektów */
+      try{ mpSyncRoom(); if(rm.my_setup_sent) MP.setupDone = true; if(!/^#gym/.test(location.hash)) location.hash = "#gym/play"; renderGym(); } finally { GP.coinMute = cm; GP.noFx = false; }
+      toast("Wracasz do swojej gry."); mpSchedulePoll(); return true;
+    }
+    renderGym(); mpSchedulePoll(); return true;
+  } finally { MP.wraca = false; }
+}
+/* poza pokojem: z poczekalni wychodzisz po 20 s, z trwającej gry po 2 min (wcześniej przypomnienie) */
+const MP_POZA = {poczekalnia:20000, gra:120000};
+function mpPilnuj(){
+  if(!MP.rid){ MP.poza = 0; return; }
+  const w = /^#gym/.test(location.hash) && (GYM.tab==="mp" || (GYM.tab==="play" && !!GP.pvp)), gra = !!(MP.room && (MP.room.status==="setup"||MP.room.status==="playing"));
+  if(w){ MP.poza = 0; return; }
+  if(!MP.poza){ MP.poza = Date.now(); toast(gra ? "Trwa Twoja gra. Wróć do pokoju w ciągu 2 minut." : "Za chwilę wyjdziesz z pokoju."); return; }
+  if(Date.now()-MP.poza > (gra ? MP_POZA.gra : MP_POZA.poczekalnia)){ MP.poza = 0; mpLeave(true); toast(gra ? "Wyszedłeś z gry w Multiplayer." : "Wyszedłeś z pokoju."); }
+}
+setInterval(mpPilnuj, 2000);
+/* start aplikacji: sprawdź raz, czy nie czeka zapamiętane miejsce */
+{ let n = 0; const t = setInterval(()=>{ n++; let gotowe = typeof READY!=="undefined" && READY===true;
+/* @if pages */
+  gotowe = gotowe && pgRepOk();
+/* @endif */
+  if(gotowe || n>40) clearInterval(t); if(gotowe) mpWroc(); }, 500); }
+window.addEventListener("pagehide", ()=>{ if(MP.rid && MP.token && MP.room && (MP.room.status==="waiting"||MP.room.status==="lobby"||MP.room.status==="finished")){ try{ fetch(MP.base+"/"+MP.rid+"/leave", {method:"POST", headers:mpHeaders(), body:"{}", keepalive:true}); localStorage.removeItem(MP_MIEJSCE); }catch(e){} } });
 const mpNetErr = r => r.status === 0 || r.status >= 500;
 function mpErrTxt(r){
   if(!r) return "Coś poszło nie tak.";
@@ -22,7 +71,7 @@ function mpNoteNet(r){
   if(!now && MP.wake){ const w = MP.wake; MP.wake = null; w(); }
   if(was !== now){
     if(was && !now) toast("Połączenie wróciło.");
-    renderGym();
+    MP.sig = ""; mpRysuj();
   }
 }
 async function mpApi(path, method, body, token){
@@ -68,13 +117,17 @@ async function mpPollOnce(){
     if(rid){
       const r = await mpApi("/"+rid+"?since="+MP.seq, "GET");
       if(gen!==MP.gen || rid!==MP.rid) return;
-      if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); renderGym(); }
+      if(r.ok && r.data.room){
+        if(r.data.room.my_seat==null && MP.token){ mpWyrzucony(); return; }
+        MP.room = r.data.room; mpSyncRoom(); mpRysuj();
+      }
     } else if(GYM.tab==="mp"){
       await mpRefreshRooms(true); return;
     }
   } finally { MP.polling = false; }
   if(gen===MP.gen) mpSchedulePoll();
 }
+function mpWyrzucony(){ MP.gen++; MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.sending=null; MP.sig=""; GP.pvp=null; GP.G=null; mpZapamietaj(); if(GYM.tab==="play") GYM.tab="mp"; toast("Twoje miejsce w pokoju wygasło."); renderGym(); mpSchedulePoll(); }
 async function mpRefreshRooms(fromPoll){
   const gen = MP.gen;
   const r = await mpApi("", "GET");
@@ -82,7 +135,7 @@ async function mpRefreshRooms(fromPoll){
   if(r.ok && r.data.rooms){ MP.rooms = r.data.rooms; MP.err = ""; }
   else if(mpNetErr(r)) MP.err = "";
   else MP.err = mpErrTxt(r);
-  renderGym();
+  mpRysuj();
   if(fromPoll) MP.polling = false;
   mpSchedulePoll();
 }
@@ -95,7 +148,7 @@ async function mpJoin(rid){
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
     const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
     if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
-    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = "";
+    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; mpZapamietaj();
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
@@ -110,13 +163,14 @@ async function mpToggleReady(){
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
-async function mpLeave(){
+async function mpLeave(cicho){ /* cicho = gracz jest w innej części aplikacji: nie przenosimy go do pokoi */
   const rid = MP.rid, token = MP.token;
   MP.gen++; MP.polling = false; if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } MP.sending = null; mpStopPoll();
   MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.fails=0; GP.pvp=null; GP.G=null;
-  GYM.tab="mp"; renderGym();
+  MP.sig=""; MP.poza=0; mpZapamietaj();
+  if(!cicho){ GYM.tab="mp"; renderGym(); }
   if(rid && token) mpApi("/"+rid+"/leave", "POST", {}, token); // bez czekania: wyjście ma być natychmiast
-  await mpRefreshRooms();
+  if(!cicho) await mpRefreshRooms();
 }
 async function mpRematch(){
   if(!MP.rid||!MP.token) return;
@@ -157,15 +211,14 @@ function mpNetHtml(){
   const nx = Math.round(mpBackoff()/1000);
   return `<div class="mp-net" role="status" aria-live="polite"><span class="mp-net-ic">📡</span><span><b>Brak połączenia, próbuję ponownie…</b><small>Nic nie robisz źle. Następna próba za chwilę (co ${nx} s).${MP.sending?" Twój ruch czeka i wyśle się sam.":""}</small></span><button type="button" class="btn" onclick="mpRetryNow()">Spróbuj teraz</button></div>`;
 }
+function mpPoddaj(){ if(MP.room && (MP.room.status==="setup"||MP.room.status==="playing") && !confirm("Poddać partię i wyjść z pokoju?")) return; mpLeave(); }
 function mpBannerHtml(){
   if(!GP.pvp||!MP.room) return "";
   const G = GP.G, rm = MP.room;
   let txt = "";
   if(rm.status==="setup"){
     if(!MP.setupDone){
-      const me = G.P[MP.seat];
-      const btns = me.hand.map((c,i)=>c&&G.isSetA(c)?`<button type="button" class="btn mp-setbtn" onclick="mpSendSetup(${i})">${esc(c.n)}</button>`:"").join("");
-      txt = `<strong>👥 ${esc(mpName(MP.rid))} · Start:</strong> wybierz Pokémona na start (rywal go nie widzi): <span class="mp-setrow">${btns}</span>`;
+      txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> wybierz Pokémona na start (rywal go nie widzi)`;
     } else txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Czekam, aż rywal wybierze Pokémona…`;
   } else if(rm.status==="finished"){
     const win = rm.winner===MP.seat;
@@ -181,7 +234,7 @@ function mpBannerHtml(){
   }
   return `${mpNetHtml()}<div id="mpBar" class="mp-gbar">
     <div class="mp-gtxt">${txt}</div>
-    <button type="button" class="btn" onclick="mpLeave()">Opuść / Poddaj się</button>
+    <button type="button" class="btn" onclick="mpPoddaj()">${MP.room.status==="finished"?"Wyjdź":"Poddaj się"}</button>
   </div>`;
 }
 /* talia: nazwa, podgląd (do 3 największych Pokémonów) i liczby */
@@ -217,7 +270,16 @@ function mpDeckBox(){
     ${MP.pick?`<div class="mp-dlist">${mpDeckList()}</div>`:""}
   </div>`;
 }
+/* @if pages */
+/* strona publiczna: Multiplayer tylko z działającym kodem gracza */
+function mpBezKodu(){ const k = pgKod(); return `<section class="dksec mp-lobby"><div class="mp-card"><h3 class="mp-h3">Multiplayer działa z kodem gracza</h3><p class="mp-hint">${k?"Sprawdzam Twój kod. Jeśli to trwa długo, kod jest błędny albo nie ma internetu.":"Dzięki kodowi rywal widzi, z kim gra, a Ty wracasz do swojej gry po awarii."}</p><button type="button" class="btn mp-go" data-pgkod>${k?"Zmień kod":"Wpisz kod"}</button></div></section>`; }
+/* @endif */
 function gymMpHtml(){
+/* @if pages */
+  if(!pgRepOk()){ if(!MP.czeka){ MP.czeka = setInterval(()=>{ if(pgRepOk()||GYM.tab!=="mp"){ clearInterval(MP.czeka); MP.czeka = 0; if(GYM.tab==="mp" && !document.querySelector("#gymMain .mp-field")) renderGym(); } },700); } return mpBezKodu(); }
+  if(MP.nick==="Gracz") MP.nick = ustImie(pgKod());
+/* @endif */
+  if(!MP.rid && !MP.spr){ MP.spr = true; mpWroc(); }
   if(!MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
   const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
   if(!MP.deck) MP.deck = GP.me || (my.length?"my:"+my[0].id:"td0");
@@ -256,7 +318,7 @@ function gymMpHtml(){
   return `<section class="dksec mp-lobby">
     ${mpNetHtml()}
     <div class="mp-card">
-      <label class="mp-field">Twoje imię<input type="text" value="${esc(MP.nick)}" maxlength="24" autocomplete="off" onchange="MP.nick=this.value.trim()||'Gracz'"></label>
+      <label class="mp-field">Twoje imię<input type="text" value="${esc(MP.nick)}" maxlength="24" autocomplete="off" oninput="MP.nick=this.value.trim()||'Gracz'" onkeydown="if(event.key==='Enter')this.blur()"></label>
       ${mpDeckBox()}
     </div>
     <div class="mp-rhead"><h3 class="mp-h3">Pokoje</h3><button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button></div>
