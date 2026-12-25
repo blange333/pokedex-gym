@@ -72,6 +72,16 @@ def parse_ui_icon_calls(js_text: str) -> list[str]:
 
 
 class TestUiPolish(unittest.TestCase):
+    def test_naglowki_maja_przyciski_wygladu(self):
+        """Dzień/noc i Retro muszą być w nagłówku każdej zakładki (w Gym zniknęły razem z przyciskiem dźwięku)."""
+        html = (Path(__file__).resolve().parents[1] / "src/template.html").read_text(encoding="utf-8")
+        for sekcja in ("gym", "lab", "flow"):
+            with self.subTest(sekcja=sekcja):
+                m = re.search(rf'<section id="{sekcja}".*?</header>', html, re.S)
+                self.assertIsNotNone(m)
+                self.assertIn("data-gymtheme", m[0])
+                self.assertIn("data-gymskin", m[0])
+
     def test_css_braces_balanced(self):
         for path in (CSS_POLISH, CSS_KONTA):
             with self.subTest(file=path.name):
