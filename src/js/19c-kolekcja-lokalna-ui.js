@@ -5,6 +5,27 @@
 const LK=window.KONTA_LOK;
 api=async function(m,path,body){ try{ return await LK.api(m,path,body); }catch(e){ console.warn("kolekcja",e); return {ok:false,status:0,data:{error:"Nie udało się zapisać kart."}}; } };
 KT.api=api; KT.lok=true; KT.user="ta przeglądarka";
+// ---- puste Moje karty = Pokédex jak dotąd: znaczniki tylko, gdy są karty albo talia „z moich kart” ----
+const lokLiczba=()=>{ let t=0; for(const [k,n] of Object.entries(KT.col)) if(BYKEY[k]&&n>0) t+=n; return t; };
+const lokAct=()=>lokLiczba()>0||!!(DECK&&KT.ownOf(DECK.id));
+const sansUser=f=>typeof f!=="function"?f:function(){ const u=KT.user; KT.user=null; try{ return f.apply(this,arguments); }finally{ KT.user=u; } };
+const gate=f=>{ const g=sansUser(f); return function(){ return lokAct()?f.apply(this,arguments):g.apply(this,arguments); }; };
+tileHtml=(f=>{ const g=gate(f); return function(o){ let h=g.apply(this,arguments); if(typeof h==="string"&&o&&o.c&&o.c.basicE&&KT.unl(o.c.k)) h=h.replace(" kt-dim",""); return h; }; })(tileHtml);
+decorateRows=gate(decorateRows); decorateDecks=gate(decorateDecks); paintChips=gate(paintChips); matches=gate(matches); gdzieOpen=gate(gdzieOpen); KT.gdzie=gdzieOpen;
+for(const n of ["albSet","albHave","albMam","albIn","albHearts","albBlk","albPaint"]){ try{ if(typeof eval(n)==="function") eval(n+"=sansUser("+n+")"); }catch(e){} }   // „Mój album” działa jak dotąd (nie przez konto)
+{ const _si=statInfo; statInfo=function(c,a){ if(a.unl&&!a.mam&&!a.dlaDeck) return {cls:"g",word:"bez limitu",dots:"",lead:"",sentence:"Energia podstawowa — bez limitu."}; return _si.apply(this,arguments); }; }
+{ const _gh=gHtml; gHtml=function(){ return _gh.apply(this,arguments).replace(/<div class="a">\d+<small>w albumie<\/small><\/div>/,"").replace(/, \d+ w albumie,/,","); }; }
+HE.skad_zabrac="Nie masz wolnej kopii tej karty — leży w innej talii „z moich kart”.";
+{ const _hr=renderDeck; renderDeck=function(){ document.body.classList.toggle("knt-in",lokAct()); return _hr.apply(this,arguments); }; }
+// ---- talie mają własną synchronizację (/talie): w kolekcji tylko talie „z moich kart” ----
+{ const _m=mirror; mirror=async function(id){ if(!KT.ownOf(id)) return; return _m.apply(this,arguments); }; }
+{ const _rd=removeDeck; removeDeck=function(id){ return (KT.ownOf(id)?_rd:sansUser(_rd)).apply(this,arguments); }; }
+pullDecks=async function(){};   // talie nigdy nie wracają z kolekcji (usunięta na A nie wraca na B)
+{ const _sm=setMode; setMode=async function(want){ const id=DECK&&DECK.id, was=!!(id&&KT.ownOf(id)); await _sm.apply(this,arguments);
+  if(!want&&was&&id&&KT.decks[id]&&!KT.decks[id].own){ await api("DELETE","talie/"+encodeURIComponent(id)); await loadAll(); KT.ix=null; } }; }   // zwykła talia nie zostaje w dokumencie kolekcji
+async function lokOsierocone(){ if(pgKod()&&store!=="server") return; const now=Date.now(); let ch=false;   // talie wczytane na pewno; wpis starszy niż 10 min bez talii = zwolnij karty
+  for(const [id,d] of Object.entries(KT.decks)){ if(!d.own||DECKS[id]||now-(d.updated||0)<600000) continue; await api("DELETE","talie/"+encodeURIComponent(id)); ch=true; }
+  if(ch){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); } }
 // ---- Cloudflare /kolekcja (wzór: 16-trial-archive-album.js); każdy błąd sieci = praca tylko w przeglądarce ----
 const lokKlucz=()=>"ptcg-kolekcja"+(typeof pgKodSuf==="function"?pgKodSuf():"");
 async function lokPobierz(){ const r=await fetch(pgBase()+"/kolekcja",{cache:"no-store",headers:{"X-Kod":pgKod()}}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; }
@@ -23,14 +44,15 @@ async function lokStart(opt){ const my=++lokSeq;
   if(kod){ try{ const base="ptcg-kolekcja", kl=lokKlucz();   // pierwszy kod gracza przejmuje karty wpisane bez kodu (raz; kolejny kod ich już nie dostaje)
     if(kl!==base&&localStorage.getItem(kl)===null&&localStorage.getItem(base)&&!localStorage.getItem(base+":przejete")){ localStorage.setItem(kl,localStorage.getItem(base)); const o=localStorage.getItem(base+":ops"); if(o!==null) localStorage.setItem(kl+":ops",o); localStorage.setItem(base+":przejete",kl); } }catch(e){} }
   try{ await LK.init({k:{by_k:BYKEY,by_pid:PRINTS},pobierz:kod?lokPobierz:null,zapisz:kod?lokZapisz:null,klucz:lokKlucz()}); }catch(e){ console.warn("kolekcja init",e); }
-  if(my!==lokSeq) return; KT.albId=null; KT.albDom=false; await loadAll(); if(!(opt&&opt.bezTalii)) await pullDecks();
-  KT.ix=null; document.body.classList.add("knt-in"); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); }
+  if(my!==lokSeq) return; KT.albId=null; KT.albDom=false; await loadAll(); await lokOsierocone(); KT.ix=null; lokPrev=lokAct(); document.body.classList.toggle("knt-in",lokPrev); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); }
 { const _la=loadAll; loadAll=async function(){ const r=await _la.apply(this,arguments); lokPaintBtn(); return r; }; KT.loadAll=loadAll; }   // licznik na przycisku „Moje karty” po każdym odczycie
 let lokT=null;
-function lokOdswiez(){ clearTimeout(lokT); lokT=setTimeout(async()=>{ if(mkPend>0) return; await loadAll(); KT.ix=null; if(scr&&scr.id==="ktMk") mkPaint(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); },150); }
+function lokOdswiez(){ clearTimeout(lokT); lokT=setTimeout(async()=>{ if(mkPend>0) return; await loadAll(); await lokOsierocone(); KT.ix=null; if(scr&&scr.id==="ktMk") mkPaint(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); },150); }
 if(typeof pgAskKod==="function"){ const _ask=pgAskKod; pgAskKod=function(){ const old=pgKod(); return Promise.resolve(_ask.apply(this,arguments)).then(v=>{ if(pgKod()!==old) lokStart({bezTalii:true}); return v; }); }; }   // zmiana lub usunięcie kodu: właściwa kolekcja
 // ---- wejście: „Moje karty” w Pokédexie ----
-function lokPaintBtn(){ const b=$$("#kolBtn"); if(!b) return; const n=lokLiczby().tot; b.querySelector(".kolb-n").textContent=n?String(n):""; b.setAttribute("aria-label",n?`Moje karty: ${n}`:"Moje karty"); }
+let lokPrev=null;
+function lokSyncAct(){ const a=lokAct(); document.body.classList.toggle("knt-in",a); if(lokPrev!==null&&a!==lokPrev){ lokPrev=a; KT._sig=""; try{ renderDeck(); if(typeof rerenderGrid==="function") rerenderGrid(); }catch(e){ console.warn(e); } } else lokPrev=a; }
+function lokPaintBtn(){ lokSyncAct(); const b=$$("#kolBtn"); if(!b) return; const n=lokLiczby().tot; b.querySelector(".kolb-n").textContent=n?String(n):""; b.setAttribute("aria-label",n?`Moje karty: ${n}`:"Moje karty"); }
 function lokBtn(){ if($$("#kolBtn")) return; const b=document.createElement("button"); b.type="button"; b.id="kolBtn"; b.className="btn kolbtn";
   b.innerHTML=`${ic("box","s")}<span class="kolb-t">Moje karty</span><span class="kolb-n"></span>`; b.onclick=()=>KT.openKol({opener:b});
   const host=$$("#rInfo"); if(host) host.insertAdjacentElement("afterend",b); else document.body.prepend(b); }
@@ -49,18 +71,19 @@ openSet=function(a){ a=a||{}; const t=lokStanTxt();
     s.textContent=inp.checked?"Zapisano: energie podstawowe są bez limitu.":"Zapisano: energie podstawowe liczą się jak inne karty — uzupełnij ich liczbę w Moich kartach."; };
   return el; };
 KT.openSet=openSet;
-{ const _openKol=openKol; openKol=function(a){ const el=_openKol.apply(this,arguments); if(el&&el.querySelector){ const b=el.querySelector('[data-go="set"]'); if(b){ b.lastChild.textContent="Ustawienia kart"; } const mb=el.querySelector("#mkMore"); if(mb) mb.setAttribute("aria-label","Więcej: import, eksport, ustawienia"); } return el; }; KT.openKol=openKol; }
+{ const _openKol=openKol; openKol=function(a){ if(a&&typeof a.warn==="string") a.warn=a.warn.replace(/^Zaimportowano (\d+) kart\./,"Import: $1 kart."); const el=_openKol.apply(this,arguments); if(el&&el.querySelector){ const b=el.querySelector('[data-go="set"]'); if(b){ b.lastChild.textContent="Ustawienia kart"; } const mb=el.querySelector("#mkMore"); if(mb) mb.setAttribute("aria-label","Więcej: import, eksport, ustawienia"); } return el; }; KT.openKol=openKol; }
 // ---- brakujące karty w bieżącej talii (z kopiowaniem), niezależnie od trybu talii ----
 function lokBraki(){ if(!DECK) return []; const need={}; for(const [pid,q] of Object.entries(DECK.cards||{})){ const p=PRINTS[pid]; if(p) need[p.k]=(need[p.k]||0)+q; }
   const out=[]; for(const [k,q] of Object.entries(need)){ if(KT.unl(k)) continue; const mam=KT.col[k]||0, inne=KT.usedOthers(k,DECK.id), dost=Math.max(0,mam-inne), br=Math.max(0,q-dost);
     if(br>0){ const zaj={}; const m=KT.index()[k]||{}; for(const [id,n] of Object.entries(m)) if(id!==DECK.id) zaj[id]=n; out.push({k,nazwa:cname(k),potrzeba:q,masz:mam,zajete_w_innych:zaj,dostepne:dost,brakuje:br}); } }
   return out.sort((a,b)=>a.nazwa.localeCompare(b.nazwa)); }
-{ const _ob=ownBlock; ownBlock=function(){ let h=_ob.apply(this,arguments); if(!h||!DECK) return h; const nc=Object.values(DECK.cards||{}).reduce((s,x)=>s+x,0); if(!nc) return h; const br=lokBraki(), n=br.reduce((s,b)=>s+b.brakuje,0);
+{ const _ob=ownBlock; ownBlock=function(){ let h=_ob.apply(this,arguments); if(!h||!DECK) return h; h=h.replace("Dodasz tylko karty, które masz i które nie leżą w albumie ani w innej talii.","Dodasz tylko karty, które masz i które nie są w innej talii „z moich kart”."); if(!lokAct()) return h; const nc=Object.values(DECK.cards||{}).reduce((s,x)=>s+x,0); if(!nc) return h; const br=lokBraki(), n=br.reduce((s,b)=>s+b.brakuje,0);
   const row=n?`<button class="kt-btn sm kt-miss-b" type="button" data-lokbr>${ic("warn","s")}Brakuje ${n} ${pl3(n,"karty","kart","kart")} — pokaż listę</button>`:`<p class="kt-segp kt-miss-ok">${ic("free","s")}Masz wszystkie karty do tej talii.</p>`;
   return h.replace(/<\/div>$/,`<div class="kt-miss">${row}</div></div>`); }; }
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-lokbr]")){ const br=lokBraki(); open("braki",{tytul:"Brakujące karty",opis:`Talia „${DECK?DECK.name:""}”: tych kopii nie masz albo są zajęte w innych taliach „z moich kart”.`,braki:br}); } });
 { const _vb=VIEWS.braki; VIEWS.braki=function(a){ _vb.apply(this,arguments); const row=$$("#kntBody .knt-row"); if(!row||!(a.braki||[]).length) return; const c=document.createElement("button"); c.type="button"; c.className="knt-b grow"; c.setAttribute("data-bcopy",""); c.textContent="Kopiuj listę";
     c.onclick=async()=>{ const txt=(a.tytul||"Brakujące karty")+"\n"+a.braki.map(b=>`${b.brakuje}× ${b.nazwa}`).join("\n"); const ok=await copyTextFallback(txt); toast(ok?"Skopiowano listę braków.":"Nie udało się skopiować listy."); }; row.prepend(c); }; }
+{ const _vi=VIEWS.import; VIEWS.import=function(){ _vi.apply(this,arguments); const ta=$$("#kntTa"); if(ta&&S.lang==="en") ta.setAttribute("aria-label","List of cards to import"); }; }   // tłumacz pomija textarea
 // ---- bez albumów i kont ----
 syncCampFromRemote=function(){}; maybePushLocalCamp=function(){}; maybeMigrAlbum=async function(){};
 document.body.classList.add("knt-lok");

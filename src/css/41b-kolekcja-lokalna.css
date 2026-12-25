@@ -16,3 +16,4 @@ body.knt-lok .mk-sum .a{display:none}
  body.knt-lok .mk-cells>span:nth-child(2),body.knt-lok .mk-hd span:nth-child(5){display:none}
 }
 .rbar .kolbtn{margin-left:auto}
+.tile.kt.kt-dim .pic,.tile.trow.kt.kt-dim .pic{opacity:.8;filter:grayscale(.25)}

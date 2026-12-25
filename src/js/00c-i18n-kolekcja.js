@@ -3,6 +3,13 @@
   "use strict";
   if (typeof window === "undefined" || typeof window.I18N_ADD !== "function") return;
   const EXACT = {
+    "Jedna karta w wierszu:": "One card per line:",
+    "albo": "or",
+    "(liczba, nazwa, opcjonalnie dodatek i numer).": "(count, name, optional set and number).",
+    "Lista kart do importu": "List of cards to import",
+    "Porównaj Moje karty z taliami turniejowymi": "Compare My cards with tournament decks",
+    "Dodasz tylko karty, które masz i które nie są w innej talii „z moich kart”.": "You can add only cards you own that are not in another “from my cards” deck.",
+    "Nie masz wolnej kopii tej karty — leży w innej talii „z moich kart”.": "You have no free copy of this card — it is in another “from my cards” deck.",
     "Otwórz Moje karty": "Open My cards",
     "Ustawienia kart": "Card settings",
     "z kodem gracza": "with player code",
@@ -21,6 +28,13 @@
     "Więcej: import, eksport, ustawienia": "More: import, export, settings"
   };
   const PATTERNS = [
+    [/^(\d+) (?:karta|karty|kart) · (\d+) (?:różna|różne|różnych)$/, "$1 card(s) · $2 different"],
+    [/^Import: (\d+) kart\.$/, "Import: $1 card(s)."],
+    [/^Import: (\d+) kart\. Nierozpoznane \((\d+)\): (.*)\. Kilka wersji tej nazwy — wybrano pierwszą: (.*)\.$/, "Import: $1 card(s). Not recognized ($2): $3. Several versions of this name — the first was chosen: $4."],
+    [/^Import: (\d+) kart\. Nierozpoznane \((\d+)\): (.*)\.$/, "Import: $1 card(s). Not recognized ($2): $3."],
+    [/^Import: (\d+) kart\. Kilka wersji tej nazwy — wybrano pierwszą: (.*)\.$/, "Import: $1 card(s). Several versions of this name — the first was chosen: $2."],
+    [/^potrzeba (\d+), masz (\d+) → dostępne (\d+)$/, "need $1, you have $2 → available $3"],
+    [/^potrzeba (\d+), masz (\d+), zajęte w: (.*) → dostępne (\d+)$/, "need $1, you have $2, used in: $3 → available $4"],
     [/^Masz (\d+) (?:kartę|karty|kart) \((\d+) (?:różna|różne|różnych)\)\.$/, "You have $1 card(s) ($2 different)."],
     [/^Brakuje (\d+) (?:karty|kart) — pokaż listę$/, "Missing $1 card(s) — show list"],
     [/^Zapis: w tej przeglądarce, wysyłam na konto \((\d+)\)\.$/, "Saved: in this browser, sending to the account ($1)."],
