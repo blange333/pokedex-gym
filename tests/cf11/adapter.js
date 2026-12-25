@@ -219,9 +219,9 @@ function baseDamageItem(effs,card,name,kind,sents){ if(kind!=="attack"||!card||!
 
 /* P5 / bloker #2: atak z drukowanym obrażeniem „N” (>0, nie „N+”) i BEZ bazowego efektu damage na opp_active w v2 – silnik zeruje ctx.X przed fazą D, więc flow bez węzła damage zadałby 0.
    Dodajemy węzeł bazowy z liczbą z karty. Dla `lasting` idzie przed `lastingNode`; poza `lasting` po ewentualnych elementach attack_fails / before_damage (w przeciwnym razie na początku). */
-function plainBaseItem(effs,card,name,kind,sents){ if(kind!=="attack"||!card||!Array.isArray(card.at)||effs.some(e=>e.action==="damage"&&(!e.target||e.target==="opp_active")&&e.op!=="+")) return null;
+function plainBaseItem(effs,card,name,kind,sents){ if(kind!=="attack"||!card||!Array.isArray(card.at)||effs.some(e=>e.action==="damage"&&(!e.target||e.target==="opp_active")&&e.op!=="+")&&!(sents&&/this attack's base damage is \d+/i.test(sents.join(" ")))) return null;   /* 49: „base damage is N” = nadpisanie, baza z karty zostaje */
   const at=findBaseAtk(card,name,sents,false); const m=at&&/^(\d+)$/.exec(String(at.d||"").trim()); if(!m||+m[1]<=0) return null;
-  return mkItem("effect","damage",{n:+m[1],tgt:"opp_active"}); }
+  return mkItem("effect","damage",Object.assign({n:+m[1],tgt:"opp_active"},(sents&&/this attack's base damage is \d+/i.test(sents.join(" ")))?{b49:1}:{})); }   /* 49: znacznik bazy przy „base damage is N” (silnik dopuszcza wtedy 2. blok obrażeń w bramce) */
 function isBeforeDamageItem(it){
   if(!it) return false;
   if(it.op==="attack_fails"||(it.p&&(it.p.timing==="before_damage"||it.p.before_damage===true))) return true;
@@ -254,11 +254,23 @@ const STRUCT_KEYS=SET("i sentence target action notes role after if_succeeded ma
 const CF11F_=(()=>{ try{ if(root&&root.CF11F) return root.CF11F; if(typeof require==="function") return require("./flow-cf11-f.js"); }catch(e){} return null; })();
 const filterOk=f=>!!(CF11F_&&CF11F_.usable(f));
 const R34=(()=>{ try{ if(root&&root.CF11T34) return root.CF11T34; if(typeof require==="function") return require("./flow-cf11-34.js"); }catch(e){} return null; })();   /* Fala 3.4 */
+const R52=(()=>{ try{ if(root&&root.CF11T52) return root.CF11T52; if(typeof require==="function") return require("./flow-cf11-52.js"); }catch(e){} return null; })();   /* Fala 5.2 */
 const R35B=(()=>{ try{ if(root&&root.CF11T35B) return root.CF11T35B; if(typeof require==="function") return require("./flow-cf11-35b.js"); }catch(e){} return null; })();   /* Fala 3.5b */
 const R33=(()=>{ try{ if(root&&root.CF11T33) return root.CF11T33; if(typeof require==="function") return require("./flow-cf11-33.js"); }catch(e){} return null; })();   /* Fala 3.3: reguły pasywne -> bloki rule */
 try{ if(typeof require==="function") require("./flow-cf11-35c.js"); }catch(e){}   /* Fala 3.5c: nakładka na CF11T33.post */
+try{ if(typeof require==="function") require("./flow-cf11-45.js"); }catch(e){}   /* Fala 4.5: reguły pasywne Fali 2 */
 const R39=(()=>{ try{ if(root&&root.CF11T39) return root.CF11T39; if(typeof require==="function") return require("./flow-cf11-39.js"); }catch(e){} return null; })();   /* Fala 3.9 */
+const R50=(()=>{ try{ if(root&&root.CF11T50) return root.CF11T50; if(typeof require==="function") return require("./flow-cf11-50.js"); }catch(e){} return null; })();   /* Noc 5.0 */
+const R42=(()=>{ try{ if(root&&root.CF11T42) return root.CF11T42; if(typeof require==="function") return require("./flow-cf11-42.js"); }catch(e){} return null; })();   /* Noc 4.2 */
+const R51=(()=>{ try{ if(root&&root.CF11T51) return root.CF11T51; if(typeof require==="function") return require("./flow-cf11-51.js"); }catch(e){} return null; })();   /* noc51 */
+const R43B=(()=>{ try{ if(root&&root.CF11T43B) return root.CF11T43B; if(typeof require==="function") return require("./flow-cf11-43b.js"); }catch(e){} return null; })();   /* noc43 */
+const R43=(()=>{ try{ if(root&&root.CF11T43) return root.CF11T43; if(typeof require==="function") return require("./flow-cf11-43.js"); }catch(e){} return null; })();   /* noc43 */
+const R53=(()=>{ try{ if(root&&root.CF11T53) return root.CF11T53; if(typeof require==="function") return require("./flow-cf11-53.js"); }catch(e){} return null; })();   /* Fala 5.3 */
+const R48=(()=>{ try{ if(root&&root.CF11T48) return root.CF11T48; if(typeof require==="function") return require("./flow-cf11-48.js"); }catch(e){} return null; })();   /* Fala 4.8 */
+const R44B=(()=>{ try{ if(root&&root.CF11T44B) return root.CF11T44B; if(typeof require==="function") return require("./flow-cf11-44b.js"); }catch(e){} return null; })();   /* Fala 4.4b */
+const R44=(()=>{ try{ if(root&&root.CF11T44) return root.CF11T44; if(typeof require==="function") return require("./flow-cf11-44.js"); }catch(e){} return null; })();   /* Fala 4.0 */
 const R40=(()=>{ try{ if(root&&root.CF11T40) return root.CF11T40; if(typeof require==="function") return require("./flow-cf11-40.js"); }catch(e){} return null; })();   /* Fala 4.0 */
+const R49=(()=>{ try{ if(root&&root.CF11T49) return root.CF11T49; if(typeof require==="function") return require("./flow-cf11-49.js"); }catch(e){} return null; })();   /* łatka 49 */
 const R38A=(()=>{ try{ if(root&&root.CF11T38A) return root.CF11T38A; if(typeof require==="function") return require("./flow-cf11-38a.js"); }catch(e){} return null; })();   /* Fala 3.8a */
 const R37=(()=>{ try{ if(root&&root.CF11T37) return root.CF11T37; if(typeof require==="function") return require("./flow-cf11-37.js"); }catch(e){} return null; })();   /* Fala 3.7 */
 const FILT4C=MAP({"Supporter":"supporter","Item":"item","Basic Pokémon":"basicP","Pokémon":"pokemon","Basic Energy":"basicE","Energy":"energy","Stadium":"stadium"});
@@ -460,6 +472,7 @@ function accelShape(v){
 
 return {accelShape,API}; })();
 function blockersOf(x,eff,kind){
+  if(R52&&R52.evOk(x,kind)) return [];   /* 5.2: zdolność po obrażeniach od ataku */
   if(R35B&&R35B.evOk(x,kind)) return [];   /* 3.5b: on_event w kształcie obsługiwanym przez CF11T35B (o wykonaniu decyduje kompilator silnika) */
   const B=new Set();
   if(kind!=="attack"&&kind!=="trainer"&&!(kind==="ability"&&(x.when||{}).type==="on_use")) B.add("kind:"+kind);   /* Fala 3.4: zdolność aktywowana (onActivate) – o wykonaniu decyduje kształt w silniku */
@@ -500,13 +513,22 @@ function blockersOf(x,eff,kind){
   if(x.requires) for(const l of leaves(x.requires,[])){ if(l.subject==="chosen") B.add("req:chosen"); if(l.predicate==="cmp"&&(l.var==="heads"||l.var==="tails")) B.add("req:coin_"+l.var); }
   return R37&&R37.ok(x,kind)?[]:[...B]; }   /* 3.7: dokładne kształty wykonywane przez blok x37 (o wykonaniu decyduje kompilator silnika) */
 try{ ACCEL32B.API.teraOn=true; }catch(e){}   /* 3.8a: S16 Glass Trumpet (wymaga Pokémona Tera) */
+{ const b50=blockersOf; blockersOf=function(x,eff,kind){ return (R50&&R50.ok(x,kind))?[]:b50(x,eff,kind); }; }   /* 5.0: kształty CF11T50.ok */
+{ const b42=blockersOf; blockersOf=function(x,eff,kind){ return (R42&&R42.ok(x,kind))?[]:b42(x,eff,kind); }; }   /* 4.2: kształty CF11T42.ok */
+{ const b51x=blockersOf; blockersOf=function(x,eff,kind){ return (R51&&R51.ok(x,kind))?[]:b51x(x,eff,kind); }; }   /* noc51: kształty CF11T51.ok */
+{ const b43x=blockersOf; blockersOf=function(x,eff,kind){ return (R43B&&R43B.ok(x,kind))?[]:b43x(x,eff,kind); }; }   /* noc43: kształty CF11T43B.ok */
+{ const b40x=blockersOf; blockersOf=function(x,eff,kind){ return (R43&&R43.ok(x,kind))?[]:b40x(x,eff,kind); }; }   /* noc43: kształty CF11T43.ok */
+{ const b53=blockersOf; blockersOf=function(x,eff,kind){ return (R53&&R53.ok(x,kind))?[]:b53(x,eff,kind); }; }   /* 5.3: szkice zdolności z tabeli CF11T53 */
+{ const b48=blockersOf; blockersOf=function(x,eff,kind){ return (R48&&R48.ok(x,kind))?[]:b48(x,eff,kind); }; }   /* 4.8: szkice zdolności z tabeli CF11T48 */
+{ const b44=blockersOf; blockersOf=function(x,eff,kind){ return (R44B&&R44B.ok(x,kind))?[]:b44(x,eff,kind); }; }   /* 4.4b: szkice zdolności z tabeli CF11T44B */
+{ const b44=blockersOf; blockersOf=function(x,eff,kind){ return (R44&&R44.ok(x,kind))?[]:b44(x,eff,kind); }; }   /* 4.0: kształty CF11T44.ok */
 { const b40=blockersOf; blockersOf=function(x,eff,kind){ return (R40&&R40.ok(x,kind))?[]:b40(x,eff,kind); }; }   /* 4.0: kształty CF11T40.ok */
 { const b38=blockersOf; blockersOf=function(x,eff,kind){ return (R38A&&R38A.ok(x,kind))?[]:b38(x,eff,kind); }; }   /* 3.8a: kształty CF11T38A.ok */
 { const b39=blockersOf; blockersOf=function(x,eff,kind){ return (R39&&R39.ok(x,kind))?[]:b39(x,eff,kind); }; }   /* 3.9: szkice zdolności z tabeli CF11T39.T39 */
 
 function fail(par,code,detail){ return {id:par&&par.id,status:"uncertain",reasons:[{code,detail:String(detail).slice(0,200),layer:"internal"}],warnings:[],cardKey:null,flow:null,effect:null,exec:{ok:false,blockers:[]},ops:[]}; }
 
-function fromV2(par,card,opts){ const r=fromV2_0(par,card,opts); return R33?R33.post(r,par,opts):r; }   /* Fala 3.3 */
+function fromV2(par,card,opts){ if(R49) par=R49.tag(par,opts); const r=fromV2_0(par,card,opts); return R33?R33.post(r,par,opts):r; }   /* 49: owner Stadionu wg zdania */   /* Fala 3.3 */
 function fromV2_0(par,card,opts){
   GID_SEQ=0;
   opts=opts||{};
