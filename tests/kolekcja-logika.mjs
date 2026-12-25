@@ -1,15 +1,15 @@
 // Testy backendu kolekcji w przeglądarce (src/js/19a-konta-lokalne.js), node, bez sieci i bez DOM-u.
 // 1) scenariusze z test_gym_konta.py (kolekcja, talie, import, zajete, gdzie, ustawienia)
-// 2) test różnicowy: losowe ciągi operacji na Pythonie (~/docker/karty/gym_konta.py, podproces, katalog tymczasowy) i w JS, porównanie odpowiedzi
+// 2) test różnicowy: losowe ciągi operacji na Pythonie (gym_konta.py serwera domowego, podproces, katalog tymczasowy) i w JS, porównanie odpowiedzi
 //    (gdy gym_konta.py niedostępny, np. w CI, ta część jest pomijana z komunikatem)
 // 3) synchronizacja: 404, offline, 409, dwa urządzenia, pierwsze wpisanie kodu, uszkodzony zapis, dziennik po przeładowaniu
 // Użycie: node tests/kolekcja-logika.mjs [--ciagi=300] [--ops=30] [--ziarno=1]   (GYM_KONTA=ścieżka do gym_konta.py; KARTY_JSON=cards.json do części na prawdziwych kartach)
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import vm from "node:vm"; import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const opt = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith("--")).map(a => { const [k, v] = a.slice(2).split("="); return [k, v ?? "1"]; }));
+const opt = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith("--")).map(a => { const [k, v] = a.slice(2).split("="); return [k, v ?? "1"]; }));   // --tylkoNowe: tylko sekcje 4-5 (dowód czerwieni na starej wersji)
 const N_CIAGOW = +(opt.ciagi || 300), N_OPS = +(opt.ops || 30), ZIARNO = +(opt.ziarno || 1);
-const KOD = fs.readFileSync(path.join(ROOT, "src/js/19a-konta-lokalne.js"), "utf8");
+const KOD = fs.readFileSync(path.resolve(opt.kod || path.join(ROOT, "src/js/19a-konta-lokalne.js")), "utf8");   // --kod=plik: testy na innej wersji modułu (dowód, że nowe testy są czerwone na starej)
 
 let ok = 0, zle = 0; const bledy = [];
 function t(warunek, opis, szczegol) { if (warunek) ok++; else { zle++; bledy.push(opis + (szczegol !== undefined ? " :: " + String(szczegol).slice(0, 400) : "")); } }
@@ -53,7 +53,7 @@ function zegarTestowy(start = 1_000_000_000) {
 // lokalna instancja bez serwera
 function lok(karty = CARDS, extra = {}) {
   const sb = zaladuj(), z = zegarTestowy(), st = pamiecLS();
-  const L = sb.KONTA_LOK.nowy({ k: karty, storage: st, czas: z.czas, zdarzenia: false, ...extra });
+  const L = sb.KONTA_LOK.nowy({ k: karty, storage: st, czas: z.czas, zdarzenia: false, ...extra }); L.init({});
   const call = async (m, p, b) => { z.t += 1000; const r = await L.api(m, p, b); return [r.status, r.data, r]; };
   return { L, call, z, st };
 }
@@ -279,20 +279,25 @@ function kartyRzeczywiste(n) {
 // ======================= 3. synchronizacja =======================
 class Serwer {   // jak worker /kolekcja: GET -> dokument, PUT z ver bazowym, 409 {kolekcja}
   constructor() { this.dok = { schema: "kolekcja/v1", ver: 0, kolekcja: {}, talie: {}, ustawienia: {} }; this.online = true; this.tryb404 = false; this.get = 0; this.put = 0; this.odrzuc = null; this.poGet = null; }
+  getSync() { this.get++; return { status: 200, data: JSON.parse(JSON.stringify(this.dok)) }; }
+  putSync(d) { this.put++; d = JSON.parse(JSON.stringify(d)); if ((d.ver || 0) !== this.dok.ver) return { status: 409, data: { error: "kolekcja zmieniona gdzie indziej", kolekcja: JSON.parse(JSON.stringify(this.dok)) } };
+    this.dok = { schema: "kolekcja/v1", ver: this.dok.ver + 1, kolekcja: d.kolekcja, talie: d.talie || {}, ustawienia: d.ustawienia || {} }; return { status: 200, data: { ok: true, ver: this.dok.ver } }; }
   transport() {
     return {
-      pobierz: async () => { this.get++; if (!this.online) throw new Error("offline"); if (this.tryb404) return { status: 404, data: { error: "nie ma" } }; if (this.poGet) return this.poGet(); return { status: 200, data: JSON.parse(JSON.stringify(this.dok)) }; },
-      zapisz: async d => { this.put++; if (!this.online) throw new Error("offline"); if (this.tryb404) return { status: 404, data: {} }; if (this.odrzuc) return this.odrzuc;
-        d = JSON.parse(JSON.stringify(d)); if ((d.ver || 0) !== this.dok.ver) return { status: 409, data: { error: "kolekcja zmieniona gdzie indziej", kolekcja: JSON.parse(JSON.stringify(this.dok)) } };
-        this.dok = { schema: "kolekcja/v1", ver: this.dok.ver + 1, kolekcja: d.kolekcja, talie: d.talie || {}, ustawienia: d.ustawienia || {} }; return { status: 200, data: { ok: true, ver: this.dok.ver } }; },
+      pobierz: async () => { if (!this.online) { this.get++; throw new Error("offline"); } if (this.tryb404) { this.get++; return { status: 404, data: { error: "nie ma" } }; } if (this.poGet) { this.get++; return this.poGet(); } return this.getSync(); },
+      zapisz: async d => { if (!this.online) { this.put++; throw new Error("offline"); } if (this.tryb404) { this.put++; return { status: 404, data: {} }; } if (this.odrzuc) { this.put++; return this.odrzuc; } return this.putSync(d); },
     };
   }
 }
+const tal = s => Object.keys(s.dok.talie).filter(x => x !== "_sync");   // znacznik paczek na serwerze to talia _sync
 function urzadzenie(serwer, { storage = pamiecLS(), z = zegarTestowy(), klucz = "kolekcja/v1", karty = CARDS } = {}) {
-  const sb = zaladuj(); const L = sb.KONTA_LOK.nowy({ k: karty, storage, czas: z.czas, zdarzenia: false });
-  const call = async (m, p, b) => { const r = await L.api(m, p, b); return [r.status, r.data]; };
+  const sb = zaladuj(); const L0 = sb.KONTA_LOK.nowy({ k: karty, storage, czas: z.czas, zdarzenia: false });
+  let init0 = false;
+  const L = { api: (...a) => L0.api(...a), stan: () => L0.stan(), naZmiane: f => L0.naZmiane(f), wyslijTeraz: () => L0.wyslijTeraz(), przejmij: x => L0.przejmij(x),
+    init: async o => { init0 = true; const r = await L0.init(o); await pusc(); return r; } };
+  const call = async (m, p, b) => { if (!init0) await L.init({ klucz }); const r = await L0.api(m, p, b); return [r.status, r.data]; };
   const tr = serwer ? serwer.transport() : {};
-  return { L, call, z, storage, klucz, start: () => L.init({ klucz, ...tr }), kol: async () => (await call("GET", "kolekcja"))[1].karty };
+  return { L, call, z, storage, klucz, start: async () => { await L.init({ klucz, ...tr }); return L0.stan(); }, kol: async () => (await call("GET", "kolekcja"))[1].karty };
 }
 async function synchronizacja() {
   // --- 404: serwer nie zna funkcji
@@ -305,7 +310,7 @@ async function synchronizacja() {
   { if (process.env.DBG) console.log("blok 2"); const s = new Serwer(); const d = urzadzenie(s); await d.start(); rowne(s.get, 1, "init: jedno GET");
     await d.call("POST", "kolekcja/ustaw", { k: "pika", n: 1 }); await d.call("POST", "kolekcja/ustaw", { k: "pika", n: 3 }); await d.call("PUT", "talie/d1", { nazwa: "A", karty: { "s1-1": 2 }, own: true });
     await d.z.przesun(1400); rowne(s.put, 0, "debounce: przed 1,5 s nic nie wysłano"); t((await d.L.stan()).niewyslane > 0, "stan: są niewysłane");
-    await d.z.przesun(200); rowne(s.put, 1, "debounce: po 1,5 s jeden PUT"); rowne([s.dok.ver, s.dok.kolekcja, Object.keys(s.dok.talie)], [1, { pika: 3 }, ["d1"]], "serwer ma dokument");
+    await d.z.przesun(200); rowne(s.put, 1, "debounce: po 1,5 s jeden PUT"); rowne([s.dok.ver, s.dok.kolekcja, tal(s)], [1, { pika: 3 }, ["d1"]], "serwer ma dokument");
     const st = d.L.stan(); rowne([st.zKodem, st.niewyslane, st.blad], [true, 0, null], "stan po zapisie");
     await d.call("POST", "kolekcja/ustaw", { k: "pika", n: 4 }); const w = d.L.wyslijTeraz(); await w; rowne([s.put, s.dok.kolekcja.pika], [2, 4], "wyslijTeraz (ukrycie strony) wysyła od razu"); }
   // --- offline: ponawianie
@@ -325,7 +330,7 @@ async function synchronizacja() {
     rowne(s.dok.kolekcja, { fire: 4, pika: 3 }, "409: zmiany obu urządzeń się sumują"); t(s.dok.talie.b1 && s.dok.ver === 2, "409: talia B zapisana, ver 2", JSON.stringify(s.dok));
     rowne(await B.kol(), { fire: 4, pika: 3 }, "409: B ma zdalne + swoje"); rowne([B.L.stan().niewyslane, B.L.stan().blad], [0, null], "409: stan czysty");
     await A.call("PUT", "talie/a1", { nazwa: "A", karty: { "s1-2": 2 }, own: false }); await A.L.wyslijTeraz();
-    rowne(Object.keys(s.dok.talie).sort(), ["a1", "b1"], "409: talie obu urządzeń"); rowne(await A.kol(), { fire: 4, pika: 3 }, "409: A po scaleniu widzi kartę z B");
+    rowne(tal(s).sort(), ["a1", "b1"], "409: talie obu urządzeń"); rowne(await A.kol(), { fire: 4, pika: 3 }, "409: A po scaleniu widzi kartę z B");
     // odpowiedź GET pokazuje talie z obu
     rowne(Object.keys((await A.call("GET", "talie"))[1].talie).sort(), ["a1", "b1"], "A: GET talie po scaleniu"); }
   // --- 409: to samo urządzenie zmienia i kasuje; nigdy nie maleje przez sync
@@ -341,10 +346,10 @@ async function synchronizacja() {
     wstrzymaj = false; if (zw[1]) zw[1](); await w; await d.z.przesun(2000); rowne(s.dok.kolekcja, { fire: 2, pika: 1 }, "w locie: druga edycja wysłana później"); rowne(d.L.stan().niewyslane, 0, "w locie: po wszystkim 0 niewysłanych"); }
   // --- pierwsze wpisanie kodu: większa liczba sztuk, nic nie usuwa
   { if (process.env.DBG) console.log("blok 8"); const s = new Serwer(); s.dok = { schema: "kolekcja/v1", ver: 5, kolekcja: { pika: 5, pot: 1, fire: 1 }, talie: { z1: { nazwa: "Z", karty: { "s1-1": 2 }, own: false } }, ustawienia: { energia_bez_limitu: true } };
-    const d = urzadzenie(s); await d.call("PUT", "kolekcja", { karty: { pika: 3, fire: 2, ball: 4 } }); await d.call("PUT", "talie/l1", { nazwa: "L", karty: { "s1-3": 1 }, own: false }); await d.call("PUT", "talie/z1", { nazwa: "inna", karty: { "s1-2": 1 }, own: false });
+    const d = urzadzenie(s); d.storage.setItem(d.klucz, JSON.stringify({ schema: "kolekcja/v1", ver: 0, kolekcja: { pika: 3, fire: 2, ball: 4 }, talie: { l1: { nazwa: "L", karty: { "s1-3": 1 }, own: false }, z1: { nazwa: "inna", karty: { "s1-2": 1 }, own: false } }, ustawienia: {} }));   // zapis w starym formacie (lustro bez rekordu): dane sprzed kodu
     await d.start(); await d.L.wyslijTeraz();
     rowne(await d.kol(), { ball: 4, fire: 2, pika: 5, pot: 1 }, "kod: lokalnie max z obu stron"); rowne(s.dok.kolekcja, { ball: 4, fire: 2, pika: 5, pot: 1 }, "kod: serwer dostał max");
-    t(s.dok.talie.z1.nazwa === "Z" && s.dok.talie.l1 && Object.keys(s.dok.talie).length === 3 && Object.values(s.dok.talie).some(x => x.nazwa === "inna"), "kod: talie z obu stron, bez nadpisań", JSON.stringify(Object.keys(s.dok.talie)));
+    t(s.dok.talie.z1.nazwa === "Z" && s.dok.talie.l1 && tal(s).length === 3 && tal(s).map(i => s.dok.talie[i]).some(x => x.nazwa === "inna"), "kod: talie z obu stron, bez nadpisań", JSON.stringify(tal(s)));
     t(s.dok.ver === 6, "kod: ver rośnie o 1", s.dok.ver); }
   // --- pierwsze wpisanie kodu: konto puste, lokalnie karty -> wysłane; lokalnie puste, konto ma karty -> przejęte
   { if (process.env.DBG) console.log("blok 9"); const s = new Serwer(); const d = urzadzenie(s); await d.call("PUT", "kolekcja", { karty: { pika: 2 } }); await d.start(); await d.L.wyslijTeraz(); rowne(s.dok.kolekcja, { pika: 2 }, "kod: puste konto dostaje lokalne karty");
@@ -361,7 +366,7 @@ async function synchronizacja() {
     await A.call("PUT", "kolekcja", { karty: { pika: 3 } }); await A.call("PUT", "talie/d1", { nazwa: "T", karty: { "s1-1": 3 }, own: true });
     s.online = true; const B = urzadzenie(s, { storage: st, z: zegarTestowy() });   // „przeładowanie”: nowa instancja, ten sam localStorage
     await B.start(); await B.L.wyslijTeraz();
-    rowne([s.dok.kolekcja, Object.keys(s.dok.talie)], [{ pika: 3 }, ["d1"]], "przeładowanie: niewysłane zmiany dotarły"); rowne([s.dok.talie.d1.own, s.dok.talie.d1.karty], [true, { "s1-1": 3 }], "przeładowanie: talia"); }
+    rowne([s.dok.kolekcja, tal(s)], [{ pika: 3 }, ["d1"]], "przeładowanie: niewysłane zmiany dotarły"); rowne([s.dok.talie.d1.own, s.dok.talie.d1.karty], [true, { "s1-1": 3 }], "przeładowanie: talia"); }
   // --- uszkodzony zapis lokalny
   { if (process.env.DBG) console.log("blok 12"); const s = new Serwer(); const st = pamiecLS(); st.setItem("kolekcja/v1", "{to nie jest json"); const d = urzadzenie(s, { storage: st }); let wyj = null;
     try { await d.start(); } catch (e) { wyj = e; } t(wyj === null, "uszkodzony zapis: init bez wyjątku", wyj && wyj.message);
@@ -386,18 +391,202 @@ async function synchronizacja() {
     await X.call("PUT", "kolekcja", { karty: { pika: 2 } }); rowne(await Y.kol(), { pika: 2 }, "zakładki: Y widzi zmianę X"); await Y.call("POST", "kolekcja/ustaw", { k: "fire", n: 1 }); await X.call("POST", "kolekcja/ustaw", { k: "pika", n: 3 });
     rowne(await X.kol(), { fire: 1, pika: 3 }, "zakładki: zmiana Y nie jest nadpisana"); }
   // --- bez init: api działa na localStorage; limit talii; rozmiar
-  { if (process.env.DBG) console.log("blok 16"); const sb = zaladuj(); const r = await sb.KONTA_LOK.api("GET", "kolekcja"); t(r.ok && r.status === 200, "api bez init działa"); }
-  { const { call } = lok(); let kod = 200; for (let i = 0; i < 101 && kod === 200; i++) kod = (await call("PUT", "talie/t" + i, { nazwa: "T", karty: { "s1-1": 1 }, own: false }))[0]; rowne(kod, 409, "limit liczby talii = 409"); }
+  { const { call } = lok(); let kod = 200; for (let i = 0; i < 100 && kod === 200; i++) kod = (await call("PUT", "talie/t" + i, { nazwa: "T", karty: { "s1-1": 1 }, own: false }))[0]; rowne(kod, 409, "limit liczby talii = 409"); }
   // --- 2 jednoczesne wywołania api zachowują kolejność
   { if (process.env.DBG) console.log("blok 17"); const { L, z } = lok(); const [a, b] = await Promise.all([L.api("POST", "kolekcja/ustaw", { k: "pika", n: 1 }), L.api("GET", "kolekcja")]); rowne([a.status, b.data.karty], [200, { pika: 1 }], "kolejność równoległych wywołań"); }
 }
 
+
+// ======================= 4. poprawki po recenzji (błędy 1, 5, 6, 8, 9, 10 + przejmij, nowszy schemat) =======================
+const zLimitem = (p, ms, opis) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("przekroczony czas " + ms + " ms (" + opis + ")")), ms))]);
+async function bezpiecznie(nazwa, f) { try { await zLimitem(f(), 5000, nazwa); } catch (e) { t(false, nazwa + ": wyjątek", e && e.stack ? e.stack.split("\n").slice(0, 3).join(" | ") : e); } }
+function oknoTestowe() { const h = {}; return { addEventListener: (typ, f) => { (h[typ] = h[typ] || []).push(f); }, wyslij: (typ, e) => (h[typ] || []).forEach(f => f(e)) }; }
+function dwieKarty(st, z, karty = CARDS) {   // dwie instancje na tym samym localStorage (dwie karty przeglądarki)
+  const mk = () => { const sb = zaladuj(), okno = oknoTestowe(), L = sb.KONTA_LOK.nowy({ k: karty, storage: st, czas: z.czas, zdarzenia: false, okno }); return { L, okno, call: async (m, p, b) => { const r = await L.api(m, p, b); return [r.status, r.data]; } }; };
+  return [mk(), mk()];
+}
+async function poprawki() {
+  // ---- (1) zmiany względne na świeżym stanie, zdarzenie storage ----
+  await bezpiecznie("1 zmien", async () => {
+    const st = pamiecLS(), z = zegarTestowy(), [X, Y] = dwieKarty(st, z); await X.L.init({ klucz: "K" }); await Y.L.init({ klucz: "K" });
+    let r = await X.call("POST", "kolekcja/zmien", { karty: { pika: 2, fire: 1 } }); rowne([r[0], r[1].karty, r[1].liczby], [200, { fire: 1, pika: 2 }, { fire: 1, pika: 2 }], "zmien: odpowiedź (karty + liczby)");
+    r = await Y.call("POST", "kolekcja/zmien", { karty: { pika: 3 } }); rowne([r[0], r[1].karty], [200, { fire: 1, pika: 5 }], "1: druga karta dodaje do świeżego stanu (nie do własnej kopii)");
+    r = await X.call("POST", "kolekcja/zmien", { karty: { pika: -1, fire: -5 } }); rowne([r[0], r[1].karty], [200, { pika: 4 }], "zmien: ujemna delta, nie schodzi poniżej 0");
+    rowne((await Y.call("GET", "kolekcja"))[1].karty, { pika: 4 }, "1: GET w drugiej karcie widzi zmianę");
+    rowne((await X.call("POST", "kolekcja/zmien", { karty: { pika: 1.5 } }))[0], 422, "zmien: nie-całkowita delta = 422");
+    rowne((await X.call("POST", "kolekcja/zmien", { karty: [] }))[0], 422, "zmien: zły format = 422");
+    // nieznane k
+    r = await X.call("POST", "kolekcja/zmien", { karty: { pika: 1, nieznana: 2 } }); rowne([r[0], r[1].nieznane], [422, ["nieznana"]], "zmien: nieznane k = 422 z listą"); rowne((await X.call("GET", "kolekcja"))[1].karty, { pika: 4 }, "zmien: przy 422 nic nie zmieniono");
+    r = await X.call("POST", "kolekcja/zmien", { karty: { pika: 1, nieznana: 2 }, pomin: true }); rowne([r[0], r[1].pominiete, r[1].karty], [200, ["nieznana"], { pika: 5 }], "zmien: pomin dodaje znane i zwraca pominiete");
+    // zmiana poniżej użycia w talii: jak kolekcja/ustaw
+    await X.call("PUT", "talie/d1", { nazwa: "T", karty: { "s1-1": 4 }, own: true }); r = await X.call("POST", "kolekcja/zmien", { karty: { pika: -3 } }); rowne([r[0], r[1].error], [409, "skad_zabrac"], "zmien: poniżej użycia = 409 skad_zabrac");
+    r = await X.call("POST", "kolekcja/zmien", { karty: { pika: -3 }, zabierz_z: { typ: "talia", id: "d1", print: "s1-1" } }); rowne([r[0], r[1].karty, r[1].zabrano[0].n], [200, { pika: 2 }, 2], "zmien: zabierz_z");
+    // (10) karta spoza bazy kart: klucz już obecny w kolekcji jest dozwolony
+    st.setItem("N:sync", JSON.stringify({ v: 2, dev: "d", baza: { schema: "kolekcja/v1", ver: 3, kolekcja: { pika: 1, stara: 4 }, talie: {} }, zsynch: true, inflight: null, ops: { d: {}, t: [], u: null }, przejete: {} }));
+    const [P] = dwieKarty(st, z); await P.L.init({ klucz: "N" });
+    r = await P.call("POST", "kolekcja/zmien", { karty: { stara: 1, pika: 1 } }); rowne([r[0], r[1].karty], [200, { pika: 2, stara: 5 }], "10: klucz spoza bazy, ale już w kolekcji, jest dozwolony");
+    r = await P.call("PUT", "kolekcja", { karty: { stara: 5, pika: 2, fire: 1 } }); rowne([r[0], r[1].karty], [200, { fire: 1, pika: 2, stara: 5 }], "10: Zastąp zachowuje klucz spoza bazy");
+    r = await P.call("POST", "import", { talie: { x1: { name: "X", cards: { "s1-1": 1 } }, x2: { name: "Y", cards: { "brak-takiej": 1 } } } }); rowne([r[1].zaimportowane, r[1].odrzucone.length], [["x1"], 1], "10: zła karta w jednej talii nie blokuje importu reszty");
+  });
+  await bezpiecznie("1 storage", async () => {
+    const st = pamiecLS(), z = zegarTestowy(), [X, Y] = dwieKarty(st, z); await X.L.init({ klucz: "K" }); await Y.L.init({ klucz: "K" });
+    const powiad = []; Y.L.naZmiane((s, powod) => powiad.push(powod)); await X.call("POST", "kolekcja/zmien", { karty: { pika: 2 } });
+    Y.okno.wyslij("storage", { key: "K:sync" }); t(powiad.includes("dane"), "1: zdarzenie storage odświeża stan i woła naZmiane(st,\"dane\")", powiad.join());
+    Y.okno.wyslij("storage", { key: "inny-klucz" }); const n = powiad.length; Y.okno.wyslij("storage", { key: "inny-klucz" }); rowne(powiad.length, n, "1: storage cudzego klucza ignorowane");
+  });
+  // ---- (5) pokolenia: odpowiedź starego kodu nie miesza kont ----
+  await bezpiecznie("5 pokolenia", async () => {
+    const sA = new Serwer(), sB = new Serwer(); sA.dok = { schema: "kolekcja/v1", ver: 4, kolekcja: { pika: 9, pot: 3 }, talie: {}, ustawienia: {} };
+    const d = urzadzenie(null); let zwolnijA; const trB = sB.transport();
+    const trA = { pobierz: () => new Promise(r => { zwolnijA = () => r(sA.getSync()); }), zapisz: async x => sA.putSync(x) };
+    await d.L.init({ klucz: "A", ...trA }); await d.L.init({ klucz: "B", ...trB });
+    await d.call("POST", "kolekcja/zmien", { karty: { fire: 1 } }); zwolnijA(); await pusc(); await d.L.wyslijTeraz(); await pusc();
+    rowne(await d.kol(), { fire: 1 }, "5: spóźniona odpowiedź GET starego kodu nie dołącza jego kart"); rowne(sB.dok.kolekcja, { fire: 1 }, "5: konto B dostało tylko swoje"); rowne(sA.dok.kolekcja, { pika: 9, pot: 3 }, "5: konto A nietknięte");
+    // spóźniona odpowiedź PUT starego kodu
+    const sC = new Serwer(), sD = new Serwer(); let zwolnijC; const trC = { pobierz: async () => sC.getSync(), zapisz: x => new Promise(r => { zwolnijC = () => r(sC.putSync(x)); }) };
+    const e = urzadzenie(null); await e.L.init({ klucz: "C", ...trC }); await e.call("POST", "kolekcja/zmien", { karty: { pika: 2 } }); const w = e.L.wyslijTeraz(); await pusc(); await e.L.init({ klucz: "D", ...sD.transport() }); zwolnijC(); await pusc(); await w;
+    rowne(await e.kol(), {}, "5: po zmianie kodu widok to konto D (puste)"); rowne(sD.dok.kolekcja, {}, "5: konto D nie dostało zmian z C"); rowne(sC.dok.kolekcja, { pika: 2 }, "5: konto C dostało swoje");
+    // powrót do C: paczka rozliczona, nic nie liczy się drugi raz
+    await e.L.init({ klucz: "C", ...sC.transport() }); await e.L.wyslijTeraz(); await pusc(); rowne([sC.dok.kolekcja, (await e.kol())], [{ pika: 2 }, { pika: 2 }], "5: powrót do C bez podwojenia");
+  });
+  // ---- (6) zgubiona odpowiedź PUT / zamknięta karta: bez podwójnego liczenia ----
+  await bezpiecznie("6 zgubiona odpowiedź", async () => {
+    for (const znak of [1, -1]) {
+      const s = new Serwer(); s.dok = { schema: "kolekcja/v1", ver: 1, kolekcja: { pika: 3 }, talie: {}, ustawienia: {} }; const d = urzadzenie(s); await d.start();
+      let gubi = true; const tr = s.transport(); await d.L.init({ klucz: d.klucz, pobierz: tr.pobierz, zapisz: async x => { const r = await tr.zapisz(x); if (gubi) throw new Error("zgubiona odpowiedź"); return r; } });
+      await d.call("POST", "kolekcja/zmien", { karty: { pika: znak } }); await d.L.wyslijTeraz(); rowne(s.dok.kolekcja.pika, 3 + znak, "6: PUT dotarł (znak " + znak + ")");
+      gubi = false; await d.z.przesun(400000); rowne([s.dok.kolekcja.pika, (await d.kol()).pika, d.L.stan().niewyslane], [3 + znak, 3 + znak, 0], "6: zgubiona odpowiedź, ponowienie nie liczy drugi raz (znak " + znak + ")"); }
+    { const s = new Serwer(); s.dok = { schema: "kolekcja/v1", ver: 1, kolekcja: { pika: 3 }, talie: {}, ustawienia: {} }; const d = urzadzenie(s); let gubi = true; const tr = s.transport();   // to samo przez kolekcja/ustaw (działa też na starej wersji)
+      await d.L.init({ klucz: d.klucz, pobierz: tr.pobierz, zapisz: async x => { const r = await tr.zapisz(x); if (gubi) throw new Error("zgubiona odpowiedź"); return r; } }); await d.call("POST", "kolekcja/ustaw", { k: "pika", n: 4 }); await d.L.wyslijTeraz();
+      gubi = false; await d.z.przesun(400000); rowne([s.dok.kolekcja.pika, (await d.kol()).pika], [4, 4], "6: zgubiona odpowiedź przy kolekcja/ustaw: bez podwójnego liczenia"); }
+    // karta zamknięta w trakcie: nowa instancja na tym samym localStorage
+    const s = new Serwer(), st = pamiecLS(); const A = urzadzenie(s, { storage: st }); await A.start(); const tr = s.transport();
+    await A.L.init({ klucz: A.klucz, pobierz: tr.pobierz, zapisz: x => { tr.zapisz(x); return new Promise(() => {}); } });
+    await A.call("POST", "kolekcja/zmien", { karty: { pika: 2 } }); A.L.wyslijTeraz(); await pusc(); rowne(s.dok.kolekcja, { pika: 2 }, "6: PUT dotarł, karta zamknięta");
+    const B = urzadzenie(s, { storage: st }); await B.start(); await B.L.wyslijTeraz(); await pusc(); rowne([s.dok.kolekcja, await B.kol()], [{ pika: 2 }, { pika: 2 }], "6: po zamknięciu karty nowa nie liczy drugi raz");
+    // dwie karty tego samego urządzenia wysyłają tę samą paczkę
+    const s2 = new Serwer(), st2 = pamiecLS(), z2 = zegarTestowy(); const X = urzadzenie(s2, { storage: st2, z: z2 }), Y = urzadzenie(s2, { storage: st2, z: z2 }); await X.start(); await Y.start();
+    await X.call("POST", "kolekcja/zmien", { karty: { pika: 4 } }); await Promise.all([X.L.wyslijTeraz(), Y.L.wyslijTeraz()]); await pusc(); rowne(s2.dok.kolekcja, { pika: 4 }, "6: dwie karty, jedna paczka: policzona raz");
+  });
+  // ---- (8) api przed init ----
+  await bezpiecznie("8 api przed init", async () => {
+    const st = pamiecLS(), z = zegarTestowy(), sb = zaladuj(); const L = sb.KONTA_LOK.nowy({ k: CARDS, storage: st, czas: z.czas, zdarzenia: false });
+    let wynik = null; L.api("POST", "kolekcja/zmien", { karty: { pika: 1 } }).then(r => { wynik = r; }); await pusc(); await z.przesun(5000);
+    t(wynik === null && st.m.size === 0, "8: api przed init czeka i niczego nie zapisuje", wynik && JSON.stringify(wynik).slice(0, 100) + " klucze=" + [...st.m.keys()]);
+    let gotowe = false; const wisi = () => new Promise(() => {}); L.init({ klucz: "K8", pobierz: wisi, zapisz: wisi }).then(() => { gotowe = true; }); await pusc();
+    t(gotowe, "8: init rozwiązuje się od razu, bez czekania na sieć"); t(wynik && wynik.ok, "8: oczekujące api wykonało się po init", JSON.stringify(wynik)); t([...st.m.keys()].every(k => k.startsWith("K8")) && st.m.size > 0, "8: zapis tylko pod kluczem z init", [...st.m.keys()].join());
+    t(L.stan().gotowe === true, "8: stan().gotowe");
+  });
+  // ---- (9) pełny localStorage ----
+  await bezpiecznie("9 pełny magazyn", async () => {
+    const st = pamiecLS(); let pelny = false; const orig = st.setItem; st.setItem = (k, v) => { if (pelny) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; } orig(k, v); };
+    const d = urzadzenie(null, { storage: st }); await d.L.init({ klucz: "K9" }); await d.call("POST", "kolekcja/zmien", { karty: { pika: 2 } });
+    pelny = true; const r = await d.L.api("POST", "kolekcja/zmien", { karty: { pika: 1, fire: 1 } });
+    t(r.ok === false && r.status >= 500, "9: pełny magazyn: operacja nie udaje sukcesu", JSON.stringify(r).slice(0, 150)); rowne(d.L.stan().blad, "zapis-lokalny", "9: stan.blad = zapis-lokalny");
+    rowne(await d.kol(), { pika: 2 }, "9: widok bez zmiany po nieudanym zapisie"); pelny = false; const r2 = await d.L.api("POST", "kolekcja/zmien", { karty: { fire: 1 } }); t(r2.ok && d.L.stan().blad === null, "9: po zwolnieniu miejsca działa i błąd znika", JSON.stringify(d.L.stan()));
+    rowne(await d.kol(), { fire: 1, pika: 2 }, "9: stan po powrocie");
+    // pełny magazyn nie psuje dziennika z siecią
+    const s = new Serwer(); const e = urzadzenie(s, { storage: st }); await e.L.init({ klucz: "K9b", ...s.transport() }); pelny = true; const r3 = await e.L.api("PUT", "talie/t1", { nazwa: "T", karty: { "s1-1": 1 }, own: false }); t(!r3.ok, "9: talia też nie udaje sukcesu"); pelny = false;
+  });
+  // ---- przejmij ----
+  await bezpiecznie("przejmij", async () => {
+    const st = pamiecLS(), z = zegarTestowy(); const s = new Serwer(); s.dok = { schema: "kolekcja/v1", ver: 5, kolekcja: { pika: 5, pot: 1 }, talie: {}, ustawienia: {} };
+    const sbA = zaladuj(); const A = sbA.KONTA_LOK.nowy({ k: CARDS, storage: st, czas: z.czas, zdarzenia: false }); await A.init({ klucz: "anon" }); await A.api("POST", "kolekcja/zmien", { karty: { pika: 3, fire: 2 } });
+    const sb = zaladuj(); const L = sb.KONTA_LOK.nowy({ k: CARDS, storage: st, czas: z.czas, zdarzenia: false }); const tr = s.transport(); let pobr = null; await L.init({ klucz: "kod", pobierz: () => new Promise(r => { pobr = () => r(tr.pobierz()); }), zapisz: tr.zapisz });
+    rowne(L.przejmij("anon"), 0, "przejmij: bez konta===true nic nie robi"); rowne(L.stan().konto, null, "stan.konto null przed odpowiedzią"); pobr(); await pusc();
+    rowne(L.stan().konto, true, "stan.konto true po odpowiedzi serwera"); const k0 = (await L.api("GET", "kolekcja")).data.karty; rowne(k0, { pika: 5, pot: 1 }, "po GET: kolekcja konta");
+    rowne(L.przejmij("anon"), 5 - 5 + 2, "przejmij: większa liczba sztuk, zwraca liczbę dodanych"); rowne((await L.api("GET", "kolekcja")).data.karty, { fire: 2, pika: 5, pot: 1 }, "przejmij: max z obu stron, nic nie ubyło");
+    rowne(L.przejmij("anon"), 0, "przejmij: ponowne wywołanie nic nie zmienia"); await A.api("POST", "kolekcja/zmien", { karty: { pika: 3, ball: 1 } });
+    rowne(L.przejmij("anon"), 4, "przejmij: po nowych kartach w źródle dołącza tylko przyrost"); rowne((await L.api("GET", "kolekcja")).data.karty, { ball: 1, fire: 2, pika: 8, pot: 1 }, "przejmij: przyrost dodany do konta");
+    await L.api("POST", "kolekcja/zmien", { karty: { ball: -1 } }); rowne(L.przejmij("anon"), 0, "przejmij: karta zdjęta świadomie nie wraca"); rowne(L.przejmij("kod"), 0, "przejmij: własny klucz = 0"); rowne(L.przejmij("nie-ma-takiego"), 0, "przejmij: pusty klucz = 0");
+    await L.wyslijTeraz(); await pusc(); rowne([s.dok.kolekcja.pika, s.dok.kolekcja.fire], [8, 2], "przejmij: wyniki trafiają na serwer");
+  });
+  // ---- nowszy schemat z serwera ----
+  await bezpiecznie("nowszy schemat", async () => {
+    const s = new Serwer(); s.dok = { schema: "kolekcja/v2", ver: 7, kolekcja: { pika: 9 }, talie: {}, ustawienia: {}, nowe: 1 }; const d = urzadzenie(s); await d.call("POST", "kolekcja/zmien", { karty: { fire: 1 } }); await d.start(); await d.L.wyslijTeraz(); await pusc();
+    rowne([d.L.stan().blad, d.L.stan().konto, s.put], ["schemat", true, 0], "nowszy schemat: błąd, brak zapisu na serwer"); rowne(s.dok.ver, 7, "nowszy schemat: serwer nietknięty"); rowne(await d.kol(), { fire: 1 }, "nowszy schemat: lokalnie działa");
+    await d.call("POST", "kolekcja/zmien", { karty: { fire: 1 } }); await d.z.przesun(60000); rowne(s.put, 0, "nowszy schemat: nadal nic nie wysyła"); t(d.L.stan().niewyslane > 0, "nowszy schemat: zmiany czekają lokalnie");
+    const s2 = new Serwer(); s2.odrzuc = { status: 409, data: { kolekcja: { schema: "kolekcja/v3", ver: 2 } } }; const e = urzadzenie(s2); await e.call("POST", "kolekcja/zmien", { karty: { fire: 1 } }); await e.start(); await e.L.wyslijTeraz(); rowne(e.L.stan().blad, "schemat", "409 z nowszym schematem: tryb tylko lokalny");
+    const s3 = new Serwer(); s3.odrzuc = { status: 403, data: {} }; const f = urzadzenie(s3); await f.start(); await f.call("POST", "kolekcja/zmien", { karty: { fire: 1 } }); await f.L.wyslijTeraz(); rowne(f.L.stan().konto, false, "stan.konto false po 401/403");
+  });
+}
+
+// ======================= 5. test losowy: 2 urządzenia x 2 karty, gubione odpowiedzi, opóźnienia, 409, zamykanie, zmiana kodu =======================
+async function losowaSynchronizacja(przebiegi, ziarno) {
+  let zleRuny = 0; const pierwsze = [];
+  for (let run = (+process.env.LOS_ONLY || 0) || 0; run < ((process.env.LOS_ONLY !== undefined) ? (+process.env.LOS_ONLY + 1) : przebiegi); run++) {
+    const LOG = process.env.LOS_ONLY !== undefined; const rnd = los(ziarno + run * 7919), pick = a => a[Math.floor(rnd() * a.length)], ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+    const z = zegarTestowy(), konta = { A: new Serwer(), B: new Serwer() }, oczekujace = [], oczek = { A: {}, B: {} };
+    const WYL = (process.env.LOS_WYL || "").split(","); let pGubOdp = WYL.includes("gub") ? 0 : 0.15, pGubZap = WYL.includes("gub") ? 0 : 0.06, pOpoz = WYL.includes("opoz") ? 0 : 0.25;
+    const urzadzenia = [0, 1].map(i => ({ i, st: pamiecLS(), tabs: [], kod: "A", mine: {} }));
+    if (LOG) for (const d of urzadzenia) { const o = d.st.setItem; d.st.setItem = (k, v) => { if (k.endsWith(":sync")) { const j = JSON.parse(v); console.log("  WRITE dev" + d.i, k, "baza.ver", j.baza.ver, "infl", j.inflight && j.inflight.id.slice(0, 4) + JSON.stringify(j.inflight.ops.d), "ops", JSON.stringify(j.ops.d), "stare", j.stare && JSON.stringify(j.stare.d)); } o(k, v); }; }
+    const sb = zaladuj();
+    function transport(kod, tab) {
+      const S = konta[kod], zadanie = (typ, d) => new Promise((resolve, reject) => { oczekujace.push({ typ, d, S, tab, resolve, reject }); });
+      return { pobierz: () => zadanie("get"), zapisz: d => zadanie("put", d) };
+    }
+    function obsluzNastepne(wymus) {
+      if (!oczekujace.length) return false; const it = oczekujace.splice(Math.floor(rnd() * oczekujace.length), 1)[0];
+      if (it.odp) { if (!it.tab.closed) (it.blad ? it.reject(new Error("sieć")) : it.resolve(it.odp)); return true; }
+      if (!wymus && rnd() < pGubZap) { if (!it.tab.closed) it.reject(new Error("sieć")); return true; }   // żądanie zgubione przed serwerem
+      const odp = it.typ === "get" ? it.S.getSync() : it.S.putSync(it.d);
+      if (LOG) console.log("  srv", it.typ, "tab", it.tab.dev.i + it.tab.klucz, it.typ === "put" ? "base " + it.d.ver + " m=" + JSON.stringify(it.d.talie._sync && it.d.talie._sync.m) + " pot=" + it.d.kolekcja.pot : "", "->", odp.status, odp.data.ver, "pot=" + (odp.status === 409 ? odp.data.kolekcja.kolekcja.pot : it.S.dok.kolekcja.pot));
+      if (!wymus && rnd() < pGubOdp) { if (!it.tab.closed) it.reject(new Error("sieć")); return true; }   // serwer przyjął, odpowiedź zgubiona
+      if (!wymus && rnd() < pOpoz) { oczekujace.push({ odp, tab: it.tab, resolve: it.resolve, reject: it.reject }); return true; }   // odpowiedź spóźniona
+      if (!it.tab.closed) it.resolve(odp); return true; }
+    function otworz(dev, kod) {
+      const tab = { closed: false, dev, kod, klucz: "k:" + kod }, okno = oknoTestowe(); tab.okno = okno;
+      const czas = { teraz: z.czas.teraz, setTimeout: (f, ms) => z.czas.setTimeout(() => { if (!tab.closed) f(); }, ms), clearTimeout: z.czas.clearTimeout };
+      tab.L = sb.KONTA_LOK.nowy({ k: CARDS, storage: dev.st, czas, zdarzenia: false, okno });
+      tab.L.init({ klucz: tab.klucz, ...transport(kod, tab) }); dev.tabs.push(tab); return tab; }
+    const zamknij = tab => { tab.closed = true; tab.dev.tabs = tab.dev.tabs.filter(x => x !== tab); };
+    const powiadomKarty = (tab, p) => { for (const o of tab.dev.tabs) if (o !== tab && rnd() < p) o.okno.wyslij("storage", { key: tab.klucz + ":sync" }); };
+    for (const d of urzadzenia) { otworz(d, "A"); if (rnd() < 0.7) otworz(d, "A"); }
+    const kroki = ri(25, 55);
+    for (let i = 0; i < kroki; i++) {
+      const r = rnd(), d = pick(urzadzenia);
+      if (r < 0.50 && d.tabs.length) {   // świadoma zmiana liczby sztuk
+        const tab = pick(d.tabs), k = pick(["pika", "fire", "pot", "boss"]), mk = tab.klucz + "|" + d.i; d.mine[mk] = d.mine[mk] || {};
+        let delta = ri(1, 3); if (rnd() < 0.35 && (d.mine[mk][k] || 0) > 0) delta = -ri(1, d.mine[mk][k]);
+        const res = await zLimitem(tab.L.api("POST", "kolekcja/zmien", { karty: { [k]: delta } }), 200, "api w losowym teście").catch(e => ({ status: 599, data: { error: String(e.message) } }));
+        if (LOG) console.log("  api", d.i + tab.klucz, k, delta, res.status);
+        if (res.status === 200) { d.mine[mk][k] = (d.mine[mk][k] || 0) + delta; oczek[tab.kod][k] = (oczek[tab.kod][k] || 0) + delta; } else { pierwsze.push("run " + run + ": api status " + res.status); zleRuny++; }
+        powiadomKarty(tab, 0.5); }
+      else if (r < 0.75) { const n = ri(1, 4); for (let j = 0; j < n; j++) { obsluzNastepne(false); await pusc(); } }
+      else if (r < 0.87) await z.przesun(ri(100, 6000));
+      else if (r < 0.92 && d.tabs.length) { const tab = pick(d.tabs); tab.L.wyslijTeraz(); await pusc(); }
+      else if (r < 0.96 && d.tabs.length && !WYL.includes("zamk")) { zamknij(pick(d.tabs)); if (rnd() < 0.7 || !d.tabs.length) otworz(d, pick(["A", "A", "B"])); }   // zamknięcie karty (jej odpowiedzi ginął)
+      else if (d.tabs.length && !WYL.includes("kod")) { const tab = pick(d.tabs), nowy = tab.kod === "A" ? "B" : "A"; tab.kod = nowy; tab.klucz = "k:" + nowy; tab.L.init({ klucz: tab.klucz, ...transport(nowy, tab) }); await pusc(); }   // zmiana kodu w karcie
+    }
+    // ---- rozliczenie: sieć działa, wszystkie klucze otwarte na nowo i wysłane ----
+    pGubOdp = pGubZap = pOpoz = 0;
+    for (let i = 0; i < 40 && oczekujace.length; i++) { obsluzNastepne(true); await pusc(); }
+    for (const d of urzadzenia) for (const tab of [...d.tabs]) zamknij(tab);
+    const koncowe = []; for (const d of urzadzenia) for (const kod of ["A", "B"]) koncowe.push(otworz(d, kod));
+    for (let obrot = 0; obrot < 12; obrot++) {
+      for (const tab of koncowe) tab.L.wyslijTeraz(); for (let i = 0; i < 30; i++) { if (!obsluzNastepne(true)) await pusc(); else await pusc(); }
+      await z.przesun(400000); if (koncowe.every(tb => tb.L.stan().niewyslane === 0) && !oczekujace.length) break; }
+    for (const tab of koncowe) { tab.L.init({ klucz: tab.klucz, ...transport(tab.kod, tab) }); }   // ostatnie odświeżenie widoku z serwera (jak powrót do karty)
+    for (let i = 0; i < 20; i++) { obsluzNastepne(true); await pusc(); } await z.przesun(1000); for (let i = 0; i < 20; i++) { obsluzNastepne(true); await pusc(); }
+    const nieczyste = koncowe.filter(tb => tb.L.stan().niewyslane !== 0).length;
+    let zlo = nieczyste ? ["niewysłane: " + nieczyste] : [];
+    for (const kod of ["A", "B"]) for (const k of ["pika", "fire", "pot", "boss"]) { const ma = konta[kod].dok.kolekcja[k] || 0, ma0 = oczek[kod][k] || 0; if (ma !== ma0) zlo.push("konto " + kod + " " + k + ": serwer " + ma + " != suma zmian " + ma0); }
+    for (const tab of koncowe) { const widok = (await tab.L.api("GET", "kolekcja")).data.karty; for (const k of ["pika", "fire", "pot", "boss"]) if ((widok[k] || 0) !== (oczek[tab.kod][k] || 0)) zlo.push("widok " + tab.klucz + "/" + tab.dev.i + " " + k + ": " + (widok[k] || 0) + " != " + (oczek[tab.kod][k] || 0)); }
+    if (zlo.length && process.env.LOS_DBG) { console.log("DBG run", run, zlo.join("; ")); for (const d of urzadzenia) for (const [k, v] of d.st.m) if (k.endsWith(":sync")) console.log("  dev", d.i, k, v.slice(0, 700)); console.log("  A:", JSON.stringify(konta.A.dok).slice(0, 400), "oczek", JSON.stringify(oczek)); }
+    if (zlo.length) { zleRuny++; if (pierwsze.length < 6) pierwsze.push("przebieg " + run + " (ziarno " + (ziarno + run * 7919) + "): " + zlo.slice(0, 3).join("; ")); }
+    for (const tab of koncowe) zamknij(tab);
+  }
+  t(zleRuny === 0, "losowa synchronizacja: końcowa liczba sztuk = suma świadomych zmian (" + przebiegi + " przebiegów, 2 urządzenia x 2 karty)", zleRuny + " złych; " + pierwsze.join(" || "));
+  console.log("[losowa synchronizacja] przebiegów: " + przebiegi + ", złych: " + zleRuny);
+}
+
 // ======================= uruchomienie =======================
 const t0 = Date.now();
-await scenariusze(); console.log("[scenariusze] gotowe, asercji dotąd: " + ok + ", błędów: " + zle);
-await synchronizacja(); console.log("[synchronizacja] gotowe, asercji dotąd: " + ok + ", błędów: " + zle);
-await rozniczkowy("fixture", CARDS, N_CIAGOW, N_OPS, ZIARNO);
-const KR = kartyRzeczywiste(60); if (KR) await rozniczkowy("karty z cards.json", KR, Math.max(50, Math.round(N_CIAGOW / 3)), N_OPS, ZIARNO + 100); else console.log("[różnicowy karty z cards.json] POMINIĘTY: brak data/cards.json");
+if (!opt.tylkoNowe) await scenariusze(); if (!opt.tylkoNowe) console.log("[scenariusze] gotowe, asercji dotąd: " + ok + ", błędów: " + zle);
+if (!opt.tylkoNowe) await synchronizacja(); await poprawki(); console.log("[synchronizacja] gotowe, asercji dotąd: " + ok + ", błędów: " + zle);
+await losowaSynchronizacja(+(opt.losowe || 500), ZIARNO); console.log("[losowa] gotowe, błędów: " + zle);
+if (!opt.tylkoNowe) await rozniczkowy("fixture", CARDS, N_CIAGOW, N_OPS, ZIARNO);
+const KR = opt.tylkoNowe ? null : kartyRzeczywiste(60); if (opt.tylkoNowe) console.log("[różnicowy] pominięty (--tylkoNowe)"); else if (KR) await rozniczkowy("karty z cards.json", KR, Math.max(50, Math.round(N_CIAGOW / 3)), N_OPS, ZIARNO + 100); else console.log("[różnicowy karty z cards.json] POMINIĘTY: brak data/cards.json");
 for (const b of bledy) console.log("BŁĄD: " + b);
 console.log((zle ? "NIE PRZESZŁO" : "OK") + ": asercji " + (ok + zle) + ", błędów " + zle + ", czas " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
 process.exit(zle ? 1 : 0);
