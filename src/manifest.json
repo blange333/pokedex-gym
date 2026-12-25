@@ -102,6 +102,7 @@
    "js/04-deck-brain.js",
    "js/05-solo-sim.js",
    "js/06-wizard-export.js",
+   "js/06b-hand-sim.js",
    "js/07-my-decks.js",
    "js/09a-gym-engine.js",
    "js/08a-ml-weights.js",
