@@ -619,11 +619,34 @@ const TLA_MAP = {"fire-1":["fire",0],"fire-2":["fire",1],"fire-3":["fire",2],"el
   "dark-1":["dark",0],"dark-2":["dark",1],"dark-3":["dark",2],"dragon-1":["dragon",0],"dragon-2":["dragon",1],"dragon-3":["dragon",2],
   "league-1":["league",0],"league-2":["league",1],"league-3":["league",2]};
 function tlaRng(seed){ let s = seed>>>0; return ()=>((s = (s*1664525+1013904223)>>>0)/4294967296); }
-function tlaBands(R,y0,y1,cols){ const h = (y1-y0)/cols.length; cols.forEach((c,i)=>R(0,Math.round(y0+i*h),TLA_W,Math.ceil(h)+1,c)); }
+function tlaBands(R,y0,y1,cols){
+  const h = (y1-y0)/cols.length;
+  cols.forEach((c,i)=>{
+    const top = Math.round(y0+i*h), bot = Math.round(y0+(i+1)*h);
+    R(0,top,TLA_W,Math.max(1,bot-top)+1,c);
+    if(i>0){
+      for(let x=0;x<TLA_W;x+=2) R(x,top-1,1,1,c);
+      for(let x=1;x<TLA_W;x+=2) R(x,top,1,1,cols[i-1]);
+      if(h>=8) for(let x=0;x<TLA_W;x+=4) R(x,top-2,1,1,c);
+    }
+  });
+}
 function tlaDisc(R,cx,cy,r,c){ for(let y=-r;y<=r;y++){ const w = Math.floor(Math.sqrt(r*r-y*y)); R(cx-w,cy+y,2*w+1,1,c); } }
 function tlaTri(R,cx,top,hw,h,c){ for(let i=0;i<h;i++){ const w = Math.round(hw*(i+1)/h); R(cx-w,top+i,2*w+1,1,c); } }
 function tlaGlyph(R,rows,x,y,s,c){ rows.forEach((row,j)=>{ for(let i=0;i<row.length;i++) if(row[i]==="#") R(x+i*s,y+j*s,s,s,c); }); }
-function tlaChecker(R,y0,sz,c1,c2){ for(let y=y0,r=0;y<TLA_H;y+=sz,r++) for(let x=0,i=0;x<TLA_W;x+=sz,i++) R(x,y,sz,sz,(i+r)%2?c1:c2); }
+function tlaChecker(R,y0,sz,c1,c2){
+  for(let y=y0,r=0;y<TLA_H;y+=sz,r++) for(let x=0,i=0;x<TLA_W;x+=sz,i++){
+    R(x,y,sz,sz,(i+r)%2?c1:c2);
+    if((i+r)%2){ R(x,y,sz,1,"rgba(255,255,255,.06)"); R(x,y+sz-1,sz,1,"rgba(0,0,0,.09)"); }
+  }
+  R(0,y0,TLA_W,1,"rgba(255,255,255,.10)"); R(0,y0+1,TLA_W,1,"rgba(0,0,0,.24)"); R(0,y0+2,TLA_W,1,"rgba(0,0,0,.10)");
+}
+function tlaArenaLines(R,y0,col){
+  const cy = Math.round((y0+TLA_H)/2)+2;
+  R(6,y0+4,TLA_W-12,1,col); R(6,TLA_H-5,TLA_W-12,1,col); R(6,y0+4,1,TLA_H-y0-8,col); R(TLA_W-7,y0+4,1,TLA_H-y0-8,col);
+  R(80,y0+4,1,TLA_H-y0-8,col);
+  for(let a=-10;a<=10;a++){ const w = Math.round(Math.sqrt(100-a*a)*1.4); R(80-w,cy+a,1,1,col); R(80+w,cy+a,1,1,col); }
+}
 const TLA_GL = {flame:["...#...","..##...",".####.#",".######","#######","#######",".#####."],bolt:["....##.","...##..","..##...",".#####.","...##..","..##...","..#...."],
   cup:["#######","#.###.#","#.###.#",".#####.","..###..","...#...","..###.."],fang:["#.....#","##...##","#######",".#####.",".#.#.#.","..###..","...#..."],
   eye:["..###..",".#...#.","#..#..#",".#...#.","..###.."]};
@@ -639,13 +662,18 @@ function tlaFire(R,v,f,rg){
   const lava = ["#9a2410","#e8481a","#f07a22"]; R(0,60,TLA_W,10,lava[0]);
   for(let i=0;i<46;i++){ const x = Math.round(rg()*156), y = 61+Math.round(rg()*8); R(x,y+(f&&i%2?1:0),5,1,i%3?lava[1]:"#ffc24a"); }
   tlaChecker(R,70,10,"#2a2024","#231a1e");
+  tlaArenaLines(R,70,"rgba(255,150,70,.16)");
+  R(0,59,TLA_W,1,"#4a2018"); R(0,69,TLA_W,1,"#5a281c");
   for(let i=0;i<22;i++){ const x = Math.round(rg()*150), y = 72+Math.round(rg()*38); R(x,y,6,1,"#c8481a"); R(x+5,y+1,1,2,"#c8481a"); }
-  if(v>=1) [10,150].forEach(x=>{ R(x-4,44,8,34,"#3a2a2e"); R(x-4,44,2,34,"#4e3a3e"); R(x-6,42,12,4,"#241a1e"); const h = f?13:10;
-    tlaTri(R,x,40-h,5,h,"#ff7a1e"); tlaTri(R,x,40-h+4,3,h-4,"#ffd24a"); });
+  if(v>=1) [10,150].forEach(x=>{ R(x-4,44,8,34,"#3a2a2e"); R(x-4,44,2,34,"#5a4448"); R(x+3,44,1,34,"#1c1216"); R(x-6,42,12,4,"#241a1e"); R(x-6,42,12,1,"#5a4448"); const h = f?13:10;
+    tlaTri(R,x,40-h,5,h,"#ff7a1e"); tlaTri(R,x,40-h+4,3,h-4,"#ffd24a"); R(x,38-h,1,1,"#fff4a0"); });
 }
 function tlaElec(R,v,f,rg){
   const wall = ["#1c2230","#171c2e","#1f2a26"][v]; R(0,0,TLA_W,62,wall);
-  if(v===1){ tlaBands(R,0,40,["#0c1030","#141a44","#1c2458","#2a3270"]); for(let x=0;x<TLA_W;){ const w = 8+Math.round(rg()*10), h = 14+Math.round(rg()*26); R(x,62-h,w,h,"#0a0e22");
+  if(v===1){ tlaBands(R,0,40,["#0c1030","#141a44","#1c2458","#2a3270"]);
+      for(let i=0;i<18;i++) R(Math.round(rg()*158),Math.round(rg()*18),1,1,(i+f)%3?"#d8e2ff":"#6a78b0");
+      for(let x=0;x<TLA_W;){ const w = 8+Math.round(rg()*10), h = 14+Math.round(rg()*26); R(x,62-h,w,h,"#0a0e22"); R(x,62-h,w,1,"#2a3558"); R(x,62-h,1,h,"#1a2240");
+      if(h>28){ R(x+Math.floor(w/2),58-h,1,4,"#4a5882"); R(x+Math.floor(w/2),57-h,1,1,f?"#ff5a5a":"#8a2020"); }
       for(let j=0;j<h-3;j+=4) for(let i=1;i<w-2;i+=3) if(rg()>.55) R(x+i,62-h+j+2,1,2,rg()>.5?"#f2d45c":"#6ad0ff"); x += w+1; } }
   else { for(let x=0;x<TLA_W;x+=20) R(x,0,1,62,v?"#2a3a32":"#2a3347"); for(let y=10;y<62;y+=18) R(0,y,TLA_W,1,v?"#2a3a32":"#2a3347");
     if(v===0) [[18,10],[62,8],[106,12]].forEach(([x,y],i)=>{ R(x,y,34,22,"#0e121c"); R(x+2,y+2,30,18,(i+f)%2?"#1f8a82":"#2ab0a0"); for(let j=0;j<5;j++) R(x+4,y+4+j*3,8+Math.round(rg()*16),1,"#c8fff0"); }); }
@@ -656,7 +684,8 @@ function tlaElec(R,v,f,rg){
   if(v===2) tlaGlyph(R,TLA_GL.bolt,64,12,4,"rgba(242,196,44,.95)");
   [12,148].forEach(x=>{ R(x-2,26,4,34,"#4a5470"); R(x-5,56,10,4,"#2a3042"); for(let i=0;i<3;i++) R(x-4+i,30+i*6,8-2*i,2,"#8a94b4"); tlaDisc(R,x,22,5,"#aab4d8"); tlaDisc(R,x,22,(f?7:6),"rgba(255,244,160,.45)"); tlaDisc(R,x,22,3,"#fff6c0"); });
   tlaChecker(R,62,10,"#2b3345","#252c3c");
-  for(let x=0;x<TLA_W;x+=40) R(x,62,1,50,"#f2c42c"); for(let y=72;y<TLA_H;y+=20) R(0,y,TLA_W,1,"rgba(242,196,44,.6)");
+  tlaArenaLines(R,62,"rgba(242,196,44,.22)");
+  for(let x=0;x<TLA_W;x+=40) R(x,62,1,50,"#f2c42c"); for(let y=72;y<TLA_H;y+=20) R(0,y,TLA_W,1,"rgba(242,196,44,.55)");
 }
 function tlaDark(R,v,f,rg){
   const P = [["#240a2c","#3a1038","#58184a","#7a2458"],["#0c1030","#161a4a","#242a6a","#343c8a"],["#120a2c","#1e0e48","#2e1670","#44208c"]][v];
@@ -701,12 +730,16 @@ function tlaLeague(R,v,f,rg){
 }
 
 /* ---- sceny miejsc z anime/gier (nadpisują wariant Sali, gdy jest wpis w TLA_SC) ---- */
-function tlaFloorStripes(R,y0,c1,c2){ for(let y=y0,i=0;y<TLA_H;y+=8,i++) R(0,y,TLA_W,8,i%2?c1:c2); }
+function tlaFloorStripes(R,y0,c1,c2){
+  for(let y=y0,i=0;y<TLA_H;y+=8,i++) R(0,y,TLA_W,8,i%2?c1:c2);
+  R(0,y0,TLA_W,1,"rgba(0,0,0,.20)"); R(0,y0+1,TLA_W,1,"rgba(0,0,0,.08)");
+}
 function tlaKiawe(R,f,rg){ /* Alola: plaża u stóp wulkanu Wela, ognisko-arena */
-  tlaBands(R,0,44,["#2a1a5a","#5a2a6a","#b0405a","#f0783a","#f8b050"]); tlaDisc(R,40,40,10,"#ffe08a");
-  tlaTri(R,118,14,48,32,"#2a1418"); R(104,14,28,2,"#ff6a1e"); [[110,5],[120,7],[126,4]].forEach(([x,l],i)=>{ for(let y=0;y<l*4;y++) R(x,16+y,2,1,((y+f*2)%5<2)?"#ffd24a":"#f0601c"); });
-  R(0,44,TLA_W,14,"#2a78b8"); for(let i=0;i<30;i++) R(Math.round(rg()*150),46+Math.round(rg()*10)+(f&&i%2?1:0),6,1,"#8ad0f0");
-  R(0,56,TLA_W,2,"#f6f0d0"); tlaFloorStripes(R,58,"#e8c680","#dcb870");
+  tlaBands(R,0,44,["#2a1a5a","#5a2a6a","#b0405a","#f0783a","#f8b050"]); tlaDisc(R,40,40,10,"#ffe08a"); tlaDisc(R,40,40,6,"#fff6c8");
+  [[12,16,22],[68,12,26],[134,8,18]].forEach(([x,y,w])=>{ R(x,y,w,3,"rgba(255,215,165,.32)"); R(x+3,y-2,w-6,2,"rgba(255,235,200,.38)"); });
+  tlaTri(R,118,14,48,32,"#2a1418"); tlaTri(R,116,16,34,28,"#3a1c20"); R(104,14,28,2,"#ff6a1e"); [[110,5],[120,7],[126,4]].forEach(([x,l],i)=>{ for(let y=0;y<l*4;y++) R(x,16+y,2,1,((y+f*2)%5<2)?"#ffd24a":"#f0601c"); });
+  R(0,44,TLA_W,14,"#2a78b8"); R(0,44,TLA_W,1,"#5aa8dc"); for(let y=0;y<12;y+=2) R(32+y/2,45+y,16-y,1,"rgba(255,230,150,.55)"); for(let i=0;i<30;i++) R(Math.round(rg()*150),46+Math.round(rg()*10)+(f&&i%2?1:0),6,1,"#8ad0f0");
+  R(0,56,TLA_W,2,"#f6f0d0"); tlaFloorStripes(R,58,"#e8c680","#dcb870"); tlaArenaLines(R,58,"rgba(150,95,35,.22)");
   [[10,"#1a1010"],[148,"#1a1010"]].forEach(([x,c])=>{ for(let i=0;i<48;i++) R(x+Math.round(Math.sin(i/15)*3),58-i,3,1,c); [[-9,-4],[-6,1],[-10,3],[-4,-7],[3,-7],[6,-2],[8,3]].forEach(([dx,dy])=>R(x+dx+1,8+dy+(f?1:0),8,2,"#1f4a2a")); });
   [30,130].forEach(x=>{ R(x,70,3,24,"#7a4a22"); tlaTri(R,x+1,56-(f?2:0),5,14,"#ff7a1e"); tlaTri(R,x+1,62,3,8,"#ffd24a"); });
   for(let i=0;i<10;i++) R(Math.round(rg()*150)+4,72+Math.round(rg()*36),3,1,"#c8a458");
@@ -738,9 +771,9 @@ function tlaJessie(R,f,rg){ /* scena Team Rocket: kurtyny i reflektory */
 function tlaJames(R,f,rg){ /* balon Team Rocket nad chmurami + hangar bazy */
   tlaBands(R,0,62,["#0c1030","#141a44","#242a6a","#4a5a98","#7a8ac0"]);
   for(let i=0;i<30;i++) R(Math.round(rg()*158),Math.round(rg()*28),1,1,(i+f)%3?"#e8e8ff":"#8a8ac0");
-  const bx = 100, by = 12+(f?1:0); tlaDisc(R,bx,by+14,13,"#f0e8d0"); R(bx-13,by+14,27,2,"#c82333"); tlaDisc(R,bx,by+14,13,"rgba(0,0,0,0)"); for(let i=0;i<8;i++) R(bx-8+i*2,by+27+i/2,1,6,"#2a2a3a"); R(bx-8,by+33,17,8,"#7a5a3a"); R(bx-8,by+33,17,2,"#a07a4a"); tlaDisc(R,bx,by+10,5,"#f2c42c");
-  [[0,50,50],[40,54,46],[96,50,54],[130,56,40]].forEach(([x,y,w])=>{ for(let i=0;i<w;i+=2){ const h = Math.round(Math.sin(i/w*3.14)*8)+3; R(x+i,y-h,3,h+8,"rgba(236,240,255,.9)"); } });
-  R(0,64,TLA_W,48,"#222a3a"); for(let y=64;y<TLA_H;y+=8) R(0,y,TLA_W,1,"#2e384a"); for(let x=0;x<TLA_W;x+=20) R(x,64,1,48,"#2e384a"); for(let x=-8;x<TLA_W;x+=16) R(x,66,8,3,"#c82333");
+  const bx = 100, by = 12+(f?1:0); tlaDisc(R,bx,by+14,14,"#c8bfa8"); tlaDisc(R,bx,by+14,13,"#f0e8d0"); tlaDisc(R,bx-3,by+10,4,"#fffaf0"); R(bx-13,by+14,27,2,"#c82333"); for(let i=0;i<8;i++) R(bx-8+i*2,by+27+i/2,1,6,"#2a2a3a"); R(bx-8,by+33,17,8,"#7a5a3a"); R(bx-8,by+33,17,2,"#a07a4a"); R(bx-5,by+36,3,3,"#ffd24a"); R(bx+3,by+36,3,3,"#ffd24a"); tlaDisc(R,bx,by+10,5,"#f2c42c");
+  [[0,50,50],[40,54,46],[96,50,54],[130,56,40]].forEach(([x,y,w])=>{ for(let i=0;i<w;i+=2){ const h = Math.round(Math.sin(i/w*3.14)*8)+3; R(x+i,y-h,3,h+8,"rgba(236,240,255,.9)"); R(x+i,y-h,3,1,"rgba(255,255,255,.95)"); } });
+  R(0,64,TLA_W,48,"#222a3a"); R(0,64,TLA_W,1,"#4a5870"); for(let y=64;y<TLA_H;y+=8) R(0,y,TLA_W,1,"#2e384a"); for(let x=0;x<TLA_W;x+=20){ R(x,64,1,48,"#2e384a"); R(x+2,66,1,1,"#5a6882"); } tlaArenaLines(R,64,"rgba(200,35,51,.22)"); for(let x=-8;x<TLA_W;x+=16) R(x,66,8,3,"#c82333");
   [[8,40],[140,46]].forEach(([x,y])=>{ R(x,y,12,24,"#4a5268"); R(x,y,12,2,"#6a7288"); R(x+2,y+6,8,3,f?"#6ad0ff":"#2a6a8a"); });
 }
 function tlaSabrina(R,f,rg){ /* Saffron: psychiczna sala, szachownica i teleportery */
@@ -768,10 +801,11 @@ function tlaClair(R,f,rg){ /* Blackthorn: arena z basenem i skałami, posąg smo
 }
 function tlaLance(R,f,rg){ /* Dragon's Den: jaskinia, stalaktyty, woda, czerwone sztandary */
   R(0,0,TLA_W,112,"#1a1420"); tlaBands(R,0,58,["#0a0810","#140e1c","#201828","#30223a"]);
-  for(let i=0;i<14;i++){ const x = Math.round(i*12+rg()*6), h = 10+Math.round(rg()*22); tlaTri(R,x,0,4+Math.round(rg()*3),h,"#2a2030"); } 
-  tlaDisc(R,80,50,30,"#0a1a38"); tlaDisc(R,80,56,26,"#0e2a50"); R(0,58,TLA_W,54,"#2a2028"); R(0,58,TLA_W,2,"#3a2e3a");
-  [26,134].forEach(x=>{ R(x-8,0,16,36,"#9a1e22"); R(x-8,36,5,5,"#9a1e22"); R(x+3,36,5,5,"#9a1e22"); tlaGlyph(R,TLA_GL.fang,x-7,10,2,"#ffd24a"); });
-  for(let y=-14;y<=14;y++){ const w = Math.round(56*Math.sqrt(1-y*y/196)); R(80-w-2,90+y,2*w+4,1,"#5a6a8a"); R(80-w,90+y,2*w,1,"#17386a"); }
+  for(let i=0;i<14;i++){ const x = Math.round(i*12+rg()*6), h = 10+Math.round(rg()*22), hw = 4+Math.round(rg()*3); tlaTri(R,x,0,hw,h,"#2a2030"); tlaTri(R,x-1,0,Math.max(1,hw-2),Math.max(4,h-4),"#3a2c44"); }
+  tlaDisc(R,80,50,30,"#0a1a38"); tlaDisc(R,80,56,26,"#0e2a50"); R(0,58,TLA_W,54,"#2a2028"); R(0,58,TLA_W,1,"#4e3e52"); R(0,59,TLA_W,1,"#18121a");
+  for(let y=60;y<TLA_H;y+=12) R(0,y,TLA_W,1,"rgba(255,255,255,.04)");
+  [26,134].forEach(x=>{ R(x-9,0,18,36,"#6a1216"); R(x-8,0,16,36,"#9a1e22"); R(x-8,0,1,36,"#d4a02a"); R(x+7,0,1,36,"#d4a02a"); R(x-8,36,5,5,"#9a1e22"); R(x+3,36,5,5,"#9a1e22"); tlaGlyph(R,TLA_GL.fang,x-7,10,2,"#ffd24a"); });
+  for(let y=-14;y<=14;y++){ const w = Math.round(56*Math.sqrt(1-y*y/196)); R(80-w-3,90+y,2*w+6,1,"#3a4660"); R(80-w-2,90+y,2*w+4,1,"#6c7ea2"); R(80-w,90+y,2*w,1,"#17386a"); }
   for(let i=0;i<24;i++) R(30+Math.round(rg()*100),78+Math.round(rg()*24)+(f&&i%2?1:0),6,1,"#5a90d0"); tlaGlyph(R,TLA_GL.fang,73,40,2,"rgba(200,60,50,.6)");
   for(let i=0;i<10;i++) R(Math.round(rg()*150)+4,60+Math.round(rg()*14),2,2,"#e8483a");
 }
@@ -795,9 +829,13 @@ function tlaStadium(R,v,f,rg){ /* wielki stadion Ligi: nocne niebo, trybuny, ref
   for(let t=0;t<5;t++){ const y = 24+t*7; R(0,y,TLA_W,7,t%2?"#2a2748":"#232040"); R(0,y,TLA_W,1,"#5a5690"); for(let x=1;x<TLA_W-1;x+=3){ if(rg()>.14) R(x,y+1+Math.round(rg()*3),2,3,["#e04a4a","#f2c42c","#4a90e0","#5ad06a","#f0f0f0","#e04a8a"][Math.floor(rg()*6)]); } }
   [10,150].forEach((x,i)=>{ R(x-2,0,4,60,"#3a3e56"); R(x-9,0,18,10,"#262a40"); for(let a=0;a<3;a++) for(let b=0;b<2;b++) R(x-8+a*6,1+b*4,4,3,(f+a+b)%3?"#fff6c0":"#e0d890"); for(let y=10;y<64;y++){ const w = 2+Math.round((y-10)*(i?-1:1)*0.0); R(x+(i?-1:1)*Math.round((y-10)*.5),y,5,1,"rgba(255,246,200,.07)"); } });
   [30,60,100,130].forEach((x,i)=>{ R(x,10,1,16,"#5a5a70"); const w = f?9:7; R(x+1,10,w,3,FL[i%2]); R(x+1,13,w-2,3,FL[i%2]); });
-  R(0,59,TLA_W,6,"#14122a"); R(0,59,TLA_W,1,"#f0f0f0");
+  R(0,59,TLA_W,6,"#14122a"); R(0,59,TLA_W,1,"#f0f0f0"); R(0,60,TLA_W,1,"#4a4678");
   for(let y=65,i=0;y<TLA_H;y+=9,i++) R(0,y,TLA_W,9,i%2?GR[0]:GR[1]); if(v===1) for(let x=-40;x<TLA_W;x+=16) for(let y=65;y<TLA_H;y+=2) R(x+(y-65)/1.5,y,8,1,GR[0]);
-  R(4,70,152,1,"#f0f0f0"); R(80,70,1,42,"#f0f0f0"); for(let a=-14;a<=14;a++){ const w = Math.round(Math.sqrt(196-a*a)); R(80-w,92+a,1,1,"#f0f0f0"); R(80+w,92+a,1,1,"#f0f0f0"); }
+  R(0,65,TLA_W,1,"rgba(0,0,0,.22)");
+  R(4,70,152,1,"#f0f0f0"); R(4,108,152,1,"rgba(240,240,240,.65)"); R(4,70,1,39,"rgba(240,240,240,.65)"); R(155,70,1,39,"rgba(240,240,240,.65)");
+  R(4,80,14,1,"rgba(240,240,240,.6)"); R(4,100,14,1,"rgba(240,240,240,.6)"); R(18,80,1,21,"rgba(240,240,240,.6)");
+  R(142,80,14,1,"rgba(240,240,240,.6)"); R(142,100,14,1,"rgba(240,240,240,.6)"); R(142,80,1,21,"rgba(240,240,240,.6)");
+  R(80,70,1,39,"#f0f0f0"); for(let a=-14;a<=14;a++){ const w = Math.round(Math.sqrt(196-a*a)); R(80-w,90+a,1,1,"#f0f0f0"); R(80+w,90+a,1,1,"#f0f0f0"); } tlaDisc(R,80,90,2,"#f0f0f0");
   if(v===2){ tlaGlyph(R,TLA_GL.cup,70,50,3,"#ffd24a"); for(let i=0;i<24;i++) R(Math.round(rg()*156),Math.round(rg()*100)+(f?3:0),2,2,["#e04a4a","#f2c42c","#4a90e0","#5ad06a"][i%4]); }
 }
 const TLA_SC = {"fire-0":tlaKiawe,"fire-1":tlaFlannery,"elec-2":tlaSurge,"dark-0":tlaJessie,"dark-1":tlaJames,"dark-2":tlaSabrina,"dragon-0":tlaIris,"dragon-1":tlaClair,"dragon-2":tlaLance,
@@ -840,8 +878,13 @@ function campTlaEnsure(id){
 function campTlaBoard(){
   const c = (typeof GP!=="undefined") && GP.camp; if(!c || !c.step) return {cls:"", layer:""};
   const id = campTlaId(c.step.id); if(!id) return {cls:"", layer:""};
+  const [k, v] = id.split("-");
+  const isBoss = +v === 2;
   campTlaEnsure(id);
-  return {cls:" has-tla", layer:`<div class="camp-tla" id="campTla" data-tla="${id}" aria-hidden="true"><i class="t0"></i><i class="t1"></i></div>`};
+  return {
+    cls:` has-tla camp-arena-${k} camp-stage-${v}${isBoss?" is-boss":""}`,
+    layer:`<div class="camp-tla" id="campTla" data-tla="${id}" data-arena="${k}" data-stage="${v}" aria-hidden="true"><i class="t0"></i><i class="t1"></i><span class="camp-tla-fx"></span></div>`
+  };
 }
 
 function campBannerHtml(G){
@@ -850,6 +893,18 @@ function campBannerHtml(G){
   const gLore = campGroupLore(grp.id);
   const sLore = campStepLore(step.id);
   const typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "";
+  const totalSteps = Array.isArray(grp.steps) && grp.steps.length ? grp.steps.length : 3;
+  const isBoss = stepIdx === totalSteps - 1;
+  const isLeague = grp.id === "indigo" || grp.id === "league";
+  const arenaKey = TLA_MAP[step.id] ? TLA_MAP[step.id][0] : (isLeague ? "league" : grp.id);
+  const arenaAttr = arenaKey ? ` data-arena="${esc(arenaKey)}"` : "";
+  const bossCls = isBoss ? " is-boss" : "";
+  const cleanTitle = String(step.title || "").replace(/^👑\s*/, "");
+  const avHtml = `<img class="camp-bar-av" src="img/trainers/${esc(step.id)}.webp" alt="" loading="lazy" onerror="this.style.display='none'">`;
+  const bossIco = typeof uiIcon === "function" ? uiIcon(isLeague ? "trophy" : "star", 12) : "";
+  const stageBadge = isBoss
+    ? `<span class="camp-stage-badge is-boss">${bossIco}<span>${isLeague ? "MISTRZ LIGI" : "LIDER SALI"}</span></span>`
+    : `<span class="camp-stage-badge">Walka ${stepIdx + 1}/${totalSteps}</span>`;
   if(G.over && !c.recorded){
     c.recorded = true;
     if(G.over.w === 0){
@@ -861,14 +916,13 @@ function campBannerHtml(G){
   if(G.over){
     if(!gbEndReady(G)) return "";
     const win = G.over.w === 0;
-    const isBoss = stepIdx === grp.steps.length - 1;
     const msg = win
-      ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
-      : `Porażka z ${esc(step.title)} — nic nie tracisz, spróbuj ponownie!`;
+      ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(cleanTitle)}! Kolejna walka odblokowana!`)
+      : `Porażka z ${esc(cleanTitle)} — nic nie tracisz, spróbuj ponownie!`;
     const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
     const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
-    return `<div id="campBar" class="camp-bar ${win?"is-win":"is-lose"}"${typeAttr}>
-      <div class="camp-bar-who">${campAvatarHtml(step,44)}<div class="camp-bar-copy"><strong>${msg}</strong><small style="opacity:.75">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div></div></div>
+    return `<div id="campBar" class="camp-bar ${win?"is-win":"is-lose"}${bossCls}"${typeAttr}${arenaAttr}>
+      <div class="camp-bar-who">${avHtml}<div class="camp-bar-copy"><div class="camp-bar-head"><strong>${msg}</strong>${stageBadge}</div><small class="camp-bar-meta">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div></div></div>
       <div class="camp-bar-act">
         ${win?"":`<button type="button" class="btn" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">↻ Powtórz walkę</button>`}
         <button type="button" class="btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
@@ -888,8 +942,8 @@ function campBannerHtml(G){
     else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
     c.lastT = T;
   }
-  return `<div id="campBar" class="camp-bar"${typeAttr}>
-    <div class="camp-bar-who">${campAvatarHtml(step,42)}<div class="camp-bar-copy"><div><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})</small></div><div class="camp-dlg">„${esc(c.line||baseLine)}”</div></div></div>
+  return `<div id="campBar" class="camp-bar${bossCls}"${typeAttr}${arenaAttr}>
+    <div class="camp-bar-who">${avHtml}<div class="camp-bar-copy"><div class="camp-bar-head"><strong>${grp.icon} ${esc(cleanTitle)}</strong>${stageBadge}<small class="camp-bar-meta">(${esc(grp.name)})</small></div><div class="camp-dlg">„${esc(c.line||baseLine)}”</div></div></div>
     <div class="camp-bar-act"><button type="button" class="btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
