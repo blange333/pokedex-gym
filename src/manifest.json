@@ -95,6 +95,11 @@
   "JS2": [
    "js/00-env.js",
    "js/00b-ui-icons.js",
+   "js/00c-i18n.js",
+   "js/00c-i18n-dex.js",
+   "js/00c-i18n-gym.js",
+   "js/00c-i18n-modes.js",
+   "js/00c-i18n-flow.js",
    "js/01a-platform-shim.js",
    "js/02-pokedex-core.js",
    "js/01b-platform-shim.js",
