@@ -1,7 +1,11 @@
 /* gym-konta */
 (function(){
 "use strict";
+/* @if kolekcja_lokalna */
+if(!window.KONTA_LOK||location.protocol==="file:") return;   // strona publiczna: kolekcja w przeglądarce (19a), bez kont
+/* @else */
 if((typeof PAGES!=="undefined"&&PAGES)||location.protocol==="file:") return;   // GitHub Pages / plik lokalny: bez kont, bez żądań
+/* @endif */
 const KT=window.KT={on:false,reg:false,user:null,col:{},set:{energia_bez_limitu:true},decks:{},view:null,_sig:""};
 const $$=(s,r)=>(r||document).querySelector(s), esc2=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(m,path,body){
@@ -521,6 +525,9 @@ async function pushCamp(done,diff){
 }
 function syncCampFromRemote(){
   if(!KT.user) return;
+/* @if kolekcja_lokalna */
+  return; /* strona publiczna: postęp Przygody trzyma 13-gym-play-mp.js, osobno dla każdego kodu gracza */
+/* @endif */
   try{
     const remote=(KT.set&&KT.set.camp&&typeof KT.set.camp==="object"&&!Array.isArray(KT.set.camp))?KT.set.camp:{};
     const rDone=cleanCampDone(remote.done);
@@ -549,6 +556,9 @@ function syncCampFromRemote(){
 }
 function maybePushLocalCamp(){
   if(!KT.user) return;
+/* @if kolekcja_lokalna */
+  return; /* strona publiczna: postęp Przygody trzyma 13-gym-play-mp.js, osobno dla każdego kodu gracza */
+/* @endif */
   try{
     const local=readLocalCamp();
     const lDone=cleanCampDone(local.done);
@@ -734,6 +744,7 @@ KT.albumDelete=async function(id){ const al=KT.albums.find(a=>a.id===id); if(!al
   const r=await api("DELETE","albumy/"+encodeURIComponent(id)+(kopie>0?"?potwierdzone=1":"")); if(!r.ok){ toast(humErr(r.data,"Nie udało się usunąć albumu.")); return false; }
   const snap=JSON.parse(JSON.stringify(al)); await settle((r.data.zwolnione||[]).map(z=>z.k)); KT.dirty=true;
   ktToast({lead:"alb",icon:"album",ms:9000,html:kopie>0?`Usunięto album „${esc2(snap.nazwa)}”. ${kopie} ${pl3(kopie,"kopia wróciła","kopie wróciły","kopii wróciło")} do wolnych.`:`Usunięto album „${esc2(snap.nazwa)}”.`,undo:async()=>{ const c=await api("POST","albumy",{nazwa:snap.nazwa,id:snap.id}); if(!c.ok){ toast(humErr(c.data,"Nie udało się cofnąć.")); return; } for(const it of snap.pozycje||[]){ await api("PUT",`albumy/${snap.id}/pozycje/${it.print}`,{fav:!!it.fav,n:it.n||0}); } await settle([]); KT.dirty=true; toast("Przywrócono album."); }}); return true; };
+/* @if !kolekcja_lokalna */
 // ---- start: przycisk tylko gdy backend kont odpowiada ----
 (async function init(){
   const st=await api("GET","status"); if(!st.ok||!st.data||st.data.konta!==true) return;   // brak backendu = nic nie pokazujemy
@@ -745,4 +756,8 @@ KT.albumDelete=async function(id){ const al=KT.albums.find(a=>a.id===id); if(!al
   if(KT.user&&KT.set.migr_album===false) setTimeout(()=>maybeMigrAlbum(),400);
   window.addEventListener("hashchange",()=>{ if(KT.view) close(); if(scr) scrClose(false); if(KT.user&&location.hash==="#gym") maybePushLocalCamp(); });
 })();
+/* @endif */
+/* @if kolekcja_lokalna */
+/* @include js/19c-kolekcja-lokalna-ui.js */
+/* @endif */
 })();
