@@ -304,6 +304,312 @@ function campTrailMapHtml(grp){
 
 function campPickLine(arr, seed){ return Array.isArray(arr)&&arr.length ? arr[seed % arr.length] : (arr||""); }
 function campBackToMap(){ CAMP.view = null; GP.camp = null; GP.G = null; GYM.tab = "camp"; renderGym(); }
+
+/* ===== Rozbudowa contentu Przygody: rangi Trenera, CAMP_LORE (1:1 z campaign.json / campaign-talie.json) i Gablota Odznak SVG ===== */
+const CAMP_RANKS = [
+  {minSteps:0, minBadges:0, title:"Nowicjusz", desc:"Początek wielkiej podróży po regionie."},
+  {minSteps:2, minBadges:0, title:"Odkrywca", desc:"Pierwsze zwycięstwa dodają Ci pewności!"},
+  {minSteps:4, minBadges:1, title:"Pretendent", desc:"Masz pierwszą odznakę — bramy Sal stoją otworem."},
+  {minSteps:8, minBadges:2, title:"Łowca Odznak", desc:"Dwie lub więcej odznak w gablocie. Idziesz jak burza!"},
+  {minSteps:12, minBadges:4, title:"Elitarny Trener", desc:"Wszystkie 4 odznaki Sal! Czas na Ligę Indigo."},
+  {minSteps:15, minBadges:4, leagueWon:true, title:"Mistrz Ligi Indigo", desc:"Legenda regionu! Pokonałeś nawet Drużynę Asha."}
+];
+
+const CAMP_LORE = {
+  gyms: {
+    fire: {
+      city: "Viridian City",
+      type: "fire",
+      typeLabel: "Ogień",
+      story: "Gorąca arena wykuta w wulkanicznej skale. Tu wygrywają trenerzy, którzy potrafią utrzymać tempo ataku i nie boją się wysokich obrażeń.",
+      badgeDesc: "Odznaka Wulkanu — symbol odwagi i ognistej determinacji. Przyznawana po pokonaniu Kiawe, Flannery i Blaine’a."
+    },
+    elec: {
+      city: "Pewter City",
+      type: "lightning",
+      typeLabel: "Elektryczna",
+      story: "Hala pełna cewek Tesli i ekranów pomiarowych. Elektryczne talie szybko dobierają karty i potrafią zaskoczyć atakiem na Ławkę.",
+      badgeDesc: "Odznaka Pioruna — znak błyskawicznego refleksu. Zdobywana po wygranej z Clemontem, Volknerem i Lt. Surge’em."
+    },
+    dark: {
+      city: "Cerulean City",
+      type: "darkness",
+      typeLabel: "Mrok",
+      story: "Tajemnicza sala zasnuta fioletową mgłą. Zespół R i Sabrina uwielbiają stany specjalne, kontrolę stołu i nieoczekiwane sztuczki.",
+      badgeDesc: "Odznaka Bagna — dowód sprytu i zimnej krwi. Zdobywana po zwycięstwie nad Jessie, Jamesem i Sabriną."
+    },
+    dragon: {
+      city: "Vermilion City",
+      type: "dragon",
+      typeLabel: "Smok",
+      story: "Starożytna twierdza Mistrzów Smoków. Każda walka wymaga cierpliwości, ochrony Ławki i mądrego zarządzania dwoma typami Energii.",
+      badgeDesc: "Odznaka Smoka — przepustka na Płaskowyż Indigo. Przyznawana po pokonaniu Iris, Clair i Lance’a."
+    },
+    indigo: {
+      city: "Indigo Plateau",
+      type: "league",
+      typeLabel: "Liga Indigo",
+      story: "Wielki stadion finałowy pod nocnym niebem. Trybuny wiwatują — przed Tobą trzy najcięższe pojedynki całej Przygody!",
+      badgeDesc: "Puchar Mistrza Ligi — najwyższe trofeum regionu. Zdobywane po pokonaniu Bruno, Cynthii i Mistrza Świata Asha."
+    }
+  },
+  steps: {
+    "fire-1": {
+      pre: "Gorące piaski Wulkanu Wela! Moje ogniste Pokémony Basic uderzają bez czekania na ewolucję — pokaż swój rytm!",
+      post: "Super walka! Masz w sobie prawdziwą iskrę trenera — biegnij dalej do Flannery!",
+      tip: "Kiawe gra samymi Pokémonami Basic (Oricorio ex, Entei, Turtonator, Heat Rotom ex). Buduj spokojnie swoją Ławkę i zbijaj jego Magmara, żeby nie dokładał sobie Energii."
+    },
+    "fire-2": {
+      pre: "Gorące źródła parują, a mój Camerupt tylko czeka, aż Twój Pokémon się podpali. Dasz radę ugasić ten żar?",
+      post: "Ależ chłodna głowa w tak gorącym starciu! Blaine będzie pod wrażeniem!",
+      tip: "Uwaga na Podpalenie! Torkoal i Litten przygotowują bonus +160 dla Mega Camerupt ex. Trzymaj w pogotowiu Switch albo wycofaj Podpalonego Pokémona przed jego atakiem."
+    },
+    "fire-3": {
+      pre: "Zagadka na dziś: co robi się gorętsze im dłużej walczysz? Oczywiście moja drużyna z Kanto i wielkie ogniste ex!",
+      post: "Ha! Rozwiązałeś moją najtrudniejszą zagadkę! Odznaka Wulkanu z dumą trafia w Twoje ręce!",
+      tip: "Gouging Fire ex (260 HP), Ethan's Ho-Oh ex i Reshiram ex są groźne, ale dają po 2 Nagrody za nokaut. Najpierw zatrzymaj Magmara i Ho-Oh, żeby spowolnić jego Energię."
+    },
+    "elec-1": {
+      pre: "Sprawdźmy, czy Twoje zagrania są szybsze niż mój najnowszy wynalazek! Czas na elektryczny test!",
+      post: "Niesamowite dane do mojego notatnika! Przebiłeś moje obliczenia czystą taktyką!",
+      tip: "Heliolisk potrafi wywołać Konfuzję, a Pikachu ex i Zeraora szybko wchodzą do akcji. Nie stawiaj jednego Pokémona bez odwrotu — miej gotową podmianę na Ławce."
+    },
+    "elec-2": {
+      pre: "Nareszcie ktoś, kto nie boi się wysokiego napięcia! Moje Electivire ex i Luxray ex rozgrzeją całą halę!",
+      post: "To był pojedynek z prawdziwymi iskrami! Jesteś gotów stanąć przed samym Lt. Surge’em!",
+      tip: "Electivire ex potrafi ranić Ławkę (Dual Bolt), a Luxray ex kończy atakiem za 250! Nie trzymaj na Ławce słabych, nieewoluowanych Pokémonów bez potrzeby."
+    },
+    "elec-3": {
+      pre: "W tym hangarze nie ma czasu na wahanie! Raichu i Pawmot już ładują Energię — wytrzymasz pierwsze uderzenie?",
+      post: "Szacunek, trenerze! Rozładowałeś moje najlepsze obwody — Odznaka Pioruna jest Twoja!",
+      tip: "Pawmot przyspiesza Energię z ręki, więc Lt. Surge potrafi zaskoczyć gotowym Raichu lub Zapdosem w jednej turze. Celuj Boss's Orders w linię Pawmi/Pawmo, zanim się rozkręci."
+    },
+    "dark-1": {
+      pre: "Kurtyna w górę! Zespół R przygotował sprytną pułapkę pełną statusów i nieczystych sztuczek!",
+      post: "Nieee! Znowu błysnęliśmy na niebie! Następnym razem nasz plan na pewno zadziała!",
+      tip: "Arbok potrafi nałożyć Zatrucie, Konfuzję i Podpalenie jednocześnie, a Murkrow szuka Supporterów. Używaj Switch lub ewolucji, żeby zmywać stany specjalne z Aktywnego Pokémona."
+    },
+    "dark-2": {
+      pre: "Z mojego balonu widać całą planszę! Trujący gang ma na dziś wyjątkowo groźny plan — gotowy na podwójne kłopoty?",
+      post: "Ojej, znowu nas pokonałeś! Ale było świetnie — w głębi sali czeka już Sabrina!",
+      tip: "Muk bije o 100 więcej za każdy stan specjalny, a Nidoking ex uderza za 240! Trzymaj Aktywnego Pokémona czystego od statusów i nie pozwól Nidoranowi spokojnie wyewoluować."
+    },
+    "dark-3": {
+      pre: "Zamknij oczy i pomyśl o swoim następnym ruchu… Już go widzę. Zaskocz mnie, jeśli potrafisz.",
+      post: "Zmieniłeś przyszłość, którą widziałam… Odznaka Bagna należy do Ciebie bez żadnych wątpliwości.",
+      tip: "Talia Sabriny łączy Mega Gengar ex (przenoszenie Energii) z Alakazamem (szybkie dociąganie kart). Oszczędzaj mocne ataki na Gengara i pilnuj liczby kart w jej ręce."
+    },
+    "dragon-1": {
+      pre: "W wiosce smoków każdy uczy się odważnych ataków. Moje Axew i Haxorus szybko znajdą potrzebną Energię!",
+      post: "Brawo! Masz w sobie ducha prawdziwego pogromcy smoków — Clair już na Ciebie zerka!",
+      tip: "Iris potrzebuje dwóch typów Energii (Fighting i Metal) dla Haxorusa, a Dudunsparce rozpędza jej talię. Poluj na Dunsparce/Dudunsparce lub na Axew zanim dobierze idealną rękę."
+    },
+    "dragon-2": {
+      pre: "Nad areną unosi się chłodna mgła, a moje Salamence ex i Altaria poruszają się niemal bezgłośnie. Przygotuj się!",
+      post: "Pokazałeś klasę turniejową! Przed Tobą już tylko wielki Mistrz Smoków — Lance!",
+      tip: "Altaria znosi koszt wycofania, więc Clair łatwo rotuje rannymi Pokémonami. Staraj się kończyć Pokémony jednym mocnym ciosem (1HKO), żeby nie uciekały na Ławkę."
+    },
+    "dragon-3": {
+      pre: "Smocza Jama sprawdza każdą słabość. Dragapult ex potrafi uderzyć jednocześnie w przód i w Twoją Ławkę!",
+      post: "Wspaniałe zwycięstwo! Odznaka Smoka otwiera przed Tobą bramy samej Ligi Indigo!",
+      tip: "Phantom Dive Dragapulta ex zadaje 200 obrażeń i rozkłada 6 liczników na Ławkę. Ewoluuj słabsze Pokémony jak najszybciej, by nie oddać dwóch Nagród naraz w jednej turze."
+    },
+    "league-1": {
+      pre: "W Lidze Indigo nie ma łatwych rund! Moje waleczne Pokémony trenują każdego dnia, by przebić każdą obronę.",
+      post: "Twardy charakter i świetne zagrania! Z taką formą śmiało idź do Cynthii!",
+      tip: "Bruno gra czystym Fighting (Hariyama 210 HP, Annihilape, Mega Hawlucha ex wzmacniana Stadionem). Podmień Stadion, jeśli Ci przeszkadza, i unikaj wystawiania wrażliwych Pokémonów."
+    },
+    "league-2": {
+      pre: "Słyszałam o Twojej wędrówce aż z Sinnoh. Garchomp ex i Milotic pokażą Ci, jak walczy prawdziwa elita!",
+      post: "Co za emocje! To była piękna partia — za tymi drzwiami czeka sam Mistrz Świata!",
+      tip: "Cynthia przyspiesza Garchompa ex przez Rare Candy i dopakowuje go Power Weight, a Milotic chroni Ławkę. Zatrzymaj Gible/Gabite wcześnie i pilnuj kolejności Nagród."
+    },
+    "league-3": {
+      pre: "Na ten moment czekałem od początku turnieju! Ja, Mega Lucario ex i Pikachu ex damy z siebie 100%!",
+      post: "JESTEŚ MISTRZEM LIGI INDIGO! Niesamowita walka od pierwszej do ostatniej karty!",
+      tip: "Mega Lucario ex bije za 270, Pikachu ex przyspiesza Energię z ręki, a Lunatone + Solrock i Dudunsparce dają tempo. Planuj wygrane na 3 nokauty po 2 Nagrody i zostaw kluczowy ruch na finał!"
+    }
+  }
+};
+
+let CAMP_BADGE_SEL = "fire";
+function campGroupLore(id){ return CAMP_LORE.gyms[id] || CAMP_LORE.gyms.indigo || null; }
+function campStepLore(id){ return CAMP_LORE.steps[id] || null; }
+
+function campProgressStats(){
+  const D = CAMP.data;
+  if(!D) return {done:0, total:15, badges:0, totalBadges:4, leagueWon:false, pct:0, rank:CAMP_RANKS[0], next:CAMP_RANKS[1]};
+  const gyms = D.gyms || [], lg = D.league;
+  const allSteps = gyms.flatMap(g=>g.steps).concat(lg ? lg.steps : []);
+  const done = allSteps.filter(st=>campDone(st.id)).length;
+  const total = allSteps.length || 15;
+  const badges = campBadgesCount();
+  const totalBadges = gyms.length || 4;
+  const leagueWon = lg ? campBadgeWon(lg) : false;
+  let rIdx = 0;
+  CAMP_RANKS.forEach((rk, i)=>{
+    const okSteps = done >= rk.minSteps;
+    const okBadges = badges >= rk.minBadges;
+    const okLg = !rk.leagueWon || leagueWon;
+    if(okSteps && okBadges && okLg) rIdx = i;
+  });
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return {done, total, badges, totalBadges, leagueWon, pct, rank:CAMP_RANKS[rIdx], next:CAMP_RANKS[rIdx+1]||null};
+}
+
+function campRankBarHtml(st){
+  const nextTxt = st.next
+    ? `Następna ranga: <b>${esc(st.next.title)}</b> (${st.next.leagueWon ? "zdobądź Puchar Ligi" : `${st.next.minSteps} walk, ${st.next.minBadges}/${st.totalBadges} odznak`})`
+    : `Osiągnięto najwyższą rangę regionu!`;
+  const ico = typeof uiIcon==="function" ? uiIcon(st.leagueWon ? "trophy" : "spark") : "★";
+  return `<div class="camp-rank" role="region" aria-label="Postęp kampanii i ranga trenera">
+    <div class="camp-rank-top">
+      <div class="camp-rank-name"><span class="camp-rank-ico" aria-hidden="true">${ico}</span><div><small>Ranga Trenera</small><strong>${esc(st.rank.title)}</strong></div></div>
+      <div class="camp-rank-pills">
+        <span class="camp-pill">Walki: <b>${st.done} / ${st.total}</b></span>
+        <span class="camp-pill camp-pill-gold">Odznaki: <b>${st.badges}/${st.totalBadges}</b></span>
+      </div>
+    </div>
+    <div class="camp-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${st.total}" aria-valuenow="${st.done}" aria-label="Postęp walk: ${st.done} z ${st.total}">
+      <i style="width:${st.pct}%"></i>
+    </div>
+    <div class="camp-rank-sub"><span>${esc(st.rank.desc)}</span><span>${nextTxt}</span></div>
+  </div>`;
+}
+
+function campBadgeSvg(id, won){
+  const st = won ? "earned" : "locked";
+  const shapes = {
+    fire: {
+      c1:"#ff6b35", c2:"#b82918", c3:"#ffd166",
+      inner:'<path d="M24 11c2.5 5 8.5 8.4 8.5 16.2a8.5 8.5 0 0 1-17 0c0-3.7 1.9-6.6 4.1-9.1.4 2.4 1.6 3.9 2.7 4.4-.1-4.2.5-8.1 1.7-11.5z" fill="currentColor"/><path d="M24 23.5c1.5 2.4 3.4 3.7 3.4 6.1a3.4 3.4 0 0 1-6.8 0c0-1.9 1.6-3.7 3.4-6.1z" fill="var(--b-core)"/>'
+    },
+    elec: {
+      c1:"#facc15", c2:"#a16207", c3:"#fef9c3",
+      inner:'<path d="M27.5 10L15 26.5h8.2L20.5 38 33 21.5h-8.2z" fill="currentColor" stroke="var(--b-core)" stroke-width="1.2" stroke-linejoin="round"/>'
+    },
+    dark: {
+      c1:"#8b5cf6", c2:"#4c1d95", c3:"#e9d5ff",
+      inner:'<path d="M27.8 12.2a12 12 0 1 0 7.6 18.9 9.6 9.6 0 1 1-7.6-18.9z" fill="currentColor"/><path d="M31.5 16.5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="var(--b-core)"/>'
+    },
+    dragon: {
+      c1:"#10b981", c2:"#065f46", c3:"#d1fae5",
+      inner:'<path d="M15 15l5.5 6L24 12l3.5 9L33 15l-2.5 16.5L24 36.5l-6.5-5z" fill="currentColor" stroke="var(--b-core)" stroke-width="1.2" stroke-linejoin="round"/><path d="M21 25.5L24 21l3 4.5-3 5z" fill="var(--b-core)"/>'
+    },
+    league: {
+      c1:"#f59e0b", c2:"#92400e", c3:"#fef3c7",
+      inner:'<path d="M16 12h16v9.2a8 8 0 0 1-16 0z" fill="currentColor"/><path d="M16 15h-4.2a3.2 3.2 0 0 0 3.7 5.2M32 15h4.2a3.2 3.2 0 0 1-3.7 5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 29v5.5M18 36.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 16l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="var(--b-core)"/>'
+    }
+  };
+  const s = shapes[id] || shapes.league;
+  const fill = won ? s.c1 : "#8b92a1";
+  const rim = won ? s.c2 : "#555c6b";
+  const hi = won ? s.c3 : "#b6bcc8";
+  const core = won ? "#ffffff" : "#d0d5df";
+  const isCup = id === "league";
+  const shield = isCup
+    ? `<rect x="4" y="4" width="40" height="40" rx="10" fill="${rim}"/><rect x="6.5" y="6.5" width="35" height="35" rx="8" fill="${fill}" stroke="${hi}" stroke-width="1.5"/>`
+    : `<polygon points="24,2.5 42.5,13 42.5,35 24,45.5 5.5,35 5.5,13" fill="${rim}"/><polygon points="24,5.5 39.5,14.5 39.5,33.5 24,42.5 8.5,33.5 8.5,14.5" fill="${fill}" stroke="${hi}" stroke-width="1.4"/>`;
+  return `<svg class="camp-bsvg camp-bsvg-${st}" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" style="--b-core:${core};color:${core}">
+    ${shield}
+    ${s.inner}
+    ${won ? `<path class="camp-bsvg-glint" d="M12 10l9 0-6 26-5 0z" fill="#fff" opacity="0.24"/>` : ""}
+  </svg>`;
+}
+
+function campBadgeItems(){
+  const D = CAMP.data; if(!D) return [];
+  const items = D.gyms.map(g=>{
+    const l = campGroupLore(g.id);
+    const doneN = g.steps.filter(st=>campDone(st.id)).length;
+    return {
+      id: g.id,
+      svgId: g.id,
+      name: g.badge,
+      short: String(g.badge).replace(/^Odznaka /i,""),
+      gym: g.name,
+      city: l ? l.city : "",
+      type: l ? l.type : "fire",
+      typeLabel: l ? l.typeLabel : "",
+      won: campBadgeWon(g),
+      progress: `${doneN}/${g.steps.length}`,
+      desc: l ? l.badgeDesc : g.desc
+    };
+  });
+  const lg = D.league;
+  if(lg){
+    const l = campGroupLore("indigo");
+    const doneN = lg.steps.filter(st=>campDone(st.id)).length;
+    items.push({
+      id: "indigo",
+      svgId: "league",
+      name: lg.badge || "Puchar Mistrza Ligi",
+      short: "Liga Indigo",
+      gym: lg.name,
+      city: l ? l.city : "Indigo Plateau",
+      type: "league",
+      typeLabel: "Finał Ligi",
+      won: campBadgeWon(lg),
+      progress: `${doneN}/${lg.steps.length}`,
+      desc: l ? l.badgeDesc : lg.desc
+    });
+  }
+  return items;
+}
+
+function campBadgeCaseHtml(){
+  const items = campBadgeItems();
+  if(!items.length) return "";
+  if(!items.some(x=>x.id===CAMP_BADGE_SEL)) CAMP_BADGE_SEL = items[0].id;
+  const sel = items.find(x=>x.id===CAMP_BADGE_SEL) || items[0];
+  const earnedN = items.filter(x=>x.id!=="indigo" && x.won).length;
+  const btns = items.map(it=>{
+    const isSel = it.id === sel.id;
+    const tip = `${it.name} (${it.won ? "Zdobyta" : "Niezdobyta · " + it.progress}) — ${it.desc}`;
+    return `<button type="button" class="camp-slot${it.won?" is-won":" is-locked"}${isSel?" is-sel":""}" data-type="${esc(it.type)}" data-badge-id="${esc(it.id)}" aria-pressed="${isSel}" title="${esc(tip)}" onclick="campSelectBadge('${esc(it.id)}')">
+      <span class="camp-slot-ico">${campBadgeSvg(it.svgId, it.won)}</span>
+      <span class="camp-slot-lbl">${esc(it.won ? it.short : (it.id==="indigo" ? "Liga" : "???"))}</span>
+      <span class="camp-slot-st">${it.won ? "✓" : esc(it.progress)}</span>
+    </button>`;
+  }).join("");
+  return `<div class="camp-case" role="region" aria-label="Gablota Odznak">
+    <div class="camp-case-head">
+      <strong>${typeof uiIcon==="function"?uiIcon("shield"):""} Gablota Odznak</strong>
+      <small>${earnedN}/4 odznak Sal${items.some(x=>x.id==="indigo"&&x.won)?" · Puchar zdobyty!":""}</small>
+    </div>
+    <div class="camp-slots">${btns}</div>
+    <div class="camp-badge-info" id="campBadgeInfo" data-type="${esc(sel.type)}" aria-live="polite">
+      <div class="camp-badge-info-row">
+        <strong>${esc(sel.name)}</strong>
+        <span class="camp-status ${sel.won?"st-won":"st-open"}">${sel.won?"Zdobyta":`Postęp ${esc(sel.progress)}`}</span>
+      </div>
+      <p>${esc(sel.desc)}</p>
+      <small>${esc(sel.gym)}${sel.city?" · "+esc(sel.city):""}${sel.typeLabel?" · "+esc(sel.typeLabel):""}</small>
+    </div>
+  </div>`;
+}
+
+function campSelectBadge(id){
+  CAMP_BADGE_SEL = id;
+  const items = campBadgeItems();
+  const sel = items.find(x=>x.id===id);
+  if(!sel) return;
+  document.querySelectorAll(".camp-slot[data-badge-id]").forEach(el=>{
+    const active = el.getAttribute("data-badge-id") === id;
+    el.classList.toggle("is-sel", active);
+    el.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  const box = document.getElementById("campBadgeInfo");
+  if(box){
+    box.setAttribute("data-type", sel.type);
+    box.innerHTML = `<div class="camp-badge-info-row">
+      <strong>${esc(sel.name)}</strong>
+      <span class="camp-status ${sel.won?"st-won":"st-open"}">${sel.won?"Zdobyta":`Postęp ${esc(sel.progress)}`}</span>
+    </div>
+    <p>${esc(sel.desc)}</p>
+    <small>${esc(sel.gym)}${sel.city?" · "+esc(sel.city):""}${sel.typeLabel?" · "+esc(sel.typeLabel):""}</small>`;
+  }
+}
 /* ===== Kampania „Przygoda”: tła walk (pixel art 160x112, rysowane kodem, własne; bez zasobów Nintendo/Game Freak) =====
    Sale: fire (lawa, wulkan, paleniska), elec (kable, błyski, cewki), dark (księżyc, mgła, kryształy), dragon (kolumny, skały, smok); league (hala, trybuny, reflektory).
    3 warianty na Salę (v0/v1/v2 = kolejny trener, v2 = Mistrz Sali) – inny akcent i inne dekoracje. 2 klatki (CSS steps, wyłączone przy reduced-motion), zero pętli JS.
@@ -541,6 +847,9 @@ function campTlaBoard(){
 function campBannerHtml(G){
   if(!GP.camp || !G) return "";
   const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
+  const gLore = campGroupLore(grp.id);
+  const sLore = campStepLore(step.id);
+  const typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "";
   if(G.over && !c.recorded){
     c.recorded = true;
     if(G.over.w === 0){
@@ -554,37 +863,39 @@ function campBannerHtml(G){
     const win = G.over.w === 0;
     const isBoss = stepIdx === grp.steps.length - 1;
     const msg = win
-      ? (isBoss ? `🎉 Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `🎉 Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
+      ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
       : `Porażka z ${esc(step.title)} — nic nie tracisz, spróbuj ponownie!`;
-    const quote = win ? (r.win||"Świetna walka!") : (r.lose||"Spróbuj jeszcze raz!");
-    return `<div id="campBar" style="margin:6px 0 8px;padding:10px 14px;border-radius:12px;border:2px solid ${win?'#2e8b57':'#c84321'};background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-      <div style="display:flex;gap:10px;align-items:center;flex:1 1 220px">${campAvatarHtml(step,44)}<div><strong>${msg}</strong><br><small style="opacity:.9">„${esc(quote)}”</small></div></div>
-      <div style="display:flex;gap:6px">
+    const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
+    const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
+    return `<div id="campBar" class="camp-bar ${win?"is-win":"is-lose"}"${typeAttr}>
+      <div class="camp-bar-who">${campAvatarHtml(step,44)}<div class="camp-bar-copy"><strong>${msg}</strong><small style="opacity:.75">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div></div></div>
+      <div class="camp-bar-act">
         ${win?"":`<button type="button" class="btn" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">↻ Powtórz walkę</button>`}
-        <button type="button" class="btn" id="campBack" style="background:#2e8b57;color:#fff;font-weight:700;min-height:44px;min-width:44px" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
+        <button type="button" class="btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
       </div>
     </div>`;
   }
   const mePz = G.P[0].taken||0, opPz = G.P[1].taken||0, T = G.T||0;
+  const baseLine = (sLore && sLore.pre) || step.quote;
   if(mePz > c.lastMePz){
-    c.line = campPickLine(r.ko, mePz + T) || step.quote;
+    c.line = campPickLine(r.ko, mePz + T) || baseLine;
     c.lastMePz = mePz; c.lastT = T;
   } else if(opPz > c.lastOpPz){
-    c.line = campPickLine(r.behind, opPz + T) || step.quote;
+    c.line = campPickLine(r.behind, opPz + T) || baseLine;
     c.lastOpPz = opPz; c.lastT = T;
   } else if(T > c.lastT && T >= 3){
-    if(opPz > mePz) c.line = campPickLine(r.behind, T) || step.quote;
-    else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || step.quote;
+    if(opPz > mePz) c.line = campPickLine(r.behind, T) || baseLine;
+    else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
     c.lastT = T;
   }
-  return `<div id="campBar" style="margin:6px 0 8px;padding:8px 12px;border-radius:12px;border:1px solid ${step.bg||grp.color||'var(--line)'};background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-    <div style="display:flex;gap:10px;align-items:center;flex:1 1 220px">${campAvatarHtml(step,42)}<div><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})</small><br><small style="opacity:.92">„${esc(c.line||step.quote)}”</small></div></div>
-    <button type="button" class="btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button>
+  return `<div id="campBar" class="camp-bar"${typeAttr}>
+    <div class="camp-bar-who">${campAvatarHtml(step,42)}<div class="camp-bar-copy"><div><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})</small></div><div class="camp-dlg">„${esc(c.line||baseLine)}”</div></div></div>
+    <div class="camp-bar-act"><button type="button" class="btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
 function gymCampHtml(){
-  if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec"><p class="loading">Wczytuję Kampanię…</p></section>`; }
-  if(CAMP.err) return `<section class="dksec"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
+  if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }
+  if(CAMP.err) return `<section class="dksec camp"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
   const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
   if(!CAMP.deck) CAMP.deck = my.length ? "my:"+my[0].id : "ba24-armarouge";
   const dOpts = [
@@ -593,32 +904,55 @@ function gymCampHtml(){
     `<option value="ba24-pikachu"${CAMP.deck==="ba24-pikachu"?" selected":""}>Startowa: Pikachu ex (BA)</option>`,
     ...TDECKS.map((d,i)=>`<option value="td${i}"${CAMP.deck==="td"+i?" selected":""}>Meta: ${esc(d.name)}</option>`)
   ].join("");
-  const nBadges = campBadgesCount();
-  const leagueWon = campBadgeWon(CAMP.data.league);
-  const shelf = CAMP.data.gyms.map(g=>{
-    const ok = campBadgeWon(g);
-    return `<span title="${esc(g.badge)}" style="padding:4px 8px;border-radius:99px;border:1px solid ${ok?g.color:'var(--line)'};opacity:${ok?1:.35};font-size:.9em">${g.icon} ${ok?esc(g.badge):'???'}</span>`;
-  }).join("") + `<span title="Liga Indigo" style="padding:4px 8px;border-radius:99px;border:1px solid ${leagueWon?'#d9a21b':'var(--line)'};opacity:${leagueWon?1:.35};font-size:.9em">🏆 ${leagueWon?'Mistrz Ligi':'Liga'}</span>`;
+  const stats = campProgressStats();
+  const nBadges = stats.badges;
+  const icoLock = typeof uiIcon==="function" ? uiIcon("lock") : "🔒";
+  const icoCheck = typeof uiIcon==="function" ? uiIcon("check") : "✓";
+  const icoHint = typeof uiIcon==="function" ? uiIcon("hint") : "💡";
 
   // Widok konkretnej Sali lub Ligi
   if(CAMP.view){
     const grp = CAMP.view==="indigo" ? CAMP.data.league : CAMP.data.gyms.find(x=>x.id===CAMP.view);
     if(grp){
+      const gLore = campGroupLore(grp.id);
+      const gType = gLore ? gLore.type : "league";
       const rows = grp.steps.map((st, idx)=>{
         const done = campDone(st.id);
         const unlocked = idx===0 || campDone(grp.steps[idx-1].id);
         const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
-        return `<div style="padding:12px 14px;border-radius:12px;border:1px solid ${done?'#2e8b57':'var(--line)'};background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;opacity:${unlocked?1:.55}">
-          <div style="display:flex;gap:10px;align-items:center;flex:1 1 200px">${campAvatarHtml(st,40)}<div><strong>${idx+1}. ${esc(st.title)}</strong> <small style="opacity:.75;white-space:nowrap" title="Poziom rywala (bot)">(${botLvlName(lvl)})</small>${done?' <span style="color:#2e8b57">✓</span>':''}<br><small style="opacity:.85">„${esc(st.quote)}”</small>${st.arch?`<br><small style="opacity:.7">🎴 ${esc(st.arch)}</small>`:""}</div></div>
-          <button type="button" class="btn" ${unlocked?"":"disabled"} style="${unlocked&&!done?'background:#c84321;color:#fff;font-weight:700':''}" onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?'🔒 Zablokowana':done?'↻ Zagraj znów':'⚔ Walcz!'}</button>
-        </div>`;
+        const sLore = campStepLore(st.id);
+        const quote = done ? ((sLore && sLore.post) || (st.react && st.react.win) || st.quote) : ((sLore && sLore.pre) || st.quote);
+        const statusCls = done ? "st-won" : (unlocked ? "st-open" : "st-lock");
+        const statusTxt = done ? `${icoCheck} Pokonany` : (unlocked ? "Odblokowana" : `${icoLock} Zablokowana`);
+        const tipHtml = sLore && sLore.tip ? `<details class="camp-tip"><summary><span class="camp-tip-lbl">${icoHint} Podpowiedź trenera</span></summary><div class="camp-tip-body">${esc(sLore.tip)}</div></details>` : "";
+        return `<article class="camp-step${done?" is-won":""}${!unlocked?" is-locked":""}" data-type="${esc(gType)}">
+          <div class="camp-step-top">
+            <div class="camp-step-who">
+              ${campAvatarHtml(st,44)}
+              <div class="camp-step-info">
+                <div class="camp-step-name">
+                  <strong>${idx+1}. ${esc(st.title)}</strong>
+                  <span class="camp-step-lvl" title="Poziom rywala (bot)">(${botLvlName(lvl)})</span>
+                  <span class="camp-status ${statusCls}">${statusTxt}</span>
+                </div>
+                <div class="camp-dlg${done?" is-win":""}">„${esc(quote)}”</div>
+                ${st.arch?`<div class="camp-step-arch">🎴 ${esc(st.arch)}</div>`:""}
+              </div>
+            </div>
+            <button type="button" class="btn${unlocked&&!done?" camp-fight":""}" ${unlocked?"":"disabled"} onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?`${icoLock} Zablokowana`:done?'↻ Rewanż':'⚔ Walcz!'}</button>
+          </div>
+          ${tipHtml}
+        </article>`;
       }).join("");
-      return `<section class="dksec camp" style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <h3 style="margin:0">${grp.icon} ${esc(grp.name)} — ${esc(grp.badge)}</h3>
-          <button type="button" class="btn" id="campBackSala" style="min-height:44px" onclick="CAMP.view=null;renderGym()">🗺️ Powrót do mapy</button>
+      return `<section class="dksec camp">
+        <div class="camp-sala-head" data-type="${esc(gType)}">
+          <h3><span>${grp.icon} ${esc(grp.name)} — ${esc(grp.badge)}</span>${gLore?`<span class="camp-type-tag">${esc(gLore.typeLabel)}</span>`:""}</h3>
+          <button type="button" class="btn" id="campBackSala" onclick="CAMP.view=null;renderGym()">← Powrót do mapy</button>
         </div>
-        <p style="margin:0;opacity:.85">${esc(grp.desc)}</p>
+        <div class="camp-story" data-type="${esc(gType)}">
+          <small>${gLore?`${esc(gLore.city)} · `:""}${esc(grp.badge)}</small>
+          <span>${esc(gLore ? gLore.story : grp.desc)}</span>
+        </div>
         ${campTrailMapHtml(grp)}
         ${rows}
       </section>`;
@@ -629,40 +963,66 @@ function gymCampHtml(){
   const gymCards = CAMP.data.gyms.map(g=>{
     const doneN = g.steps.filter(st=>campDone(st.id)).length;
     const won = doneN === g.steps.length;
-    return `<div style="padding:14px;border-radius:14px;border:2px solid ${won?g.color:'var(--line)'};background:var(--surface);display:flex;flex-direction:column;gap:8px;justify-content:space-between">
+    const gLore = campGroupLore(g.id);
+    const gType = gLore ? gLore.type : "fire";
+    const statusCls = won ? "st-won" : "st-open";
+    const statusTxt = won ? `${icoCheck} Zdobyta` : (doneN>0 ? "W trakcie" : "Odblokowana");
+    return `<article class="camp-card${won?" is-won":""}" data-type="${esc(gType)}">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><strong>${g.icon} ${esc(g.name)}</strong><small>${doneN}/${g.steps.length}</small></div>
-        <small style="opacity:.85">${esc(g.desc)}</small>
+        <div class="camp-card-head">
+          <div class="camp-card-title">
+            <strong>${g.icon} ${esc(g.name)}</strong>
+            <div class="camp-card-meta">
+              ${gLore?`<span>${esc(gLore.city)}</span><span class="camp-type-tag">${esc(gLore.typeLabel)}</span>`:""}
+            </div>
+          </div>
+          <span class="camp-status ${statusCls}">${statusTxt}</span>
+        </div>
+        <p class="camp-card-desc">${esc(g.desc)}</p>
       </div>
-      <button type="button" class="btn" style="${won?'':'background:'+g.color+';color:#fff;font-weight:700'}" onclick="CAMP.view='${esc(g.id)}';renderGym()">${won?'✓ Odznaka zdobyta (powtórz)':'▶ Wybierz drogę'}</button>
-    </div>`;
+      <div class="camp-card-foot">
+        <span class="camp-card-prog">Walki: ${doneN}/${g.steps.length}</span>
+        <button type="button" class="btn${won?"":" camp-cta"}" onclick="CAMP.view='${esc(g.id)}';renderGym()">${won?'↻ Powtórz Salę':'▶ Wybierz drogę'}</button>
+      </div>
+    </article>`;
   }).join("");
 
   const lg = CAMP.data.league;
   const lgOpen = nBadges >= lg.requiredBadges;
+  const lgWon = campBadgeWon(lg);
   const lgDone = lg.steps.filter(st=>campDone(st.id)).length;
+  const lgLore = campGroupLore("indigo");
+  const lgStatusCls = lgWon ? "st-won" : (lgOpen ? "st-open" : "st-lock");
+  const lgStatusTxt = lgWon ? `${icoCheck} Zdobyta` : (lgOpen ? "Odblokowana" : `${icoLock} Zablokowana`);
 
-  return `<section class="dksec camp" style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
-    <div style="padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <strong>🗺️ Przygoda · Gablotka (${nBadges}/4 odznaki)</strong>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="btn" style="${CAMP.diff==='junior'?'background:#2e8b57;color:#fff;font-weight:700':''}" onclick="CAMP.diff='junior';campPersist();renderGym()">${CAMP_TRYB.junior}</button>
-          <button type="button" class="btn" style="${CAMP.diff==='pro'?'background:#c84321;color:#fff;font-weight:700':''}" onclick="CAMP.diff='pro';campPersist();renderGym()">${CAMP_TRYB.pro}</button>
+  return `<section class="dksec camp">
+    <div class="camp-hero">
+      <div class="camp-hero-row">
+        <h2 class="camp-title">${typeof uiIcon==="function"?uiIcon("trophy"):""} Przygoda</h2>
+        <div class="camp-diff" role="group" aria-label="Poziom trudności Przygody">
+          <button type="button" class="btn${CAMP.diff==='junior'?' is-junior':''}" aria-pressed="${CAMP.diff==='junior'}" onclick="CAMP.diff='junior';campPersist();renderGym()">${CAMP_TRYB.junior}</button>
+          <button type="button" class="btn${CAMP.diff==='pro'?' is-pro':''}" aria-pressed="${CAMP.diff==='pro'}" onclick="CAMP.diff='pro';campPersist();renderGym()">${CAMP_TRYB.pro}</button>
         </div>
       </div>
-      <small id="campModeInfo" style="opacity:.85">${campModeInfo()}</small>
-      ${campBadgePanelHtml()}
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
+      ${campRankBarHtml(stats)}
+      ${campBadgeCaseHtml()}
+      <div class="camp-deck-row">
         <label>Twoja talia: <select onchange="CAMP.deck=this.value">${dOpts}</select></label>
       </div>
     </div>
     ${campMapHtml()}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">${gymCards}</div>
-    <div style="padding:14px 16px;border-radius:14px;border:2px solid ${lgOpen?'#d9a21b':'var(--line)'};background:var(--surface);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;opacity:${lgOpen?1:.65}">
-      <div><strong>🏆 ${esc(lg.name)} (${lgDone}/${lg.steps.length})</strong><br><small style="opacity:.85">${lgOpen?esc(lg.desc):'🔒 Zdobądź wszystkie 4 odznaki Sal, aby odblokować finał Ligi!'}</small></div>
-      <button type="button" class="btn" ${lgOpen?'':'disabled'} style="${lgOpen?'background:#d9a21b;color:#111;font-weight:700':''}" onclick="CAMP.view='indigo';renderGym()">${lgOpen?'🏆 Wejdź do Ligi':'🔒 Zablokowana'}</button>
-    </div>
+    <div class="camp-grid">${gymCards}</div>
+    <article class="camp-league-card ${lgOpen?"is-open":"is-locked"}" data-type="league">
+      <div class="camp-league-body">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
+          <strong>🏆 ${esc(lg.name)} (${lgDone}/${lg.steps.length})</strong>
+          <span class="camp-status ${lgStatusCls}">${lgStatusTxt}</span>
+        </div>
+        <p>${lgOpen ? esc(lgLore ? lgLore.story : lg.desc) : 'Zdobądź wszystkie 4 odznaki Sal, aby odblokować finał Ligi Indigo!'}</p>
+      </div>
+      <button type="button" class="btn${lgOpen?" camp-cta-lg":""}" ${lgOpen?'':'disabled'} onclick="CAMP.view='indigo';renderGym()">${lgOpen?'🏆 Wejdź do Ligi':`${icoLock} Zablokowana`}</button>
+    </article>
   </section>`;
 }
 

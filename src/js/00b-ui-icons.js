@@ -18,7 +18,12 @@ const UI_SVG = {
   supporter:'<circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/>',
   speed:    '<path d="M9 2L4 9h4l-1 5 5-7H8z"/>',
   volOn:    '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 5.6a3.5 3.5 0 0 1 0 4.8M13 3.8a6 6 0 0 1 0 8.4"/>',
-  volOff:   '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/>'
+  volOff:   '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/>',
+  trophy:   '<path d="M4.5 2.5h7v3.8a3.5 3.5 0 0 1-7 0z"/><path d="M4.5 4H2.5a1.5 1.5 0 0 0 1.8 2.4M11.5 4h2a1.5 1.5 0 0 1-1.8 2.4"/><path d="M8 9.8v2.7M5.5 13.5h5"/>',
+  shield:   '<path d="M8 2l5 2v4c0 3.2-2.2 5.3-5 6-2.8-.7-5-2.8-5-6V4z"/>',
+  lock:     '<rect x="3.5" y="7" width="9" height="6.5" rx="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
+  check:    '<path d="M3.2 8.2l3 3 6.6-6.6"/>',
+  spark:    '<path d="M8 2l1.4 4L13.5 8l-4.1 2L8 14l-1.4-4L2.5 8l4.1-2z"/>'
 };
 
 function uiIcon(name, cls = "") {
