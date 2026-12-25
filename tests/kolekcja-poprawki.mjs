@@ -63,7 +63,7 @@ async function nowa(vp, skin, o = {}) {
       if (remote.fail404) return J(404, {}); if (!kod || (remote.zleKody || []).includes(kod)) return J(401, { error: "kod" });
       const store = (remote.perKod ||= {}), d = store[kod], pusty = { schema: "kolekcja/v1", ver: 0, kolekcja: {}, talie: {}, ustawienia: {} };
       if (m === "GET") { remote.gets = (remote.gets || 0) + 1; return J(200, d || pusty); }
-      if (m === "PUT") { remote.puts = (remote.puts || 0) + 1; if (remote.put413) return J(413, { error: "za duże" }); const b = JSON.parse(r.request().postData()); const old = d ? d.ver : 0;
+      if (m === "PUT") { remote.puts = (remote.puts || 0) + 1; if (remote.put429) return J(429, {}); if (remote.put413) return J(413, { error: "za duże" }); const b = JSON.parse(r.request().postData()); const old = d ? d.ver : 0;
         if ((b.ver || 0) !== old) return J(409, { error: "kolekcja zmieniona gdzie indziej", kolekcja: d || pusty }); store[kod] = { ...b, ver: old + 1 }; return J(200, { ok: true, ver: old + 1 }); }
     }
     return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "{}" });
@@ -239,6 +239,41 @@ await blok("(F)", async () => { console.log("\n== (F) tryb „z moich kart” pr
   await page.click("#bnDeck"); await page.click('#kntOwn [data-mode="1"]'); await page.waitForFunction(i => KT.ownOf(i), id, { timeout: 8000 }); await page.waitForTimeout(1500);
   await wpiszKod(page, "KOD-F1"); await page.waitForTimeout(4500); const D = ((remote.perKod || {})["KOD-F1"] || { talie: {} }).talie;
   ok(await page.evaluate(i => KT.ownOf(i), id), "(F) talia nadal „z moich kart” po pierwszym kodzie"); ok(!!(D[id] && D[id].own), "(F) wpis own jest na koncie (serwer)"); ok(errs.length === 0, `(F) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+
+// ===== trzecia recenzja =====
+// (P1) kolejne przejęcie „bez kodu” nie liczy podwójnie przy F5, gdy PUT zwraca 429
+await blok("(P1)", async () => { console.log("\n== (P1) kolejne przejęcie, PUT 429, F5 =="); const remote = {}; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { remote });
+  await otworz(page); await importuj(page, "2 Pikachu ex", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack"); await wpiszKod(page, "KOD-P1"); await page.waitForTimeout(4000);
+  await wpiszKod(page, ""); await otworz(page); await importuj(page, "4 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.waitForTimeout(500);
+  const sprawdz = async () => { const kC = await kOf(page, "Rare Candy"); return (await docOf(page, lokKluczP1)).kolekcja[kC]; };
+  var lokKluczP1 = await page.evaluate(() => "ptcg-kolekcja" + (() => { let h = 0; for (const ch of "KOD-P1") h = (h * 31 + ch.charCodeAt(0)) | 0; return "-" + (h >>> 0).toString(36); })());
+  const kC = await kOf(page, "Rare Candy"); remote.put429 = true; await page.click("#mkBack"); await wpiszKod(page, "KOD-P1"); await page.waitForTimeout(3000);
+  for (let i = 0; i < 2; i++) { await page.reload({ waitUntil: "load" }); await zalogowany(page); await page.waitForTimeout(3500); }
+  const n = (await docOf(page, lokKluczP1)).kolekcja[kC]; ok(n === 4, `(P1) po dwóch F5 przy PUT 429 Candy = 4, nie 8/12 (${n})`);
+  ok(await page.evaluate(() => localStorage.getItem("ptcg-kolekcja") === null), "(P1) „bez kodu” skasowane od razu po lokalnym zapisie"); ok(errs.length === 0, `(P1) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+
+// (P2) zmiana kodu w innej karcie podczas partii z botem: odświeżenie dopiero po partii; (P3) czekający zapis talii idzie od razu
+await blok("(P2)", async () => { console.log("\n== (P2/P3) zmiana kodu w trakcie partii =="); const remote = {}; const KOD = "KOD-P2"; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { kod: KOD, remote });
+  await zalogowany(page); await page.evaluate(() => { window.__marker = 1; GP.G = { over: false }; });
+  const p2 = await ctx.newPage(); await p2.goto(BASE, { waitUntil: "load" }); await p2.waitForTimeout(1500); await p2.evaluate(() => localStorage.setItem("ptcg-kod-organizatora", "KOD-P2B")); await page.waitForTimeout(900);
+  const kom = await page.evaluate(() => document.body.innerText); await page.waitForTimeout(3500);
+  ok(await page.evaluate(() => window.__marker === 1), "(P2) podczas partii strona NIE przeładowuje się po zmianie kodu w innej karcie");
+  ok(/po zakończeniu partii/.test(kom), "(P2) jest komunikat „odświeży się po zakończeniu partii”");
+  await page.evaluate(() => { GP.G.over = true; }); await page.waitForTimeout(5000); ok(await page.evaluate(() => window.__marker !== 1), "(P2) po partii strona się odświeża"); await p2.close();
+  // (P3) zapis talii czekający 700 ms
+  const remote3 = {}; const K3 = "KOD-P3"; const n3 = await nowa([0, 360, 740], SK, { kod: K3, remote: remote3 }); const pg = n3.page; await zalogowany(pg);
+  const id = await pg.evaluate(() => { const d = newDeck("Szybka"); deckSwitched(); return d.id; }); await pg.waitForTimeout(2500);
+  const p3 = await n3.ctx.newPage(); await p3.goto(BASE, { waitUntil: "load" }); await p3.waitForTimeout(1500);
+  await pg.evaluate(() => { const p = Object.keys(PRINTS).find(x => BYKEY[PRINTS[x].k].n === "Rare Candy"); addCard(p, 1); addCard(p, 1); addCard(p, 1); });
+  await p3.evaluate(() => localStorage.setItem("ptcg-kod-organizatora", "KOD-P3B")); await pg.waitForTimeout(6000);
+  const T = (remote3.talie || {})[K3] || {}; const ile = T[id] ? Object.values(T[id].cards || {}).reduce((a, b) => a + b, 0) : -1; ok(ile === 3, `(P3) zapis talii czekający 700 ms poszedł na stary kod przed odświeżeniem (na koncie ${ile} kart)`);
+  ok(errs.length === 0 && n3.errs.length === 0, `(P2) 0 błędów JS ${errs.concat(n3.errs).slice(0, 2).join("|")}`); await ctx.close(); await n3.ctx.close(); });
+
+// (P5) po usunięciu kodu pusta kolekcja pokazuje, że karty są na koncie
+await blok("(P5)", async () => { console.log("\n== (P5) po usunięciu kodu =="); const remote = {}; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { kod: "KOD-P5", remote });
+  await zalogowany(page); await otworz(page); await importuj(page, "3 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.waitForTimeout(3500); await page.click("#mkBack"); await wpiszKod(page, ""); await page.waitForTimeout(1000);
+  await otworz(page); const t = await page.textContent("#ktMk"); ok(/karty są na koncie/.test(t), `(P5) pusty ekran Moje karty po usunięciu kodu mówi, że karty są na koncie („${t.replace(/\s+/g, " ").slice(0, 90)}…”)`);
+  await page.click("#mkBack"); await page.evaluate(() => document.querySelector("#ustBtn").click()); const u = await page.textContent("#ustDlg .ust-kol"); ok(/karty są na koncie/.test(u), "(P5) Ustawienia mówią to samo"); ok(errs.length === 0, `(P5) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
 }
 
 // (9) komunikaty

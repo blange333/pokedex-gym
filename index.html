@@ -29271,9 +29271,13 @@ function lokBladTxt(b){ return ({offline:T_("Brak połączenia z internetem, wy�
   "za-duze":T_("Kolekcja jest za duża, żeby wysłać ją na konto. Zostaje w tej przeglądarce.","The collection is too big to send to the account. It stays in this browser."),odrzucone:T_("Serwer odrzucił zapis kolekcji. Karty zostają w tej przeglądarce.","The server rejected the collection. Your cards stay in this browser."),
   schemat:T_("Serwer ma nowszą wersję danych niż ta strona. Karty zostają tylko w tej przeglądarce, odśwież stronę.","The server has a newer data version than this page. Your cards stay in this browser only; reload the page."),
   "zapis-lokalny":T_("Nie udało się zapisać w tej przeglądarce. Zmiany mogą zniknąć po zamknięciu strony.","Could not save in this browser. Changes may be lost when you close the page.")})[b]||""; }
+const lokNaKoncie=()=>{ try{ for(let i=0;i<localStorage.length;i++) if(/^ptcg-kolekcja.*:ok$/.test(localStorage.key(i))) return true; }catch(e){} return false; };
+const lokTxtKonto=()=>T_("W tej przeglądarce nie ma teraz kodu gracza, a Twoje karty są na koncie. Wpisz kod w Ustawieniach, żeby je zobaczyć.","This browser has no player code now, and your cards are on the account. Enter the code in Settings to see them.");
+{ const _mp=mkPaint; mkPaint=function(){ const r=_mp.apply(this,arguments); try{ if(scr&&scr.id==="ktMk"&&!pgKod()&&!lokLiczba()&&lokNaKoncie()){ const w=$$("#mkWarn",scr.el); if(w&&!w.textContent.trim()) w.innerHTML='<div class="knt-warn" role="status">'+esc2(lokTxtKonto())+'</div>'; } }catch(e){} return r; }; }
 function lokStanTxt(){ const T=lokLiczby(), s=lokStan(), kod=!!pgKod();
-  const ile=T.tot?`Masz ${T.tot} ${pl3(T.tot,"kartę","karty","kart")} (${T.roz} ${pl3(T.roz,"różna","różne","różnych")}).`:"Nie dodałeś jeszcze żadnych kart.";
+  let ile=T.tot?`Masz ${T.tot} ${pl3(T.tot,"kartę","karty","kart")} (${T.roz} ${pl3(T.roz,"różna","różne","różnych")}).`:"Nie dodałeś jeszcze żadnych kart.";
   let gdzie;
+  if(!kod&&!T.tot&&lokNaKoncie()) ile=lokTxtKonto();
   if(!kod) gdzie="Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.";
   else if(lokTryb==="bez") gdzie=lokProbeSt==="zly"?"Kod nie działa. Karty zostają w tej przeglądarce.":lokProbeSt==="brak"?"Zapis: tylko w tej przeglądarce (serwer jeszcze nie zapisuje kolekcji).":"Zapis: w tej przeglądarce, łączę z kontem…";
   else gdzie=s.konto===true?(s.niewyslane?`Zapis: w tej przeglądarce, wysyłam na konto (${s.niewyslane}).`:"Zapis: na koncie (kod gracza) i w tej przeglądarce."):s.konto===false?"Kod nie działa. Karty zostają w tej przeglądarce.":s.lokalnie?"Zapis: tylko w tej przeglądarce (serwer jeszcze nie zapisuje kolekcji).":"Zapis: w tej przeglądarce, łączę z kontem…";
@@ -29300,7 +29304,14 @@ async function lokProbe(kod,my){ clearTimeout(lokProbeT); let st=0; try{ const r
   else lokProbeT=setTimeout(()=>lokProbe(kod,my),lokProbeSt==="brak"?120000:15000); }
 window.addEventListener("online",()=>{ if(lokTryb==="bez"&&lokKodStart&&lokProbeSt==="siec") lokProbe(lokKodStart,lokSeq); });
 // kod zmieniony w innej karcie przeglądarki: nic nie wysyłamy starym kodem — odświeżamy stronę (kolekcja, talie i album z nowego kodu)
-window.addEventListener("storage",e=>{ if(e.key===PG_KOD&&(e.newValue||"").trim()!==lokKodStart) setTimeout(()=>location.reload(),100); });
+let lokReloadT=null;
+const lokGra=()=>typeof GP!=="undefined"&&GP&&GP.G&&!GP.G.over;
+async function lokReloadTeraz(){ try{ const ids=Object.keys(saveTimers); await Promise.race([Promise.all(ids.map(id=>{ clearTimeout(saveTimers[id]); delete saveTimers[id]; return DECKS[id]?srvSave(id):null; })),new Promise(r=>setTimeout(r,4000))]); }catch(e){}   // czekający zapis talii (700 ms) idzie od razu, dla starego kodu
+  location.reload(); }
+function lokReloadPoPartii(){ if(!lokGra()){ lokReloadTeraz(); return; } if(lokReloadT) return;
+  toast(T_("Kod gracza zmieniono w innej karcie. Strona odświeży się po zakończeniu partii.","The player code was changed in another tab. The page will reload when the game ends."));
+  lokReloadT=setInterval(()=>{ if(!lokGra()){ clearInterval(lokReloadT); lokReloadT=null; lokReloadTeraz(); } },1500); }
+window.addEventListener("storage",e=>{ if(e.key===PG_KOD&&(e.newValue||"").trim()!==lokKodStart) setTimeout(lokReloadPoPartii,100); });
 // przeniesienie talii „z moich kart” z kolekcji „bez kodu” (wpisy own) na konto; gdy się nie da: jasny komunikat
 async function lokPrzeniesOwn(){ let doc=null; try{ doc=JSON.parse(localStorage.getItem(LOK_BASE)||"null"); }catch(e){} const T=(doc&&doc.talie)||{}, zle=[]; let ile=0;
   for(const [id,d] of Object.entries(T)){ if(id==="_sync"||!d||!d.own||KT.decks[id]) continue; const L=DECKS[id]; if(!L) continue;
@@ -29309,7 +29320,9 @@ async function lokPrzeniesOwn(){ let doc=null; try{ doc=JSON.parse(localStorage.
   if(zle.length) toast(T_(`Nie udało się przenieść trybu „z moich kart” dla: ${zle.slice(0,3).join(", ")}. Te talie są teraz zwykłe (karty zostały).`,`Could not move the “from my cards” mode for: ${zle.slice(0,3).join(", ")}. These decks are now regular (the cards are kept).`)); }
 // kolejne przejęcia (po pierwszym i skasowaniu kolekcji „bez kodu”): nowo wpisane karty DODAJĄ się do konta (zmiana względna); pierwsze przejęcie bierze „większą liczbę” (przejmij)
 async function lokDolacz(){ let doc=null; try{ doc=JSON.parse(localStorage.getItem(LOK_BASE)||"null"); }catch(e){} const kar={}; let n=0; for(const [k,q] of Object.entries((doc&&doc.kolekcja)||{})) if(BYKEY[k]&&Number.isInteger(q)&&q>0){ kar[k]=q; n+=q; }
-  if(!n) return 0; const r=await api("POST","kolekcja/zmien",{karty:kar,pomin:true}); if(!r||!r.ok) throw new Error("dołączenie kart nie powiodło się"); return n; }
+  if(!n) return 0; const r=await api("POST","kolekcja/zmien",{karty:kar,pomin:true}); if(!r||!r.ok) throw new Error("dołączenie kart nie powiodło się");
+  try{ localStorage.removeItem(LOK_BASE); localStorage.removeItem(LOK_BASE+":sync"); localStorage.setItem(LOK_BASE+":przejete","1"); }catch(e){}   // zmiana jest już zapisana lokalnie pod kodem; nie czekamy na serwer (F5 przy 429/5xx liczyłby drugi raz)
+  return n; }
 function lokCzyscBase(){ const s=lokStan(); if(!lokCzysc||lokTryb!=="konto"||s.konto!==true||s.niewyslane||s.blad) return; lokCzysc=false; try{ localStorage.removeItem(LOK_BASE); localStorage.removeItem(LOK_BASE+":sync"); localStorage.setItem(LOK_BASE+":przejete","1"); }catch(e){} }
 // przejęcie dopiero, gdy serwer potwierdził kod (konto===true); zły kod niczego nie zabiera
 function lokKonto(){ const s=lokStan(); if(!pgKod()||lokTryb!=="konto") return;
@@ -29347,6 +29360,10 @@ openSet=function(a){ a=a||{}; const t=lokStanTxt();
   return el; };
 KT.openSet=openSet;
 { const _openKol=openKol; openKol=function(a){ const el=_openKol.apply(this,arguments); if(el&&el.querySelector){ const b=el.querySelector('[data-go="set"]'); if(b){ b.lastChild.textContent="Ustawienia kart"; } const mb=el.querySelector("#mkMore"); if(mb) mb.setAttribute("aria-label","Więcej: import, eksport, ustawienia"); } return el; }; KT.openKol=openKol; }
+// blok „Dowolne | Z moich kart” przebudowujemy tylko, gdy zmieniła się jego treść: samo odtworzenie elementu przy każdym + / − przesuwało przewinięcie panelu talii (telefon)
+{ const _po=paintOwn; paintOwn=function(){ const old=$$("#kntOwn"); const h=(KT.user&&DECK)?ownBlock():""; if(old&&h&&old._lokH===h) return paintMode(); _po.apply(this,arguments); const n=$$("#kntOwn"); if(n) n._lokH=h; }; }
+// renderDeck mierzy pozycję przycisku przed i po przebudowie panelu, żeby zostawić go pod palcem; blok „Dowolne | Z moich kart” musi więc wrócić od razu po przebudowie, nie po powrocie z renderDeck
+{ const _bd=bindDeck; bindDeck=function(){ const r=_bd.apply(this,arguments); try{ paintOwn(); }catch(e){ console.warn(e); } return r; }; }
 // ---- brakujące karty w bieżącej talii (z kopiowaniem), niezależnie od trybu talii ----
 function lokBraki(){ if(!DECK) return []; const need={}; for(const [pid,q] of Object.entries(DECK.cards||{})){ const p=PRINTS[pid]; if(p) need[p.k]=(need[p.k]||0)+q; }
   const out=[]; for(const [k,q] of Object.entries(need)){ if(KT.unl(k)) continue; const mam=KT.col[k]||0, inne=KT.usedOthers(k,DECK.id), dost=Math.max(0,mam-inne), br=Math.max(0,q-dost);
