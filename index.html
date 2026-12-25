@@ -4759,6 +4759,17 @@ function uiIcon(name, cls = "") {
     "Liga Indigo": "Indigo League",
     /* Liga Johto (data/campaign.json, CAMP_LORE) */
     "Zdobywasz odznakę!": "You earned a Badge!", "Zdobywasz puchar!": "You won the Cup!", "Z gwiazdką za Wyzwanie": "With a star for Challenge", "Dotknij, aby zamknąć": "Tap to close",
+    "Multiplayer działa z kodem gracza": "Multiplayer works with a player code",
+    "Sprawdzam Twój kod. Jeśli to trwa długo, kod jest błędny albo nie ma internetu.": "Checking your code. If this takes long, the code is wrong or there is no internet.",
+    "Dzięki kodowi rywal widzi, z kim gra, a Ty wracasz do swojej gry po awarii.": "With a code your opponent sees who they play, and you can return to your game after a crash.",
+    "Wracasz do swojej gry.": "Back to your game.",
+    "Trwa Twoja gra. Wróć do pokoju w ciągu 2 minut.": "Your game is still running. Return to the room within 2 minutes.",
+    "Za chwilę wyjdziesz z pokoju.": "You will leave the room in a moment.",
+    "Wyszedłeś z gry w Multiplayer.": "You left the Multiplayer game.",
+    "Wyszedłeś z pokoju.": "You left the room.",
+    "Twoje miejsce w pokoju wygasło.": "Your seat in the room has expired.",
+    "Poddać partię i wyjść z pokoju?": "Concede and leave the room?",
+    "Poddaj się": "Concede",
     "↺ Wyzeruj postęp": "↺ Reset progress", "Wyzerować postęp?": "Reset progress?", "Na pewno? Dotknij jeszcze raz": "Are you sure? Tap again", "Przygoda zaczyna się od nowa.": "The Adventure starts over.", "Postęp Ligi wyzerowany.": "League progress reset.", ". Drugi poziom zostaje bez zmian.": ". The other level stays unchanged.",
     "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!": "My Water Pokémon have been waiting for a battle like this! Don't get swept away!",
     "Ojej! Moja fala się rozbiła!": "Oh no! My wave just broke!",
@@ -15765,7 +15776,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(q.act&&!stOf(q.act).burn&&hasAb(/^Whenever your opponent's Active Pokémon moves to the Bench during their turn, their new Active Pokémon is now Burned/i)){ applyCond(q.act,["burn"]); lg&&lg(`Lava Zone: ${nm(q.act.c)} zostaje Poparzony.`); } } }
     for(const q of P){ const K=q.shat; if(!K||K.T!==T) continue; q.shat=null; const f=K.f; if(!all(q).includes(f)) continue; if(q.act===f) q.act=null; else q.bench.splice(q.bench.indexOf(f),1); q.discard.push(f.c,...(f.under||[]),...f.att); if(f.tool) q.discard.push(f.tool); lg&&lg(`<b>${nm(f.c)} odrzucony</b> (Shattering Speed) – bez nagrody.`); } /* seria 130 */
     if(checkWin()) return; checkup(); if(checkWin()) return;
-    for(const q of P) if(!q.act&&q.bench.length&&(q.i!==opt.human||LA_IN)) promote(q,P[1-q.i]); /* look 3: w kopii człowiek wystawia jak bot */
+    for(const q of P) if(!q.act&&q.bench.length&&(q.i!==opt.human&&!opt.pvp||LA_IN)) promote(q,P[1-q.i]); /* look 3: w kopii człowiek wystawia jak bot */
     cur=1-cur; if(T>=MAXT) result(P[0].taken>P[1].taken?0:P[1].taken>P[0].taken?1:-1,"time"); }
   // --- gracz-człowiek: legalne ruchy i wybory ---
   let H=opt.human;
@@ -15799,7 +15810,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     if(bbOk(p)) L.push({k:"buzz",label:`Buzzing Boost (${p.act.c.n}): Energia z talii`}); /* seria 63 */
     if(mgOk(p)) L.push({k:"mysteryG",stad:1,label:`Mystery Garden: odrzuć Energię i dobierz do ${mgN(p)} kart`}); /* seria 39 */
     if(fqOk(p)) L.push({k:"fossilQ",stad:1,label:"Fossil Quarry: do 2 skamielin (Antique) z talii na Ławkę"}); if(stadIs("Academy at Night")&&p.acad!==T&&p.hand.some(Boolean)) L.push({k:"academyS",stad:1,label:"Academy at Night: połóż kartę z ręki na wierzch talii"});
-    for(const f of all(p)){ const S=f.c._S||{}; if(f.used===T||!f.c.ab||!f.c.ab.length||!onceOk(p,S)||wtOff(f)||!needInOk(p,S)) continue; if(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo&&drawOk(p,f,S.draw)&&!(S.draw.cost&&!p.hand.some(Boolean))&&!(S.draw.costE&&eCostI(f,S.draw.costE)<0)&&!(S.draw.self&&f===p.act&&!p.bench.length)||S.search&&!S.search.onPlay&&!S.search.onEvo&&!S.search.coin&&(!S.search.first||p.turns===1)||S.esearch&&!S.search||S.accel&&!S.accel.cond&&(!S.accel.needMega||all(p).some(g=>g.c.mega&&(g.c.t||[]).includes(S.accel.needMega)))&&!S.accel.onPlay&&!S.accel.onEvo&&(!S.accel.benchOnly||benchTg(p,S.accel).length&&deckHasE(p,S.accel))||S.lunar&&lunarOk(p,S)||S.gfin&&gfinL(p,f,S).length||S.bwind&&bwindL(P[1-p.i]).length||S.sslime&&P[1-p.i].act||S.theart&&thOk(f,S)||S.sseek&&p.deck.length||S.lcharge&&lchL(p,f).length||S.dsd&&p.deck.length||S.xheal&&megaG(p)&&all(p).some(g=>g.dmg>0)||S.awings&&f===p.act||S.cinv&&P[1-p.i].bench.length||S.awing&&f===p.act&&awingL(P[1-p.i]).length||S.hswitch&&all(p).length>1&&all(p).some(g=>eCards(g).some(x=>x.basicE))||S.adrena&&!watchOn()&&f.e.some(u=>unitFits(u,S.adrena.type))&&all(p).some(g=>g.dmg>0)||S.lovely&&all(p).some(g=>g.dmg>0)||S.juice&&(!S.juice.ty||f.e.includes(S.juice.ty))&&all(p).some(g=>g.dmg>0)||S.showT&&p.bench.includes(f)||S.skyT&&p.bench.length>0||S.gwing&&o.hand.some(Boolean)||S.whirl&&p.bench.length>0||S.scald&&f===p.act&&!!o.act&&!stOf(o.act).burn||S.skyH&&o.hand.some(Boolean)||S.distF&&f===p.act||S.calm&&f===p.act&&!!o.act&&stOf(o.act).sp!=="asleep"||S.healA&&(S.healA.self?f===p.act&&f.dmg>0:!!p.act&&p.act.dmg>0)||S.curse&&f!==p.act&&!damp()||S.emove&&emoveSrc(p,f,S.emove).some(x=>emoveTo(p,f,S.emove,x.f).length>0)||S.shuri&&f===p.act&&!!shuriE(p,S.shuri)&&all(o).length>0||S.swopp&&o.bench.length&&o.i!==opt.human||S.swapTop&&p.hand.length&&p.deck.length||S.tutor&&!S.tutor.onPlay&&!S.tutor.onEvo&&(!S.tutor.top||p.deck.length>0)&&f.c.ab.some(a=>/search your deck/i.test(a.e||""))&&(!S.tutor.active||f===p.act)&&(!S.tutor.empty||!p.hand.length) /* fix-crobat-nm */||S.dig&&!S.dig.onPlay&&!S.dig.onEvo&&(!S.dig.active||f===p.act)||S.chains&&chainsTg(p,f).length||S.groove&&grooveOk(p)||S.tele&&f===p.act&&p.bench.length) L.push({k:"ability",f,label:`Zdolność ${f.c.ab[0].n} – ${W(f)}`}); }
+    for(const f of all(p)){ const S=f.c._S||{}; if(f.used===T||!f.c.ab||!f.c.ab.length||!onceOk(p,S)||wtOff(f)||!needInOk(p,S)) continue; if(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo&&drawOk(p,f,S.draw)&&!(S.draw.cost&&!p.hand.some(Boolean))&&!(S.draw.costE&&eCostI(f,S.draw.costE)<0)&&!(S.draw.self&&f===p.act&&!p.bench.length)||S.search&&!S.search.onPlay&&!S.search.onEvo&&!S.search.coin&&(!S.search.first||p.turns===1)||S.esearch&&!S.search||S.accel&&!S.accel.cond&&(!S.accel.needMega||all(p).some(g=>g.c.mega&&(g.c.t||[]).includes(S.accel.needMega)))&&!S.accel.onPlay&&!S.accel.onEvo&&(!S.accel.benchOnly||benchTg(p,S.accel).length&&deckHasE(p,S.accel))||S.lunar&&lunarOk(p,S)||S.gfin&&gfinL(p,f,S).length||S.bwind&&bwindL(P[1-p.i]).length||S.sslime&&P[1-p.i].act||S.theart&&thOk(f,S)||S.sseek&&p.deck.length||S.lcharge&&lchL(p,f).length||S.dsd&&p.deck.length||S.xheal&&megaG(p)&&all(p).some(g=>g.dmg>0)||S.awings&&f===p.act||S.cinv&&P[1-p.i].bench.length||S.awing&&f===p.act&&awingL(P[1-p.i]).length||S.hswitch&&all(p).length>1&&all(p).some(g=>eCards(g).some(x=>x.basicE))||S.adrena&&!watchOn()&&f.e.some(u=>unitFits(u,S.adrena.type))&&all(p).some(g=>g.dmg>0)||S.lovely&&all(p).some(g=>g.dmg>0)||S.juice&&(!S.juice.ty||f.e.includes(S.juice.ty))&&all(p).some(g=>g.dmg>0)||S.showT&&p.bench.includes(f)||S.skyT&&p.bench.length>0||S.gwing&&o.hand.some(Boolean)||S.whirl&&p.bench.length>0||S.scald&&f===p.act&&!!o.act&&!stOf(o.act).burn||S.skyH&&o.hand.some(Boolean)||S.distF&&f===p.act||S.calm&&f===p.act&&!!o.act&&stOf(o.act).sp!=="asleep"||S.healA&&(S.healA.self?f===p.act&&f.dmg>0:!!p.act&&p.act.dmg>0)||S.curse&&f!==p.act&&!damp()||S.emove&&emoveSrc(p,f,S.emove).some(x=>emoveTo(p,f,S.emove,x.f).length>0)||S.shuri&&f===p.act&&!!shuriE(p,S.shuri)&&all(o).length>0||S.swopp&&o.bench.length&&(opt.pvp||o.i!==opt.human)||S.swapTop&&p.hand.length&&p.deck.length||S.tutor&&!S.tutor.onPlay&&!S.tutor.onEvo&&(!S.tutor.top||p.deck.length>0)&&f.c.ab.some(a=>/search your deck/i.test(a.e||""))&&(!S.tutor.active||f===p.act)&&(!S.tutor.empty||!p.hand.length) /* fix-crobat-nm */||S.dig&&!S.dig.onPlay&&!S.dig.onEvo&&(!S.dig.active||f===p.act)||S.chains&&chainsTg(p,f).length||S.groove&&grooveOk(p)||S.tele&&f===p.act&&p.bench.length) L.push({k:"ability",f,label:`Zdolność ${f.c.ab[0].n} – ${W(f)}`}); }
     if(all(p).length>1) for(const f of all(p)) if(isFos(f.c)&&fosX(f.c).di) L.push({k:"fossil",f,label:`Odrzuć z gry ${W(f)}`}); if(p.act&&!(isFos(p.act.c)&&fosX(p.act.c).ret)&&p.bench.length&&p.ret!==T&&canAct(p.act)&&!RUL.cant("retreat",{tp:p,tf:p.act})&&!(p.act.trap&&p.act.trap.ret===T)&&p.act.e.length>=rcOf(p.act)) for(const f of p.bench) L.push({k:"retreat",f,label:`Wycofaj ${p.act.c.n} (koszt ${rcOf(p.act)}), wejdzie ${W(f)}`});
     if(p.act&&(!firstTurn||(atkL(p.act).some(a=>ft1(a)||fxFirstOk(p,p.act.c,"attack",a.n))||debut(p.act)))&&canAct(p.act)) for(const x of atkInfo(p.act,p,o)) if(x.ok) L.push({k:"attack",ai:x.i,label:`Atak ${x.a.n}${x.a._from?` (z ${x.a._from})`:""} – ${x.xs} obrażeń${x.ko?" (pokona!)":""}`});
     L.push({k:"end",label:"Zakończ turę"}); L.forEach((x,i)=>x.id="a"+i); return L; }
@@ -15807,7 +15818,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     max=Math.min(max,options.length); min=Math.min(min,max); if(!options.length) title+=" – nie ma pasujących kart"; PEND={title,options,min,max,then,p:H}; } /* p = kto wybiera (Multiplayer) */
   function choose(idx){ const P0=PEND; if(!P0) return; PEND=null; P0.then(idx.filter(i=>P0.options[i]).map(i=>P0.options[i])); afterHuman(); }
   function afterHuman(){ const p=P[H]; if(!PEND){ benchChecks(); } }
-  function benchChecks(){ checkWin(); const p=P[H]; if(!OVER&&!p.act&&p.bench.length&&!PEND) pick("Wybierz nowego Aktywnego Pokémona",p.bench.map(f=>({f,c:f.c})),1,1,sel=>{ const f=sel[0].f; p.bench.splice(p.bench.indexOf(f),1); p.act=f; lg&&lg(`Ty: nowy Aktywny ${nm(f.c)}.`); }); }
+  function benchChecks(){ checkWin();
+    if(opt.pvp){ /* Multiplayer: nowego Aktywnego wystawia właściciel, na obu urządzeniach tak samo (najpierw gracz, którego będzie tura) */
+      for(const p of [P[cur],P[1-cur]]) if(!OVER&&!p.act&&p.bench.length&&!PEND){ const h0=H; H=p.i; pick("Wybierz nowego Aktywnego Pokémona",p.bench.map(f=>({f,c:f.c})),1,1,sel=>{ const f=sel[0].f; p.bench.splice(p.bench.indexOf(f),1); p.act=f; lg&&lg(`${esc(p.name)}: nowy Aktywny ${nm(f.c)}.`); }); H=h0; }
+      return; }
+    const p=P[H]; if(!OVER&&!p.act&&p.bench.length&&!PEND) pick("Wybierz nowego Aktywnego Pokémona",p.bench.map(f=>({f,c:f.c})),1,1,sel=>{ const f=sel[0].f; p.bench.splice(p.bench.indexOf(f),1); p.act=f; lg&&lg(`Ty: nowy Aktywny ${nm(f.c)}.`); }); }
   const fromHand=(p,hi)=>p.hand.splice(hi,1)[0];
   // --- seria gym-karty 2026-11-23 ---
   const eCards=g=>g.att.filter(x=>x&&x.c==="E");
@@ -16567,7 +16582,7 @@ function gbFit(){ try{ const w=document.querySelector("#gymMain .gb-wrap"), hand
   const bOp=w.querySelectorAll(".gb-side.op .gb-bench>.gb-mon").length>=6?1:0;
   const hc=hand.querySelectorAll(".gb-card").length, hw=hc>10?2:hc>4?1:0;
   const topO=document.body.classList.contains("gb-topopen")?1:0;
-  const key=innerWidth+"x"+vh+"x"+bMe+bOp+hw+topO;
+  const key=innerWidth+"x"+vh+"x"+bMe+bOp+hw+topO+"x"+Math.round(w.getBoundingClientRect().top+scrollY)+"x"+(st?Math.ceil(st.getBoundingClientRect().height):0); /* pasek nad stołem (Przygoda, Multiplayer) też zmienia miejsce */
   if(ctxOpen){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); return; }
   if(GB_FIT.key===key&&GB_FIT.done){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); else w.style.removeProperty("--cw"); return; }
   GB_FIT.key=key; GB_FIT.cw=0; GB_FIT.done=false; w.style.removeProperty("--cw");
@@ -20729,7 +20744,7 @@ async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
     for(const lab of want){ const L2=G.legal(), a=L2.find(x=>x.label===lab); if(!a) continue; const s0=GP.anim?gbOpSnap(G):null; const r=G.act(a.id); while(G.pend) G.autoChoose(); if(r==="end"){ ended=true; break; } renderGym(); if(GP.anim&&!GP.skip) await gbClaudeStep(G,s0); }
     if(ended||!want.length) break; }
   G.setActor(0); return true; }
-function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
+function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ GP.hint=null; gbClear(); mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
   const fin=()=>{ if(r==="end"&&!G.pend){ gpEndHuman(); return; } if(r==="end") GP.endAfterPend=true; renderGym(); };
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
   gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
@@ -20915,87 +20930,32 @@ function mpHeaders(){
   try{ const kod = localStorage.getItem(PG_KOD); if(kod) h["X-Kod"] = kod; }catch(e){}
   return h;
 }
-async function mpApi(path, method, body){
-  const opt = {method: method||"GET", headers: mpHeaders()};
-  if(body!==undefined) opt.body = JSON.stringify(body);
-  try{
-    const r = await fetch(MP.base + path, opt);
-    const data = await r.json().catch(()=>({error:"bad_json"}));
-    return {ok: r.ok, status: r.status, data};
-  }catch(e){
-    return {ok:false, status:0, data:{error:"network", message:"Brak połączenia z serwerem Multiplayer."}};
-  }
-}
 function mpStopPoll(){ if(MP.timer){ clearTimeout(MP.timer); MP.timer=null; } }
-function mpSchedulePoll(){
-  mpStopPoll();
-  if(typeof document!=="undefined" && document.visibilityState==="hidden") return;
-  if(GYM.tab!=="mp" && !GP.pvp) return;
-  let ms = 4500;
-  if(GP.pvp && MP.room){
-    if(MP.room.status==="setup") ms = 1500;
-    else if(MP.room.status==="playing"){
-      const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
-      ms = myTurn ? 15000 : 1500; // oszczędny polling: własna tura = tylko heartbeat 15s
-    }
-  }
-  MP.timer = setTimeout(mpPollOnce, ms);
-}
 if(typeof document!=="undefined"){
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") mpPollOnce(); else mpStopPoll(); });
-}
-async function mpRefreshRooms(){
-  const r = await mpApi("", "GET");
-  if(r.ok && r.data.rooms){ MP.rooms = r.data.rooms; MP.err = ""; }
-  else MP.err = "Błąd pokoi (" + (r.data.error||r.status) + ")";
-  renderGym(); mpSchedulePoll();
-}
-async function mpJoin(rid){
-  if(MP.busy) return; MP.busy = true;
-  try{
-    const dv = MP.deck || GP.me || "td0";
-    const dobj = gpDeckObj(dv);
-    if(!dobj){ MP.err = "Najpierw wybierz talię (brak załadowanych talii)."; renderGym(); return; }
-    try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
-    const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
-    if(!r.ok){ toast("Nie udało się dołączyć: "+(r.data.error||r.status)); await mpRefreshRooms(); return; }
-    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false;
-    renderGym(); mpSchedulePoll();
-  } finally { MP.busy = false; }
-}
-async function mpToggleReady(){
-  if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
-  try{
-    const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
-    const next = !(meP&&meP.ready);
-    const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
-    if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
-    renderGym(); mpSchedulePoll();
-  } finally { MP.busy = false; }
-}
-async function mpLeave(){
-  mpStopPoll();
-  if(MP.rid&&MP.token) await mpApi("/"+MP.rid+"/leave", "POST", {});
-  MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null;
-  GYM.tab="mp"; await mpRefreshRooms();
-}
-async function mpRematch(){
-  if(!MP.rid||!MP.token) return;
-  const r = await mpApi("/"+MP.rid+"/rematch", "POST", {});
-  if(r.ok && r.data.room){ MP.room=r.data.room; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null; GYM.tab="mp"; renderGym(); mpSchedulePoll(); }
 }
 function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
-  const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat});
-  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
+  const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat, pvp: true});
+  for(const q of room.players||[]) if(G.P[q.seat] && q.nick) G.P[q.seat].name = String(q.nick); /* w logu i nagłówku imiona graczy zamiast nazw talii */
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
-function mpSendSetup(actIdx){
+function mpSendSetup(actIdx, bench){
   if(!GP.pvp||MP.setupDone) return;
-  MP.setupDone = true;
-  mpSendMove(["setup", MP.seat, actIdx, []]);
+  MP.setupDone = true; GP.su = null;
+  mpSendMove(["setup", MP.seat, actIdx, bench||[]]);
+}
+/* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend), więc oba urządzenia idą tak samo */
+function mpDalej(){
+  const G = GP.G, V = GP.pvp;
+  for(let k=0; k<6 && V.etap && !G.over && !G.pend; k++){
+    if(V.etap==="koniec"){ V.etap = "start"; G.endTurn(); }
+    else { G.benchChecks(); if(G.over || G.pend) return; V.etap = null; G.startTurn(); }
+  }
+  if(!G.over && !G.pend) G.setActor(G.cur);
 }
 function mpApplyCall(rec){
   const G = GP.G; if(!G) return;
@@ -21007,20 +20967,19 @@ function mpApplyCall(rec){
       const p = G.P[s];
       G.setupSide(p, p.hand[ai]||p.hand.find(G.isSetA), bi.map(i=>p.hand[i]).filter(Boolean));
       if(G.P[0].act && G.P[1].act){
-        GP.setup = false; G.finishSetup(); G.startTurn(); G.setActor(G.cur);
+        GP.setup = false; G.finishSetup(); GP.pvp.etap = "start"; mpDalej();
       }
     } else if(c[0]==="act"){
       G.setActor(G.cur);
       let abI=null; try{ if(GP.anim){ const a0=G.legal().find(x=>x.id===c[1]); if(a0&&a0.k==="ability") abI=gbAbInfo(a0.f,G.cur,G); } }catch(e){}
       const r = G.act(c[1]);
       if(abI) setTimeout(()=>gbAbPlay(abI,G),0);
-      if(r==="end" && !G.pend){ G.endTurn(); G.benchChecks(); if(!G.over&&!G.pend){ G.startTurn(); G.setActor(G.cur); } }
+      if(r==="end") GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="choose"){
       G.choose(c[1]);
-      if(!G.pend && !G.over && G.cur!==undefined) G.setActor(G.cur);
+      mpDalej();
     } else if(c[0]==="end"){
-      G.endTurn(); G.benchChecks();
-      if(!G.over && !G.pend){ G.startTurn(); G.setActor(G.cur); }
+      GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="forfeit"){
       toast(c[1]===MP.seat ? "Poddałeś partię." : "Rywal opuścił pokój — wygrywasz walkowerem!");
     }
@@ -21040,95 +20999,6 @@ function mpSyncRoom(){
   if(GP.pvp && GP.G && GP.G.over && rm.status==="playing" && MP.seat===0){
     mpApi("/"+MP.rid+"/move", "POST", {expected_seq: MP.seq, call: ["over", GP.G.over.w, GP.G.over.why||"prizes"]});
   }
-}
-async function mpSendMove(call){
-  if(!MP.rid||!MP.token) return;
-  const r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq: MP.seq, call});
-  if(r.status===409 && r.data.calls){
-    for(const rec of r.data.calls){ if(rec.seq>MP.seq){ mpApplyCall(rec); MP.seq=rec.seq; } }
-    renderGym(); mpSchedulePoll(); return;
-  }
-  if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); renderGym(); mpSchedulePoll(); }
-}
-async function mpPollOnce(){
-  if(MP.rid){
-    const r = await mpApi("/"+MP.rid+"?since="+MP.seq, "GET");
-    if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); renderGym(); }
-  } else if(GYM.tab==="mp"){
-    await mpRefreshRooms(); return;
-  }
-  mpSchedulePoll();
-}
-function mpBannerHtml(){
-  if(!GP.pvp||!MP.room) return "";
-  const G = GP.G, rm = MP.room;
-  let txt = "";
-  if(rm.status==="setup"){
-    if(!MP.setupDone){
-      const me = G.P[MP.seat];
-      const btns = me.hand.map((c,i)=>c&&G.isSetA(c)?`<button type="button" class="btn" style="margin:2px" onclick="mpSendSetup(${i})">${esc(c.n)}</button>`:"").join("");
-      txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)} · Tajny Setup:</strong> wybierz swojego Aktywnego Pokémona: ${btns}`;
-    } else txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Czekam aż rywal wybierze swojego Aktywnego Pokémona…`;
-  } else if(rm.status==="finished"){
-    const win = rm.winner===MP.seat;
-    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)} · Koniec (${win?"Wygrana!":"Przegrana"})</strong> <button type="button" class="btn" onclick="mpRematch()">${uiIcon("refresh")} Rewanż</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
-  } else if(G && G.pend && G.pend.p!==MP.seat){
-    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Rywal podejmuje decyzję…`;
-  } else if(G && G.cur!==MP.seat){
-    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Tura rywala — czekam na ruch…`;
-  } else {
-    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("check")} Twoja tura!`;
-  }
-  return `<div id="mpBar" style="margin:6px 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-    <div>${txt}</div>
-    <button type="button" class="btn" onclick="mpLeave()">Opuść / Poddaj się</button>
-  </div>`;
-}
-function gymMpHtml(){
-  if(!MP.rooms && !MP.err){ mpRefreshRooms(); return `<section class="dksec"><p class="loading">Wczytuję 4 pokoje Multiplayer…</p></section>`; }
-  const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  if(!MP.deck) MP.deck = GP.me || (my.length?"my:"+my[0].id:"td0");
-  const dOpts = [
-    ...my.map(d=>`<option value="my:${esc(d.id)}"${MP.deck==="my:"+d.id?" selected":""}>Moja: ${esc(d.name)}</option>`),
-    ...TDECKS.map((d,i)=>`<option value="td${i}"${MP.deck==="td"+i?" selected":""}>Meta: ${esc(d.name)}</option>`)
-  ].join("");
-  if(MP.rid && MP.room){
-    const rm = MP.room;
-    const meP = (rm.players||[]).find(x=>x.seat===MP.seat);
-    const pHtml = [0,1].map(i=>{
-      const pl = (rm.players||[]).find(x=>x.seat===i);
-      return pl ? `<li>Gracz ${i+1}: <strong>${esc(pl.nick)}</strong> (${esc(pl.deck_name)}) — ${pl.ready?`${uiIcon("check")} Gotowy`:`${uiIcon("hourglass")} Czeka`}</li>`
-                : `<li style="opacity:.6">Gracz ${i+1}: wolne miejsce…</li>`;
-    }).join("");
-    return `<section class="dksec" style="max-width:680px;margin:0 auto">
-      <div style="padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface)">
-        <h3 style="margin:0 0 8px">${esc(mpName(rm.id))} — Lobby (${(rm.players||[]).length}/2)</h3>
-        <ul style="margin:0 0 12px;padding-left:18px;line-height:1.6">${pHtml}</ul>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn" style="background:${meP&&meP.ready?'#2e8b57':'#c84321'};color:#fff;font-weight:700" onclick="mpToggleReady()">${meP&&meP.ready?`${uiIcon("check")} Gotowy (kliknij by cofnąć)`:`Jestem gotowy ${uiIcon("check")}`}</button>
-          <button type="button" class="btn" onclick="mpLeave()">Opuść pokój</button>
-        </div>
-      </div>
-    </section>`;
-  }
-  const stLbl = {empty:"Wolny (0/2)",waiting:"Czeka gracz (1/2)",lobby:"Lobby (2/2)",setup:"Setup (2/2)",playing:"W trakcie gry",finished:"Zakończony"};
-  const cards = (MP.rooms||[]).map(rm=>{
-    const canJoin = rm.status==="empty"||rm.status==="waiting"||rm.status==="finished";
-    const who = (rm.players||[]).map(p=>`${esc(p.nick)} (${p.ready?uiIcon("check"):"…"})`).join(" vs ") || "Brak graczy";
-    return `<div style="padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div><strong>${esc(mpName(rm.id))}</strong> · <span>${stLbl[rm.status]||rm.status}</span><br><small style="opacity:.8">${who}</small></div>
-      <button type="button" class="btn" ${canJoin?"":"disabled"} onclick="mpJoin('${esc(rm.id)}')">${canJoin?"Dołącz":"Zajęty"}</button>
-    </div>`;
-  }).join("");
-  return `<section class="dksec mp-lobby">
-    <div class="mp-bar">
-      <label class="mp-field">Nick: <input type="text" value="${esc(MP.nick)}" maxlength="24" onchange="MP.nick=this.value.trim()||'Gracz'"></label>
-      <label class="mp-field">Talia: <select onchange="MP.deck=this.value">${dOpts}</select></label>
-      <button type="button" class="btn" onclick="mpRefreshRooms()">${uiIcon("refresh")} Odśwież</button>
-    </div>
-    ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
-    ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">Brak aktywnych pokoi. Kliknij „Odśwież” lub sprawdź połączenie.</p>`}
-  </section>`;
 }
 
 
@@ -21230,6 +21100,328 @@ async function campStartStep(groupId, stepIdx){
 function campAvatarHtml(st, sz){
   const s=sz||48;
   return `<div style="width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;border:2px solid ${st.bg||'rgba(255,255,255,.45)'};flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35);background:${st.bg||'#222'}"><img src="img/trainers/${esc(st.id)}.webp" alt="${esc(st.title)}" width="${s}" height="${s}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+}
+/* mp2 (#23, #14): odporny Multiplayer (limit czasu, ponawianie z rosnącą przerwą, jedna pętla odpytywania, ruch wysyłany jeden raz)
+   i nowe lobby na telefonie. Zastępuje funkcje z 13-gym-play-mp.js (tam owinięte w @if !mp2). Serwer bez zmian. */
+const MP_TMO = 10000, MP_BACK = [3000, 6000, 12000, 30000];
+MP.gen = 0;        // zmienia się przy wyjściu z pokoju: spóźnione odpowiedzi są wtedy ignorowane
+MP.fails = 0;      // kolejne nieudane próby (sieć lub błąd serwera 5xx)
+MP.polling = false;
+MP.wake = null;    // przerywa czekanie przed kolejną próbą ruchu (powrót sieci, „Spróbuj teraz”)
+MP.sending = null; // ruch w drodze (jeden naraz)
+MP.pick = false;   // lista talii rozwinięta
+/* Odświeżanie w tle nie może przeszkadzać: rysujemy tylko, gdy coś się zmieniło, i nigdy w trakcie pisania imienia ani przeciągania karty */
+function mpZajety(){ const a = document.activeElement; return !!(a && a.closest && a.closest("#gymMain .mp-lobby") && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || (typeof GBD!=="undefined" && !!GBD.on); }
+function mpRysuj(){
+  const rm = MP.room, sig = JSON.stringify(MP.rid ? [MP.rid, MP.seq, rm&&rm.status, rm&&rm.players, rm&&rm.winner, MP.setupDone, MP.fails>0] : [MP.rooms, MP.err, MP.fails>0]);
+  if(sig===MP.sig && document.querySelector("#gymMain .mp-lobby, #gymMain .gb-wrap")) return;
+  if(mpZajety()){ MP.odloz = true; return; }
+  MP.sig = sig; MP.odloz = false; renderGym();
+}
+document.addEventListener("focusout", ()=>setTimeout(()=>{ if(MP.odloz && !mpZajety()) mpRysuj(); }, 60));
+/* miejsce w pokoju zapamiętane w przeglądarce: po awarii albo odświeżeniu wracasz do swojej gry */
+const MP_MIEJSCE = "ptcg-mp-miejsce";
+function mpZapamietaj(){ try{ if(MP.rid && MP.token) localStorage.setItem(MP_MIEJSCE, JSON.stringify({rid:MP.rid, seat:MP.seat, token:MP.token, t:Date.now()})); else localStorage.removeItem(MP_MIEJSCE); }catch(e){} }
+async function mpWroc(){
+  if(MP.rid || MP.wraca) return false; let m = null; try{ m = JSON.parse(localStorage.getItem(MP_MIEJSCE)||"null"); }catch(e){}
+  if(!m || !m.token || Date.now()-m.t > 864e5){ if(m) mpZapamietaj(); return false; }
+  MP.wraca = true; const gen = MP.gen;
+  try{
+    const r = await mpApi("/"+m.rid+"?since=0", "GET", undefined, m.token);
+    if(gen!==MP.gen || MP.rid) return false;
+    if(mpNetErr(r)) return false;
+    const rm = r.data && r.data.room;
+    if(!r.ok || !rm || rm.my_seat==null){ mpZapamietaj(); return false; }
+    if(GYM.tab!=="mp" && (rm.status==="waiting"||rm.status==="lobby"||rm.status==="finished")){ await mpApi("/"+m.rid+"/leave", "POST", {}, m.token); mpZapamietaj(); return false; } /* gracz jest gdzie indziej: zwolnij miejsce */
+    MP.rid = String(m.rid); MP.seat = rm.my_seat; MP.token = m.token; MP.room = rm; MP.seq = 0; MP.setupDone = false; MP.err = "";
+    if(rm.status==="setup"||rm.status==="playing"){
+      const cm = GP.coinMute; GP.coinMute = true; GP.noFx = true; /* odtwarzamy całą partię naraz, bez monet i efektów */
+      try{ mpSyncRoom(); if(rm.my_setup_sent) MP.setupDone = true; if(!/^#gym/.test(location.hash)) location.hash = "#gym/play"; renderGym(); } finally { GP.coinMute = cm; GP.noFx = false; }
+      toast("Wracasz do swojej gry."); mpSchedulePoll(); return true;
+    }
+    renderGym(); mpSchedulePoll(); return true;
+  } finally { MP.wraca = false; }
+}
+/* poza pokojem: z poczekalni wychodzisz po 20 s, z trwającej gry po 2 min (wcześniej przypomnienie) */
+const MP_POZA = {poczekalnia:20000, gra:120000};
+function mpPilnuj(){
+  if(!MP.rid){ MP.poza = 0; return; }
+  const w = /^#gym/.test(location.hash) && (GYM.tab==="mp" || (GYM.tab==="play" && !!GP.pvp)), gra = !!(MP.room && (MP.room.status==="setup"||MP.room.status==="playing"));
+  if(w){ MP.poza = 0; return; }
+  if(!MP.poza){ MP.poza = Date.now(); toast(gra ? "Trwa Twoja gra. Wróć do pokoju w ciągu 2 minut." : "Za chwilę wyjdziesz z pokoju."); return; }
+  if(Date.now()-MP.poza > (gra ? MP_POZA.gra : MP_POZA.poczekalnia)){ MP.poza = 0; mpLeave(true); toast(gra ? "Wyszedłeś z gry w Multiplayer." : "Wyszedłeś z pokoju."); }
+}
+setInterval(mpPilnuj, 2000);
+/* start aplikacji: sprawdź raz, czy nie czeka zapamiętane miejsce */
+{ let n = 0; const t = setInterval(()=>{ n++; let gotowe = typeof READY!=="undefined" && READY===true;
+  gotowe = gotowe && pgRepOk();
+  if(gotowe || n>40) clearInterval(t); if(gotowe) mpWroc(); }, 500); }
+window.addEventListener("pagehide", ()=>{ if(MP.rid && MP.token && MP.room && (MP.room.status==="waiting"||MP.room.status==="lobby"||MP.room.status==="finished")){ try{ fetch(MP.base+"/"+MP.rid+"/leave", {method:"POST", headers:mpHeaders(), body:"{}", keepalive:true}); localStorage.removeItem(MP_MIEJSCE); }catch(e){} } });
+const mpNetErr = r => r.status === 0 || r.status >= 500;
+function mpErrTxt(r){
+  if(!r) return "Coś poszło nie tak.";
+  if(r.status === 0) return "Brak połączenia. Spróbuj za chwilę.";
+  if(r.status >= 500) return "Serwer ma kłopot. Spróbuj za chwilę.";
+  const e = r.data && r.data.error;
+  return ({room_full:"Pokój jest już pełny.", room_in_game:"W tym pokoju trwa gra.", unknown_room:"Nie ma takiego pokoju.", invalid_token:"Twoje miejsce wygasło. Wejdź do pokoju jeszcze raz."})[e] || ("Nie udało się (" + (e || r.status) + ").");
+}
+function mpNoteNet(r){
+  const was = MP.fails > 0;
+  if(mpNetErr(r)) MP.fails++; else MP.fails = 0;
+  const now = MP.fails > 0;
+  if(!now && MP.wake){ const w = MP.wake; MP.wake = null; w(); }
+  if(was !== now){
+    if(was && !now) toast("Połączenie wróciło.");
+    MP.sig = ""; mpRysuj();
+  }
+}
+async function mpApi(path, method, body, token){
+  const h = mpHeaders(); if(token) h["X-Seat-Token"] = token;
+  const opt = {method: method||"GET", headers: h};
+  if(body!==undefined) opt.body = JSON.stringify(body);
+  let ac = null, tm = null;
+  try{ ac = new AbortController(); opt.signal = ac.signal; tm = setTimeout(()=>ac.abort(), MP_TMO); }catch(e){}
+  let res;
+  try{
+    const r = await fetch(MP.base + path, opt);
+    const data = await r.json().catch(()=>({error:"bad_json"}));
+    res = {ok: r.ok, status: r.status, data};
+  }catch(e){
+    res = {ok:false, status:0, data:{error:"offline", message:"Brak połączenia z serwerem Multiplayer."}};
+  }finally{ if(tm) clearTimeout(tm); }
+  if(!(method==="POST" && /\/leave$/.test(path))) mpNoteNet(res);
+  return res;
+}
+function mpRetryNow(){ if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } if(MP.rid || GYM.tab==="mp") mpPollOnce(); }
+function mpBackoff(){ return MP_BACK[Math.min(MP.fails, MP_BACK.length) - 1]; }
+function mpSchedulePoll(){
+  mpStopPoll();
+  if(typeof document!=="undefined" && document.visibilityState==="hidden") return;
+  if(GYM.tab!=="mp" && !GP.pvp) return;
+  let ms = 4500;
+  if(GP.pvp && MP.room){
+    if(MP.room.status==="setup") ms = 1500;
+    else if(MP.room.status==="playing"){
+      const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
+      ms = myTurn ? 15000 : 1500;
+    }
+  }
+  if(MP.fails > 0) ms = Math.max(ms, mpBackoff());
+  MP.timer = setTimeout(mpPollOnce, ms);
+}
+if(typeof window!=="undefined") window.addEventListener("online", ()=>{ if(MP.fails>0 && (MP.rid || GYM.tab==="mp")) mpPollOnce(); });
+async function mpPollOnce(){
+  if(MP.polling) return;
+  MP.polling = true; mpStopPoll();
+  const gen = MP.gen, rid = MP.rid;
+  try{
+    if(rid){
+      const r = await mpApi("/"+rid+"?since="+MP.seq, "GET");
+      if(gen!==MP.gen || rid!==MP.rid) return;
+      if(r.ok && r.data.room){
+        if(r.data.room.my_seat==null && MP.token){ mpWyrzucony(); return; }
+        MP.room = r.data.room; mpSyncRoom(); mpRysuj();
+      }
+    } else if(GYM.tab==="mp"){
+      await mpRefreshRooms(true); return;
+    }
+  } finally { MP.polling = false; }
+  if(gen===MP.gen) mpSchedulePoll();
+}
+function mpWyrzucony(){ MP.gen++; MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.sending=null; MP.sig=""; GP.pvp=null; GP.G=null; mpZapamietaj(); if(GYM.tab==="play") GYM.tab="mp"; toast("Twoje miejsce w pokoju wygasło."); renderGym(); mpSchedulePoll(); }
+async function mpRefreshRooms(fromPoll){
+  const gen = MP.gen;
+  const r = await mpApi("", "GET");
+  if(gen!==MP.gen || MP.rid) return;
+  if(r.ok && r.data.rooms){ MP.rooms = r.data.rooms; MP.err = ""; }
+  else if(mpNetErr(r)) MP.err = "";
+  else MP.err = mpErrTxt(r);
+  mpRysuj();
+  if(fromPoll) MP.polling = false;
+  mpSchedulePoll();
+}
+async function mpJoin(rid){
+  if(MP.busy) return; MP.busy = true;
+  try{
+    const dv = MP.deck || GP.me || "td0";
+    const dobj = gpDeckObj(dv);
+    if(!dobj){ MP.err = "Najpierw wybierz talię."; renderGym(); return; }
+    try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
+    const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
+    if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
+    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; mpZapamietaj();
+    renderGym(); mpSchedulePoll();
+  } finally { MP.busy = false; }
+}
+async function mpToggleReady(){
+  if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
+  try{
+    const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
+    const next = !(meP&&meP.ready);
+    const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
+    if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
+    else toast(mpErrTxt(r));
+    renderGym(); mpSchedulePoll();
+  } finally { MP.busy = false; }
+}
+async function mpLeave(cicho){ /* cicho = gracz jest w innej części aplikacji: nie przenosimy go do pokoi */
+  const rid = MP.rid, token = MP.token;
+  MP.gen++; MP.polling = false; if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } MP.sending = null; mpStopPoll();
+  MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.fails=0; GP.pvp=null; GP.G=null;
+  MP.sig=""; MP.poza=0; mpZapamietaj();
+  if(!cicho){ GYM.tab="mp"; renderGym(); }
+  if(rid && token) mpApi("/"+rid+"/leave", "POST", {}, token); // bez czekania: wyjście ma być natychmiast
+  if(!cicho) await mpRefreshRooms();
+}
+async function mpRematch(){
+  if(!MP.rid||!MP.token) return;
+  const r = await mpApi("/"+MP.rid+"/rematch", "POST", {});
+  if(r.ok && r.data.room){ MP.room=r.data.room; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null; GYM.tab="mp"; renderGym(); mpSchedulePoll(); }
+  else toast(mpErrTxt(r));
+}
+/* Ruch: jeden naraz, ten sam expected_seq przy każdej próbie. 409 z listą ruchów = stosujemy je raz (po numerze seq),
+   więc ruch, który jednak dotarł, nie zostanie zdublowany ani wysłany drugi raz. */
+async function mpSendMove(call){
+  if(!MP.rid||!MP.token) return;
+  if(MP.sending){ toast("Poczekaj, wysyłam poprzedni ruch."); return; }
+  const gen = MP.gen, exp = MP.seq;
+  MP.sending = {call, exp}; renderGym();
+  let n = 0;
+  try{
+    for(;;){
+      const r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq: exp, call});
+      if(gen!==MP.gen) return;
+      if(mpNetErr(r)){
+        n++; const ms = MP_BACK[Math.min(n, MP_BACK.length) - 1];
+        await new Promise(ok=>{ const t = setTimeout(()=>{ MP.wake = null; ok(); }, ms); MP.wake = ()=>{ clearTimeout(t); ok(); }; });
+        if(gen!==MP.gen) return;
+        continue;
+      }
+      if(r.status===409 && r.data.calls){
+        for(const rec of r.data.calls){ if(rec.seq>MP.seq){ mpApplyCall(rec); MP.seq=rec.seq; } }
+      } else if(r.data && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
+      else if(!r.ok) toast(mpErrTxt(r));
+      break;
+    }
+  } finally { if(gen===MP.gen){ MP.sending = null; renderGym(); mpSchedulePoll(); } }
+}
+
+/* ---------- widok ---------- */
+function mpNetHtml(){
+  if(MP.fails<=0) return "";
+  const nx = Math.round(mpBackoff()/1000);
+  return `<div class="mp-net" role="status" aria-live="polite"><span class="mp-net-ic">📡</span><span><b>Brak połączenia, próbuję ponownie…</b><small>Nic nie robisz źle. Następna próba za chwilę (co ${nx} s).${MP.sending?" Twój ruch czeka i wyśle się sam.":""}</small></span><button type="button" class="btn" onclick="mpRetryNow()">Spróbuj teraz</button></div>`;
+}
+function mpPoddaj(){ if(MP.room && (MP.room.status==="setup"||MP.room.status==="playing") && !confirm("Poddać partię i wyjść z pokoju?")) return; mpLeave(); }
+function mpBannerHtml(){
+  if(!GP.pvp||!MP.room) return "";
+  const G = GP.G, rm = MP.room;
+  let txt = "";
+  if(rm.status==="setup"){
+    if(!MP.setupDone){
+      txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> wybierz Pokémona na start (rywal go nie widzi)`;
+    } else txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Czekam, aż rywal wybierze Pokémona…`;
+  } else if(rm.status==="finished"){
+    const win = rm.winner===MP.seat;
+    txt = `<strong>👥 ${esc(mpName(MP.rid))} · Koniec: ${win?"wygrałeś!":"przegrałeś"}</strong> <button type="button" class="btn" onclick="mpRematch()">🔄 Jeszcze raz</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
+  } else if(MP.sending){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> 📤 Wysyłam ruch…`;
+  } else if(G && G.pend && G.pend.p!==MP.seat){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Rywal wybiera…`;
+  } else if(G && G.cur!==MP.seat){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Tura rywala, czekam…`;
+  } else {
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ✅ Twoja tura!`;
+  }
+  return `${mpNetHtml()}<div id="mpBar" class="mp-gbar">
+    <div class="mp-gtxt">${txt}</div>
+    <button type="button" class="btn" onclick="mpPoddaj()">${MP.room.status==="finished"?"Wyjdź":"Poddaj się"}</button>
+  </div>`;
+}
+/* talia: nazwa, podgląd (do 3 największych Pokémonów) i liczby */
+function mpDeckInfo(v){
+  const d = gpDeckObj(v); if(!d) return null;
+  let n=0, pk=0, tr=0, en=0; const top=[];
+  for(const [pid,q] of Object.entries(d.cards||{})){
+    const p = PRINTS[pid], c = p && BYKEY[p.k]; if(!c) continue;
+    n += q;
+    if(c.c==="P"){ pk += q; top.push({pid, sc:(c.ex||c.mega?200:0)+(c.hp||0)+q}); } else if(c.c==="E") en += q; else tr += q;
+  }
+  top.sort((a,b)=>b.sc-a.sc);
+  return {name:d.name, n, pk, tr, en, pics: top.slice(0,3).map(x=>PRINTS[x.pid])};
+}
+function mpDeckHtml(v, big){
+  const i = mpDeckInfo(v); if(!i) return "";
+  const pics = i.pics.map(p=>`<span class="mp-th" style="${bg(p,"t")}"></span>`).join("");
+  return `<span class="mp-dpics">${pics}</span><span class="mp-dtxt"><b>${esc(i.name)}</b><small>${i.n} kart: ${i.pk} Pokémonów, ${i.tr} Trenerów, ${i.en} Energii${i.n!==60?" (uwaga: talia ma "+i.n+" kart, nie 60)":""}</small></span>`;
+}
+function mpDeckList(){
+  const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const item = (v)=>`<button type="button" class="mp-ditem${MP.deck===v?" on":""}" aria-pressed="${MP.deck===v}" onclick="MP.deck='${v}';MP.pick=false;renderGym()">${mpDeckHtml(v)}<span class="mp-tick">${MP.deck===v?"✓":""}</span></button>`;
+  let h = "";
+  if(my.length) h += `<h4 class="mp-h4">Moje talie</h4>` + my.map(d=>item("my:"+d.id)).join("");
+  if(TDECKS.length) h += `<h4 class="mp-h4">Gotowe talie z turniejów</h4>` + TDECKS.map((d,i)=>item("td"+i)).join("");
+  return h || `<p class="mp-empty">Nie ma jeszcze żadnych talii.</p>`;
+}
+function mpDeckBox(){
+  return `<div class="mp-deck">
+    <div class="mp-lbl">Twoja talia</div>
+    <div class="mp-dcur">${mpDeckHtml(MP.deck)}</div>
+    <button type="button" class="btn mp-dchg" aria-expanded="${MP.pick}" onclick="MP.pick=!MP.pick;renderGym()">${MP.pick?"Zwiń listę":"Zmień talię"}</button>
+    ${MP.pick?`<div class="mp-dlist">${mpDeckList()}</div>`:""}
+  </div>`;
+}
+/* strona publiczna: Multiplayer tylko z działającym kodem gracza */
+function mpBezKodu(){ const k = pgKod(); return `<section class="dksec mp-lobby"><div class="mp-card"><h3 class="mp-h3">Multiplayer działa z kodem gracza</h3><p class="mp-hint">${k?"Sprawdzam Twój kod. Jeśli to trwa długo, kod jest błędny albo nie ma internetu.":"Dzięki kodowi rywal widzi, z kim gra, a Ty wracasz do swojej gry po awarii."}</p><button type="button" class="btn mp-go" data-pgkod>${k?"Zmień kod":"Wpisz kod"}</button></div></section>`; }
+function gymMpHtml(){
+  if(!pgRepOk()){ if(!MP.czeka){ MP.czeka = setInterval(()=>{ if(pgRepOk()||GYM.tab!=="mp"){ clearInterval(MP.czeka); MP.czeka = 0; if(GYM.tab==="mp" && !document.querySelector("#gymMain .mp-field")) renderGym(); } },700); } return mpBezKodu(); }
+  if(MP.nick==="Gracz") MP.nick = ustImie(pgKod());
+  if(!MP.rid && !MP.spr){ MP.spr = true; mpWroc(); }
+  if(!MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
+  const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(!MP.deck) MP.deck = GP.me || (my.length?"my:"+my[0].id:"td0");
+  if(MP.rid && MP.room){
+    const rm = MP.room;
+    const meP = (rm.players||[]).find(x=>x.seat===MP.seat);
+    const pHtml = [0,1].map(i=>{
+      const pl = (rm.players||[]).find(x=>x.seat===i);
+      const you = i===MP.seat;
+      return pl ? `<li class="mp-pl${pl.ready?" rdy":""}"><span class="mp-pn">${esc(pl.nick)}${you?" (ty)":""}</span><small>${esc(pl.deck_name)}</small><span class="mp-chip ${pl.ready?"ok":"wait"}">${pl.ready?"✓ Gotowy":"⏳ Jeszcze nie"}</span></li>`
+                : `<li class="mp-pl free"><span class="mp-pn">Wolne miejsce</span><small>Czekamy na drugiego gracza</small><span class="mp-chip">…</span></li>`;
+    }).join("");
+    const two = (rm.players||[]).length===2;
+    const hint = !two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”.");
+    return `<section class="dksec mp-lobby">
+      ${mpNetHtml()}
+      <div class="mp-card">
+        <h3 class="mp-h3">${esc(mpName(rm.id))}</h3>
+        <ul class="mp-pls">${pHtml}</ul>
+        <p class="mp-hint">${hint}</p>
+        <button type="button" class="btn mp-go${meP&&meP.ready?" on":""}" onclick="mpToggleReady()">${meP&&meP.ready?"✓ Gotowy (kliknij, by cofnąć)":"Jestem gotowy ✓"}</button>
+        <button type="button" class="btn mp-out" onclick="mpLeave()">Wyjdź z pokoju</button>
+      </div>
+    </section>`;
+  }
+  const st = {empty:["Wolny","ok"], waiting:["Czeka 1 gracz","ok"], lobby:["Pełny, zaraz zaczną","busy"], setup:["Zaczynają grę","busy"], playing:["Trwa gra","busy"], finished:["Gra skończona","ok"]};
+  const cards = (MP.rooms||[]).map(rm=>{
+    const canJoin = rm.status==="empty"||rm.status==="waiting"||rm.status==="finished";
+    const [lbl, cls] = st[rm.status]||[rm.status,"busy"];
+    const who = (rm.players||[]).map(p=>esc(p.nick)+(p.ready?" ✓":"")).join(" i ") || "Nikogo nie ma";
+    return `<div class="mp-room ${cls}">
+      <div class="mp-rinfo"><strong>${esc(mpName(rm.id))}</strong><span class="mp-chip ${cls}">${lbl}</span><small>${who}</small></div>
+      <button type="button" class="btn mp-join" ${canJoin&&!MP.busy?"":"disabled"} onclick="mpJoin('${esc(rm.id)}')">${canJoin?"Dołącz":"Zajęty"}</button>
+    </div>`;
+  }).join("");
+  return `<section class="dksec mp-lobby">
+    ${mpNetHtml()}
+    <div class="mp-card">
+      <label class="mp-field">Twoje imię<input type="text" value="${esc(MP.nick)}" maxlength="24" autocomplete="off" oninput="MP.nick=this.value.trim()||'Gracz'" onkeydown="if(event.key==='Enter')this.blur()"></label>
+      ${mpDeckBox()}
+    </div>
+    <div class="mp-rhead"><h3 class="mp-h3">Pokoje</h3><button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button></div>
+    ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
+    ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">${MP.fails>0?"Nie mogę pobrać pokoi. Sprawdź internet.":"Nie ma pokoi do pokazania."}</p>`}
+  </section>`;
 }
 /* Myślenie bota „trudny” (sqBeam) w Web Workerze (issue #13: zamarzanie UI na telefonie).
    Worker nie dostaje stanu gry, tylko nagranie partii (GP.rec) i odtwarza je jak gpReplay; liczy plan tury (G.planRec),
@@ -22167,7 +22359,7 @@ function tlaHarrison(R,f,rg){ /* Srebrna Konferencja: stadion pod Mt. Silver, zn
   R(0,64,TLA_W,48,"#9aa9c0"); R(0,64,TLA_W,2,"#f2f6fc"); for(let y=70;y<TLA_H;y+=7) R(0,y,TLA_W,3,"#8fa0b9"); R(20,68,120,42,"#2e7a56"); for(let y=68;y<110;y+=8) R(20,y,120,4,"#35875f"); R(20,68,120,1,"#fff"); R(20,109,120,1,"#fff"); R(20,68,1,42,"#fff"); R(139,68,1,42,"#fff"); R(80,68,1,42,"#fff"); tlaDisc(R,80,88,11,"#fff"); tlaDisc(R,80,88,10,"#35875f"); tlaTri(R,80,81,10,11,"#e4ebf5"); R(77,92,7,2,"#e4ebf5");
 }
 const TLA_SC = {"fire-0":tlaKiawe,"fire-1":tlaFlannery,"elec-2":tlaSurge,"dark-0":tlaJessie,"dark-1":tlaJames,"dark-2":tlaSabrina,"dragon-0":tlaIris,"dragon-1":tlaClair,"dragon-2":tlaLance,
-  "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg),"league-3":tlaMisty,"league-4":tlaGary,"league-5":tlaHarrison};
+  "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg),"league-3":tlaMisty,"league-4":tlaGary,"league-5":tlaHarrison,"league-6":tlaBruno};
 /* tlaBruno (dojo) i tlaCynthia (ruiny) zachowane w kodzie, nieużywane (wpisy usunięte z TLA_SC na prośbę: cała Liga na stadionie) */
 function tlaDraw(k,v,f){
   const c = document.createElement("canvas"); c.width = TLA_W; c.height = TLA_H; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
@@ -22208,10 +22400,17 @@ function campTlaEnsure(id){
   tlaWide(k,+v,0).then(w0=>tlaWide(k,+v,1).then(w1=>{ st.textContent += `\n${TLA_MQ}{.gb-board.has-tla .camp-tla[data-tla="${id}"] .t0{background-image:url(${w0})}.gb-board.has-tla .camp-tla[data-tla="${id}"] .t1{background-image:url(${w1})}}`; }));
   st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
+/* rewersy kart rywala w Przygodzie: kolor trenera i znak jego Sali albo Ligi (tylko widok; Twoje karty bez zmian) */
+const TLA_RW = {fire:'<path d="M32 26c4 9 12 13 12 23a12 12 0 0 1-24 0c0-6 4-9 6-14 2 3 3 5 3 7 3-4 4-9 3-16z"/>',elec:'<path d="M36 24 20 48h11l-4 18 17-25H33z"/>',dark:'<path d="M38 26a20 20 0 1 0 8 27 15 15 0 0 1-8-27z"/>',dragon:'<path d="M16 28l9 9 7-13 7 13 9-9-4 26-12 9-12-9z"/>',league:'<path d="M20 28h24v10a12 12 0 0 1-24 0zM30 50h4v8h7v5H23v-5h7z"/><path d="M20 31h-6c0 8 3 11 8 12M44 31h6c0 8-3 11-8 12" fill="none" stroke="#fff" stroke-width="3"/>',woda:'<path d="M32 24c8 12 14 18 14 27a14 14 0 0 1-28 0c0-9 6-15 14-27z"/>',lisc:'<path d="M32 22c4 8 12 6 14 8-2 6-2 10 2 13-6 1-10 4-12 9l-2-1v13h-4V51l-2 1c-2-5-6-8-12-9 4-3 4-7 2-13 2-2 10 0 14-8z"/>',znicz:'<path d="M32 22c2 9 12 12 12 22a12 12 0 0 1-24 0c0-10 10-13 12-22zM24 58h16v4H24z"/>'}, TLA_RWC = {};
+function campRewers(){ const c = typeof GP!=="undefined" && !GP.pvp && GP.camp, st = c && c.step; if(!st) return "";
+  if(TLA_RWC[st.id]) return TLA_RWC[st.id]; const z = {"johto-1":"woda","johto-2":"lisc","johto-3":"znicz"}[st.id] || String(st.id).split("-")[0], k = /^#[0-9a-f]{6}$/i.test(st.bg||"") ? st.bg : "#39424f", n = +String(st.id).split("-")[1]||1;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 89.400" preserveAspectRatio="none"><rect width="64" height="89.400" fill="#f4f1e6"/><rect x="3" y="3" width="58" height="83.400" rx="4" fill="${k}"/><path d="M3 45 61 12v66L3 ${86}z" fill="#000" fill-opacity=".16"/>${n===3?'<rect x="6" y="6" width="52" height="77.400" rx="3" fill="none" stroke="#ffd24a" stroke-width="2"/>':""}<circle cx="32" cy="44.700" r="23" fill="#000" fill-opacity=".22"/><circle cx="32" cy="44.700" r="23" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><g fill="#fff">${TLA_RW[z]||TLA_RW.league}</g></svg>`;
+  return TLA_RWC[st.id] = `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29")}") center/100% 100% no-repeat`; }
+const campRewersAttr = ()=>{ const r = campRewers(); return r ? ` data-rewers style="--backop:${esc(r)}"` : ""; };
 /* kontrakt: zwraca {cls, layer} dla planszy walki kampanii; poza kampanią puste */
 function campTlaBoard(){
-  const c = (typeof GP!=="undefined") && GP.camp; if(!c || !c.step) return {cls:"", layer:""};
-  const id = campTlaId(c.step.id); if(!id) return {cls:"", layer:""};
+  const pv = (typeof GP!=="undefined") && GP.pvp, c = !pv && (typeof GP!=="undefined") && GP.camp; if(!pv && (!c || !c.step)) return {cls:"", layer:""};
+  const id = pv ? ({"1":"league-6","2":"league-3","3":"elec-2","4":"league-2"})[String(pv.rid)] : campTlaId(c.step.id); /* Multiplayer: Pewter, Cerulean, Vermilion, Indigo */ if(!id) return {cls:"", layer:""};
   const [k, v] = id.split("-");
   const isBoss = +v%3 === 2;
   campTlaEnsure(id);
@@ -22504,7 +22703,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("#gymMain [data-
   else if(d.gplvl){ GP.lvl=d.gplvl; lsSet("gp-poziom",GP.lvl); renderGym(); }
   else if(d.gpwho){ GP.who=d.gpwho; GP.claudeOk=null; renderGym(); }
   else if(d.gph!=null){ GP.mode=null; GP.choice=null; GP.sel=GP.sel&&GP.sel.hi===+d.gph?null:{hi:+d.gph}; renderGym(); }
-  else if(d.gpf!=null){ const me=G.P[0], f=+d.gpf<0?me.act:me.bench[+d.gpf]; GP.mode=null; GP.choice=null; GP.sel=GP.sel&&GP.sel.f===f?null:{f}; renderGym(); }
+  else if(d.gpf!=null){ const me=G.P[gpMeIdx()], f=+d.gpf<0?me.act:me.bench[+d.gpf]; GP.mode=null; GP.choice=null; GP.sel=GP.sel&&GP.sel.f===f?null:{f}; renderGym(); }
   else if(d.gpa){
     if(d.gbendwarn==="1"&&!GP.endConfirm){
       GP.endConfirm=true; clearTimeout(GP.endConfirmT);
@@ -22518,8 +22717,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest("#gymMain [data-
   else if(d.gpk!=null){ t.setAttribute("aria-pressed",String(t.getAttribute("aria-pressed")!=="true")); const P0=G.pend; if(P0&&P0.max===1){ document.querySelectorAll("#gpPick [data-gpk]").forEach(b=>{ if(b!==t) b.setAttribute("aria-pressed","false"); }); }
     if(P0&&P0.max>1){ let n=document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]').length; if(n>P0.max){ t.setAttribute("aria-pressed","false"); n--; toast(`Możesz wybrać najwyżej ${P0.max}.`); } } gpPickSync(false); }
   else if(d.gpok!=null) gpChoose();
-  else if(d.gpsetup!=null){ const me=G.P[0], S=GP.su||(GP.su={a:null,off:[]});
-    if(d.gpsetup==="go"){ if(S.a==null) return; const bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), pick=me.hand[S.a], bn=gbSuBench(me,S,bi).map(k=>me.hand[k]); GP.su=null; G.setupSide(me,pick,bn); gpAfterSetup(); return; }
+  else if(d.gpsetup!=null){ const me=G.P[gpMeIdx()], S=GP.su||(GP.su={a:null,off:[]});
+    if(d.gpsetup==="go"){ if(S.a==null) return; const bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), pick=me.hand[S.a], bn=gbSuBench(me,S,bi).map(k=>me.hand[k]); if(GP.pvp){ mpSendSetup(S.a,gbSuBench(me,S,bi)); return; } GP.su=null; G.setupSide(me,pick,bn); gpAfterSetup(); return; }
     const i=+d.gpsetup; if(S.a===i) S.a=null; else if(S.a==null){ S.a=i; S.off=S.off.filter(x=>x!==i); } else S.off=S.off.includes(i)?S.off.filter(x=>x!==i):S.off.concat(i); renderGym(); }
   else if(d.gpnew!=null){ gpSaveAbort(); GP.G=null; renderGym(); }
   else if(d.gpreport!=null&&G&&G.sandbox) toast("Tryb testowy (sandbox) – zgłoszenia są wyłączone.");
@@ -22606,7 +22805,7 @@ function gbClear(){ GP.peek=false; GP.sel=null; GP.mode=null; GP.choice=null; }
 /* cele: kto świeci na zielono, gdy wybrana jest karta z ręki albo tryb wycofania */
 function gbTargets(L){ const T={mons:new Map(),bench:[],play:[]}, s=GP.sel, add=(f,id)=>{ if(!T.mons.has(f)) T.mons.set(f,[]); T.mons.get(f).push(id); };
   if(GP.mode==="retreat"){ for(const x of L) if(x.k==="retreat") add(x.f,x.id); return T; }
-  T.can=new Set(); T.ab=new Set(L.filter(x=>x.k==="ability"&&x.f).map(x=>x.f)); if(!s&&!GP.mode&&!GP.choice&&GP.G) for(const x of L){ if(x.k==="attack"||x.k==="retreat") T.can.add(GP.G.P[0].act); else if((x.k==="ability"||x.k==="fossil")&&x.f) T.can.add(x.f); }
+  T.can=new Set(); T.ab=new Set(L.filter(x=>x.k==="ability"&&x.f).map(x=>x.f)); if(!s&&!GP.mode&&!GP.choice&&GP.G) for(const x of L){ if(x.k==="attack"||x.k==="retreat") T.can.add(GP.G.P[gpMeIdx()].act); else if((x.k==="ability"||x.k==="fossil")&&x.f) T.can.add(x.f); }
   if(s&&s.hi!=null) for(const x of L){ if(x.hi!==s.hi) continue; if(x.f) add(x.f,x.id); else if(x.k==="bench") T.bench.push(x.id); else if(x.k==="trainer"||x.k==="stadium") T.play.push(x.id); }
   return T; }
 const gbSlot=`<span class="gb-mon slot" aria-hidden="true"></span>`;
@@ -22626,14 +22825,14 @@ function gbSide(p,mine,G,T){ const turn=!G.over&&G.cur===(mine?0:1), think=!mine
   const piles=`<div class="gb-piles"><span class="gb-pile" title="Talia"><b>${p.deck.length}</b><small>talia</small></span><button type="button" class="gb-pile disc" data-gbdisc="${mine?0:1}" aria-label="Odrzucone: ${p.discard.length}"><b>${p.discard.length}</b><small>odrzuc.</small></button></div>`;
   const mid=`<div class="gb-mid">${mine?act+bench:bench+act}</div>`;
   return `<div class="gb-side ${mine?"me":"op"}${turn?" turn":""}${think?" thinking":""}${mine&&T.play.length?" gb-drop":""}"${mine&&T.play.length?` data-gbdrop`:""}${think?` aria-busy="true"`:""} aria-label="${mine?"Twoja strona stołu":"Strona rywala"}">${mine?prz+mid+piles:piles+mid+prz}</div>`; }
-function gbWhy(G,x){ const f=G.P[0].act, st=f?G.stOf(f):{}; /* P45 */
-  if(G.over) return "Partia się skończyła."; if(G.pend) return "Najpierw dokończ wybór."; if(G.cur!==0) return "Teraz tura rywala."; if(G.T===1) return "W pierwszej turze gry gracz, który zaczyna, nie może atakować.";
+function gbWhy(G,x){ const f=G.P[gpMeIdx()].act, st=f?G.stOf(f):{}; /* P45 */
+  if(G.over) return "Partia się skończyła."; if(G.pend) return "Najpierw dokończ wybór."; if(G.cur!==gpMeIdx()) return "Teraz tura rywala."; if(G.T===1) return "W pierwszej turze gry gracz, który zaczyna, nie może atakować.";
   if(st.sp==="asleep") return `${f.c.n} śpi – nie może atakować.`; if(st.sp==="paralyzed") return `${f.c.n} jest sparaliżowany – nie może atakować.`;
   if(x&&!x.ok&&f&&G.reqWhy){ const w=G.reqWhy(f.c,"attack",x.a.n); if(w) return w; } /* cf11 P4 */ return x&&!x.ok?"Za mało Energii na ten atak (albo karta blokuje go w tej turze).":"Tego ataku nie można teraz użyć."; }
-function gbAtkBtns(G,L){ const me=G.P[0]; if(!me.act) return "";
-  return G.atkInfo(me.act,me,G.P[1]).map(x=>{ const a=L.find(z=>z.k==="attack"&&z.ai===x.i), raw=(me.act.c.at&&me.act.c.at[x.i]&&me.act.c.at[x.i].cost)||[];
+function gbAtkBtns(G,L){ const me=G.P[gpMeIdx()]; if(!me.act) return "";
+  return G.atkInfo(me.act,me,G.P[1-gpMeIdx()]).map(x=>{ const a=L.find(z=>z.k==="attack"&&z.ai===x.i), raw=(me.act.c.at&&me.act.c.at[x.i]&&me.act.c.at[x.i].cost)||[];
     return `<button type="button" class="gb-atk${a&&x.ko?" ko":""}" ${a?`data-gpa="${a.id}"`:`aria-disabled="true" data-gpwhy="${esc(gbWhy(G,x))}"`} title="${a?esc(a.label):esc(gbWhy(G,x))}">${uiIcon("swords")}<span class="cost">${raw.map(t=>eIcon(t)).join("")}</span>${esc(x.a.n)}${x.x||x.a.times||x.xs!==String(x.x)?` <b>${esc(x.xs||String(x.x))}</b>`:""}${a&&x.ko?" 💥":""}</button>`; }).join(""); }
-function gbCtx(G,L){ const me=G.P[0], s=GP.sel, btn=x=>`<button type="button" class="btn${x.k?" gb-k-"+x.k:""}" data-gpa="${x.id}">${x.k==="ability"?uiIcon("spark")+" ":""}${esc(x.label)}</button>`, x0=`<button type="button" class="lnk" data-gbx>Anuluj</button>`;
+function gbCtx(G,L){ const me=G.P[gpMeIdx()], s=GP.sel, btn=x=>`<button type="button" class="btn${x.k?" gb-k-"+x.k:""}" data-gpa="${x.id}">${x.k==="ability"?uiIcon("spark")+" ":""}${esc(x.label)}</button>`, x0=`<button type="button" class="lnk" data-gbx>Anuluj</button>`;
   if(G.over) return `<b>Koniec partii</b>`;
   if(GP.cap!=null) return `<span class="gb-play">${uiIcon("play")} ${esc(GP.cap)}</span><button type="button" class="btn" data-gbskip>Pomiń ${uiIcon("next")}</button>`;
   if(GP.busy) return `<span class="gb-think-badge" role="status" aria-live="polite"><i class="gb-spin" aria-hidden="true"></i><span class="gb-wait">${GP.who!=="bot"?"Claude myśli (kilka–kilkanaście s)":"Bot myśli"}</span></span>`;
@@ -22690,8 +22889,8 @@ function gbYnOf(P0){ const o=P0&&P0.options; if(!o||o.length!==2||P0.max!==1||!o
 function gbYnHtml(y,canU){ return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg gb-yn" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(y.q)}</b>${y.tx?`<p class="hint">${y.tx}</p>`:""}<div class="gb-ynb"><button class="btn primary" type="button" data-gbyn="0">Tak</button><button class="btn" type="button" data-gbyn="1">Nie</button></div><div class="row"><button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#gpPick [data-gbyn]"); if(b&&GP.G&&gbYnOf(GP.G.pend)) gpChoose([+b.dataset.gbyn]); });
 function gbOverlay(G){
-  if(GP.setup&&GP.pvp) return ""; /* Multiplayer: Pokémona na start wybiera się w pasku pokoju (mpSendSetup) */
-  if(GP.setup){ const me=G.P[0], S=GP.su||{a:null,off:[]}, bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), bn=gbSuBench(me,S,bi);
+  if(GP.setup&&GP.pvp&&(MP.setupDone||!MP.room||MP.room.status!=="setup")) return ""; /* Multiplayer: to samo okno wyboru co z botem, tylko raz */
+  if(GP.setup){ const me=G.P[gpMeIdx()], S=GP.su||{a:null,off:[]}, bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), bn=gbSuBench(me,S,bi);
     return `<div class="gb-ov"><div class="gb-dlg" id="gbSetup"><b>Twoja ręka startowa</b><p class="hint">${S.a==null?"Dotknij Pokémona, który zacznie jako <b>Aktywny</b>.":"Pozostałe Basic idą na Ławkę. Dotknij, żeby zostawić na ręce."}</p><div class="gppick">${bi.map(k=>{ const c=me.hand[k], r=k===S.a?"a":S.a==null?"":bn.includes(k)?"b":"h";
       return `<button type="button" class="gpcard${r?" su-"+r:""}" data-gpsetup="${k}" data-gbz="${bestPrint(c)}" aria-pressed="${r==="a"||r==="b"}" style="${gpPic(c)}">${r?`<em class="gb-su">${({a:`${uiIcon("star")} Aktywny`,b:`${uiIcon("bench")} Ławka`,h:`${uiIcon("hand")} Ręka`})[r]}</em>`:""}<span>${esc(c.n)}</span></button>`; }).join("")}</div><div class="row"><button class="btn primary" type="button" data-gpsetup="go"${S.a==null?" disabled":""}>${uiIcon("play")} Zaczynamy</button></div></div></div>`; }
   if(G.over){ if(GB_COIN.run||GB_COIN.q.length||!gbEndReady(G)) return ""; const w=gbOverW(G), pz=gpMeIdx()?[G.over.prizes[1],G.over.prizes[0]]:G.over.prizes;
@@ -22760,7 +22959,7 @@ async function gbCoinRun(){ GB_COIN.run=true; GB_COIN.skip=false; try{ await gbQ
   if(GP.G&&GP.G.over) renderGym(); }
 /* animacja zagrania Trenera z ręki: ręka → środek (duża, przechylona) → odrzucone */
 function gbTrPre(G,id){ try{ if(GP.skip||!document.getElementById("gymMain")) return null;
-  const a=(G.legal()||[]).find(x=>x.id===id); if(!a||a.hi==null) return null; const c=G.P[0].hand[a.hi]; if(!c||c.c!=="T") return null;
+  const a=(G.legal()||[]).find(x=>x.id===id); if(!a||a.hi==null) return null; const c=G.P[gpMeIdx()].hand[a.hi]; if(!c||c.c!=="T") return null;
   const el=document.querySelector(`#gymMain .gb-hand [data-gph="${a.hi}"]`); const r=el?el.getBoundingClientRect():null;
   const d=GBD.drop; GBD.drop=null; if(d&&Date.now()-d.t<400) return {c,r:d,drop:true}; /* przeciągnięta: leci spod palca, nie drugi raz z ręki */
   return {c,r:r&&r.width?r:null}; }catch(e){ return null; } }
@@ -22829,7 +23028,7 @@ document.addEventListener("scroll",()=>{ const c=GB_CUR; if(c.el){ c.el.style.to
 window.addEventListener("resize",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 window.addEventListener("orientationchange",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 document.addEventListener("pointerdown",()=>{ const c=GB_CUR; if(!c.el||Date.now()-c.t0<450) return; gbCurEnd(true); const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click",sw,{capture:true,once:true}); setTimeout(()=>document.removeEventListener("click",sw,true),600); },true);
-function gbFx(a,b,ob){ const AK=GB_FX.atk, ST=GB_FX.st; GB_FX.atk=null; GB_FX.st=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
+function gbFx(a,b,ob){ const AK=GB_FX.atk, ST=GB_FX.st; GB_FX.atk=null; GB_FX.st=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||gbStPz(G); if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
   const lag=document.querySelector(".gb-trfly")?850:0, evo=[], dm=[];
   b.mons.forEach((m,k)=>{ const o=a.mons.get(k); if(!o||!m.r) return; const ev=o.u===m.u&&o.n!==m.n&&!!m.ev&&(m.ev===o.n||gbEvOf(G,m.ev)===o.n);
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
@@ -22837,7 +23036,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk, ST=GB_FX.st; GB_FX.atk=null; GB_FX.st
   if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red,ST)); try{ gbStAfter(G,a,b,dm,ST,AK===0||AK===1); }catch(e){}
   evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); try{ gbSwapFx(a,b,lag,red); }catch(e){} let hasKo=false;
   try{
-    const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
+    const pzNow=GP.framePz||gbStPz(G);
     if(GB_FX.pzG===G && GB_FX.pz){
       const dMe=pzNow[0]-GB_FX.pz[0], dOp=pzNow[1]-GB_FX.pz[1]; hasKo=dMe>0||dOp>0; GB_FX.koNb=(AK===0||AK===1)?Date.now()+900+gbPad(PAD_ATK_PO):0;
       let pp=false; if(dMe>0||dOp>0){ try{ pp=gbKoDmg(a,b,AK,dMe,dOp,red); }catch(e){} }
@@ -22994,14 +23193,14 @@ function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; { cons
   let lo=54, hi=210, best=0; while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
   GB_FIT.cw=best; if(best) w.style.setProperty("--cw",best+"px"); else w.style.removeProperty("--cw"); }
 function gbSuBench(me,S,bi){ return bi.filter(k=>k!==S.a&&!S.off.includes(k)).slice(0,5); }
-function gbOpT(G){ return !!G&&!G.over&&!GP.setup&&(G.cur===1||!!GP.busy); }
+function gbOpT(G){ return !!G&&!G.over&&!GP.setup&&(GP.pvp?(G.pend?G.pend.p:G.cur)!==gpMeIdx()||!!MP.sending:G.cur===1||!!GP.busy); }
 function gbStad(G){ const s=G.stadium&&G.stadium(); if(!s) return ""; const id=bestPrint(s.c), pr=s.c2&&s.c.p&&s.c.p.length>1?`<u class="lgw">${[0,1].map(k=>`<i class="lgh" style="${bg(PRINTS[s.c.p[k]],"t")}"></i>`).join("")}</u>`:`<i style="${gpPic(s.c)}"></i>`;
   return `<button type="button" class="gb-stad${pr[1]==="u"?" lg":""}${s.o===0?" me":" op"}${GP.sel&&GP.sel.stad?" sel":""}" data-gpstad="1" data-gbz="${id}" aria-label="Stadion w grze: ${esc(s.c.n)} (${s.o===0?"Twój":"rywala"})">${pr}<span><small>🏟 Stadion</small><b>${esc(s.c.n)}</b></span></button>`; }
 function gbMini(f,G){ const st=G.stOf(f), sts=[st.sp,st.poison&&"poison",st.burn&&"burn"].filter(Boolean);
   return `${f.e.length?`<i class="gb-en" style="--n:${f.e.length}" aria-label="Energia: ${f.e.length}">${f.e.map(t=>eIcon(t)).join("")}</i>`:""}<i class="gb-pke">${sts.map(x=>`<b class="st-${x}" title="${esc(G.ST_PL[x])}">${GB_STX[x]?GB_STX[x][0]:"!"}</b>`).join("")}${f.tool?`<b class="gb-pkt">🛠 ${esc(f.tool.n||"")}</b>`:""}</i>`; }
 function gbUndoIdx(){
   const G=GP.G, R=GP.rec;
-  if(!G||!R||!R.calls||G.over||GP.busy||GP.cbusy||GP.setup||G.cur!==0||GP.endAfterPend) return -1;
+  if(!G||GP.pvp||!R||!R.calls||G.over||GP.busy||GP.cbusy||GP.setup||G.cur!==0||GP.endAfterPend) return -1;
   for(let i=R.calls.length-1;i>=0;i--){
     const n=R.calls[i][0];
     if(n==="startTurn"||n==="endTurn"||n==="botTurn"||n==="finishSetup"||n==="setupSide"||n==="benchChecks") return -1;
@@ -23034,7 +23233,7 @@ function gbHintBuild(G,L){
 }
 const GB_SPD=[[uiIcon("speed"),"Natychmiast"],[uiIcon("fast"),"Szybko"],[uiIcon("eye"),"Szczegółowo"]];
 /*2B-once*/
-function gbOnceHtml(G){ if(!G||G.over||GP.setup) return ""; const opT=G.cur===1, p=G.P[opT?1:0], T=G.T, who=opT?"Rywal: ":"";
+function gbOnceHtml(G){ if(!G||G.over||GP.setup) return ""; const opT=G.cur!==gpMeIdx(), p=G.P[G.cur], T=G.T, who=opT?"Rywal: ":"";
   const def=[
    ["att",uiIcon("energy"),"Energia",p.att===T,false,"Energia z ręki: jedna na turę"],
    ["sup",uiIcon("supporter"),"Supporter",p.sup===T,T===1&&G.first===p.i,"Supporter: jeden na turę"+(T===1&&G.first===p.i?" (w pierwszej turze zaczynający nie zagra Supportera, chyba że karta na to pozwala)":"")],
@@ -23104,10 +23303,10 @@ function gbBoardHtml(){ const G=GP.G, mi=gpMeIdx(), me=G.P[mi], op=G.P[1-mi], L=
   const TB=campTlaBoard();
   return `<div class="gb-board${TB.cls}">${TB.layer}
    ${repBar}
-   <div class="gb-ohand"><button type="button" class="gb-topbtn" data-gbtop aria-label="Menu Gym" aria-expanded="${document.body.classList.contains("gb-topopen")}" title="Pokaż lub schowaj górne menu Gym">${uiIcon("menu")} <span>Menu</span></button><span>Rywal: <b>${esc(op.name)}</b> ${GP.who!=="bot"?"(Claude)":"(bot)"}</span><span class="gb-backs" aria-hidden="true">${Array.from({length:Math.min(nh,12)},()=>"<i></i>").join("")}</span><span aria-label="Rywal ma ${nh} ${plKart(nh)} na ręce">${uiIcon("hand")} <b>${nh}</b></span><button type="button" class="gb-undo" data-gbundo aria-label="Cofnij ostatni ruch" title="Cofnij ostatni ruch w tej turze"${canUndo?"":" disabled"}>${uiIcon("undo")} <span>Cofnij</span></button><button type="button" class="gb-hintbtn" data-gbhint aria-label="Podpowiedź ruchu" aria-pressed="${!!(GP.hint&&GP.hint.T===G.T)}" title="Podpowiedź ruchu od bota"${my?"":" disabled"}>${uiIcon("hint")} <span>Podpowiedź</span></button><button type="button" class="gb-animt" data-gbanim aria-label="Tempo tury rywala: ${spd[1]}" aria-pressed="${GP.speed>0}" title="Tempo tury rywala: ${spd[1]} (kliknij, aby zmienić)">${spd[0]} <span>${spd[1]}</span></button><button type="button" class="gb-quit" data-gbquit aria-label="Przerwij partię" title="Przerwij partię">${uiIcon("close")} <span>Przerwij</span></button></div>
+   <div class="gb-ohand"><button type="button" class="gb-topbtn" data-gbtop aria-label="Menu Gym" aria-expanded="${document.body.classList.contains("gb-topopen")}" title="Pokaż lub schowaj górne menu Gym">${uiIcon("menu")} <span>Menu</span></button><span>Rywal: <b>${esc(op.name)}</b> ${GP.pvp?"":GP.who!=="bot"?"(Claude)":"(bot)"}</span><span class="gb-backs" aria-hidden="true">${Array.from({length:Math.min(nh,12)},()=>"<i></i>").join("")}</span><span aria-label="Rywal ma ${nh} ${plKart(nh)} na ręce">${uiIcon("hand")} <b>${nh}</b></span><button type="button" class="gb-undo" data-gbundo aria-label="Cofnij ostatni ruch" title="Cofnij ostatni ruch w tej turze"${canUndo?"":" disabled"}>${uiIcon("undo")} <span>Cofnij</span></button><button type="button" class="gb-hintbtn" data-gbhint aria-label="Podpowiedź ruchu" aria-pressed="${!!(GP.hint&&GP.hint.T===G.T)}" title="Podpowiedź ruchu od bota"${my&&!GP.pvp?"":" disabled"}>${uiIcon("hint")} <span>Podpowiedź</span></button><button type="button" class="gb-animt" data-gbanim aria-label="Tempo tury rywala: ${spd[1]}" aria-pressed="${GP.speed>0}" title="Tempo tury rywala: ${spd[1]} (kliknij, aby zmienić)">${spd[0]} <span>${spd[1]}</span></button><button type="button" class="gb-quit" data-gbquit aria-label="Przerwij partię" title="Przerwij partię">${uiIcon("close")} <span>Przerwij</span></button></div>
    ${gbSide(op,false,G,T)}
    <div class="gb-strip${T.play.length?" gb-drop":""}"${T.play.length?` data-gbdrop`:""}>
-     <span class="gb-turn ${G.over?"":G.cur===0?"me":"op"}">${G.over?"Koniec":G.cur===0?"Twoja tura":"Tura rywala"}<small>Tura ${G.T}${G.first===0?" · zaczynasz":""}</small></span>
+     <span class="gb-turn ${G.over?"":G.cur===gpMeIdx()?"me":"op"}">${G.over?"Koniec":G.cur===gpMeIdx()?"Twoja tura":"Tura rywala"}<small>Tura ${G.T}${G.first===gpMeIdx()?" · zaczynasz":""}</small></span>
      <div class="gb-ctx${(GP.sel||GP.choice||GP.mode)&&!G.over&&GP.cap==null&&!GP.busy?" gb-ctxsel":""}">${gbCtx(G,L)}</div>
      <button type="button" class="btn gb-logbtn" data-gblog aria-label="Przebieg partii" aria-expanded="${GP.logOpen}">${uiIcon("scroll")}<span> Przebieg</span></button>
      ${gbOnceHtml(G)}
@@ -23132,12 +23331,12 @@ function gpSaveAbort(){ const G=GP.G; if(!G||G.over||GP.saved||GP.replay||G.sand
 function gbQuit(){ gpSaveAbort(); GP.skip=true; if(GB_COIN.wake) GB_COIN.wake(); GP.abortAsk=false; GP.busy=false; GP.G=null; GP.setup=false; GP.pend=null; GP.endAfterPend=false; GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; GP.replay=null; GP.replayData=null; GP.frame=null; GP.cap=null; GP.logN=null; GP.logOpen=false; GP.log=gpLogNew(); GP.msg=""; gbClear(); gbZoomHide(true);
   const fl=document.querySelector(".gb-fly"); if(fl) fl.remove(); document.body.classList.remove("gb-topopen"); renderGym(); toast("Partia przerwana."); }
 function cfSandboxBannerHtml(G){ if(!G||!G.sandbox) return ""; const nm=G.sandboxCard?esc(G.sandboxCard.n):""; return `<div class="gb-sbban" role="status" style="margin:0 0 6px;padding:6px 10px;border-radius:10px;border:1px dashed var(--line,#888);background:var(--surface,#1b1f2a);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span><b>🧪 Tryb testowy (sandbox):</b> ${nm||"karta"}</span><span class="hint" style="margin:0">Tura startowa 2 · nie wysyła danych do zbieracza ani zgłoszeń</span></div>`; }
-function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+cfSandboxBannerHtml(GP.G)+`<div class="gpwrap gb-wrap">${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
+function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+cfSandboxBannerHtml(GP.G)+`<div class="gpwrap gb-wrap"${campRewersAttr()}>${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
 function gbTarget(ids){ ids=ids.split(","); if(ids.length===1){ gpAct(ids[0]); return; } GP.choice=ids; renderGym(); }
 document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#gymMain .gb-wrap")) return; const t=e.target.closest("[data-gbquit],[data-gbquitok],[data-gbquitno],[data-gbtop],[data-gbanim],[data-gbskip],[data-gbt],[data-gbret],[data-gbx],[data-gbdisc],[data-gblog],[data-gbclose],[data-gbpeek],[data-gbundo],[data-gbhint],[data-gbhintx],[data-gpkf],[data-gprepstep],[data-gprepko],[data-gbpin]");
   if(!t){ const pv=e.target.closest(".gb-ov.peek"); if(pv){ GP.peek=false; pv.classList.remove("peek"); return; } if(e.target.closest("button,a,select,input,.gb-log")) return; const dz=e.target.closest("[data-gbdrop]"); if(dz){ const P=gbTargets(gbL()).play; if(P.length===1){ gpAct(P[0]); return; } if(P.length){ GP.choice=P; renderGym(); return; } } if(e.target.closest(".gb-board")&&(GP.sel||GP.mode||GP.choice)){ gbClear(); renderGym(); } return; }
   const d=t.dataset, G=GP.G;
-  if(d.gbquit!=null){ GP.abortAsk=true; renderGym(); setTimeout(()=>{ const b=document.querySelector("[data-gbquitno]"); if(b) b.focus(); },0); }
+  if(d.gbquit!=null) { if(GP.pvp&&typeof mpPoddaj==="function"){ mpPoddaj(); return; }  GP.abortAsk=true; renderGym(); setTimeout(()=>{ const b=document.querySelector("[data-gbquitno]"); if(b) b.focus(); },0); }
   else if(d.gbquitok!=null) gbQuit();
   else if(d.gbquitno!=null){ GP.abortAsk=false; renderGym(); }
   else if(d.gbtop!=null){ const o=document.body.classList.toggle("gb-topopen"); t.setAttribute("aria-expanded",String(o)); GB_FIT.key=""; GB_FIT.done=false; gbFit(); }
@@ -23258,7 +23457,7 @@ function gbTipInfo(t){ const G=GP.G; if(!G||G.over) return null; let f=null;
   else if(t.dataset&&t.dataset.gpa){ const x=gbL().find(y=>y.id===t.dataset.gpa); if(x&&x.k==="ability") f=x.f; }
   if(!f||!f.c||!f.c.ab||!f.c.ab.length) return null;
   const ab=f.c.ab.find(a=>(a.ty||"Ability")==="Ability")||f.c.ab[0], L=gbL(), stN=(G.stadium()||{c:{}}).c.n;
-  const mine=G.P[0].act===f||G.P[0].bench.includes(f), used=G.T!=null&&f.used===G.T, can=mine&&L.some(x=>x.k==="ability"&&x.f===f);
+  const mine=G.P[gpMeIdx()].act===f||G.P[gpMeIdx()].bench.includes(f), used=G.T!=null&&f.used===G.T, can=mine&&L.some(x=>x.k==="ability"&&x.f===f);
   const off=(stN==="Legendary Pyroduct"&&f.c.stage&&f.c.stage!=="Basic")||(stN==="Team Rocket's Watchtower"&&(f.c.t||[]).includes("Colorless"));
   const st=used?"✓ już użyta w tej turze":off?`🏟 zablokowana przez Stadion ${stN}`:can?"✨ dostępna w tej turze":mine?"niedostępna w tej chwili":"zdolność Pokémona rywala";
   return {name:ab.n||"Zdolność",poke:f.c.n,st,text:txt(ab.e||"")}; }
@@ -23688,7 +23887,7 @@ function gbStAfter(G, a, b, dm, st, atk) {
 /* dezorientacja: efekt na atakującym, zanim poleci moneta */
 async function gbStPre(kind, key) { const ms = gbStFx(kind, key); if (ms) await gbWait(ms * .75); }
 const gbStAny = G => G.P.some(p => { const f = p.act, s = f && G.stOf(f); return !!s && !!(s.poison || s.burn || s.sp); });
-const gbStPz = G => [G.P[0].taken || 0, G.P[1].taken || 0];
+const gbStPz = G => { const i = gpMeIdx(); return [G.P[i].taken || 0, G.P[1 - i].taken || 0]; }; /* [moje, rywala] */
 async function gbStSettle(min) { await gbWait(Math.max(min, GB_FX.until - Date.now())); await gbKoIdle(); }
 /* koniec tury z osobno pokazanymi stanami; pre = najpierw pokaż stół po ataku (gracz albo rywal bez animacji). Potem done() */
 function gbStEnd(G, pre, done) {
@@ -27309,6 +27508,85 @@ body:not(.adv) .grid .tile .thart {
 :root[data-skin="gb"] .camp-bfx { background: var(--fg); color: var(--bg); }
 :root[data-skin="gb"] .camp-bfx > b { color: var(--bg); }
 :root[data-skin="gb"] .camp-bfx .od { animation-timing-function: steps(8, end); }
+
+/* Rewersy kart rywala w Przygodzie */
+.gb-wrap[data-rewers] .gb-side.op, .gb-wrap[data-rewers] .gb-ohand { --back: var(--backop); }
+
+/* Panorama: na szerokim ekranie scena wypełnia całe okno, także boki obok stołu i logu */
+@media (min-width: 1100px) {
+  .gb-board.has-tla .camp-tla { position: fixed; border-radius: 0; box-shadow: none; }
+  .gb-board.has-tla .camp-tla .camp-tla-fx { border-radius: 0; }
+  #gymMain:has(.gb-board.has-tla) :is(#campBar, #mpBar, .mp-net) { position: relative; z-index: 1; }
+}
+
+/* Multiplayer: pasek pokoju w jednym rzędzie, żeby stół mieścił się na telefonie */
+#gymMain:has(.gb-wrap) .mp-gbar { margin: 0; padding: 2px 8px; flex-wrap: nowrap; gap: 8px; }
+#gymMain:has(.gb-wrap) .mp-gtxt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.25; }
+#gym #gymMain:has(.gb-wrap) .mp-gbar .btn { min-height: 44px; padding: 0 10px; flex: none; }
+@media (max-width: 620px) { #gymMain:has(.gb-wrap) .mp-gtxt { font-size: 13px; } #gymMain:has(#mpBar) .gb-wrap { margin-top: -10px; } }
+/* 43-mp2.css: lobby Multiplayer i komunikat o sieci (flaga mp2). Telefon 360 px najpierw; kolory z zmiennych (jasna, ciemna, retro). */
+.mp-lobby{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0}
+.mp-lobby *{box-sizing:border-box;min-width:0}
+.mp-card,.mp-room{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.mp-card{display:flex;flex-direction:column;gap:12px}
+.mp-h3{margin:0;font:700 20px/1.2 var(--f-display)}
+.mp-h4{margin:10px 0 2px;font-size:13px;color:var(--muted);font-weight:700}
+.mp-lbl,.mp-field{font-size:13px;font-weight:700;color:var(--muted)}
+.mp-field{display:flex;flex-direction:column;gap:4px}
+.mp-field input{min-height:48px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 16px/1.2 var(--f-body)}
+#gym .mp-lobby .btn{min-height:48px;font-size:16px;padding:8px 14px}
+.mp-deck{display:flex;flex-direction:column;gap:8px}
+.mp-dcur,.mp-ditem{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.mp-dpics{display:flex;flex:0 0 auto}
+.mp-th{width:34px;height:48px;border-radius:5px;border:1px solid var(--line);background-color:var(--surface-2);margin-right:-14px;box-shadow:1px 1px 3px rgba(0,0,0,.3)}
+.mp-dpics{padding-right:14px}
+.mp-dtxt{display:flex;flex-direction:column;gap:2px;flex:1 1 auto}
+.mp-dtxt b{font-size:16px;overflow-wrap:anywhere}
+.mp-dtxt small{font-size:13px;color:var(--muted);line-height:1.3}
+.mp-ditem{flex:0 0 auto;min-height:72px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mp-ditem.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.mp-tick{flex:0 0 28px;font:800 22px/1 var(--f-body);color:var(--ok);text-align:center}
+.mp-dlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.mp-rhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mp-rooms{display:flex;flex-direction:column;gap:10px}
+.mp-room{display:flex;align-items:center;justify-content:space-between;gap:10px;border-left-width:6px}
+.mp-room.ok{border-left-color:var(--ok)}
+.mp-room.busy{border-left-color:var(--muted);opacity:.92}
+.mp-rinfo{display:flex;flex-direction:column;gap:4px;flex:1 1 auto}
+.mp-rinfo strong{font-size:17px}
+.mp-rinfo small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.mp-chip{align-self:flex-start;display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--surface-2);color:var(--fg)}
+.mp-chip.ok{background:color-mix(in srgb,var(--ok) 18%,var(--surface));color:var(--ok)}
+#gym .mp-join{flex:0 0 auto;min-width:104px}
+.mp-pls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mp-pl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.mp-pl.rdy{border-color:var(--ok)}
+.mp-pl.free{opacity:.65;border-style:dashed}
+.mp-pn{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.mp-pl small{grid-column:1;font-size:13px;color:var(--muted)}
+.mp-pl .mp-chip{grid-column:2;grid-row:1/3;align-self:center}
+.mp-hint{margin:0;font-size:14px;color:var(--muted)}
+#gym .mp-go{width:100%;min-height:56px!important;font-weight:800;background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#gym .mp-go.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#gym .mp-out{width:100%}
+.mp-err{margin:0;padding:12px;border-radius:10px;border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--bad);font-size:14px}
+.mp-empty{margin:0;padding:20px 14px;text-align:center;border-radius:12px;border:1px dashed var(--line);background:var(--surface);color:var(--muted);font-size:14px}
+.mp-net{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;padding:10px 12px;border-radius:12px;border:2px solid var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--surface));color:var(--fg);font-size:14px;box-sizing:border-box}
+.mp-net>span:nth-child(2){flex:1 1 180px;display:flex;flex-direction:column;gap:2px}
+.mp-net small{font-size:12.5px;color:var(--muted)}
+.mp-net-ic{font-size:22px}
+#gym .mp-net .btn{min-height:48px;flex:1 1 100%}
+.mp-gbar{margin:6px 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;box-sizing:border-box}
+#gym .mp-gbar .btn{min-height:48px}
+.mp-gtxt{flex:1 1 200px}
+.mp-setrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#gym .mp-setbtn{min-height:48px;margin:2px}
+:root[data-skin="gb"] .mp-card,:root[data-skin="gb"] .mp-room,:root[data-skin="gb"] .mp-ditem,:root[data-skin="gb"] .mp-pl,:root[data-skin="gb"] .mp-net,:root[data-skin="gb"] .mp-gbar{border-width:3px;border-color:var(--fg);border-radius:4px;box-shadow:3px 3px 0 var(--sh2,rgba(0,0,0,.4))}
+:root[data-skin="gb"] .mp-ditem.on,:root[data-skin="gb"] .mp-pl.rdy{background:var(--surface-2)}
+:root[data-skin="gb"] .mp-chip{border-radius:2px;border:2px solid var(--fg);background:var(--bg);color:var(--fg)}
+:root[data-skin="gb"] .mp-go,:root[data-skin="gb"] .mp-go.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:root[data-skin="gb"] .mp-th{border-radius:2px}
+@media (max-width:380px){.mp-room{flex-wrap:wrap}.mp-join{width:100%}}
 </style>
 
 <script>

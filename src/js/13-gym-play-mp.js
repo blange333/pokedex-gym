@@ -93,7 +93,7 @@ async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
     for(const lab of want){ const L2=G.legal(), a=L2.find(x=>x.label===lab); if(!a) continue; const s0=GP.anim?gbOpSnap(G):null; const r=G.act(a.id); while(G.pend) G.autoChoose(); if(r==="end"){ ended=true; break; } renderGym(); if(GP.anim&&!GP.skip) await gbClaudeStep(G,s0); }
     if(ended||!want.length) break; }
   G.setActor(0); return true; }
-function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
+function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ GP.hint=null; gbClear(); mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
   const fin=()=>{ if(r==="end"&&!G.pend){ gpEndHuman(); return; } if(r==="end") GP.endAfterPend=true; renderGym(); };
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
   gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
@@ -378,15 +378,25 @@ async function mpRematch(){
 function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
-  const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat});
-  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
+  const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat, pvp: true});
+  for(const q of room.players||[]) if(G.P[q.seat] && q.nick) G.P[q.seat].name = String(q.nick); /* w logu i nagłówku imiona graczy zamiast nazw talii */
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
-function mpSendSetup(actIdx){
+function mpSendSetup(actIdx, bench){
   if(!GP.pvp||MP.setupDone) return;
-  MP.setupDone = true;
-  mpSendMove(["setup", MP.seat, actIdx, []]);
+  MP.setupDone = true; GP.su = null;
+  mpSendMove(["setup", MP.seat, actIdx, bench||[]]);
+}
+/* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend), więc oba urządzenia idą tak samo */
+function mpDalej(){
+  const G = GP.G, V = GP.pvp;
+  for(let k=0; k<6 && V.etap && !G.over && !G.pend; k++){
+    if(V.etap==="koniec"){ V.etap = "start"; G.endTurn(); }
+    else { G.benchChecks(); if(G.over || G.pend) return; V.etap = null; G.startTurn(); }
+  }
+  if(!G.over && !G.pend) G.setActor(G.cur);
 }
 function mpApplyCall(rec){
   const G = GP.G; if(!G) return;
@@ -398,20 +408,19 @@ function mpApplyCall(rec){
       const p = G.P[s];
       G.setupSide(p, p.hand[ai]||p.hand.find(G.isSetA), bi.map(i=>p.hand[i]).filter(Boolean));
       if(G.P[0].act && G.P[1].act){
-        GP.setup = false; G.finishSetup(); G.startTurn(); G.setActor(G.cur);
+        GP.setup = false; G.finishSetup(); GP.pvp.etap = "start"; mpDalej();
       }
     } else if(c[0]==="act"){
       G.setActor(G.cur);
       let abI=null; try{ if(GP.anim){ const a0=G.legal().find(x=>x.id===c[1]); if(a0&&a0.k==="ability") abI=gbAbInfo(a0.f,G.cur,G); } }catch(e){}
       const r = G.act(c[1]);
       if(abI) setTimeout(()=>gbAbPlay(abI,G),0);
-      if(r==="end" && !G.pend){ G.endTurn(); G.benchChecks(); if(!G.over&&!G.pend){ G.startTurn(); G.setActor(G.cur); } }
+      if(r==="end") GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="choose"){
       G.choose(c[1]);
-      if(!G.pend && !G.over && G.cur!==undefined) G.setActor(G.cur);
+      mpDalej();
     } else if(c[0]==="end"){
-      G.endTurn(); G.benchChecks();
-      if(!G.over && !G.pend){ G.startTurn(); G.setActor(G.cur); }
+      GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="forfeit"){
       toast(c[1]===MP.seat ? "Poddałeś partię." : "Rywal opuścił pokój — wygrywasz walkowerem!");
     }

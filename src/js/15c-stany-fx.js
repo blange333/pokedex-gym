@@ -53,7 +53,7 @@ function gbStAfter(G, a, b, dm, st, atk) {
 /* dezorientacja: efekt na atakującym, zanim poleci moneta */
 async function gbStPre(kind, key) { const ms = gbStFx(kind, key); if (ms) await gbWait(ms * .75); }
 const gbStAny = G => G.P.some(p => { const f = p.act, s = f && G.stOf(f); return !!s && !!(s.poison || s.burn || s.sp); });
-const gbStPz = G => [G.P[0].taken || 0, G.P[1].taken || 0];
+const gbStPz = G => { const i = gpMeIdx(); return [G.P[i].taken || 0, G.P[1 - i].taken || 0]; }; /* [moje, rywala] */
 async function gbStSettle(min) { await gbWait(Math.max(min, GB_FX.until - Date.now())); await gbKoIdle(); }
 /* koniec tury z osobno pokazanymi stanami; pre = najpierw pokaż stół po ataku (gracz albo rywal bez animacji). Potem done() */
 function gbStEnd(G, pre, done) {

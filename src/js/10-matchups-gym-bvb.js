@@ -114,7 +114,7 @@ function gbFit(){ try{ const w=document.querySelector("#gymMain .gb-wrap"), hand
   const bOp=w.querySelectorAll(".gb-side.op .gb-bench>.gb-mon").length>=6?1:0;
   const hc=hand.querySelectorAll(".gb-card").length, hw=hc>10?2:hc>4?1:0;
   const topO=document.body.classList.contains("gb-topopen")?1:0;
-  const key=innerWidth+"x"+vh+"x"+bMe+bOp+hw+topO;
+  const key=innerWidth+"x"+vh+"x"+bMe+bOp+hw+topO+"x"+Math.round(w.getBoundingClientRect().top+scrollY)+"x"+(st?Math.ceil(st.getBoundingClientRect().height):0); /* pasek nad stołem (Przygoda, Multiplayer) też zmienia miejsce */
   if(ctxOpen){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); return; }
   if(GB_FIT.key===key&&GB_FIT.done){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); else w.style.removeProperty("--cw"); return; }
   GB_FIT.key=key; GB_FIT.cw=0; GB_FIT.done=false; w.style.removeProperty("--cw");

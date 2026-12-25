@@ -12,7 +12,7 @@
    "valnet_b64": true,
    "fix_trzy": true,
    "fix_karty2": true,
-   "mp2": false,
+   "mp2": true,
    "edytor4e": false,
    "przygoda2": false
   },

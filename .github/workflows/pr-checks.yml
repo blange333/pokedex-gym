@@ -184,6 +184,7 @@ jobs:
           node tests/cover-cf11.js
           node tests/log-bota.js
           node tests/grimsley.js
+          node tests/multi-zgodnosc.js dist/pages-live/index.html 16
 
       - name: UI polish regression tests (headless)
         run: python3 -m unittest discover -s tests -p 'test_ui_polish.py' -v
@@ -262,3 +263,6 @@ jobs:
 
       - name: Przygoda – osobny postęp, gwiazdki, Liga Johto
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/przygoda-postep.mjs
+
+      - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
