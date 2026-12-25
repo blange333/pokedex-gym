@@ -120,6 +120,11 @@
   "JS2": [
    "js/00-env.js",
    "js/00b-ui-icons.js",
+   "js/00c-i18n.js",
+   "js/00c-i18n-dex.js",
+   "js/00c-i18n-gym.js",
+   "js/00c-i18n-modes.js",
+   "js/00c-i18n-flow.js",
    "js/01a-platform-shim.js",
    "js/02-pokedex-core.js",
    "js/01b-platform-shim.js",
@@ -137,6 +142,8 @@
    "js/10-matchups-gym-bvb.js",
    "js/11-cardflow-parser-ui.js",
    "js/12-deck-lab.js",
+   "js/12b-deck-lab-credibility.js",
+   "js/12c-deck-lab-ab.js",
    "js/13-gym-play-mp.js",
    {
     "path": "js/13c-mp2.js",
