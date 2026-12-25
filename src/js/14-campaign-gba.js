@@ -887,9 +887,37 @@ function campTlaBoard(){
   };
 }
 
+let _campPopTmr = 0;
+function campReactHide(){
+  if(_campPopTmr){ clearTimeout(_campPopTmr); _campPopTmr = 0; }
+  if(typeof document === "undefined") return;
+  const el = document.getElementById("campReactPop");
+  if(el) el.remove();
+}
+function campReactShow(step, cleanTitle, arenaKey, isBoss, key, text){
+  if(typeof document === "undefined" || !text) return;
+  const cur = document.getElementById("campReactPop");
+  if(cur && cur.dataset.key === key) return;
+  campReactHide();
+  const el = document.createElement("div");
+  el.id = "campReactPop";
+  el.className = "camp-react-pop" + (isBoss ? " is-boss" : "");
+  el.dataset.key = key;
+  if(arenaKey) el.dataset.arena = arenaKey;
+  el.setAttribute("role", "status");
+  el.setAttribute("aria-live", "polite");
+  el.innerHTML = `<img class="camp-react-av" src="img/trainers/${esc(step.id)}.webp" alt="" onerror="this.style.display='none'">` +
+    `<div class="camp-react-body"><strong class="camp-react-who">${esc(cleanTitle)}</strong><div class="camp-react-txt">„${esc(text)}”</div></div>`;
+  document.body.appendChild(el);
+  _campPopTmr = setTimeout(()=>{
+    el.classList.add("is-out");
+    _campPopTmr = setTimeout(()=>{ if(el.parentNode) el.remove(); _campPopTmr = 0; }, 260);
+  }, 2800);
+}
+
 /* @if !przygoda2 */
 function campBannerHtml(G){
-  if(!GP.camp || !G) return "";
+  if(!GP.camp || !G){ campReactHide(); return ""; }
   const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
   const gLore = campGroupLore(grp.id);
   const sLore = campStepLore(step.id);
@@ -915,6 +943,7 @@ function campBannerHtml(G){
     }
   }
   if(G.over){
+    campReactHide();
     if(!gbEndReady(G)) return "";
     const win = G.over.w === 0;
     const msg = win
@@ -934,18 +963,32 @@ function campBannerHtml(G){
   const baseLine = (sLore && sLore.pre) || step.quote;
   if(mePz > c.lastMePz){
     c.line = campPickLine(r.ko, mePz + T) || baseLine;
-    c.lastMePz = mePz; c.lastT = T;
+    c.lastMePz = mePz; c.lastT = T; c.popPending = true;
   } else if(opPz > c.lastOpPz){
     c.line = campPickLine(r.behind, opPz + T) || baseLine;
-    c.lastOpPz = opPz; c.lastT = T;
+    c.lastOpPz = opPz; c.lastT = T; c.popPending = true;
   } else if(T > c.lastT && T >= 3){
+    const prevLine = c.line;
     if(opPz > mePz) c.line = campPickLine(r.behind, T) || baseLine;
     else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
     c.lastT = T;
+    if(c.line && c.line !== prevLine) c.popPending = true;
+  } else if(c.popShownT == null){
+    c.popPending = true;
   }
-  return `<div id="campBar" class="camp-bar${bossCls}"${typeAttr}${arenaAttr}>
-    <div class="camp-bar-who">${avHtml}<div class="camp-bar-copy"><div class="camp-bar-head"><strong>${grp.icon} ${esc(cleanTitle)}</strong>${stageBadge}<small class="camp-bar-meta">(${esc(grp.name)})</small></div><div class="camp-dlg">„${esc(c.line||baseLine)}”</div></div></div>
-    <div class="camp-bar-act"><button type="button" class="btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
+  const popTxt = c.line || baseLine;
+  if(G.cur === 1){
+    if(c.popPending && c.popShownT !== T && popTxt){
+      c.popPending = false;
+      c.popShownT = T;
+      campReactShow(step, cleanTitle, arenaKey, isBoss, `${step.id}:${T}:${popTxt}`, popTxt);
+    }
+  } else {
+    campReactHide();
+  }
+  return `<div id="campBar" class="camp-bar is-compact${bossCls}"${typeAttr}${arenaAttr}>
+    <div class="camp-bar-who">${avHtml}<div class="camp-bar-head"><strong>${grp.icon} ${esc(cleanTitle)}</strong>${stageBadge}<small class="camp-bar-meta">${esc(grp.name)}</small></div></div>
+    <div class="camp-bar-act"><button type="button" class="btn" onclick="campReactHide();GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
 /* @endif */

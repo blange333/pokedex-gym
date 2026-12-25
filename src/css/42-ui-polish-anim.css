@@ -2661,3 +2661,142 @@ body:not(.adv) .grid .tile .thart {
 @keyframes gbEndDrop { from { transform: translateY(-70px) rotate(-4deg); opacity: 0; } 70% { transform: translateY(6px); opacity: 1; } }
 @keyframes gbEndConf { 0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(200deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gb-endfx { display: none; } }
+
+/* Kompaktowy 1-linijkowy pasek podczas walki (nie zmniejsza rozmiaru kart) */
+.camp-bar.is-compact {
+  padding: 5px 10px;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+.camp-bar.is-compact .camp-bar-who {
+  gap: 8px;
+  align-items: center;
+}
+.camp-bar.is-compact .camp-bar-av {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-width: 1.5px;
+}
+.camp-bar.is-compact .camp-bar-head {
+  gap: 4px 6px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.camp-bar.is-compact .camp-bar-act .btn {
+  padding: 4px 9px;
+  min-height: 28px;
+  font-size: 12px;
+}
+@media (max-width: 620px) {
+  .camp-bar.is-compact {
+    padding: 4px 8px;
+    margin-bottom: 4px;
+  }
+  .camp-bar.is-compact .camp-bar-av {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+  .camp-bar.is-compact .camp-bar-meta {
+    display: none;
+  }
+}
+
+/* Nieblokujący popup reakcji trenera w turze przeciwnika (0 px wpływu na rozmiar kart) */
+.camp-react-pop {
+  --camp-ac: var(--accent, #2563eb);
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(350px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--fg);
+  border: 2px solid var(--camp-ac);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: campPopIn 0.22s cubic-bezier(0.2, 0.85, 0.3, 1.05) both;
+}
+.camp-react-pop[data-arena="fire"] { --camp-ac: #d94f2b; }
+.camp-react-pop[data-arena="elec"] { --camp-ac: #d99a1b; }
+.camp-react-pop[data-arena="dark"] { --camp-ac: #7c52d1; }
+.camp-react-pop[data-arena="dragon"] { --camp-ac: #0d9488; }
+.camp-react-pop[data-arena="league"] { --camp-ac: #d99a1b; }
+.camp-react-pop.is-boss {
+  border-color: #eab308;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), 0 0 0 2px rgba(234, 179, 8, 0.22);
+}
+.camp-react-pop.is-out {
+  animation: campPopOut 0.24s ease-in forwards;
+}
+.camp-react-av {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--camp-ac);
+  background: var(--surface-2);
+}
+.camp-react-pop.is-boss .camp-react-av {
+  border-color: #eab308;
+}
+.camp-react-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.camp-react-who {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--camp-ac);
+  line-height: 1.15;
+}
+.camp-react-txt {
+  font-size: 12.5px;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--fg);
+}
+@keyframes campPopIn {
+  from { opacity: 0; transform: translate(-50%, -12px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes campPopOut {
+  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
+}
+:root[data-skin="gb"] .camp-react-pop {
+  border-radius: 2px;
+  border: 2px solid var(--fg);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--fg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-skin="gb"] .camp-react-av {
+  border-radius: 2px;
+  border: 2px solid var(--fg);
+}
+:root[data-skin="gb"] .camp-react-who {
+  color: var(--fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .camp-react-pop,
+  .camp-react-pop.is-out {
+    animation: none;
+  }
+}

@@ -60,15 +60,15 @@ const keysDone=o=>Object.keys((o.save&&o.save.done)||{}).sort().join(",");
   // reakcje: ex lidera, ex gracza, 2 nagrody do końca
   await pg.waitForFunction(()=>!GP.setup&&GP.G.P[0].act&&GP.G.P[1].act,null,{timeout:15000}).catch(async()=>console.log("DEBUG setup:",JSON.stringify(await pg.evaluate(()=>({setup:GP.setup,T:GP.G.T,pend:!!GP.G.pend,a0:!!GP.G.P[0].act,a1:!!GP.G.P[1].act,cur:GP.G.cur})))));
   await pg.evaluate(()=>{ renderGym(); GP.camp.line=GP.camp.step.quote; GP.camp.lastT=GP.G.T; renderGym(); });
-  const l0=await pg.evaluate(()=>document.querySelector("#pg2Line").innerText);
+  const l0=await pg.evaluate(()=>document.querySelector("#campBar").dataset.line);
   await pg.evaluate(()=>{ const P=GP.G.P[1],f=P.act; P.bench.push(Object.assign({},f,{c:Object.assign({},f.c,{n:"Test ex",_prizes:2})})); renderGym(); }); 
-  const l1=await pg.evaluate(()=>document.querySelector("#pg2Line").innerText);
+  const l1=await pg.evaluate(()=>document.querySelector("#campBar").dataset.line);
   const r=await pg.evaluate(()=>GP.camp.step.react);
   ok("A reakcja na ex lidera",r.ex.some(t=>l1.includes(t))&&l1!==l0,l1);
   await pg.evaluate(()=>{ const P=GP.G.P[0],f=P.act; P.bench.push(Object.assign({},f,{c:Object.assign({},f.c,{n:"Moj ex",_prizes:2})})); renderGym(); });
-  ok("A reakcja na ex gracza",await pg.evaluate(()=>GP.camp.step.react.exMe.some(t=>document.querySelector("#pg2Line").innerText.includes(t))));
+  ok("A reakcja na ex gracza",await pg.evaluate(()=>GP.camp.step.react.exMe.some(t=>document.querySelector("#campBar").dataset.line.includes(t))));
   await pg.evaluate(()=>{ GP.G.P[0].prizes.length=2; renderGym(); });
-  ok("A reakcja: 2 nagrody do wygranej",await pg.evaluate(()=>GP.camp.step.react.closeMe.some(t=>document.querySelector("#pg2Line").innerText.includes(t))));
+  ok("A reakcja: 2 nagrody do wygranej",await pg.evaluate(()=>GP.camp.step.react.closeMe.some(t=>document.querySelector("#campBar").dataset.line.includes(t))));
   await noHScroll(pg,"A-walka"); if(await pg.evaluate(()=>!document.querySelector(".gb-ov"))) await hits(pg,"#campBar .btn","A-walka"); else res.push("INFO A-walka: okno wyboru gry (mulligan) przykrywa pasek - zamierzone, test dotyku pominięty"); await shot(pg,"A-walka-reakcja");
   // przegrana
   await endFight(pg,false,"A-przegrana");
@@ -96,7 +96,7 @@ const keysDone=o=>Object.keys((o.save&&o.save.done)||{}).sort().join(",");
   // rewanż z bossem (Blaine, krok 3 Sali): prawdziwy klik
   await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').scrollIntoViewIfNeeded(); await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').click();
   await pg.waitForFunction(()=>GP.G&&GP.camp&&GP.camp.step.id==="fire-3",null,{timeout:30000}); await setup(pg); await pg.waitForSelector("#campBar"); await pg.waitForTimeout(300);
-  ok("B rewanż: wasDone=true i linia startowa z rewanżu",await pg.evaluate(()=>GP.camp.wasDone===true&&[].concat(GP.camp.step.react.rematch,GP.camp.step.react.ex,GP.camp.step.react.exMe).some(t=>document.querySelector("#pg2Line").innerText.includes(t))),await pg.evaluate(()=>document.querySelector("#pg2Line").innerText+" T="+GP.G.T));
+  ok("B rewanż: wasDone=true i linia startowa z rewanżu",await pg.evaluate(()=>GP.camp.wasDone===true&&[].concat(GP.camp.step.react.rematch,GP.camp.step.react.ex,GP.camp.step.react.exMe).some(t=>document.querySelector("#campBar").dataset.line.includes(t))),await pg.evaluate(()=>document.querySelector("#campBar").dataset.line+" T="+GP.G.T));
   await shot(pg,"B-rewanz-start");
   await endFight(pg,true,"B-rewanz-wygrany"); let s=await ls(pg);
   ok("B rewanż wygrany: zapis odznak bez zmian (brak drugiej odznaki)",JSON.stringify(s.save)===oldRaw&&await pg.evaluate(()=>campBadgesCount()===1));

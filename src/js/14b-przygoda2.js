@@ -41,7 +41,7 @@ function pg2NewEx(c, P, key){
   return found;
 }
 function campBannerHtml(G){
-  if(!GP.camp || !G) return "";
+  if(!GP.camp || !G){ campReactHide(); return ""; }
   const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
   const gLore = campGroupLore(grp.id), sLore = campStepLore(step.id), typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "", baseLine = (sLore && sLore.pre) || step.quote;
   if(c.wasDone === undefined){ c.wasDone = campDone(step.id); if(c.wasDone) c.line = pg2Pick(r.rematch, 0, baseLine); }
@@ -51,6 +51,7 @@ function campBannerHtml(G){
     if(G.over.w === 0){ CAMP.save.done = CAMP.save.done || {}; CAMP.save.done[step.id] = true; campPersist(); }
   }
   if(G.over){
+    campReactHide();
     if(!gbEndReady(G)) return "";
     const win = G.over.w === 0, isBoss = stepIdx === grp.steps.length - 1, was = c.wasDone;
     const msg = win
@@ -65,12 +66,12 @@ function campBannerHtml(G){
       <div class="pg2-btns">
         <button type="button" class="btn pg2-btn" id="campRematch" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">⚔ Rewanż</button>
         ${nxt?`<button type="button" class="btn pg2-btn" id="campNext" onclick="campStartStep('${esc(grp.id)}',${stepIdx+1})">▶ Następna walka</button>`:""}
-        <button type="button" class="btn pg2-btn" id="campSala" onclick="GP.camp=null;GP.G=null;CAMP.view='${esc(grp.id)}';GYM.tab='camp';renderGym()">🏟️ Do Sali</button>
+        <button type="button" class="btn pg2-btn" id="campSala" onclick="campReactHide();GP.camp=null;GP.G=null;CAMP.view='${esc(grp.id)}';GYM.tab='camp';renderGym()">🏟️ Do Sali</button>
         <button type="button" class="btn pg2-btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
       </div>
     </div>`;
   }
-  const mePz = G.P[0].taken||0, opPz = G.P[1].taken||0, T = G.T||0, remMe = (G.P[0].prizes||[]).length, remOp = (G.P[1].prizes||[]).length;
+  const prevLine = c.line, mePz = G.P[0].taken||0, opPz = G.P[1].taken||0, T = G.T||0, remMe = (G.P[0].prizes||[]).length, remOp = (G.P[1].prizes||[]).length;
   if(!c.seeded && !GP.setup && G.P[0].act && G.P[1].act){ c.seeded = true; c.exOp = pg2Pokes(G.P[1]).slice(); c.exMe = pg2Pokes(G.P[0]).slice(); } /* ex wystawione na starcie nie są „nowe” */
   if(mePz > c.lastMePz){ c.line = campPickLine(r.ko, mePz + T) || baseLine; c.lastMePz = mePz; c.lastT = T; }
   else if(opPz > c.lastOpPz){ c.line = campPickLine(r.behind, opPz + T) || baseLine; c.lastOpPz = opPz; c.lastT = T; }
@@ -83,9 +84,14 @@ function campBannerHtml(G){
     else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
     c.lastT = T;
   }
-  return `<div id="campBar" class="camp-bar pg2-bar"${typeAttr}>
-    <div class="camp-bar-who">${campAvatarHtml(step,42)}<div class="camp-bar-copy"><div><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})${c.wasDone?" · rewanż":""}</small></div><div class="camp-dlg" id="pg2Line">„${esc(c.line||baseLine)}”</div></div></div>
-    <button type="button" class="btn pg2-btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button>
+  /* cienki pasek; kwestia trenera jako dymek w turze rywala (PR #33: karty zostają duże) */
+  const popTxt = c.line || baseLine, arenaKey = TLA_MAP[step.id] ? TLA_MAP[step.id][0] : "", boss = stepIdx === grp.steps.length - 1;
+  if((c.line && c.line !== prevLine) || c.popShownT == null) c.popPending = true;
+  if(G.cur === 1){ if(c.popPending && c.popShownT !== T && popTxt){ c.popPending = false; c.popShownT = T; campReactShow(step, step.title, arenaKey, boss, `${step.id}:${T}:${popTxt}`, popTxt); } }
+  else campReactHide();
+  return `<div id="campBar" class="camp-bar is-compact"${typeAttr}${arenaKey?` data-arena="${arenaKey}"`:""} data-line="${esc(popTxt)}">
+    <div class="camp-bar-who">${campAvatarHtml(step,28)}<div class="camp-bar-head"><strong>${grp.icon} ${esc(step.title)}</strong> <small class="camp-bar-meta">${esc(grp.name)}</small>${c.wasDone?"<small>rewanż</small>":""}</div></div>
+    <div class="camp-bar-act"><button type="button" class="btn" onclick="campReactHide();GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
 /* przyciski w oknie końca walki (to okno przykrywa pasek, więc rewanż musi być też tutaj) */
