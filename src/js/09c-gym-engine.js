@@ -277,12 +277,15 @@ for(const k of ["2f630f4668"]) FLOWX.test.add(k);
 /* @include js/cf11/f44.js */
 /* @include js/cf11/f44b.js */
 /* @include js/cf11/f48.js */
+/* @include js/cf11/f53.js */
 /* @include js/cf11/f43.js */
 /* @include js/cf11/f43b.js */
 /* @include js/cf11/f51.js */
 /* @include js/cf11/f42.js */
+/* @include js/cf11/f50.js */
 /* @include js/cf11/f41.js */
 /* @include js/cf11/f39.js */
+/* @include js/cf11/f52.js */
 /* @include js/cf11/evolve.js */
 /* @endif */
 
@@ -1102,7 +1105,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     let fx=atkFx(b.a); { const FXP=fxAtk(p,o,f,b); if(FXP) fx={}; } /* 4C */ p.greedy=!wtOff(f)&&(f.c.ab||[]).some(x=>/^If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card/i.test(x.e||""))?T:0; /* seria 71 */ p.xPrize=/If your opponent's Pokémon is Knocked Out by damage from this attack, take 1 more Prize card/i.test(b.a.e||"")?T:0; /* zgł. 201221, 164653 */ if(o.act&&/At the end of your opponent's next turn, discard the Defending Pokémon and all attached cards/i.test(b.a.e||"")){ o.kiss={f:o.act,c:o.act.c,T:T+1}; lg&&lg(`${nm(o.act.c)}: jeśli zostanie Aktywny do końca następnej tury, trafi na kupkę odrzuconych.`); }
     if(fx.leaf&&o.act){ const h=flip(b.a.n); b.x=dmgOf(f,Object.assign({},b.a,h?{base:b.a.base+b.a.bonus,bonus:0}:{bonus:0}),o.act,p,o); if(h&&f.dmg>0&&!hLock(p,f)){ const hh=Math.min(hx(fx.leaf),f.dmg); f.dmg-=hh; lg&&lg(`… ${nm(f.c)} leczy ${hh}.`); } }
 /* @else */
+/* @if cf11 */
+    let fx=atkFx(b.a); { const FXP=fxAtk(p,o,f,b); if(FXP&&FXP.ask) return FXP.ask.fn?FXP.ask.fn():ynPick(FXP.ask.prompt,f.c,y=>attack(p,o,Object.assign({},b.a,{_mayA:Object.assign({},b.a._mayA,{[FXP.ask.i]:y?1:0})}))); /* cf11 P2 */ if(FXP&&FXP.failed){ lg&&lg(`${esc(p.name)}: ${nm(f.c)} – „${esc(b.a.n)}” nic nie robi.`); return; } /* cf11 3.2: attack_fails */ if(FXP) fx={}; } /* 4C */ p.greedy=!wtOff(f)&&(f.c.ab||[]).some(x=>/^If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card/i.test(x.e||""))?T:0; /* seria 71 */ p.xPrize=/If your opponent's Pokémon is Knocked Out by damage from this attack, take 1 more Prize card/i.test(b.a.e||"")?T:0; /* zgł. 201221, 164653 */ if(o.act&&/At the end of your opponent's next turn, discard the Defending Pokémon and all attached cards/i.test(b.a.e||"")){ o.kiss={f:o.act,c:o.act.c,T:T+1}; lg&&lg(`${nm(o.act.c)}: jeśli zostanie Aktywny do końca następnej tury, trafi na kupkę odrzuconych.`); }
+/* @else */
     let fx=atkFx(b.a); { const FXP=fxAtk(p,o,f,b); if(FXP&&FXP.ask) return ynPick(FXP.ask.prompt,f.c,y=>attack(p,o,Object.assign({},b.a,{_mayA:Object.assign({},b.a._mayA,{[FXP.ask.i]:y?1:0})}))); /* cf11 P2 */ if(FXP&&FXP.failed){ lg&&lg(`${esc(p.name)}: ${nm(f.c)} – „${esc(b.a.n)}” nic nie robi.`); return; } /* cf11 3.2: attack_fails */ if(FXP) fx={}; } /* 4C */ p.greedy=!wtOff(f)&&(f.c.ab||[]).some(x=>/^If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card/i.test(x.e||""))?T:0; /* seria 71 */ p.xPrize=/If your opponent's Pokémon is Knocked Out by damage from this attack, take 1 more Prize card/i.test(b.a.e||"")?T:0; /* zgł. 201221, 164653 */ if(o.act&&/At the end of your opponent's next turn, discard the Defending Pokémon and all attached cards/i.test(b.a.e||"")){ o.kiss={f:o.act,c:o.act.c,T:T+1}; lg&&lg(`${nm(o.act.c)}: jeśli zostanie Aktywny do końca następnej tury, trafi na kupkę odrzuconych.`); }
+/* @endif */
     if(fx.leaf&&o.act){ const h=flip(b.a.n); b.x=dmgOf(f,Object.assign({},b.a,h?{base:b.a.base+b.a.bonus,bonus:0}:{bonus:0}),o.act,p,o); if(h&&f.dmg>0&&!hLock(p,f)){ const hh=Math.min(hx(fx.leaf),f.dmg); f.dmg-=hh; if(hh>0) f.healT=T; lg&&lg(`… ${nm(f.c)} leczy ${hh}.`); } }
 /* @endif */
     if(fx.bon&&fx.bon.k==="coin"&&o.act){ let h=0; for(let k=0;k<fx.bon.n;k++) if(flip(b.a.n)) h++; b.x=dmgOf(f,Object.assign({},b.a,{_h:h}),o.act,p,o); }
@@ -1728,7 +1735,15 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @else */
       case "damage": ctx.X=(q.mod==="×"||q.mod==="x")?0:q.n; fxIgn(ctx,q); return nx();
 /* @if cf11 */
-      case "damage_plus": if(q.o42){ /* 4.2: kopie gałęzi starego toru fx.gnaw / fx.reap (D-faza, przed obrażeniami) */ const d0=o.act; if(q.o42==="reap"&&d0&&!rocky(d0)){ const L=d0.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const c0 of L) discE(o,d0,c0); } if(d0&&d0.tool&&!rocky(d0)){ o.discard.push(d0.tool); lg&&lg(`… ${nm(d0.tool)} z ${nm(d0.c)} trafia na kupkę odrzuconych.`); d0.tool=null; } return nx(); } if(q.o40){ /* 4.0: kopie gałęzi starego toru: fromBench = bonOk fromBench, koSix = dmgOf0 fx.koSix (pozostałe PŻ, bez W/R) */ if(q.o40==="fromBench"&&!(p.act===f&&p.actAtStart!==f)) return nx(); if(q.o40==="koSix"){ const dd=o.act; ctx.X=dd&&dd.dmg===10*q.n?Math.max(0,hpOf(dd)-dd.dmg):0; ctx.noW=1; ctx.noR=1; ctx.pierce=1; ctx.touched=1; return nx(); } } if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
+      case "damage_plus": if(q.o50){ /* 5.0 D-faza */ { const d0=o.act;
+ if(q.o50==="refAxe"){ if(!f.tool) ctx.X=0; ctx.touched=1; return nx(); }   /* kopia fx.refAxe: bez Narzędzia 0 obrażeń */
+ if(q.o50==="gnawP"){ let did=false; if(d0&&d0.tool&&!rocky(d0)){ o.discard.push(d0.tool); lg&&lg(`… ${nm(d0.tool)} z ${nm(d0.c)} trafia na kupkę odrzuconych.`); d0.tool=null; did=true; } ctx.gP50=did; return nx(); }   /* wg tekstu: Aktywny rywala traci Narzędzia przed obrażeniami; wynik dla „jeśli odrzucono” */
+ if(q.o50==="cond"){ let on=false; if(q.cc==="specE") on=f.att.some(x=>x&&x.c==="E"&&!x.basicE); else if(q.cc==="typeE"){ let k=0; for(const g of all(p)) for(const e of g.att) if(e&&e.c==="E"&&provOn(e,g.c).includes(q.t)) k++; on=k>=q.min; } if(on) ctx.X+=q.n; ctx.touched=1; return nx(); }
+ if(q.o50==="drag"){ if(!o.bench.length) return nx(); let dd; if(ctx.hum){ const pi=ctx.a&&ctx.a._g50; dd=o.bench[pi]||o.bench[0]; } else { const wk=d1=>(d1.c.w||[]).some(w=>(f.c.t||[]).includes(w.type))?2:1, sc=d1=>(hpOf(d1)-d1.dmg<=q.n*wk(d1)?1000*(d1.c._prizes||1):0)+d1.dmg+potential(d1); dd=o.bench.slice().sort((x,y)=>sc(y)-sc(x))[0]; }
+   const old=o.act; o.bench.splice(o.bench.indexOf(dd),1); if(old){ clearSt(old); lsEnd(old); o.bench.push(old); } o.act=dd; lg&&lg(`… ${nm(dd.c)} wchodzi na pozycję Aktywnego rywala.`); return nx(); }   /* kopia fx.drag (Drag Off) */
+ if(q.o50==="rc"){ const d1=o.act, rc=d1?+(q.m==="-"?(d1.c.rc||0):rcOf(d1)):0; if(q.m==="x") ctx.X=q.n*rc; else if(q.m==="+") ctx.X+=q.n*rc; else ctx.X=Math.max(0,((ctx.a&&ctx.a.base)||0)-q.n*rc); ctx.touched=1; return nx(); }   /* wg tekstu / kopie fx.lessRc i „more damage for each {C}” */
+ if(q.o50==="lessD"){ ctx.X=Math.max(0,((ctx.a&&ctx.a.base)||0)-q.n*Math.floor(f.dmg/10)); ctx.touched=1; return nx(); }   /* kopia fx.lessD */
+ return nx(); } } if(q.o42){ /* 4.2: kopie gałęzi starego toru fx.gnaw / fx.reap (D-faza, przed obrażeniami) */ const d0=o.act; if(q.o42==="reap"&&d0&&!rocky(d0)){ const L=d0.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const c0 of L) discE(o,d0,c0); } if(d0&&d0.tool&&!rocky(d0)){ o.discard.push(d0.tool); lg&&lg(`… ${nm(d0.tool)} z ${nm(d0.c)} trafia na kupkę odrzuconych.`); d0.tool=null; } return nx(); } if(q.o40){ /* 4.0: kopie gałęzi starego toru: fromBench = bonOk fromBench, koSix = dmgOf0 fx.koSix (pozostałe PŻ, bez W/R) */ if(q.o40==="fromBench"&&!(p.act===f&&p.actAtStart!==f)) return nx(); if(q.o40==="koSix"){ const dd=o.act; ctx.X=dd&&dd.dmg===10*q.n?Math.max(0,hpOf(dd)-dd.dmg):0; ctx.noW=1; ctx.noR=1; ctx.pierce=1; ctx.touched=1; return nx(); } } if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
 /* @else */
       case "damage_plus": if(q.o40){ /* 4.0: kopie gałęzi starego toru: fromBench = bonOk fromBench, koSix = dmgOf0 fx.koSix (pozostałe PŻ, bez W/R) */ if(q.o40==="fromBench"&&!(p.act===f&&p.actAtStart!==f)) return nx(); if(q.o40==="koSix"){ const dd=o.act; ctx.X=dd&&dd.dmg===10*q.n?Math.max(0,hpOf(dd)-dd.dmg):0; ctx.noW=1; ctx.noR=1; ctx.pierce=1; ctx.touched=1; return nx(); } } if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
 /* @endif */
@@ -1777,6 +1792,29 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
       /* flow-cf11-41-case-start */
       case "x41": return cf41Run(ctx,q,nx);   /* 41: wykonanie zgodne z tekstem karty (CF41.on) */
       /* flow-cf11-41-case-end */
+      /* flow-cf11-50-case-start */
+      case "x50": { /* cf11 5.0: skutki wykonuje kopia gałęzi starego toru albo wykonanie wg tekstu karty (ROZNICE.md) */
+        switch(q.k){
+          case "millSelfN": { const L=[]; for(let i=0;i<q.n;i++){ const c1=p.deck.pop(); if(!c1) break; p.discard.push(c1); L.push(c1); } lg&&lg(`… z wierzchu talii odrzucono: ${L.map(nm).join(", ")||"nic"}.`); return nx(); }   /* wg tekstu: stary tor zna tylko 1 kartę */
+          case "coinMill": { let k=0; for(let i=0;i<q.n;i++) if(flip(ctx.name)) k++; const kk=Math.min(k,o.deck.length), cs=o.deck.splice(o.deck.length-kk,kk); o.discard.push(...cs); lg&&lg(`… z wierzchu talii rywala na kupkę: ${cs.map(nm).join(", ")||"nic"}.`); return nx(); }   /* wg tekstu (kopia fx.mill po rzutach) */
+          case "coinTails": { let k=0; for(let i=0;i<q.n;i++) if(!flip(ctx.name)) k++; for(let i=0;i<k;i++){ const e=f.att.filter(x=>x&&x.c==="E").pop(); if(!e) break; f.att.splice(f.att.indexOf(e),1); p.discard.push(e); } f.e=f.att.flatMap(x=>provOn(x,f.c)); lg&&lg(`… reszki: ${k} – ${nm(f.c)} odrzuca ${k} Energii.`); return nx(); }   /* kopia fx.lickF */
+          case "selfTypes": { const L=[]; for(const t of q.ts){ const e=f.att.find(x=>x&&x.c==="E"&&provOn(x,f.c).includes(t)); if(e){ f.att.splice(f.att.indexOf(e),1); p.discard.push(e); f.e=f.att.flatMap(x=>provOn(x,f.c)); L.push(e); } } lg&&lg(`… ${nm(f.c)} odrzuca: ${L.map(nm).join(", ")||"nic"}.`); return nx(); }   /* wg tekstu: po jednej Energii każdego typu, której Pokémon ma */
+          case "coinUntilMill": { let k=0; while(k<20&&flip(ctx.name)) k++; const kk=Math.min(k,o.deck.length), cs=o.deck.splice(o.deck.length-kk,kk); o.discard.push(...cs); lg&&lg(`… orły: ${k}, z wierzchu talii rywala na kupkę: ${cs.map(nm).join(", ")||"nic"}.`); return nx(); }   /* wg tekstu (kopia fx.mill po rzutach do reszki) */
+          case "coinUntilE": { let k=0; while(k<20&&flip(ctx.name)) k++; const d=o.act; let n=0; if(d&&!rocky(d)) for(let i=0;i<k;i++){ const e=d.att.filter(x=>x&&x.c==="E").pop(); if(!e) break; d.att.splice(d.att.indexOf(e),1); o.discard.push(e); n++; } if(d) d.e=d.att.flatMap(x=>provOn(x,d.c)); lg&&lg(`… orły: ${k}, odrzucone Energie rywala: ${n}.`); return nx(); }   /* kopia fx.hyperW */
+          case "pullC": { if(!o.bench.length||!o.act) return nx(); const go=g=>{ const old=o.act, i=o.bench.indexOf(g); o.bench[i]=old; o.act=g; clearSt(old); lsEnd(old); lg&&lg(`… ${nm(g.c)} wchodzi na Aktywne miejsce rywala.`); nx(); };   /* kopia fx.pullC (moneta rzucona wcześniej węzłem flip) */
+            if(ctx.hum) return pickOne(`${ctx.name}: którego Pokémona rywala ściągnąć?`,o.bench.map(g=>({f:g,c:g.c})),s1=>go(s1.f)); return go(o.bench.slice().sort((u,v)=>(hpOf(u)-u.dmg)-(hpOf(v)-v.dmg))[0]); }
+          case "botDraw": { const L=p.deck.splice(0,Math.min(q.n,p.deck.length)); p.hand.push(...L); lg&&lg(`… dobiera ${L.length} kart(y) ze spodu talii.`); return nx(); }   /* kopia fx.botDraw */
+          case "selfBA": { for(const d of p.bench.slice()){ if(d.c.tera){ lg&&lg(`… ${nm(d.c)} na Ławce jest chroniony (Tera).`); continue; } d.dmg+=q.n; lg&&lg(`… ${nm(d.c)} na Twojej Ławce dostaje ${q.n}.`); } for(const d of p.bench.slice()) if(d.dmg>=hpOf(d)) ko(o,p,d); return nx(); }   /* kopia fx.selfBA */
+          case "paraIf": { if(ctx.gP50){ const tg=o.act; if(tg){ if(rocky(tg)) fxLog(`… ${nm(tg.c)} jest chroniony przed efektami ataku.`); else { applyCond(tg,["paralyzed"]); fxLog(fgOn(tg)?`… Festival Grounds: ${nm(tg.c)} ma Energię – bez stanów specjalnych.`:`${nm(tg.c)}: ${ST_PL.paralyzed}.`); } } } return nx(); }   /* wg tekstu: tylko gdy odrzucono Narzędzie */
+          case "refAxeD": { if(f.tool){ lg&&lg(`… ${nm(f.tool)} odrzucone.`); p.discard.push(f.tool); f.tool=null; } return nx(); }   /* kopia fx.refAxe (po obrażeniach) */
+          case "sweep": { let kt=0, ke=0; for(const d of all(o)){ if(rocky(d)) continue; if(d.tool){ o.discard.push(d.tool); lg&&lg(`… ${nm(d.tool)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); d.tool=null; kt++; } const L=d.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const e of L){ d.att.splice(d.att.indexOf(e),1); o.discard.push(e); ke++; } d.e=d.att.flatMap(x=>provOn(x,d.c)); }
+            lg&&lg(`… rywal traci ${kt} Narzędzi i ${ke} Energii specjalnych.`); if(q.stad&&STAD){ stadOut(STAD); lg&&lg(`… Stadion ${nm(STAD.c)} odrzucony.`); STAD=null; for(const q2 of P) benchTrim(q2); } return nx(); }   /* wg tekstu (kopia fx.cursedE + fx.toolDisc dla wszystkich) */
+          case "toolDisc": { const L=all(o).filter(g=>g.tool&&!rocky(g)); if(!L.length){ lg&&lg("… rywal nie ma Tooli do odrzucenia."); return nx(); }   /* kopia fx.toolDisc */
+            const dis=g=>{ o.discard.push(g.tool); lg&&lg(`… ${nm(g.tool)} z ${nm(g.c)} trafia na kupkę odrzuconych.`); g.tool=null; };
+            if(ctx.hum) return pick(`„${ctx.name}”: wybierz do ${q.n} Tooli rywala do odrzucenia`,L.map(g=>({f:g,c:g.tool})),0,Math.min(q.n,L.length),sel=>{ sel.forEach(x=>dis(x.f)); nx(); });
+            L.sort((x,y)=>(y===o.act)-(x===o.act)).slice(0,q.n).forEach(dis); return nx(); }
+        } return nx(); }
+      /* flow-cf11-50-case-end */
       /* flow-cf11-42-case-start */
       case "x42": { /* cf11 4.2: skutki wykonuje kopia gałęzi starego toru (fx.eDisc, eDiscS, fireF, gnaw, stadDisc, mill, millSelf) */
         switch(q.k){
@@ -1859,6 +1897,61 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
             const ko=L.filter(d=>hpOf(d)-d.dmg<=k*10).sort((x,y)=>(y.c._prizes||1)-(x.c._prizes||1)||(y===o.act)-(x===o.act))[0]; return fin(ko||L.slice().sort((x,y)=>(y.c._prizes||1)-(x.c._prizes||1)||(hpOf(x)-x.dmg)-(hpOf(y)-y.dmg))[0]); }
         } return nx(); }
       /* flow-cf11-43-case-end */
+      /* flow-cf11-53-case-start */
+      case "x53": { /* cf11 5.3: ataki z Energią wykonywane WEDŁUG TEKSTU karty (stary tor łamie tekst); człowiek: czytelny wybór, bot: istniejące funkcje (attachFrom, accPick, missing, potential) */
+        const hum=ctx.hum, a={n:ctx.name}, fx=q.fx, f=ctx.f;
+        const isE=c=>c&&c.c==="E", isBE=c=>c&&c.c==="E"&&c.basicE, hmn=X=>X.i===H;
+        const att=(X,g,c,src)=>{ const i=src.indexOf(c); if(i<0) return false; src.splice(i,1); g.att.push(c); g.e.push(...provOn(c,g.c)); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); return true; };
+        const tgOf=(X,bench)=>(bench?X.bench:all(X)).filter(Boolean);
+        const gOpt=L=>L.map(g=>({f:g,c:g.c}));
+        const cOpt=L=>L.map(c=>({c}));
+        /* wybór jednej karty Energii na każdy przydział, potem Pokémona (any way you like) */
+        const distribute=(X,cs,tg,src,fin)=>{ const step=i=>{ if(i>=cs.length) return fin(); if(tg.length===1){ att(X,tg[0],cs[i],src); return step(i+1); }
+            pickOne(`${a.n}: do którego Pokémona ${nm(cs[i])}?`,gOpt(tg),s1=>{ att(X,s1.f,cs[i],src); step(i+1); }); }; step(0); };
+        switch(q.k){
+          case "accOne": case "deckOne": { /* N Energii z kupki/talii na JEDNEGO Pokémona (T0141, T0291, T0858) */
+            const fromDeck=q.k==="deckOne"; const A=fromDeck?{n:fx.L[0].n,type:fx.L[0].ty,bench:false,from:"deck"}:fx;
+            const src=fromDeck?p.deck:p.discard, okc=c=>isBE(c)&&(!A.type||c._etype===A.type), L=src.filter(okc), tg=tgOf(p,A.bench);
+            const done=()=>{ if(fromDeck) shuffleArr(p.deck,r); nx(); };
+            if(!tg.length||!L.length){ lg&&lg("… nic nie przyłącza."); return done(); }
+            const m=Math.min(A.n,L.length), go=(g,cs)=>{ let k=0; for(const c of cs) if(att(p,g,c,src)) k++; lg&&lg(`… razem ${k} ${k===1?"Energia":"Energii"} do ${nm(g.c)}.`); done(); };
+            if(hum) return pickOne(`${a.n}: na którego Pokémona${A.bench?" z Ławki":""} przyłączyć Energie (wszystkie na jednego)?`,gOpt(tg),s1=>{ const g=s1.f;
+                if(!fromDeck&&L.length<=m) return go(g,L.slice(0,m));
+                pick(`${a.n}: wybierz do ${m} Podstawowych Energii${fromDeck?" z talii":" z kupki odrzuconych"} dla ${nm(g.c)}`,cOpt(L),0,m,sel=>go(g,sel.map(x=>x.c))); });
+            { const g=accPick(p,{bench:!!A.bench}); let k=0; for(let i=0;i<A.n;i++){ if(!attachFrom(p,src,g,A.type?[A.type]:null)) break; k++; lg&&lg(`… ${nm(g.att[g.att.length-1])} do ${nm(g.c)}.`); } return done(); } }
+          case "accAny": { /* do N Energii z kupki na Pokémony „w dowolny sposób” (T0289, T0292) */
+            const A=fx, src=p.discard, okc=c=>isBE(c)&&(!A.type||c._etype===A.type), L=src.filter(okc), tg=tgOf(p,A.bench);
+            if(!tg.length||!L.length){ lg&&lg("… nic nie przyłącza."); return nx(); }
+            const m=Math.min(A.n,L.length);
+            if(hum){ const go=cs=>distribute(p,cs,tg,src,nx); if(L.length<=m||new Set(L.map(c=>c.k)).size<=1&&L.length>=m) return go(L.slice(0,m)); return pick(`${a.n}: wybierz do ${m} Podstawowych Energii z kupki odrzuconych`,cOpt(L),0,m,sel=>go(sel.map(x=>x.c))); }
+            { let k=0; for(const g of tg.slice().sort((x,y)=>potential(y)-potential(x))){ while(k<A.n&&attachFrom(p,src,g,A.type?[A.type]:null)){ k++; lg&&lg(`… ${nm(g.att[g.att.length-1])} do ${nm(g.c)}.`); } } return nx(); } }
+          case "moveAny": { /* przenieś całą Energię z tego Pokémona na Ławkę „w dowolny sposób” (T0691) */
+            if(!all(p).includes(f)||!p.bench.length) return nx(); const es=f.att.filter(isE); if(!es.length) return nx();
+            if(hum){ const step=i=>{ if(i>=es.length) return nx(); const e=es[i]; if(p.bench.length===1){ moveE(f,p.bench[0],e); return step(i+1); } pickOne(`${a.n}: na którego Pokémona z Ławki przenieść ${nm(e)}?`,gOpt(p.bench),s1=>{ moveE(f,s1.f,e); step(i+1); }); }; return step(0); }
+            { for(const e of es){ const B=p.bench.slice().sort((x,y)=>potential(y)-potential(x)); const g=B.find(h=>{ const t=topAtk(h,p); return t&&(missing(h,t).miss.length||missing(h,t).tot>0); })||B[0]; moveE(f,g,e); } return nx(); } }
+          case "oppAcc": { /* do 3 Energii z kupki RYWALA na jego Pokémony „w dowolny sposób” – wybiera atakujący (T0293) */
+            const src=o.discard, L=src.filter(isE), tg=tgOf(o,false); if(!tg.length||!L.length){ lg&&lg("… nic nie przyłącza."); return nx(); }
+            const m=Math.min(3,L.length);
+            if(hum) return pick(`${a.n}: wybierz do ${m} Energii z kupki odrzuconych rywala`,cOpt(L),0,m,sel=>distribute(o,sel.map(x=>x.c),tg,src,nx));
+            { const g=tg.slice().sort((x,y)=>potential(x)-potential(y))[0]; for(const c of L.slice(0,m)) att(o,g,c,src); return nx(); } }
+          case "bothHand": { /* każdy gracz MOŻE dołączyć do 3 Podstawowych Energii z ręki „w dowolny sposób”; rywal pierwszy (T0456) */
+            const side=(X,fin)=>{ const src=X.hand, L=src.filter(isBE), tg=tgOf(X,false); if(!tg.length||!L.length) return fin(); const m=Math.min(3,L.length);
+              if(hmn(X)) return pick(`${a.n}: wybierz do ${m} Podstawowych Energii z ręki do dołączenia`,cOpt(L),0,m,sel=>distribute(X,sel.map(x=>x.c),tg,src,fin));
+              { let k=0; for(const g of tg.slice().sort((x,y)=>potential(y)-potential(x))){ while(k<3&&attachFrom(X,src,g,null)){ k++; lg&&lg(`… ${esc(X.name)}: ${nm(g.att[g.att.length-1])} do ${nm(g.c)}.`); } } return fin(); } };
+            return side(o,()=>side(p,nx)); }
+          case "topAtt": { /* obejrzyj 20 kart z wierzchu talii, dołącz dowolną liczbę Energii „w dowolny sposób”, resztę potasuj (T0676) */
+            const top=p.deck.slice(-20), L=top.filter(isE), tg=tgOf(p,false), end=()=>{ shuffleArr(p.deck,r); nx(); };
+            lg&&lg(`… ogląda ${top.length} kart z wierzchu talii (Energii: ${L.length}).`);
+            if(!tg.length||!L.length) return end();
+            if(hum) return pick(`${a.n}: wybierz Energie z 20 wierzchnich kart talii do dołączenia (dowolna liczba)`,cOpt(L),0,L.length,sel=>distribute(p,sel.map(x=>x.c),tg,p.deck,end));
+            { const tmp=L.slice(); for(const g of tg.slice().sort((x,y)=>potential(y)-potential(x))){ while(attachFrom(p,tmp,g,null)){ const c=g.att[g.att.length-1]; const i=p.deck.indexOf(c); if(i>=0) p.deck.splice(i,1); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); } } return end(); } }
+          case "thunder": { /* szukaj w talii karty Energii i dołącz do tego Pokémona (dowolna Energia, nie tylko podstawowa) (T0609) */
+            const L=p.deck.filter(isE), end=()=>{ shuffleArr(p.deck,r); nx(); };
+            if(!all(p).includes(f)||!L.length){ lg&&lg("… nic nie przyłącza."); return end(); }
+            if(hum) return pickOne(`${a.n}: wybierz kartę Energii z talii`,cOpt(L),s1=>{ att(p,f,s1.c,p.deck); end(); });
+            { if(!attachFrom(p,p.deck,f,null)) att(p,f,L[0],p.deck); else lg&&lg(`… ${nm(f.att[f.att.length-1])} do ${nm(f.c)}.`); return end(); } }
+        } return nx(); }
+      /* flow-cf11-53-case-end */
       /* flow-cf11-48-case-start */
       case "x48": { /* cf11 4.8: skutki zdolności wykonuje kopia gałęzi starego toru (człowiek: act(); bot: useAbilities0); legalność i decyzja bota = stary tor */
         const S=f?f.c._S:null, bot=!!ctx.bot;
@@ -2065,6 +2158,15 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
         else if(sh==="tfan"){ const fa=ctx.atk, A=ctx.o; if(fa&&A.bench.length){ const es=eCards(fa); if(es.length){ const g=A.bench.slice().sort((x,y)=>potential(x)-potential(y))[0]; moveE(fa,g,es[es.length-1],`… ${nm(f.tool)}:`); } } }
         return nx(); }
 /* flow-cf11-35b-case-end */
+      /* flow-cf11-52-case-start */
+      case "ev_do52": { /* cf11 5.2: zdolność po obrażeniach od ataku – kopie gałęzi hurtFx (Poison Point, Incandescent Body, Shell Spikes, Counterattack, Pummeling Payback), wykonywane przez flow */
+        const sh=q.sh, at=ctx.atk, d0=f.c;
+        if(sh==="pois"){ applyCond(at,["poison"]); lg&&lg(`… ${nm(d0)}: ${((d0.ab||[])[0]||{}).n||"Zdolność"} – ${nm(at.c)} jest Zatruty.`); }
+        else if(sh==="burn"){ applyCond(at,["burn"]); lg&&lg(`… ${nm(d0)}: Incandescent Body – ${nm(at.c)} jest Oparzony.`); }
+        else if(sh==="dsc"){ const ce=at.att.filter(x=>x&&x.c==="E").pop(); if(ce){ lg&&lg(`… ${nm(d0)}: Shell Spikes.`); discE(o,at,ce); } }
+        else if(sh==="cnt"||sh==="cntN"){ const k=q.n*(q.sym?f.e.filter(x=>x===SYMT[q.sym]).length:1); if(k){ at.dmg+=10*k; lg&&lg(`… ${nm(d0)}: ${nm(at.c)} dostaje ${k} znaczników obrażeń.`); } }
+        return nx(); }
+      /* flow-cf11-52-case-end */
       case "accel_do": { const A=Object.assign({},q.A), nm3=ctx.name||"Trener"; /* cf11 3.2b: funkcje starego akceleratora (accTg/accel/trumpetTg/trumpetDo/accPick); dołączenie z efektu nie zużywa p.att */
         if(p.i===H){ const tg=accTg(p,A);
           if(A.multi){ if(!tg.length||!p.discard.some(x=>x&&x.basicE)){ lg&&lg("… brak celu na Ławce albo Energii w kupce odrzuconych."); return nx(); }
@@ -2250,7 +2352,11 @@ function cf41Run(ctx,q,nx){ const p=ctx.p, c=ctx.c, S=c._S||{}, nme=nm(c), TY=t=
 /* @endif */
   function fxRun(ctx,list,done){ let i=0; const step=()=>{ if(i>=list.length) return done&&done(); const it=list[i++]; fxNode(ctx,it,step); }; step(); }
   /* ---- ATAK: faza 1 (obrażenia: rzuty, bonusy) przed zadaniem obrażeń; faza 2 (efekty) w miejscu xPost ---- */
+/* @if cf11 */
+  function fxAtk(p,o,f,b){ const a=b.a; if(!a||a._cp||a._fxp||!o.act) return null; const pl=fxPlan(p,f.c,"attack",a.n); if(!pl) return null; if(p.i===H&&a._g50===undefined&&o.bench.length>1&&pl.tree.some(it=>it.n.op==="damage_plus"&&(it.n.params||{}).o50==="drag")) return {ask:{fn:()=>pickOne(`„${a.n}”: którego Pokémona z Ławki rywala wyciągnąć?`,o.bench.map(d=>({f:d,c:d.c})),s1=>attack(p,o,Object.assign({},a,{_g50:o.bench.indexOf(s1.f)})))}}; /* 5.0: wybór człowieka dla fx.drag przed atakiem */
+/* @else */
   function fxAtk(p,o,f,b){ const a=b.a; if(!a||a._cp||a._fxp||!o.act) return null; const pl=fxPlan(p,f.c,"attack",a.n); if(!pl) return null;
+/* @endif */
 /* @if !cf11 */
     const ctx={p,o,f,c:f.c,a,kind:"attack",name:a.n,X:a.base||0,h:0,n:0,touched:0,pl};
 /* @else */
@@ -2593,6 +2699,15 @@ function cf41Run(ctx,q,nx){ const p=ctx.p, c=ctx.c, S=c._S||{}, nme=nm(c), TY=t=
         case "dsevo": return !!(S.d&&S.d.c&&S.d.c.stage&&S.d.c.stage!=="Basic"); }
       return atom0.call(this,t,S,I); }; }
   /* flow-cf11-45-eng-end */
+/* @if cf11 */
+  /* flow-cf11-52-eng-start */
+  /* ===== CardFlow 1.1g Fala 5.2: zdolności po obrażeniach od ataku przez flow (logika kształtów: window.CF11T52). Decyzja i skutki = kopie gałęzi hurtFx; flow jest wykonawcą (blok ev_do52). ===== */
+  /* p = gracz atakujący, o = gracz z Pokémonem po obrażeniach, d = ten Pokémon, f = atakujący Pokémon (jak hurtFx(p,o,d,f)); true = efekt wykonany przez flow (gałąź starego toru pomija) */
+  function fxAbHurt(p,o,d,f,sh){ const c=d&&d.c; if(!c||!f||!window.CF11T52||window.CF11T52.off) return false; const pl=fxEvPlan(c,"damaged","ability"); if(!pl||pl.evt.sh!==sh) return false;
+    const ctx={p:o,o:p,f:d,atk:f,def:null,c,a:null,kind:"trainer",name:ev35Nm(c),X:0,h:0,n:0,pl,costSkip:false,sel:[],hum:o.i===H,phase:"T",evt:"damaged"}; window.FLOWX.last=ctx;
+    const U=window.FLOWX.used||(window.FLOWX.used={}); U[c.k+"|"+ev35Nm(c)]=(U[c.k+"|"+ev35Nm(c)]||0)+1; fxRun(ctx,pl.tree,()=>{}); return true; }
+  /* flow-cf11-52-eng-end */
+/* @endif */
 /* @endif */
 /* @endif */
 /* @if !cf11 */
@@ -2770,6 +2885,9 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
     if(pl.ab.sh==="x48"&&(K48==="emove"||K48==="accelO")){ const W0=fxAb48Wants(p,f,S,"x48",K48); if(W0) fxAbGo(p,P[1-p.i],f,true,()=>{ if(f.used===T) markOnce(p,S); },W0===true?null:W0); return true; }   /* "as often as you like": f.used ustawia sama gałąź (jak stary tor) */
     const W=fxAb48Wants(p,f,S,pl.ab.sh,K48); if(W){ f.used=T; markOnce(p,S); fxAbGo(p,P[1-p.i],f,true,null,W===true?null:W); } return true; }; }   /* 4.8 */
 /* flow-cf11-48-eng-end */
+/* flow-cf11-53-eng-start */
+  /* ===== CardFlow 1.1g Fala 5.3: decyzje bota dla zdolności x53 (puste: w tej paczce tylko ataki) ===== */
+/* flow-cf11-53-eng-end */
 /* flow-cf11-mv-eng-start */
   /* ===== CardFlow 1.1g P3b: move_cards / reveal / shuffle_into_deck (chosen_card) / draw_opp (logika w flow-cf11-mv.js: window.CF11M) ===== */
   const CF11MV=window.CF11M.makeRuntime({fxLog:s=>fxLog(s),esc:s=>esc(s),nm:c=>nm(c),draw:(p,n)=>draw(p,n),shuffleArr:a=>shuffleArr(a,r),cVal:(p,c)=>cVal(p,c),
@@ -3428,14 +3546,28 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     if(/ignore all Colorless Energy in the costs of attacks used by this Pokémon/i.test(f.c._sup||"")&&!wtOff(f)){ const me=ownP(f); if(me&&["Tornadus","Thundurus","Landorus","Enamorus"].every(n=>all(me).some(g=>g.c.n===n||g.c.n.startsWith(n+" ")))) a=Object.assign({},a,{cost:Object.values(a.need||{}).reduce((k,v)=>k+v,0)}); } // seria 19: Incarnate Solidarity
     const S=f.c._S||{}; if(!S.plasma||S.plasma.atk!==a.n||wtOff(f)) return a; const me=ownP(f), o=P.find(q=>q!==me); return o&&o.discard.some(c=>c&&/Colress/.test(c.n))?Object.assign({},a,{cost:1,need:{}}):a; }
   function hurtFx(p,o,d,f){ if(d!==o.act) return; let m; fanFx(p,o,d,f);
+/* @if cf11 */
+    if(f&&!wtOff(d)&&/^If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon(?: \(even if this Pokémon is Knocked Out\))?, discard an Energy from the Attacking Pokémon/i.test(d.c._sup||"")&&!fxAbHurt(p,o,d,f,"dsc")){ const c=f.att.filter(x=>x&&x.c==="E").pop(); if(c){ lg&&lg(`… ${nm(d.c)}: Shell Spikes.`); discE(p,f,c); } } /* seria 73: Shell Spikes */
+    if(f&&!wtOff(d)&&/If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]{0,50}, the Attacking Pokémon is now Burned/i.test(d.c._sup||"")&&!rocky(f)&&!fxAbHurt(p,o,d,f,"burn")){ applyCond(f,["burn"]); lg&&lg(`… ${nm(d.c)}: Incandescent Body – ${nm(f.c)} jest Oparzony.`); } /* seria 53 */
+    if(f&&!wtOff(d)&&/^If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]{0,50}, the Attacking Pokémon is now Poisoned/i.test(d.c._sup||"")&&!rocky(f)&&!fxAbHurt(p,o,d,f,"pois")){ applyCond(f,["poison"]); lg&&lg(`… ${nm(d.c)}: ${((d.c.ab||[])[0]||{}).n||"Zdolność"} – ${nm(f.c)} jest Zatruty.`); } /* seria 74: Poison Point */
+/* @else */
     if(f&&!wtOff(d)&&/^If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon(?: \(even if this Pokémon is Knocked Out\))?, discard an Energy from the Attacking Pokémon/i.test(d.c._sup||"")){ const c=f.att.filter(x=>x&&x.c==="E").pop(); if(c){ lg&&lg(`… ${nm(d.c)}: Shell Spikes.`); discE(p,f,c); } } /* seria 73: Shell Spikes */
     if(f&&!wtOff(d)&&/If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]{0,50}, the Attacking Pokémon is now Burned/i.test(d.c._sup||"")&&!rocky(f)){ applyCond(f,["burn"]); lg&&lg(`… ${nm(d.c)}: Incandescent Body – ${nm(f.c)} jest Oparzony.`); } /* seria 53 */
     if(f&&!wtOff(d)&&/^If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]{0,50}, the Attacking Pokémon is now Poisoned/i.test(d.c._sup||"")&&!rocky(f)){ applyCond(f,["poison"]); lg&&lg(`… ${nm(d.c)}: ${((d.c.ab||[])[0]||{}).n||"Zdolność"} – ${nm(f.c)} jest Zatruty.`); } /* seria 74: Poison Point */
+/* @endif */
     if(f&&d.tool&&/^Team Rocket's /.test(d.c.n)&&/^If the Team Rocket's Pokémon this card is attached to is in the Active Spot and is damaged by an attack[^.]*?, the Attacking Pokémon is now Asleep/i.test(d.tool.e||"")&&!rocky(f)){ applyCond(f,["asleep"]); lg&&lg(`… ${nm(d.tool)}: ${nm(f.c)} zasypia.`); } /* seria 77: Hypnotizer */
+/* @if cf11 */
+    if(f&&d===o.act&&!wtOff(d)&&(m=(d.c.ab||[]).map(z=>z.e||"").join(" ").match(/If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon \(even if this Pokémon is Knocked Out\), (?:put|place) (\d+) damage counters on the Attacking Pokémon(?: for each \{([A-Z])\} Energy attached to this Pokémon)?/i))&&!fxAbHurt(p,o,d,f,"cnt")){ const k=m[1]*(m[2]?d.e.filter(x=>x===SYMT[m[2]]).length:1); if(k){ f.dmg+=10*k; lg&&lg(`… ${nm(d.c)}: ${nm(f.c)} dostaje ${k} znaczników obrażeń.`); } } /* seria 85: Counterattack, Needly Armor */
+/* @else */
     if(f&&d===o.act&&!wtOff(d)&&(m=(d.c.ab||[]).map(z=>z.e||"").join(" ").match(/If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon \(even if this Pokémon is Knocked Out\), (?:put|place) (\d+) damage counters on the Attacking Pokémon(?: for each \{([A-Z])\} Energy attached to this Pokémon)?/i))){ const k=m[1]*(m[2]?d.e.filter(x=>x===SYMT[m[2]]).length:1); if(k){ f.dmg+=10*k; lg&&lg(`… ${nm(d.c)}: ${nm(f.c)} dostaje ${k} znaczników obrażeń.`); } } /* seria 85: Counterattack, Needly Armor */
+/* @endif */
     if(f&&d.ram&&d.ram.T===T&&(!d.ram.c||d.ram.c===d.c)){ f.dmg+=10*d.ram.n; lg&&lg(`… ${nm(d.c)}: ${nm(f.c)} dostaje ${d.ram.n} znaczników obrażeń.`); } // seria 25: Ready to Ram
     if(f&&d.ls&&d.ls.length) lsFire(f,d); /* 4C+ listener */
+/* @if cf11 */
+    if(f&&!wtOff(d)&&(m=(d.c._sup||"").match(/^If this Pokémon is damaged by an attack from your opponent's Pokémon(?: \(even if this Pokémon is Knocked Out\))?, put (\d+) damage counters on the Attacking Pokémon for each \{([A-Z])\} Energy attached to this Pokémon/i))&&!fxAbHurt(p,o,d,f,"cntN")){ const k=d.e.filter(x=>x===SYMT[m[2]]).length; if(k){ f.dmg+=10*m[1]*k; lg&&lg(`… ${nm(d.c)}: ${nm(f.c)} dostaje ${m[1]*k} znaczników obrażeń.`); } } /* seria 72: Pummeling Payback */
+/* @else */
     if(f&&!wtOff(d)&&(m=(d.c._sup||"").match(/^If this Pokémon is damaged by an attack from your opponent's Pokémon(?: \(even if this Pokémon is Knocked Out\))?, put (\d+) damage counters on the Attacking Pokémon for each \{([A-Z])\} Energy attached to this Pokémon/i))){ const k=d.e.filter(x=>x===SYMT[m[2]]).length; if(k){ f.dmg+=10*m[1]*k; lg&&lg(`… ${nm(d.c)}: ${nm(f.c)} dostaje ${m[1]*k} znaczników obrażeń.`); } } /* seria 72: Pummeling Payback */
+/* @endif */
     if(f&&(d.c.t||[]).includes("Darkness")){ const k=all(o).filter(g=>/If your Active [^,]* is damaged by an attack from your opponent's Pokémon[^.]*?, place 1 damage counter on the Attacking Pokémon/i.test(g.c._sup||"")&&!wtOff(g)).length; if(k){ f.dmg+=10*k; lg&&lg(`… Spiteful Swirl: ${10*k} obrażeń dla ${nm(f.c)}.`); } } // seria 19
     if(f&&d.tool&&(d.c.t||[]).includes("Darkness")&&(m=(d.tool.e||"").match(/^If the \{D\} Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]*?, place (\d+) damage counters on the Attacking Pokémon/i))){ f.dmg+=10*m[1]; lg&&lg(`… ${nm(d.tool)}: ${nm(f.c)} dostaje ${m[1]} znaczniki obrażeń.`); } // seria 20
     if(f&&d.tool&&d===o.act&&(m=(d.tool.e||"").match(/^If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon[^.]*?, put (\d+) damage counters on the Attacking Pokémon\. If you placed any damage counters in this way, discard this card/i))){ f.dmg+=10*m[1]; lg&&lg(`… ${nm(d.tool)}: ${nm(f.c)} dostaje ${m[1]} znaczników obrażeń, Bomba odrzucona.`); o.discard.push(d.tool); d.tool=null; } /* seria 66: Deluxe Bomb */
