@@ -10,6 +10,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -187,6 +188,36 @@ jobs:
 
       - name: AnimDirector unit tests (headless)
         run: node tests/anim-director-unit.mjs
+
+      - name: CardFlow CF11 tests (cards, effects, bots; modules from src/js/cf11, page dist/homelab-live)
+        run: JOBS=3 tests/cf11/run.sh
+
+      - name: Compatibility games (cf11 with approved cards vs empty cards, 200 games on 10 decks)
+        run: WATKI=2 N=200 tests/cf11/zgodnosc.sh
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.66.1-${{ runner.os }}
+
+      - name: Install Playwright (chromium)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Touch test on the table (360x740 and 1280x800, three skins)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/dotyk.mjs
+
+      - name: Touch test catches known CSS regressions (must fail on injected bugs)
+        run: |
+          export PW_DIR="$RUNNER_TEMP/pw"
+          for bug in hpb pile; do
+            if node tests/dotyk.mjs --tury=1 --wstrzyknij=$bug > "$RUNNER_TEMP/dotyk-$bug.log" 2>&1; then
+              echo "::error::Test dotyku nie wykrył wstrzykniętego błędu: $bug"; tail -5 "$RUNNER_TEMP/dotyk-$bug.log"; exit 1
+            fi
+            echo "wykryto wstrzyknięty błąd: $bug"
+          done
 
       - name: Basic secret pattern scan
         run: |

@@ -1,0 +1,759 @@
+[
+ {
+  "id": "S74",
+  "key": "e5081f8022",
+  "name": "Dark Frost",
+  "card": "Team Rocket's Articuno",
+  "kind": "attack",
+  "v2": {
+   "id": "S74",
+   "card": "Team Rocket's Articuno",
+   "kind": "attack",
+   "sentences": [
+    "If this Pokémon has any Team Rocket's Energy attached, this attack does 60 more damage."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": {
+    "subject": "this_pokemon",
+    "predicate": "has_energy",
+    "name": "Team Rocket's Energy"
+   },
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "opp_active",
+     "action": "damage",
+     "n": 60,
+     "op": "+"
+    }
+   ],
+   "restrictions": [],
+   "approved": false,
+   "source": "fala1-batch3b-v2",
+   "meta": {
+    "cardKey": "e5081f8022",
+    "karta": "Team Rocket's Articuno",
+    "rodzaj": "attack",
+    "source_kind": "attack",
+    "nazwa": "Dark Frost",
+    "zdania": [
+     "If this Pokémon has any Team Rocket's Energy attached, this attack does 60 more damage."
+    ],
+    "text": "If this Pokémon has any Team Rocket's Energy attached, this attack does 60 more damage.",
+    "params": {}
+   }
+  },
+  "arrange": {
+   "attNm": {
+    "n": "Team Rocket's Energy",
+    "mod": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "id": "S117",
+  "key": "2e26e88d7b",
+  "name": "Vengeful Anchor",
+  "card": "Dhelmise",
+  "kind": "attack",
+  "v2": {
+   "id": "S117",
+   "card": "Dhelmise",
+   "kind": "attack",
+   "sentences": [
+    "If you have 4 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, this attack does 140 more damage."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": {
+    "subject": "own_player",
+    "predicate": "in_zone",
+    "zone": "discard",
+    "filter": "Pokemon with Hide 'n' Sneak Ability",
+    "min": 4
+   },
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "opp_active",
+     "action": "damage",
+     "n": 140,
+     "op": "+"
+    }
+   ],
+   "restrictions": [],
+   "notes": "Base attack damage 30+; requires at least 4 Pokemon with Hide 'n' Sneak Ability in own discard pile.",
+   "approved": false,
+   "source": "fala1-batch3d-singleton",
+   "meta": {
+    "cardKey": "2e26e88d7b",
+    "karta": "Dhelmise",
+    "rodzaj": "attack",
+    "nazwa": "Vengeful Anchor",
+    "zdania": [
+     "If you have 4 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, this attack does 140 more damage."
+    ],
+    "text": "If you have 4 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, this attack does 140 more damage.",
+    "lists_w": 65
+   }
+  },
+  "arrange": {
+   "discAb": {
+    "ab": "Hide 'n' Sneak",
+    "counts": [
+     0,
+     3,
+     4,
+     5,
+     7,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "id": "S120",
+  "key": "30bc48037f",
+  "name": "Matcha Spin",
+  "card": "Sinistcha",
+  "kind": "attack",
+  "v2": {
+   "id": "S120",
+   "card": "Sinistcha",
+   "kind": "attack",
+   "sentences": [
+    "If you have 6 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, place 4 damage counters on each of your opponent's Pokémon."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": {
+    "subject": "own_player",
+    "predicate": "in_zone",
+    "zone": "discard",
+    "filter": "Pokemon with Hide 'n' Sneak Ability",
+    "min": 6
+   },
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "all_pokemon",
+     "players": "opp",
+     "action": "counters",
+     "n": 4
+    }
+   ],
+   "restrictions": [],
+   "notes": "Requires at least 6 Pokemon with Hide 'n' Sneak Ability in own discard pile.",
+   "approved": false,
+   "source": "fala1-batch3d-singleton",
+   "meta": {
+    "cardKey": "30bc48037f",
+    "karta": "Sinistcha",
+    "rodzaj": "attack",
+    "nazwa": "Matcha Spin",
+    "zdania": [
+     "If you have 6 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, place 4 damage counters on each of your opponent's Pokémon."
+    ],
+    "text": "If you have 6 or more Pokémon that have the Hide 'n' Sneak Ability in your discard pile, place 4 damage counters on each of your opponent's Pokémon.",
+    "lists_w": 65
+   }
+  },
+  "arrange": {
+   "discAb": {
+    "ab": "Hide 'n' Sneak",
+    "counts": [
+     0,
+     5,
+     6,
+     7,
+     9,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "id": "b0_18",
+  "key": "72b950e612",
+  "name": "Feather Rondo",
+  "card": "Toucannon",
+  "kind": "attack",
+  "v2": {
+   "id": "b0_18",
+   "card": "Toucannon",
+   "kind": "attack",
+   "when": {
+    "type": "on_use"
+   },
+   "scale": {
+    "per": "bench_count",
+    "subject": "both_players",
+    "notes": "Ławka własna i rywala"
+   },
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "opp_active",
+     "action": "damage",
+     "n": 20,
+     "op": "+"
+    }
+   ],
+   "approved": false,
+   "source": "fala1-batch0-template",
+   "template_from": "m49",
+   "template_from_card": "Lillie's Clefairy ex",
+   "template_from_file": "cardflow-silver-v2d.json",
+   "meta": {
+    "cardKey": "72b950e612",
+    "karta": "Toucannon",
+    "rodzaj": "attack",
+    "nazwa": "Feather Rondo",
+    "zdania": [
+     "This attack does 20 more damage for each Benched Pokémon (both yours and your opponent's)."
+    ],
+    "text": "This attack does 20 more damage for each Benched Pokémon (both yours and your opponent's).",
+    "params": {
+     "N": "20"
+    }
+   }
+  }
+ },
+ {
+  "id": "S33",
+  "key": "770fc3f32b",
+  "name": "Metallic Hammer",
+  "card": "Metagross",
+  "kind": "attack",
+  "v2": {
+   "id": "S33",
+   "card": "Metagross",
+   "kind": "attack",
+   "sentences": [
+    "You may discard 3 {M} Energy from this Pokémon and have this attack do 150 more damage."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": null,
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "this_pokemon",
+     "action": "discard",
+     "what": "energy",
+     "n": 3,
+     "filter": "{M} Energy",
+     "may": true,
+     "role": "cost"
+    },
+    {
+     "i": 1,
+     "sentence": 0,
+     "target": "opp_active",
+     "action": "damage",
+     "n": 150,
+     "op": "+",
+     "if_succeeded": 0
+    }
+   ],
+   "restrictions": [],
+   "approved": false,
+   "source": "fala1-batch3a-singleton",
+   "meta": {
+    "cardKey": "770fc3f32b",
+    "karta": "Metagross",
+    "rodzaj": "attack",
+    "nazwa": "Metallic Hammer",
+    "zdania": [
+     "You may discard 3 {M} Energy from this Pokémon and have this attack do 150 more damage."
+    ],
+    "text": "You may discard 3 {M} Energy from this Pokémon and have this attack do 150 more damage.",
+    "lists_w": 263,
+    "params": {}
+   }
+  },
+  "arrange": {
+   "optE": {
+    "t": "Metal",
+    "n": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  }
+ },
+ {
+  "id": "S189",
+  "key": "f2e76b1ac8",
+  "name": "Riotous Blasting",
+  "card": "Mega Manectric ex",
+  "kind": "attack",
+  "v2": {
+   "id": "S189",
+   "card": "Mega Manectric ex",
+   "kind": "attack",
+   "sentences": [
+    "You may discard all Energy from this Pokémon and have this attack do 130 more damage."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": null,
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "this_pokemon",
+     "action": "discard",
+     "what": "all_energy",
+     "role": "cost",
+     "may": true
+    },
+    {
+     "i": 1,
+     "sentence": 0,
+     "target": "opp_active",
+     "action": "damage",
+     "n": 130,
+     "op": "+",
+     "if_succeeded": 0
+    }
+   ],
+   "restrictions": [],
+   "approved": false,
+   "source": "fala1-batch3e-manual",
+   "meta": {
+    "cardKey": "f2e76b1ac8",
+    "karta": "Mega Manectric ex",
+    "rodzaj": "attack",
+    "nazwa": "Riotous Blasting",
+    "zdania": [
+     "You may discard all Energy from this Pokémon and have this attack do 130 more damage."
+    ],
+    "text": "You may discard all Energy from this Pokémon and have this attack do 130 more damage.",
+    "params": {}
+   }
+  },
+  "arrange": {
+   "optE": {
+    "t": "Lightning",
+    "n": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  }
+ },
+ {
+  "id": "S39",
+  "key": "8db78d2335",
+  "name": "Lunar Cycle",
+  "card": "Lunatone",
+  "kind": "ability",
+  "v2": {
+   "id": "S39",
+   "card": "Lunatone",
+   "kind": "ability",
+   "sentences": [
+    "Once during your turn, if you have Solrock in play, you may discard a Basic {F} Energy card from your hand in order to use this Ability.",
+    "Draw 3 cards.",
+    "You can't use more than 1 Lunar Cycle Ability each turn."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": {
+    "subject": "own_player",
+    "predicate": "in_play",
+    "name": "Solrock"
+   },
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "own_player",
+     "action": "discard",
+     "what": "card_from_hand",
+     "n": 1,
+     "filter": "Basic {F} Energy",
+     "role": "cost"
+    },
+    {
+     "i": 1,
+     "sentence": 1,
+     "target": "own_player",
+     "action": "draw",
+     "n": 3,
+     "if_succeeded": 0
+    }
+   ],
+   "restrictions": [
+    {
+     "sentence": 2,
+     "type": "once_per_turn",
+     "scope": "same_name",
+     "notes": "No more than 1 Lunar Cycle Ability each turn."
+    }
+   ],
+   "approved": false,
+   "source": "fala1-batch3a-singleton",
+   "meta": {
+    "cardKey": "8db78d2335",
+    "karta": "Lunatone",
+    "rodzaj": "ability",
+    "nazwa": "Lunar Cycle",
+    "zdania": [
+     "Once during your turn, if you have Solrock in play, you may discard a Basic {F} Energy card from your hand in order to use this Ability.",
+     "Draw 3 cards.",
+     "You can't use more than 1 Lunar Cycle Ability each turn."
+    ],
+    "text": "Once during your turn, if you have Solrock in play, you may discard a Basic {F} Energy card from your hand in order to use this Ability. Draw 3 cards. You can't use more than 1 Lunar Cycle Ability each turn.",
+    "lists_w": 204,
+    "params": {}
+   }
+  }
+ },
+ {
+  "id": "S95",
+  "key": "c9a70e99c0",
+  "name": "Whirlpool",
+  "card": "Goldeen",
+  "kind": "attack",
+  "v2": {
+   "id": "S95",
+   "card": "Goldeen",
+   "kind": "attack",
+   "sentences": [
+    "Flip a coin.",
+    "If heads, discard an Energy from your opponent's Active Pokémon."
+   ],
+   "flip": {
+    "n": 1
+   },
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": {
+    "subject": "own_player",
+    "predicate": "cmp",
+    "var": "heads",
+    "op": ">=",
+    "value": 1
+   },
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 1,
+     "target": "opp_active",
+     "action": "discard",
+     "what": "energy",
+     "n": 1
+    }
+   ],
+   "restrictions": [],
+   "approved": false,
+   "source": "fala1-batch3c",
+   "meta": {
+    "cardKey": "c9a70e99c0",
+    "karta": "Goldeen",
+    "rodzaj": "attack",
+    "source_kind": "attack",
+    "nazwa": "Whirlpool",
+    "zdania": [
+     "Flip a coin.",
+     "If heads, discard an Energy from your opponent's Active Pokémon."
+    ],
+    "text": "Flip a coin. If heads, discard an Energy from your opponent's Active Pokémon.",
+    "lists_w": 92
+   }
+  },
+  "arrange": {
+   "oppE": [
+    0,
+    1,
+    2,
+    3,
+    1,
+    2,
+    3,
+    0,
+    2,
+    1
+   ]
+  }
+ },
+ {
+  "id": "S06",
+  "key": "efc852a6c7",
+  "name": "Recon Directive",
+  "card": "Drakloak",
+  "kind": "ability",
+  "v2": {
+   "id": "S06",
+   "card": "Drakloak",
+   "kind": "ability",
+   "sentences": [
+    "Once during your turn, you may look at the top 2 cards of your deck and put 1 of them into your hand.",
+    "Put the other card on the bottom of your deck."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": null,
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "own_player",
+     "action": "look_top",
+     "n": 2
+    },
+    {
+     "i": 1,
+     "sentence": 0,
+     "target": "own_player",
+     "action": "move_cards",
+     "from": "looked_cards",
+     "to": "hand",
+     "n": 1,
+     "after": 0
+    },
+    {
+     "i": 2,
+     "sentence": 1,
+     "target": "own_player",
+     "action": "move_cards",
+     "from": "looked_cards",
+     "to": "bottom_of_deck",
+     "n": 1,
+     "after": 1
+    }
+   ],
+   "restrictions": [
+    {
+     "sentence": 0,
+     "type": "once_per_turn",
+     "scope": "turn"
+    }
+   ],
+   "approved": false,
+   "source": "fala1-batch3a-singleton",
+   "meta": {
+    "cardKey": "efc852a6c7",
+    "karta": "Drakloak",
+    "rodzaj": "ability",
+    "nazwa": "Recon Directive",
+    "zdania": [
+     "Once during your turn, you may look at the top 2 cards of your deck and put 1 of them into your hand.",
+     "Put the other card on the bottom of your deck."
+    ],
+    "text": "Once during your turn, you may look at the top 2 cards of your deck and put 1 of them into your hand. Put the other card on the bottom of your deck.",
+    "lists_w": 649,
+    "params": {}
+   }
+  }
+ },
+ {
+  "id": "S24",
+  "key": "f4e0b85d00",
+  "name": "Attract Customers",
+  "card": "Tatsugiri",
+  "kind": "ability",
+  "v2": {
+   "id": "S24",
+   "card": "Tatsugiri",
+   "kind": "ability",
+   "sentences": [
+    "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand.",
+    "Shuffle the other cards back into your deck."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": {
+    "subject": "this_pokemon",
+    "predicate": "in_zone",
+    "zone": "active"
+   },
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "own_player",
+     "action": "look_top",
+     "n": 6
+    },
+    {
+     "i": 1,
+     "sentence": 0,
+     "target": "own_player",
+     "action": "move_cards",
+     "from": "looked_cards",
+     "to": "hand",
+     "n": 1,
+     "filter": "Supporter",
+     "after": 0,
+     "may": true,
+     "notes": "Reveal a Supporter card found among looked cards and put it into your hand."
+    },
+    {
+     "i": 2,
+     "sentence": 0,
+     "target": "own_player",
+     "action": "reveal",
+     "what": "chosen_card",
+     "if_succeeded": 1
+    },
+    {
+     "i": 3,
+     "sentence": 1,
+     "target": "own_player",
+     "action": "shuffle_into_deck",
+     "from": "looked_cards",
+     "after": 2
+    }
+   ],
+   "restrictions": [
+    {
+     "sentence": 0,
+     "type": "once_per_turn",
+     "scope": "turn"
+    }
+   ],
+   "approved": false,
+   "source": "fala1-batch3a-singleton",
+   "meta": {
+    "cardKey": "f4e0b85d00",
+    "karta": "Tatsugiri",
+    "rodzaj": "ability",
+    "nazwa": "Attract Customers",
+    "zdania": [
+     "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand.",
+     "Shuffle the other cards back into your deck."
+    ],
+    "text": "Once during your turn, if this Pokémon is in the Active Spot, you may look at the top 6 cards of your deck, reveal a Supporter card you find there, and put it into your hand. Shuffle the other cards back into your deck.",
+    "lists_w": 307,
+    "params": {}
+   }
+  }
+ },
+ {
+  "id": "S27",
+  "key": "05409c2884",
+  "name": "Subjugating Chains",
+  "card": "Pecharunt ex",
+  "kind": "ability",
+  "v2": {
+   "id": "S27",
+   "card": "Pecharunt ex",
+   "kind": "ability",
+   "sentences": [
+    "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon.",
+    "If you do, the new Active Pokémon is now Poisoned.",
+    "You can't use more than 1 Subjugating Chains Ability each turn."
+   ],
+   "flip": null,
+   "requires": null,
+   "when": {
+    "type": "on_use"
+   },
+   "condition": null,
+   "mode": "if",
+   "effects": [
+    {
+     "i": 0,
+     "sentence": 0,
+     "target": "own_bench",
+     "scope": "chosen",
+     "action": "switch",
+     "from": "bench",
+     "to": "active",
+     "filter": "{D} Pokémon, not Pecharunt ex"
+    },
+    {
+     "i": 1,
+     "sentence": 1,
+     "target": "own_active",
+     "action": "status",
+     "cond": "Poisoned",
+     "if_succeeded": 0,
+     "notes": "The new Active Pokémon."
+    }
+   ],
+   "restrictions": [
+    {
+     "sentence": 2,
+     "type": "once_per_turn",
+     "scope": "same_name",
+     "notes": "No more than 1 Subjugating Chains Ability each turn."
+    }
+   ],
+   "approved": false,
+   "source": "fala1-batch3a-singleton",
+   "meta": {
+    "cardKey": "05409c2884",
+    "karta": "Pecharunt ex",
+    "rodzaj": "ability",
+    "nazwa": "Subjugating Chains",
+    "zdania": [
+     "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon.",
+     "If you do, the new Active Pokémon is now Poisoned.",
+     "You can't use more than 1 Subjugating Chains Ability each turn."
+    ],
+    "text": "Once during your turn, you may switch 1 of your Benched {D} Pokémon, except any Pecharunt ex, with your Active Pokémon. If you do, the new Active Pokémon is now Poisoned. You can't use more than 1 Subjugating Chains Ability each turn.",
+    "lists_w": 302,
+    "params": {}
+   }
+  }
+ }
+]
