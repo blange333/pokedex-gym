@@ -551,6 +551,52 @@ function gbOnceHtml(G){ if(!G||G.over||GP.setup) return ""; const opT=G.cur===1,
     return `<span class="gb-op ${st}" data-once="${k}" data-st="${st}" role="img" title="${esc(t)}" aria-label="${esc(t)}"><i aria-hidden="true">${ic}</i><span class="lbl">${lb}</span><b aria-hidden="true">${mark}</b></span>`; };
   const warn=[[p.noItem===T,"Bez Itemów"],[p.noEvo===T,"Bez Ewolucji"],[p.noStad===T,"Bez Stadionu"]].filter(x=>x[0]).map(x=>`<span class="gb-op wr" data-once="no" title="${who}${x[1]} w tej turze" aria-label="${who}${x[1]} w tej turze"><i aria-hidden="true">🚫</i><span class="lbl">${x[1]}</span></span>`).join("");
   return `<div class="gb-once${opT?" opt":""}" role="group" aria-label="${opT?"Akcje rywala w tej turze":"Twoje akcje w tej turze"}">${def.map(pill).join("")}${warn}</div>`; }
+function gbReplayKoSteps(D){
+  if(!D||!D.R||!D.calls||!D.calls.length) return [];
+  if(D.koSteps&&D._koLen===D.calls.length) return D.koSteps;
+  const R=D.R, out=[];
+  let A, B;
+  try{ A=duelSide(R.decks[0]); B=duelSide(R.decks[1]); }catch(e){ return []; }
+  if(!A||!B){ D.koSteps=[]; D._koLen=D.calls.length; return out; }
+  A.W=B.W=Object.assign({},BOTW_DEF,R.bw||{});
+  if(R.bwB) B.W=Object.assign({},BOTW_DEF,R.bwB);
+  B.look=R.lookB!=null?R.lookB:(R.lvl==="trudny"?1:0);
+  const log=[], prevMute=GP.coinMute, prevNoFx=GP.noFx;
+  GP.coinMute=true; GP.noFx=true;
+  try{
+    const G=makeGame(A,B,R.seed,log,R.opt||{human:0});
+    let prevT0=G.P[0].taken, prevT1=G.P[1].taken, prevLogLen=log.length;
+    for(let j=0;j<D.calls.length;j++){
+      try{ gpRecRun(G,D.calls[j]); }catch(e){ break; }
+      const d0=G.P[0].taken-prevT0, d1=G.P[1].taken-prevT1;
+      let hasKo=d0>0||d1>0;
+      if(!hasKo&&log.length>prevLogLen){
+        for(let li=prevLogLen;li<log.length;li++){
+          if(/pokonany/i.test(plain(log[li]))){ hasKo=true; break; }
+        }
+      }
+      if(hasKo){
+        out.push({step:j+1, turn:G.T||1, n:out.length+1, d0, d1, call:D.calls[j][0]||""});
+      }
+      prevT0=G.P[0].taken; prevT1=G.P[1].taken; prevLogLen=log.length;
+    }
+  }catch(e){}
+  finally{ GP.coinMute=prevMute; GP.noFx=prevNoFx; }
+  D.koSteps=out; D._koLen=D.calls.length;
+  return out;
+}
+function gbReplayKoBarHtml(D, k){
+  const kos=gbReplayKoSteps(D);
+  if(!kos.length) return "";
+  if(kos.length>6){
+    const prev=kos.filter(x=>x.step<k).slice(-1)[0]||null;
+    const next=kos.find(x=>x.step>k)||null;
+    const cur=kos.find(x=>x.step===k)||null;
+    const info=cur?`KO ${cur.n}/${kos.length} (T${cur.turn})`:`${kos.length} KO`;
+    return `<div class="gb-repko" role="group" aria-label="Skok do nokautów"><button type="button" class="btn gb-repko-btn" data-gprepko="${prev?prev.step:""}" aria-label="Poprzedni KO"${prev?"":" disabled"}>◀ Poprzedni KO</button><span class="gb-repko-info${cur?" is-cur":""}">${info}</span><button type="button" class="btn gb-repko-btn" data-gprepko="${next?next.step:""}" aria-label="Następny KO"${next?"":" disabled"}>Następny KO ▶</button></div>`;
+  }
+  return `<div class="gb-repko" role="group" aria-label="Skok do nokautów">${kos.map(x=>`<button type="button" class="btn gb-repko-btn${x.step===k?" is-cur":""}" data-gprepko="${x.step}" aria-label="Skocz do KO ${x.n}, tura ${x.turn}, krok ${x.step}" aria-pressed="${x.step===k}" title="Skocz do kroku ${x.step} (Tura ${x.turn})">KO ${x.n} <small>(T${x.turn})</small></button>`).join("")}</div>`;
+}
 function gbBoardHtml(){ const G=GP.G, mi=gpMeIdx(), me=G.P[mi], op=G.P[1-mi], L=gbL(), T=gbTargets(L), my=L.length>0;
   const nh=op.hand.filter(Boolean).length, end=L.find(x=>x.k==="end"), hasAtk=L.some(x=>x.k==="attack"), canUndo=gbUndoIdx()>=0;
   const warnEnd=hasAtk||!canUndo, spd=GB_SPD[GP.speed||0]||GB_SPD[0];
@@ -560,7 +606,7 @@ function gbBoardHtml(){ const G=GP.G, mi=gpMeIdx(), me=G.P[mi], op=G.P[1-mi], L=
   const last=GP.log.length?plain(GP.log[GP.log.length-1]):"";
   const hintBox=GP.hint&&GP.hint.T===G.T&&my?`<div class="gb-hintbox" role="status"><div><b>💡 Podpowiedź</b><ul>${GP.hint.lines.map(x=>`<li>${x}</li>`).join("")}</ul></div><button type="button" class="gb-hx" data-gbhintx aria-label="Zamknij podpowiedź">✕</button></div>`:"";
   const repD=GP.replayData, repBar=repD?(()=>{ const k=repD.step, tot=repD.calls.length, cn=k>0&&repD.calls[k-1]?repD.calls[k-1][0]:"";
-    return `<div class="gb-repbar" role="region" aria-label="Odtwarzanie powtórki"><button type="button" class="btn" data-gprepstep="first" aria-label="Początek" title="Początek"${k<=0?" disabled":""}>⏮</button><button type="button" class="btn" data-gprepstep="prev" aria-label="Poprzedni krok" title="Poprzedni krok"${k<=0?" disabled":""}>◀</button><span class="gb-reppos">Krok <b>${k}</b> / ${tot}${cn?` <small>(${esc(cn)})</small>`:""}</span><button type="button" class="btn" data-gprepstep="next" aria-label="Następny krok" title="Następny krok"${k>=tot?" disabled":""}>▶</button><button type="button" class="btn" data-gprepstep="last" aria-label="Koniec powtórki" title="Koniec powtórki"${k>=tot?" disabled":""}>⏭</button></div>`; })():"";
+    return `<div class="gb-repbar" role="region" aria-label="Odtwarzanie powtórki"><button type="button" class="btn" data-gprepstep="first" aria-label="Początek" title="Początek"${k<=0?" disabled":""}>⏮</button><button type="button" class="btn" data-gprepstep="prev" aria-label="Poprzedni krok" title="Poprzedni krok"${k<=0?" disabled":""}>◀</button><span class="gb-reppos">Krok <b>${k}</b> / ${tot}${cn?` <small>(${esc(cn)})</small>`:""}</span><button type="button" class="btn" data-gprepstep="next" aria-label="Następny krok" title="Następny krok"${k>=tot?" disabled":""}>▶</button><button type="button" class="btn" data-gprepstep="last" aria-label="Koniec powtórki" title="Koniec powtórki"${k>=tot?" disabled":""}>⏭</button>${gbReplayKoBarHtml(repD,k)}</div>`; })():"";
   const endBtn=end?`<button type="button" class="btn${GP.endConfirm?" gb-end-warn":hasAtk?"":" primary"} gb-end" data-gpa="${end.id}"${warnEnd&&!GP.endConfirm?` data-gbendwarn="1" data-gbendwhy="${hasAtk?"atk":"empty"}"`:""}>${GP.endConfirm?"Na pewno zakończyć? ▸":"Zakończ turę ▸"}</button>`:"";
   const TB=campTlaBoard();
   return `<div class="gb-board${TB.cls}">${TB.layer}
@@ -607,7 +653,7 @@ function cfSandboxBannerHtml(G){ if(!G||!G.sandbox) return ""; const nm=G.sandbo
 function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+cfSandboxBannerHtml(GP.G)+`<div class="gpwrap gb-wrap">${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
 /* @endif */
 function gbTarget(ids){ ids=ids.split(","); if(ids.length===1){ gpAct(ids[0]); return; } GP.choice=ids; renderGym(); }
-document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#gymMain .gb-wrap")) return; const t=e.target.closest("[data-gbquit],[data-gbquitok],[data-gbquitno],[data-gbtop],[data-gbanim],[data-gbskip],[data-gbt],[data-gbret],[data-gbx],[data-gbdisc],[data-gblog],[data-gbclose],[data-gbpeek],[data-gbundo],[data-gbhint],[data-gbhintx],[data-gpkf],[data-gprepstep],[data-gbpin]");
+document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#gymMain .gb-wrap")) return; const t=e.target.closest("[data-gbquit],[data-gbquitok],[data-gbquitno],[data-gbtop],[data-gbanim],[data-gbskip],[data-gbt],[data-gbret],[data-gbx],[data-gbdisc],[data-gblog],[data-gbclose],[data-gbpeek],[data-gbundo],[data-gbhint],[data-gbhintx],[data-gpkf],[data-gprepstep],[data-gprepko],[data-gbpin]");
   if(!t){ const pv=e.target.closest(".gb-ov.peek"); if(pv){ GP.peek=false; pv.classList.remove("peek"); return; } if(e.target.closest("button,a,select,input,.gb-log")) return; const dz=e.target.closest("[data-gbdrop]"); if(dz){ const P=gbTargets(gbL()).play; if(P.length===1){ gpAct(P[0]); return; } if(P.length){ GP.choice=P; renderGym(); return; } } if(e.target.closest(".gb-board")&&(GP.sel||GP.mode||GP.choice)){ gbClear(); renderGym(); } return; }
   const d=t.dataset, G=GP.G;
   if(d.gbquit!=null){ GP.abortAsk=true; renderGym(); setTimeout(()=>{ const b=document.querySelector("[data-gbquitno]"); if(b) b.focus(); },0); }
@@ -621,6 +667,7 @@ document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("
   else if(d.gbhintx!=null){ GP.hint=null; renderGym(); }
   else if(d.gpkf!=null){ const pk=document.getElementById("gpPick"); if(!pk) return; pk.querySelectorAll("[data-gpkf]").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); const cat=d.gpkf; pk.querySelectorAll("[data-gpk],[data-gpro]").forEach(b=>{ b.hidden=!!(cat&&b.dataset.gpcat!==cat); }); }
   else if(d.gprepstep!=null){ const D=GP.replayData; if(!D) return; const w=d.gprepstep; gbReplayStep(w==="first"?0:w==="prev"?D.step-1:w==="next"?D.step+1:D.calls.length); }
+  else if(d.gprepko!=null){ if(!GP.replayData||d.gprepko==="") return; const st=Number(d.gprepko); if(Number.isFinite(st)) gbReplayStep(st); }
   else if(d.gbpin!=null){ gbZoomShow(t,true); }
   else if(d.gbt) gbTarget(d.gbt);
   else if(d.gbret!=null){ const R=gbL().filter(x=>x.k==="retreat"); if(R.length===1) gpAct(R[0].id); else { GP.sel=null; GP.choice=null; GP.mode="retreat"; renderGym(); } }
