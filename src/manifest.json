@@ -14,7 +14,8 @@
    "fix_karty2": true,
    "mp2": false,
    "edytor4e": false,
-   "przygoda2": false
+   "przygoda2": false,
+   "kolekcja_lokalna": true
   },
   "homelab-live": {
    "pages": false,
@@ -29,7 +30,8 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
-   "przygoda2": true
+   "przygoda2": true,
+   "kolekcja_lokalna": false
   },
   "pages": {
    "pages": true,
@@ -44,7 +46,8 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
-   "przygoda2": false
+   "przygoda2": false,
+   "kolekcja_lokalna": false
   },
   "homelab": {
    "pages": false,
@@ -59,7 +62,8 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": true,
-   "przygoda2": true
+   "przygoda2": true,
+   "kolekcja_lokalna": false
   },
   "pages-cf11": {
    "pages": true,
@@ -74,7 +78,8 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
-   "przygoda2": false
+   "przygoda2": false,
+   "kolekcja_lokalna": false
   }
  },
  "slots": {
@@ -124,6 +129,12 @@
    "js/00c-i18n-dex.js",
    "js/00c-i18n-gym.js",
    "js/00c-i18n-modes.js",
+   {
+    "path": "js/00c-i18n-kolekcja.js",
+    "flags": [
+     "kolekcja_lokalna"
+    ]
+   },
    "js/00c-i18n-flow.js",
    "js/01a-platform-shim.js",
    "js/02-pokedex-core.js",
@@ -177,13 +188,26 @@
    {
     "path": "css/40-konta-r3.css",
     "flags": [
-     "!konta_2b"
+     "!konta_2b",
+     "!kolekcja_lokalna"
     ]
    },
    {
     "path": "css/41-konta-2b.css",
     "flags": [
      "konta_2b"
+    ]
+   },
+   {
+    "path": "css/41-konta-2b.css",
+    "flags": [
+     "kolekcja_lokalna"
+    ]
+   },
+   {
+    "path": "css/41b-kolekcja-lokalna.css",
+    "flags": [
+     "kolekcja_lokalna"
     ]
    },
    "css/42-ui-polish-anim.css",
@@ -204,13 +228,26 @@
    {
     "path": "js/19-konta-r3.js",
     "flags": [
-     "!konta_2b"
+     "!konta_2b",
+     "!kolekcja_lokalna"
+    ]
+   },
+   {
+    "path": "js/19a-konta-lokalne.js",
+    "flags": [
+     "kolekcja_lokalna"
     ]
    },
    {
     "path": "js/19-konta-2b.js",
     "flags": [
      "konta_2b"
+    ]
+   },
+   {
+    "path": "js/19-konta-2b.js",
+    "flags": [
+     "kolekcja_lokalna"
     ]
    }
   ]

@@ -1,0 +1,18 @@
+/* Moje karty na stronie publicznej (flaga kolekcja_lokalna): wejścia, brakujące karty, bez albumów */
+.kolbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;box-sizing:border-box;padding:0 14px;font-weight:600}
+.kolbtn .kt-ic{flex:none}
+.kolb-n{background:var(--dex);color:var(--dex-fg);border-radius:10px;padding:1px 7px;font-size:12px;line-height:18px;min-width:18px;text-align:center}
+.kolb-n:empty{display:none}
+body.knt-lok .kt-chip[data-kf="alb"],body.knt-lok .kt-leg:has(.kt-dt.a),body.knt-lok .kt-leg:has(use[href="#kt-i-heart"]){display:none}
+.ust-kolb{min-height:44px;margin-top:6px}
+.ust-kol{margin:0}
+.kt-miss{flex:1 1 100%;margin-top:6px}
+.kt-miss-b{min-height:44px;width:100%;justify-content:center}
+.kt-miss-ok{display:flex;align-items:center;gap:6px;margin:0}
+.ks-zapis{margin:10px 4px 0}
+body.knt-lok .mk-sum .a{display:none}
+@media (min-width:761px){
+ body.knt-lok .mk-li,body.knt-lok .mk-hd{grid-template-columns:36px minmax(0,2.2fr) 150px 70px minmax(0,1.5fr) 44px}
+ body.knt-lok .mk-cells>span:nth-child(2),body.knt-lok .mk-hd span:nth-child(5){display:none}
+}
+.rbar .kolbtn{margin-left:auto}
