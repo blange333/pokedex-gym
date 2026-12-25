@@ -1,0 +1,26 @@
+/* ===== Ustawienia (zębatka w nagłówku każdej zakładki): wygląd Retro, kod gracza i propozycja zmiany ===== */
+const UST_MAX=1800;
+/* @if pages */
+function ustKodHtml(){ const k=pgKod(), ok=pgRepOk(); return `<p class="hint">${ok?"Kod jest zatwierdzony: talie i albumy zapisują się na Twoim koncie.":k?"Kod nie działa: sprawdź, czy jest poprawny, i połączenie z internetem.":"Z kodem masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${k?"Zmień kod":"Wpisz kod"}</button>`; }
+const ustMozna=()=>!!pgKod();
+function ustWyslij(d){ return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
+/* @else */
+function ustKodHtml(){ return `<p class="hint">Tutaj kod nie jest potrzebny: talie i album zapisują się na tym serwerze. Kod działa na stronie publicznej.</p>`; }
+const ustMozna=()=>true;
+function ustWyslij(d){ return fetch("api/gym/game",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
+/* @endif */
+function ustOpen(){ let dl=document.getElementById("ustDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="ustDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","ustT");
+  const m=ustMozna(); dl.innerHTML=`<form class="gprepf"><b id="ustT">Ustawienia</b>
+   <section class="ust-s"><h3>Wygląd</h3><button type="button" class="ust-sw" role="switch" data-ustretro aria-checked="${SKIN==="gb"}"><span>Retro</span><i aria-hidden="true"></i></button></section>
+   <section class="ust-s"><h3>Kod gracza</h3>${ustKodHtml()}</section>
+   <section class="ust-s"><h3><label for="ustTx">Zaproponuj zmianę</label></h3>${m?`<textarea id="ustTx" maxlength="${UST_MAX}" placeholder="Co poprawić albo dodać?"></textarea><p class="hint ust-st" role="status"></p><button type="submit" class="btn primary">Wyślij propozycję</button>`:`<p class="hint">Żeby wysłać propozycję, najpierw wpisz kod gracza.</p>`}</section>
+   <div class="gprepb"><button type="button" class="btn" data-ustzam>Zamknij</button></div></form>`;
+  document.body.append(dl); const st=dl.querySelector(".ust-st"), tx=dl.querySelector("#ustTx"), ok=dl.querySelector('[type="submit"]');
+  dl.addEventListener("click",e=>{ if(e.target===dl||(e.target.closest&&e.target.closest("[data-ustzam]"))) dl.close(); }); dl.addEventListener("close",()=>dl.remove());
+  dl.querySelector("[data-ustretro]").onclick=e=>{ $("#skinBtn").click(); e.currentTarget.setAttribute("aria-checked",String(SKIN==="gb")); };
+  dl.querySelector("form").onsubmit=async e=>{ e.preventDefault(); if(!tx||ok.disabled) return; const t=tx.value.trim(); if(t.length<3){ st.textContent="Napisz, co zmienić."; tx.focus(); return; }
+    ok.disabled=true; st.textContent="Wysyłam…";
+    const d={typ:"zgloszenie",sugestia:true,opis:"[Sugestia] "+t,tura:0,stol:[{},{}],log:[],talie:[],ekran:(location.hash||"#").slice(0,60),okno:innerWidth+"x"+innerHeight};
+    const r=await ustWyslij(d); ok.disabled=false; if(r){ dl.close(); toast("Dzięki! Propozycja wysłana."); } else st.textContent="Nie udało się wysłać. Tekst zostaje, spróbuj jeszcze raz."; };
+  try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-ust]")) ustOpen(); });

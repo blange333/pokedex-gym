@@ -3,15 +3,15 @@
  "targets": {
   "pages-live": {
    "pages": true,
-   "cf11": false,
+   "cf11": true,
    "fix_fossil": true,
-   "fix_fossil2": false,
+   "fix_fossil2": true,
    "fix_boss": false,
    "konta_2b": false,
-   "bot_worker": false,
-   "valnet_b64": false,
-   "fix_trzy": false,
-   "fix_karty2": false,
+   "bot_worker": true,
+   "valnet_b64": true,
+   "fix_trzy": true,
+   "fix_karty2": true,
    "mp2": false,
    "edytor4e": false,
    "przygoda2": false
@@ -167,7 +167,8 @@
    "js/15-gym-v2-ui.js",
    "js/15b-anim-director.js",
    "js/16-trial-archive-album.js",
-   "js/17-boot-events.js"
+   "js/17-boot-events.js",
+   "js/17b-ustawienia.js"
   ],
   "JS3": [
    "js/18-talie-full.js"

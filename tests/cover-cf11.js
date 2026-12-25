@@ -1,5 +1,5 @@
 // cover-cf11.js – pokrycie kompilacji CardFlow (tests/cf11-cover.js, wersja z narzędzi ML) między celami.
-//  1) pages vs pages-live: modularna wersja Pages nie zmienia kompilacji żadnego efektu (0 różnic, kod 0 z cf11-cover).
+//  1) homelab-live vs pages-live: strona publiczna ma ten sam silnik kart co serwer domowy (0 różnic, kod 0 z cf11-cover).
 //  2) homelab vs pages, pages-cf11 vs pages: silnik CF11 może tylko DODAWAĆ pokrycie – żaden efekt ok w bazie nie może
 //     przestać być ok, liczba okPo >= okPrzed, ten sam zbiór kart. (cf11-cover sam kończy się kodem 1 przy każdej różnicy, a ta jest zamierzona.)
 // SITE=korzeń repo node tests/cover-cf11.js   (po build.py --target all)
@@ -16,8 +16,8 @@ function run(stg, base) {
 let bad = 0;
 const T = (nazwa, ok, info) => { if (!ok) bad++; console.log(`  ${ok ? "ok  " : "BŁĄD"} ${nazwa}${ok ? "" : "  → " + info}`); };
 try {
-  { const { rc, j } = run("pages", "pages-live");
-    T("pages == pages-live (0 różnic w kompilacji)", rc === 0 && j.efektow > 3000 && j.roznice === 0 && j.cardToFlowRozne === 0, `rc=${rc} efektow=${j.efektow} roznice=${j.roznice}`); }
+  { const { rc, j } = run("homelab-live", "pages-live");
+    T("homelab-live == pages-live (0 różnic w kompilacji)", rc === 0 && j.efektow > 3000 && j.roznice === 0 && j.cardToFlowRozne === 0, `rc=${rc} efektow=${j.efektow} roznice=${j.roznice}`); }
   for (const [stg, base] of [["homelab", "pages"], ["pages-cf11", "pages"]]) {
     const { j } = run(stg, base);
     const regr = (j.wszystkieRoznice || []).filter(d => (odwroc ? d.staging.ok && !d.prod.ok : d.prod.ok && !d.staging.ok));
