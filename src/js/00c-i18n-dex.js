@@ -10,6 +10,7 @@
   const EXACT = {
     /* ---------- Page title, top navigation & header ---------- */
     "Ustawienia": "Settings",
+    "Wygląd": "Appearance",
     "Kod gracza": "Player code",
     "Zaproponuj zmianę": "Suggest a change",
     "Co poprawić albo dodać?": "What should we fix or add?",

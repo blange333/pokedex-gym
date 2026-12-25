@@ -2828,3 +2828,18 @@ body:not(.adv) .grid .tile .thart {
 /* Deck Lab: długie nazwy talii w listach nie rozpychają strony na telefonie */
 .lab-ab-field { min-width: 0; max-width: 100%; }
 .lab-ab-field select { max-width: 100%; min-width: 0; }
+
+/* Retro i ustawienia: większe ikony w nagłówkach */
+:root:not(#hs) #skinBtn svg,
+:root:not(#hs) .gset [data-gymskin] svg { width: 26px; height: 26px; }
+:root:not(#hs) [data-ust] svg { width: 21px; height: 21px; }
+/* przełącznik w oknie ustawień */
+.ust-sw { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; cursor: pointer; font: 600 15px/1.3 var(--f-body); color: var(--fg); }
+.ust-sw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.ust-sw i { flex: none; width: 46px; height: 26px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--muted); position: relative; box-sizing: border-box; }
+.ust-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 0.15s; }
+.ust-sw[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+.ust-sw[aria-checked="true"] i::after { background: var(--accent-fg, #fff); transform: translateX(20px); }
+:root[data-skin="gb"] .ust-sw i,
+:root[data-skin="gb"] .ust-sw i::after { border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .ust-sw i::after { transition: none; } }

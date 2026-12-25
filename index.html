@@ -2576,6 +2576,7 @@ function uiIcon(name, cls = "") {
   const EXACT = {
     /* ---------- Page title, top navigation & header ---------- */
     "Ustawienia": "Settings",
+    "Wygląd": "Appearance",
     "Kod gracza": "Player code",
     "Zaproponuj zmianę": "Suggest a change",
     "Co poprawić albo dodać?": "What should we fix or add?",
@@ -16594,18 +16595,20 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
     $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route(); try{if(typeof applyI18n==="function")applyI18n();}catch(e){}
   }catch(e){ console.error(e); const L=$("#loading"); if(L) L.textContent="Nie udało się wczytać danych kart. Odśwież stronę."; else toast("Ups, coś poszło nie tak: "+e.message); }
 })();
-/* ===== Ustawienia (zębatka w nagłówku każdej zakładki): kod gracza i propozycja zmiany ===== */
+/* ===== Ustawienia (zębatka w nagłówku każdej zakładki): wygląd Retro, kod gracza i propozycja zmiany ===== */
 const UST_MAX=1800;
 function ustKodHtml(){ const k=pgKod(), ok=pgRepOk(); return `<p class="hint">${ok?"Kod jest zatwierdzony: talie i albumy zapisują się na Twoim koncie.":k?"Kod nie działa: sprawdź, czy jest poprawny, i połączenie z internetem.":"Z kodem masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${k?"Zmień kod":"Wpisz kod"}</button>`; }
 const ustMozna=()=>!!pgKod();
 function ustWyslij(d){ return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
 function ustOpen(){ let dl=document.getElementById("ustDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="ustDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","ustT");
   const m=ustMozna(); dl.innerHTML=`<form class="gprepf"><b id="ustT">Ustawienia</b>
+   <section class="ust-s"><h3>Wygląd</h3><button type="button" class="ust-sw" role="switch" data-ustretro aria-checked="${SKIN==="gb"}"><span>Retro</span><i aria-hidden="true"></i></button></section>
    <section class="ust-s"><h3>Kod gracza</h3>${ustKodHtml()}</section>
    <section class="ust-s"><h3><label for="ustTx">Zaproponuj zmianę</label></h3>${m?`<textarea id="ustTx" maxlength="${UST_MAX}" placeholder="Co poprawić albo dodać?"></textarea><p class="hint ust-st" role="status"></p><button type="submit" class="btn primary">Wyślij propozycję</button>`:`<p class="hint">Żeby wysłać propozycję, najpierw wpisz kod gracza.</p>`}</section>
    <div class="gprepb"><button type="button" class="btn" data-ustzam>Zamknij</button></div></form>`;
   document.body.append(dl); const st=dl.querySelector(".ust-st"), tx=dl.querySelector("#ustTx"), ok=dl.querySelector('[type="submit"]');
   dl.addEventListener("click",e=>{ if(e.target===dl||(e.target.closest&&e.target.closest("[data-ustzam]"))) dl.close(); }); dl.addEventListener("close",()=>dl.remove());
+  dl.querySelector("[data-ustretro]").onclick=e=>{ $("#skinBtn").click(); e.currentTarget.setAttribute("aria-checked",String(SKIN==="gb")); };
   dl.querySelector("form").onsubmit=async e=>{ e.preventDefault(); if(!tx||ok.disabled) return; const t=tx.value.trim(); if(t.length<3){ st.textContent="Napisz, co zmienić."; tx.focus(); return; }
     ok.disabled=true; st.textContent="Wysyłam…";
     const d={typ:"zgloszenie",sugestia:true,opis:"[Sugestia] "+t,tura:0,stol:[{},{}],log:[],talie:[],ekran:(location.hash||"#").slice(0,60),okno:innerWidth+"x"+innerHeight};
@@ -19682,6 +19685,21 @@ body:not(.adv) .grid .tile .thart {
 /* Deck Lab: długie nazwy talii w listach nie rozpychają strony na telefonie */
 .lab-ab-field { min-width: 0; max-width: 100%; }
 .lab-ab-field select { max-width: 100%; min-width: 0; }
+
+/* Retro i ustawienia: większe ikony w nagłówkach */
+:root:not(#hs) #skinBtn svg,
+:root:not(#hs) .gset [data-gymskin] svg { width: 26px; height: 26px; }
+:root:not(#hs) [data-ust] svg { width: 21px; height: 21px; }
+/* przełącznik w oknie ustawień */
+.ust-sw { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; cursor: pointer; font: 600 15px/1.3 var(--f-body); color: var(--fg); }
+.ust-sw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.ust-sw i { flex: none; width: 46px; height: 26px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--muted); position: relative; box-sizing: border-box; }
+.ust-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 0.15s; }
+.ust-sw[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+.ust-sw[aria-checked="true"] i::after { background: var(--accent-fg, #fff); transform: translateX(20px); }
+:root[data-skin="gb"] .ust-sw i,
+:root[data-skin="gb"] .ust-sw i::after { border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .ust-sw i::after { transition: none; } }
 </style>
 
 <script>
