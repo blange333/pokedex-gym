@@ -13153,7 +13153,7 @@ FX_OPS.choose=(n,k)=>CF11EV.opOk(n,k); FX_OPS.evolve=(n,k)=>CF11EV.opOk(n,k);
 
 /* fix-lasting-ends */
 /* cf11 P5 – kontrakt: lsEnd kasuje też f.ls (wpisy ogólne przypięte do instancji); NIE kasuje rest/restA (U1: osobny ticket) */
-function lsEnd(f){ if(!f) return; for(const k of ["ram","guard","weak","scr","sand","sandN","trap","ls","cfLk"]) if(f[k]!=null) delete f[k]; if(f.shield&&f.shield.a1) delete f.shield; if(f.rest!=null&&f.rest!==-1) f.rest=-1; if(f.restA!=null) delete f.restA; /* cf11 fala2 U1 */ }
+function lsEnd(f){ if(!f) return; for(const k of ["ram","guard","weak","scr","sand","sandN","trap","ls","cfLk"]) if(f[k]!=null) delete f[k]; if(f.shield&&f.shield.a1) delete f.shield; if(f.att) f.e=f.att.flatMap(x=>provOn(x,f.c)); /* inna karta na wierzchu (ewolucja, cofnięcie): Energia specjalna może dawać co innego, np. Ignition {C}{C}{C} na ewolucji */ if(f.rest!=null&&f.rest!==-1) f.rest=-1; if(f.restA!=null) delete f.restA; /* cf11 fala2 U1 */ }
 function makeGame(A,B,seed,log,opt){
   opt=opt||{}; let r0=rng32(seed); let rN=0, ACTR=null, LA_IN=0, LA_REC=null; /* look: r0 odtwarzalne z rN */ const tyR=s=>(ACTR==null||ACTR===(opt.human||0)||typeof s!=="string")?s:gbTy3(s), r=()=>(rN++,r0()), oops=(p,k)=>p.W[k]>0&&r()<p.W[k], lg=log?(s=>{ if(!LA_IN) log.push(tyR(s)); }):null, nm=c=>c?esc(c.n):"puste"; let STAD=null; const toolOff=c=>(STAD&&STAD.c.n==="Jamming Tower")||(RUL.armed()&&RUL.cantAny("tool_effects"))||(c&&P.some(q=>q&&all(q).some(g=>g.tool===c&&g.cfLk&&g.cfLk.tool_effects>=T))); const M35=new Set(); const toolFx=c=>toolOff(c)||M35.has(c)?{}:TOOLFX0(c); /* 35c */ /* cf11 top8d */
   const mk=(S,i)=>({i,S,X:S.X,deck:(opt.noShuffle?S.list.map(c=>c&&typeof c==="object"?Object.assign({},c):c).reverse():shuffleArr(S.list.map(c=>c&&typeof c==="object"?Object.assign({},c):c),r)), /* p5-battle-academy */hand:[],discard:[],prizes:[],act:null,bench:[],sup:-1,att:-1,ret:-1,stad:-1,taken:0,mull:0,name:S.name,W:Object.assign({},BOTW,S.W||{})});
@@ -20939,14 +20939,15 @@ function mpInitLocalGame(room){
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
   const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat, pvp: true});
   for(const q of room.players||[]) if(G.P[q.seat] && q.nick) G.P[q.seat].name = String(q.nick); /* w logu i nagłówku imiona graczy zamiast nazw talii */
-  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, seed: room.seed, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
 function mpSendSetup(actIdx, bench){
   if(!GP.pvp||MP.setupDone) return;
   MP.setupDone = true; GP.su = null;
-  mpSendMove(["setup", MP.seat, actIdx, bench||[]]);
+  MP.setupCall = ["setup", MP.seat, actIdx, bench||[]]; MP.setupT = Date.now(); MP.gotowy = false;
+  mpSendMove(MP.setupCall);
 }
 /* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend), więc oba urządzenia idą tak samo */
 function mpDalej(){
@@ -20987,6 +20988,8 @@ function mpApplyCall(rec){
 }
 function mpSyncRoom(){
   const rm = MP.room; if(!rm) return;
+  /* rewanż: rywal kliknął „Jeszcze raz” albo zaczęła się nowa partia (inne ziarno), więc stara schodzi ze stołu także u nas */
+  if(GP.pvp && (rm.status==="waiting" || rm.status==="lobby" || (rm.seed && GP.pvp.seed && rm.seed!==GP.pvp.seed))){ GP.pvp = null; GP.G = null; GP.su = null; MP.seq = 0; MP.setupDone = false; MP.setupCall = null; MP.gotowy = false; GYM.tab = "mp"; if(rm.seed) rm.calls = []; }
   if((rm.status==="setup"||rm.status==="playing") && !GP.pvp && rm.decks && rm.decks[0] && rm.decks[1]){
     if(!flowGotowe(mpSyncRoom)) return;
     mpInitLocalGame(rm);
@@ -21032,7 +21035,8 @@ const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id==
 function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
 function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
-function campPersist(){
+function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie coś wygrać: dołącz jej postęp (poza zerowaniem) */
+  if(!reset && CAMP.kto===campSuf()){ const d = campRd(CAMP_LSK+CAMP.kto); if(d && d.done) CAMP.save.done = Object.assign({}, d.done, CAMP.save.done); }
   if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
@@ -21163,7 +21167,7 @@ function mpErrTxt(r){
   if(r.status === 0) return "Brak połączenia. Spróbuj za chwilę.";
   if(r.status >= 500) return "Serwer ma kłopot. Spróbuj za chwilę.";
   const e = r.data && r.data.error;
-  return ({room_full:"Pokój jest już pełny.", room_in_game:"W tym pokoju trwa gra.", unknown_room:"Nie ma takiego pokoju.", invalid_token:"Twoje miejsce wygasło. Wejdź do pokoju jeszcze raz."})[e] || ("Nie udało się (" + (e || r.status) + ").");
+  return ({room_full:"Pokój jest już pełny.", room_in_game:"W tym pokoju trwa gra.", unknown_room:"Nie ma takiego pokoju.", invalid_token:"Twoje miejsce wygasło. Wejdź do pokoju jeszcze raz.", not_playing:"Serwer zgubił start gry. Wyjdźcie obaj z pokoju i zacznijcie jeszcze raz.", not_in_setup:"Ten wybór jest już zapisany."})[e] || ("Nie udało się (" + (e || r.status) + ").");
 }
 function mpNoteNet(r){
   const was = MP.fails > 0;
@@ -21176,7 +21180,7 @@ function mpNoteNet(r){
   }
 }
 async function mpApi(path, method, body, token){
-  const h = mpHeaders(); if(token) h["X-Seat-Token"] = token;
+  const h = mpHeaders(); if(token==="-") delete h["X-Seat-Token"]; else if(token) h["X-Seat-Token"] = token;
   const opt = {method: method||"GET", headers: h};
   if(body!==undefined) opt.body = JSON.stringify(body);
   let ac = null, tm = null;
@@ -21203,24 +21207,35 @@ function mpSchedulePoll(){
     if(MP.room.status==="setup") ms = 1500;
     else if(MP.room.status==="playing"){
       const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
-      ms = myTurn ? 15000 : 1500;
+      ms = myTurn ? 5000 : 1500; /* w swojej turze: szybciej widać, że rywal wyszedł */
     }
   }
   if(MP.fails > 0) ms = Math.max(ms, mpBackoff());
   MP.timer = setTimeout(mpPollOnce, ms);
 }
 if(typeof window!=="undefined") window.addEventListener("online", ()=>{ if(MP.fails>0 && (MP.rid || GYM.tab==="mp")) mpPollOnce(); });
+/* dwa żądania w tej samej chwili mogły się na serwerze nadpisać: jeśli zginęło „Jestem gotowy” albo wybór na start, wyślij je jeszcze raz (serwer nie liczy ich podwójnie) */
+async function mpPonow(){
+  const rm = MP.room, gen = MP.gen; if(!rm || !MP.token || MP.busy || MP.sending) return;
+  const me = (rm.players||[]).find(x=>x.seat===MP.seat); let r = null;
+  if((rm.status==="lobby"||rm.status==="waiting") && MP.gotowy && me && !me.ready) r = await mpApi("/"+MP.rid+"/ready", "POST", {ready:true});
+  else if(rm.status==="setup" && MP.setupDone && MP.setupCall && Date.now()-MP.setupT > 4000){ MP.setupT = Date.now(); r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq:0, call:MP.setupCall}); }
+  if(r && gen===MP.gen && r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); mpRysuj(); }
+}
 async function mpPollOnce(){
   if(MP.polling) return;
   MP.polling = true; mpStopPoll();
   const gen = MP.gen, rid = MP.rid;
   try{
     if(rid){
-      const r = await mpApi("/"+rid+"?since="+MP.seq, "GET");
+      /* Odpytywanie z żetonem miejsca zapisuje stan pokoju na serwerze i mogło cofnąć ruch rywala zrobiony w tej samej chwili (pierwszy gracz nie mógł potem nic zagrać).
+         Dlatego zwykle pytamy bez żetonu, a „jestem w pokoju” wysyłamy rzadko i nigdy podczas wyboru na start. */
+      const zyje = !(MP.room && MP.room.status==="setup") && Date.now()-(MP.zyl||0) > 25000; if(zyje) MP.zyl = Date.now();
+      const r = await mpApi("/"+rid+"?since="+MP.seq, "GET", undefined, zyje ? MP.token : "-");
       if(gen!==MP.gen || rid!==MP.rid) return;
       if(r.ok && r.data.room){
-        if(r.data.room.my_seat==null && MP.token){ mpWyrzucony(); return; }
-        MP.room = r.data.room; mpSyncRoom(); mpRysuj();
+        if(zyje && r.data.room.my_seat==null){ mpWyrzucony(); return; }
+        MP.room = r.data.room; mpSyncRoom(); mpRysuj(); await mpPonow();
       }
     } else if(GYM.tab==="mp"){
       await mpRefreshRooms(true); return;
@@ -21249,7 +21264,7 @@ async function mpJoin(rid){
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
     const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
     if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
-    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; mpZapamietaj();
+    MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; MP.zyl = Date.now(); MP.gotowy = false; MP.setupCall = null; mpZapamietaj();
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
@@ -21258,6 +21273,7 @@ async function mpToggleReady(){
   try{
     const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
     const next = !(meP&&meP.ready);
+    MP.gotowy = next; /* gdyby serwer zgubił kliknięcie, odpytywanie je ponowi */
     const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
     if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
     else toast(mpErrTxt(r));
@@ -21377,7 +21393,7 @@ function gymMpHtml(){
   if(!pgRepOk()){ if(!MP.czeka){ MP.czeka = setInterval(()=>{ if(pgRepOk()||GYM.tab!=="mp"){ clearInterval(MP.czeka); MP.czeka = 0; if(GYM.tab==="mp" && !document.querySelector("#gymMain .mp-field")) renderGym(); } },700); } return mpBezKodu(); }
   if(MP.nick==="Gracz") MP.nick = ustImie(pgKod());
   if(!MP.rid && !MP.spr){ MP.spr = true; mpWroc(); }
-  if(!MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
+  if(!MP.rid && !MP.rooms && !MP.err && MP.fails<=0){ mpRefreshRooms(); return `<section class="dksec mp-lobby"><p class="mp-empty">Wczytuję pokoje…</p></section>`; }
   const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
   if(!MP.deck) MP.deck = GP.me || (my.length?"my:"+my[0].id:"td0");
   if(MP.rid && MP.room){
@@ -22369,11 +22385,24 @@ function tlaDraw(k,v,f){
   { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
-/* szeroki ekran: scena pośrodku, boki domknięte lustrzanym odbiciem (kafelek 320×112 powtarza się bez szwu), więc nie trzeba jej rozciągać na cały stół */
-const TLA_MQ = "@media (orientation:landscape),(min-width:700px)";
+/* Szeroki ekran: jedna scena pośrodku (bez drugiego słońca i wulkanu). Boki = krótkie lustrzane odbicie od krawędzi aż do najspokojniejszego
+   pasa krajobrazu (niebo, woda, trybuny, ziemia), a dalej ten pas tam i z powrotem. Sąsiednie kolumny zawsze pochodzą ze sceny, więc nie ma szwów. */
+const TLA_MQ = "@media (orientation:landscape),(min-width:700px)", TLA_PANO = 1120;
+const TLA_KOL = {};
+function tlaKolumny(id, px){ /* kolejność kolumn sceny dla całej panoramy */
+  if(TLA_KOL[id]) return TLA_KOL[id];
+  const W = TLA_W, H = TLA_H, rozn = (a,b)=>{ let q = 0; for(let y=0;y<H;y+=2){ const i = (y*W+a)*4, k = (y*W+b)*4; q += Math.abs(px[i]-px[k])+Math.abs(px[i+1]-px[k+1])+Math.abs(px[i+2]-px[k+2]); } return q/(H/2); };
+  /* spokojny pas w skrajnych 40 kolumnach: im równiejszy i szerszy, tym lepiej; główne motywy (słońce, wulkan, puchar) leżą bliżej środka */
+  const ocena = (a,n)=>{ let q = 0, m = 0; for(let x=a;x<a+n;x++){ const r = rozn(x,a+(n>>1)); q += r; m = Math.max(m,r); } return q/n+m*.5-n*.9; };
+  let L = [0,8], P = [W-8,8], bl = 1e9, bp = 1e9; for(const n of [8,12,16,20,24]) for(let c=0;c+n<=40;c++){ const l = ocena(c,n)+c*.6, r = ocena(W-c-n,n)+c*.6; if(l<bl){ bl = l; L = [c,n]; } if(r<bp){ bp = r; P = [W-c-n,n]; } }
+  const bok = (TLA_PANO-W)/2, rg = tlaRng(id.length*31+id.charCodeAt(id.length-1)); /* w pasie zawracamy w losowych miejscach, żeby nie było widać powtórek */
+  const idz = (start,krok,a,b)=>{ const o = []; let x = start, d = krok, cel = d>0 ? b : a; while(o.length<bok){ o.push(x); if((d>0&&x>=cel)||(d<0&&x<=cel)){ d = -d; const pol = (a+b)>>1; cel = d>0 ? pol+Math.floor(rg()*(b-pol+1)) : a+Math.floor(rg()*(pol-a+1)); if((d>0&&cel<=x)||(d<0&&cel>=x)) cel = d>0 ? b : a; if(x===cel) d = 0; if(!d) d = x>=b ? -1 : 1; } x = Math.max(Math.min(a,start),Math.min(Math.max(b,start),x+d)); } return o; };
+  const lewo = idz(0,1,L[0],L[0]+L[1]-1).reverse(), prawo = idz(W-1,-1,P[0],P[0]+P[1]-1);
+  return TLA_KOL[id] = lewo.concat(Array.from({length:W},(_,x)=>x), prawo); }
 function tlaWide(k,v,f){ return new Promise(ok=>{ const im = new Image(), done = u=>ok(u); im.onerror = ()=>done(im.src); im.onload = ()=>{ try{
-  const c = document.createElement("canvas"); c.width = TLA_W*2; c.height = TLA_H; const x = c.getContext("2d"), h = TLA_W/2; x.imageSmoothingEnabled = false;
-  x.drawImage(im,h,0); x.save(); x.scale(-1,1); x.drawImage(im,0,0,h,TLA_H,-h,0,h,TLA_H); x.drawImage(im,h,0,h,TLA_H,-TLA_W*2,0,h,TLA_H); x.restore(); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
+  const s = document.createElement("canvas"); s.width = TLA_W; s.height = TLA_H; const sx = s.getContext("2d",{willReadFrequently:true}); sx.drawImage(im,0,0);
+  const kol = tlaKolumny(k+"-"+v, sx.getImageData(0,0,TLA_W,TLA_H).data), c = document.createElement("canvas"); c.width = TLA_PANO; c.height = TLA_H; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  kol.forEach((q,i)=>x.drawImage(s,q,0,1,TLA_H,i,0,1,TLA_H)); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
 function campTlaId(stepId){ const m = TLA_MAP[stepId]; return m ? m[0]+"-"+m[1] : ""; }
 function campTlaCss(){
   let st = document.getElementById("campTlaCss");
@@ -22541,7 +22570,7 @@ function campResetDlg(){ const old = document.getElementById("campResetDlg"); if
   document.body.append(dl); dl.addEventListener("close",()=>dl.remove());
   dl.addEventListener("click",e=>{ if(e.target===dl){ dl.close(); return; } const b = e.target.closest && e.target.closest("[data-camprst]"); if(!b) return; const w = b.dataset.camprst;
     if(!b.classList.contains("pewny")){ dl.querySelectorAll(".pewny").forEach(x=>{ x.classList.remove("pewny"); x.textContent = x.dataset.txt; }); b.dataset.txt = b.textContent; b.classList.add("pewny"); b.textContent = "Na pewno? Dotknij jeszcze raz"; return; }
-    all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
+    all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(true); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
   try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }
@@ -26862,7 +26891,7 @@ body:not(.adv) .grid .tile .thart {
   .gb-board.has-tla .camp-tla i {
     inset: 0 0 auto 0;
     width: auto;
-    height: min(56%, 440px);
+    height: min(56%, max(440px, 12vw));
     aspect-ratio: auto;
     background-size: auto 100%;
     background-position: 50% 0;

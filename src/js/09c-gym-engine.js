@@ -301,10 +301,10 @@ for(const k of ["2f630f4668"]) FLOWX.test.add(k);
 
 /* fix-lasting-ends */
 /* @if !cf11 */
-function lsEnd(f){ if(!f) return; for(const k of ["ram","guard","weak","scr","sand","sandN","trap","ls"]) if(f[k]!=null) delete f[k]; if(f.shield&&f.shield.a1) delete f.shield; }
+function lsEnd(f){ if(!f) return; for(const k of ["ram","guard","weak","scr","sand","sandN","trap","ls"]) if(f[k]!=null) delete f[k]; if(f.shield&&f.shield.a1) delete f.shield; if(f.att) f.e=f.att.flatMap(x=>provOn(x,f.c)); /* inna karta na wierzchu (ewolucja, cofnięcie): Energia specjalna może dawać co innego, np. Ignition {C}{C}{C} na ewolucji */ }
 /* @else */
 /* cf11 P5 – kontrakt: lsEnd kasuje też f.ls (wpisy ogólne przypięte do instancji); NIE kasuje rest/restA (U1: osobny ticket) */
-function lsEnd(f){ if(!f) return; for(const k of ["ram","guard","weak","scr","sand","sandN","trap","ls","cfLk"]) if(f[k]!=null) delete f[k]; if(f.shield&&f.shield.a1) delete f.shield; if(f.rest!=null&&f.rest!==-1) f.rest=-1; if(f.restA!=null) delete f.restA; /* cf11 fala2 U1 */ }
+function lsEnd(f){ if(!f) return; for(const k of ["ram","guard","weak","scr","sand","sandN","trap","ls","cfLk"]) if(f[k]!=null) delete f[k]; if(f.shield&&f.shield.a1) delete f.shield; if(f.att) f.e=f.att.flatMap(x=>provOn(x,f.c)); /* inna karta na wierzchu (ewolucja, cofnięcie): Energia specjalna może dawać co innego, np. Ignition {C}{C}{C} na ewolucji */ if(f.rest!=null&&f.rest!==-1) f.rest=-1; if(f.restA!=null) delete f.restA; /* cf11 fala2 U1 */ }
 /* @endif */
 function makeGame(A,B,seed,log,opt){
 /* @if !cf11 */
