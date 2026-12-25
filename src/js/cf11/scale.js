@@ -67,14 +67,16 @@ function makeScale(env){
   function count(ctx,sc){
     const per=sc.per, V=CF.GATE_VAR[per]; if(V.coin) return V.ev(ctx);
     const flt=parseFilter(sc.filter); const subj=has(sc,"subject")?sc.subject:DEFAULT_SUBJ[per]; const D=SUBJ[subj];
+    const ET=per==="energy_count"&&flt&&flt.types?flt.types:null, fltP=ET?Object.assign({},flt,{types:undefined}):flt;   /* 49: filtr typów przy energy_count = typ ENERGII (jednostki f.e, także Specjalne i „Any”), nie typ Pokémona */
+    const EV=m=>ET?(Array.isArray(m.e)&&(m.e.length||!(m.att||[]).length)?m.e:(m.att||[]).filter(x=>x&&x.c==="E").map(x=>x._etype)).filter(u=>typeof u==="string"&&ET.some(t=>CF.unitHas(u,t))).length:V.ev(ctx,m,env);
     const S=D.get(ctx); let tot=0;
     for(const s of S){ if(s==null) continue;                       /* brak podmiotu (np. brak Aktywnego) = 0 */
       if(D.k==="player"){
         if(per==="bench_count") tot+=flt&&Object.keys(flt).length?s.bench.filter(m=>fxMonOk(m,flt,env)).length:V.ev(ctx,s,env);
         else if(per==="tool_count") tot+=flt&&Object.keys(flt).length?CF.monsOf(s).filter(m=>m.tool&&fxMonOk(m,flt,env)).length:V.ev(ctx,s,env);
         else if(PLAYER_VARS.has(per)) tot+=V.ev(ctx,s,env);
-        else for(const m of CF.monsOf(s)) if(fxMonOk(m,flt,env)) tot+=V.ev(ctx,m,env); }       /* zmienna Pokémona na graczu = suma po wszystkich jego Pokémonach */
-      else if(fxMonOk(s,flt,env)) tot+=V.ev(ctx,s,env); }
+        else for(const m of CF.monsOf(s)) if(fxMonOk(m,fltP,env)) tot+=EV(m); }       /* zmienna Pokémona na graczu = suma po wszystkich jego Pokémonach */
+      else if(fxMonOk(s,fltP,env)) tot+=EV(s); }
     return tot; }
   /* licznik dla węzła damage_per / flip z params.scale (COUNT) */
   const fxCount=(ctx,q)=>count(ctx,q.scale);

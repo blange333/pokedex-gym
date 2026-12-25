@@ -1,0 +1,28 @@
+/* flow-cf11-44b-start */
+/* CardFlow 1.1g – Fala 4.4b: zdolności z akceleratorem Energii (S.accel) i zdolności z requires – kształty poza torem 3.4 (Energia na dowolnego Pokémona, „requires” = znaczniki S.needIn / S.needPl starego toru).
+   Jak 3.9: dokładny odcisk szkicu v2 + odcisk węzłów adaptera + odcisk c._S z tabeli; cokolwiek innego = fallback na stary tor. Wykonanie = accel_ab (kopia gałęzi S.accel); czy zdolność wolno użyć, rozstrzyga stary tor (onceOk/needInOk/needPl). */
+(function(root){
+"use strict";
+const T39g=()=>{ try{ return root.CF11T39||(typeof require==="function"?require("./flow-cf11-39.js"):null); }catch(e){ return null; } }; const J=JSON.stringify;   /* 3.9 bywa wstawione PÓŹNIEJ w pliku strony – rozwiązywane leniwie */
+const T44B=/*T44B*/[{"id":"T0754_01","k":"accel","ad":true,"v2":"{\"c\":null,\"e\":[{\"action\":\"energy_attach\",\"count\":1,\"filter\":\"Basic Energy\",\"from\":\"discard\",\"n\":1,\"owner\":\"own\",\"target\":\"chosen\"}],\"f\":null,\"m\":\"if\",\"q\":null,\"r\":[{\"scope\":\"turn\",\"type\":\"once_per_turn\"}],\"s\":[\"Once during your turn, you may attach a Basic Energy card from your discard pile to 1 of your Pokémon.\"],\"w\":{\"type\":\"on_use\"}}","nodes":"{\"e\":[\"0|flow>1|flow\",\"1|flow>2|flow\"],\"k\":\"ability\",\"n\":[{\"c\":\"trigger\",\"o\":\"onActivate\",\"p\":{}},{\"c\":\"cost\",\"o\":\"once_per_turn\",\"p\":{}},{\"c\":\"effect\",\"o\":\"energy_attach\",\"p\":{\"count\":1,\"filter\":\"Basic Energy\",\"from\":\"discard\",\"n\":1,\"owner\":\"own\",\"tgt\":\"chosen\"}}],\"r\":[{\"scope\":\"turn\",\"type\":\"once_per_turn\"}],\"rq\":null}","S":"{\"accel\":{\"coin\":0,\"cond\":false,\"each\":false,\"ends\":false,\"from\":\"discard\",\"n\":1,\"often\":false,\"onEvo\":false,\"only\":[],\"owner\":\"\",\"self\":false,\"tera\":false,\"types\":[]}}"},{"id":"T0772_01","k":"accel","ad":true,"v2":"{\"c\":null,\"e\":[{\"action\":\"energy_attach\",\"count\":1,\"filter\":\"Basic {L} Energy\",\"from\":\"discard\",\"n\":1,\"owner\":\"own\",\"target\":\"chosen\"}],\"f\":null,\"m\":\"if\",\"q\":null,\"r\":[{\"scope\":\"turn\",\"type\":\"once_per_turn\"}],\"s\":[\"Once during your turn, you may use this Ability.\",\"Attach a Basic Lightning Energy card from your discard pile to 1 of your Pokémon.\"],\"w\":{\"type\":\"on_use\"}}","nodes":"{\"e\":[\"0|flow>1|flow\",\"1|flow>2|flow\"],\"k\":\"ability\",\"n\":[{\"c\":\"trigger\",\"o\":\"onActivate\",\"p\":{}},{\"c\":\"cost\",\"o\":\"once_per_turn\",\"p\":{}},{\"c\":\"effect\",\"o\":\"energy_attach\",\"p\":{\"count\":1,\"filter\":\"Basic {L} Energy\",\"from\":\"discard\",\"n\":1,\"owner\":\"own\",\"tgt\":\"chosen\"}}],\"r\":[{\"scope\":\"turn\",\"type\":\"once_per_turn\"}],\"rq\":null}","S":"{\"accel\":{\"coin\":0,\"cond\":false,\"each\":false,\"ends\":false,\"from\":\"discard\",\"n\":1,\"often\":false,\"onEvo\":false,\"only\":[],\"owner\":\"\",\"self\":false,\"tera\":false,\"types\":[\"Lightning\"]}}"}]/*T44Bend*/;
+const BY2=new Map(T44B.map(e=>[e.v2,e])); const GR=[]; for(const e of T44B){ if(!GR.includes(e.nodes)) GR.push(e.nodes); }
+function ok(x,kind){ const T39=T39g(); if(API.off||!T39||kind!=="ability"||!x||!Array.isArray(x.effects)) return false; let f; try{ f=T39.fpV2(x); }catch(e){ return false; } const e=BY2.get(f); return !!(e&&e.ad); }
+/* pre: dokładne węzły -> [trigger, once_per_turn?, x44b{e}], requires zdjęte (decyzja „czy wolno użyć” zostaje w starym torze: needInOk/needPl) */
+function pre(eff){ const T39=T39g(); if(API.off||!T39||!eff||eff.kind!=="ability"||!Array.isArray(eff.nodes)||!Array.isArray(eff.edges)) return eff;
+  let fp; try{ fp=T39.fpNodes(eff); }catch(e){ return eff; } const gi=GR.indexOf(fp); if(gi<0) return eff;
+  const ns=eff.nodes, tr=ns.find(n=>n.cat==="trigger"); if(!tr||tr.op!=="onActivate") return eff;
+  const keep=[tr]; if(ns[1]&&ns[1].cat==="cost"&&ns[1].op==="once_per_turn") keep.push(ns[1]);
+  const nodes=keep.concat([{id:"x44b_"+gi,cat:"effect",st:"ok",op:"x44b",params:{e:gi,i:0}}]), edges=[]; for(let i=1;i<nodes.length;i++) edges.push({from:nodes[i-1].id,out:"flow",to:nodes[i].id,in:"flow"});
+  return Object.assign({},eff,{nodes,edges,requires:null}); }
+function compile(prev,c,eff,src){ const T39=T39g(); const ns=eff&&Array.isArray(eff.nodes)?eff.nodes:null, m=ns&&ns.find(n=>n.op==="x44b"); if(!m) return prev(c,eff,src);
+  const bad=why=>({ok:false,why,tree:null,src}); if(API.off||!T39) return bad("x44b wyłączone"); if(!c||!c._S) return bad("x44b: brak karty");
+  let sf; try{ sf=T39.fpS(c._S); }catch(e){ return bad("x44b: S"); } const en=T44B.find(x=>x.nodes===GR[m.params.e]&&x.S===sf); if(!en) return bad("x44b: kształt karty poza tabelą 4.4b");
+  return prev(c,Object.assign({},eff,{nodes:ns.map(n=>n===m?{id:m.id,cat:"effect",st:"ok",op:"accel_ab",params:{A:JSON.parse(J(c._S.accel)),i:0}}:n)}),src); }
+const API={off:false,ok,pre,compile,T44B};
+root.CF11T44B=API;
+if(typeof module!=="undefined"&&module.exports) module.exports=API;
+})(typeof window!=="undefined"?window:globalThis);
+{ const fxPre44b=fxPre; fxPre=eff=>fxPre44b(CF11T44B.pre(eff)); }   /* 4.4b: dokładne węzły zdolności z tabeli -> x44b (przed wcześniejszymi fuzjami fxPre) */
+{ const fxc44b=fxCompile; fxCompile=function(c,eff,src){ return CF11T44B.compile(fxc44b,c,eff,src); }; }   /* 4.4b: x44b -> accel_ab (S.accel zgodne z tabelą) */
+CF11T34.SHAPES.accelN={ match(S,N){ return !!S&&!!S.accel&&Object.keys(S).every(k=>["accel","once","needIn","needPl"].includes(k))&&N.length===1&&N[0].op==="accel_ab"&&CF11T39.cj(N[0].p.A)===CF11T39.cj(S.accel); } };   /* 4.4b: akcelerator + znaczniki needIn/needPl */
+/* flow-cf11-44b-end */
