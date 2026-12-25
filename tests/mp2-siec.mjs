@@ -101,10 +101,22 @@ await ev(A, () => mpJoin("1")); await ev(B, () => mpJoin("1"));
 await sleep(500); await shot(A, "05-pokoj-lobby"); await noOverflow(A, "pokój"); if (mode==="mp2") await hitTest(A, ".mp-go, .mp-out", "pokój przyciski");
 await ev(A, () => mpToggleReady()); await ev(B, () => mpToggleReady());
 for (const s of [A, B]) await s.pg.waitForFunction(() => GP.pvp && GP.G, null, {timeout:30000}).catch(()=>{});
+await sleep(400); P("wybór startowy w pasku, bez okna z cudzą ręką", (await ev(A,()=>!document.querySelector("#gbSetup")&&!!document.querySelector(".mp-setbtn"))) && (await ev(B,()=>!document.querySelector("#gbSetup")&&!!document.querySelector(".mp-setbtn"))));
 for (const s of [A, B]) await ev(s, () => { const i = GP.G.P[MP.seat].hand.findIndex(c=>c&&GP.G.isSetA(c)); mpSendSetup(i); });
 for (const s of [A, B]) await s.pg.waitForFunction(() => MP.room && MP.room.status==="playing" && !GP.setup, null, {timeout:30000}).catch(()=>{});
 P("start gry u obu graczy", (await ev(A, () => !!(GP.pvp&&GP.G&&!GP.setup))) && (await ev(B, () => !!(GP.pvp&&GP.G&&!GP.setup))));
 await shot(A, "06-gra-pasek");
+// ---- 2b. okno wyboru widzi tylko ten, kto wybiera; wynik liczony z miejsca gracza ----
+{ const st = s => ev(s, () => ({okno:!!document.querySelector("#gpPick"), pasek:(document.querySelector("#mpBar")||{}).innerText||"", start:!!document.querySelector("#gbSetup")}));
+  const cs = await ev(A, () => GP.G.cur), [act, wait] = cs===0 ? [A,B] : [B,A];
+  for (const s of [A, B]) await ev(s, () => { const G=GP.G, c=G.P[G.cur].deck.find(Boolean); GP.__p0=G.P[G.cur].hand.length; const L=CARDS.find(c=>c.n==="Energy Switch"); G.P[G.cur].hand.push(L); const f=G.P[G.cur].act, e=CARDS.find(c=>c.c==="E"&&c.basicE); f.att.push(e); if(!G.P[G.cur].bench.length) G.P[G.cur].bench.push(Object.assign({},f,{att:[],e:[],under:[]})); G.setActor(G.cur); renderGym(); });
+  await ev(act, () => { const a=GP.G.legal().find(x=>/Energy Switch/.test(x.label)); gpAct(a.id); }); await sleep(3500);
+  const a = await st(act), w = await st(wait);
+  P("wybór widzi tylko gracz, który wybiera", a.okno && !w.okno && /wybiera/.test(w.pasek), JSON.stringify([a,w]).slice(0,240));
+  for (const s of [act, act]) { await ev(s, () => { const b=document.querySelector("#gpPick [data-gpk]"); if(b){ b.click(); document.querySelector("#gpPick [data-gpok]").click(); } }); await sleep(2500); }
+  P("wybór dotarł do obu, okna zamknięte", !(await st(act)).okno && !(await ev(A,()=>!!GP.G.pend)) && !(await ev(B,()=>!!GP.G.pend)));
+  P("wynik z miejsca gracza", (await ev(A,()=>gbOverW({over:{w:0}})))===0 && (await ev(B,()=>gbOverW({over:{w:0}})))===1 && (await ev(B,()=>gbOverW({over:{w:1}})))===0);
+}
 const seqSrv = () => rooms["1"].calls.length;
 const curSeat = () => ev(A, () => GP.G.cur);
 const who = async () => (await curSeat())===0 ? [A,B] : [B,A]; // [aktywny, czekający]

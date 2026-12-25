@@ -3514,7 +3514,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @endif */
     L.push({k:"end",label:"Zakończ turę"}); L.forEach((x,i)=>x.id="a"+i); return L; }
   function pick(title,options,min,max,then){ if(max<=1&&options.every(o=>!o.f)){ const seen=new Set(); options=options.filter(o=>{ const k=o.c&&o.c.k; if(seen.has(k)) return false; seen.add(k); return true; }); } // przy wyborze 1 karty kopie tej samej karty pokazuj raz
-    max=Math.min(max,options.length); min=Math.min(min,max); if(!options.length) title+=" – nie ma pasujących kart"; PEND={title,options,min,max,then}; }
+    max=Math.min(max,options.length); min=Math.min(min,max); if(!options.length) title+=" – nie ma pasujących kart"; PEND={title,options,min,max,then,p:H}; } /* p = kto wybiera (Multiplayer) */
   function choose(idx){ const P0=PEND; if(!P0) return; PEND=null; P0.then(idx.filter(i=>P0.options[i]).map(i=>P0.options[i])); afterHuman(); }
   function afterHuman(){ const p=P[H]; if(!PEND){ benchChecks(); } }
   function benchChecks(){ checkWin(); const p=P[H]; if(!OVER&&!p.act&&p.bench.length&&!PEND) pick("Wybierz nowego Aktywnego Pokémona",p.bench.map(f=>({f,c:f.c})),1,1,sel=>{ const f=sel[0].f; p.bench.splice(p.bench.indexOf(f),1); p.act=f; lg&&lg(`Ty: nowy Aktywny ${nm(f.c)}.`); }); }
@@ -3921,7 +3921,7 @@ function healN(p,H0,c){ if(H0.ty&&!(p.act&&(p.act.c.t||[]).includes(H0.ty))) ret
   function ruffV(d){ return (d.tool?1:0)+(d.att.some(x=>x&&x.c==="E"&&!x.basicE)?1:0); }
   function ruffDo(o,d){ if(d.tool){ o.discard.push(d.tool); lg&&lg(`… ${nm(d.tool)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); d.tool=null; } const se=d.att.find(x=>x&&x.c==="E"&&!x.basicE); if(se) discE(o,d,se); } // seria 23: Ruffian
   function trimDo(p,o,n,then){ const one=(q,nx)=>{ const k=q.hand.filter(Boolean).length-n; if(k<=0) return nx(); // seria 27: Hand Trimmer
-      if(q.i===H) pick(`Hand Trimmer: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki`,q.hand.filter(Boolean).map(x=>({c:x})),k,k,sel=>{ const od=[]; for(const s1 of sel){ const j=q.hand.indexOf(s1.c); if(j<0) continue; /* bot zdążył wtasować rękę (np. Judge): tej karty już tu nie ma */ q.hand.splice(j,1); q.discard.push(s1.c); od.push(s1.c); } lg&&od.length&&lg(`… odrzucasz ${od.length}: ${od.map(nm).join(", ")}.`); nx(); });
+      if(q.i===H) pick(`Hand Trimmer: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki`,q.hand.filter(Boolean).map(x=>({c:x})),k,k,sel=>{ const od=[], ile=Math.max(0,q.hand.filter(Boolean).length-n); /* limit liczony teraz: bot mógł już zmienić rękę */ for(const s1 of sel){ if(od.length>=ile) break; const j=q.hand.indexOf(s1.c); if(j<0) continue; /* bot zdążył wtasować rękę (np. Judge): tej karty już tu nie ma */ q.hand.splice(j,1); q.discard.push(s1.c); od.push(s1.c); } lg&&od.length&&lg(`… odrzucasz ${od.length}: ${od.map(nm).join(", ")}.`); nx(); });
       else { q.hand=q.hand.filter(Boolean); discardHandCost(q,k,null); lg&&lg(`… ${esc(q.name)} odrzuca ${k} ${k===1?"kartę":"karty"} z ręki.`); nx(); } };
     one(o,()=>one(p,()=>{ then&&then(); })); }
 /* @if !cf11 */
