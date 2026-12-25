@@ -1002,6 +1002,7 @@ function campBannerHtml(G){
   if(G.over){
     campReactHide();
     if(!gbEndReady(G)) return "";
+    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
     const win = G.over.w === 0;
     const msg = win
       ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(cleanTitle)}! Kolejna walka odblokowana!`)
@@ -1049,6 +1050,15 @@ function campBannerHtml(G){
   </div>`;
 }
 /* @endif */
+/* zdobycie odznaki albo pucharu: scena na cały ekran (raz, przy pierwszym zdobyciu na danym poziomie); dotknięcie zamyka */
+function campBadgeFx(grp, star){ try{
+  document.querySelectorAll(".camp-bfx").forEach(e=>e.remove()); const red = matchMedia("(prefers-reduced-motion:reduce)").matches, C = ["#ffd52e","#2f7de1","#e4402a","#2f9e5b","#fff","#a855f7"], liga = !!campLigi().find(l=>l.id===grp.id), id = grp===CAMP.data.league ? "league" : grp.id;
+  const e = document.createElement("div"); e.className = "camp-bfx"+(red?" red":"")+(star?" ma-gw":""); e.setAttribute("role","status");
+  e.innerHTML = `<i class="pr" aria-hidden="true"></i>${red?"":`<span class="kf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*47)%100}vw;--c:${C[i%6]};--d:${(i*83)%900}ms;--t:${1700+(i*131)%1100}ms;--r:${(i*97)%720-360}deg"></i>`).join("")}</span>`}
+    <div class="od"><i class="bl" aria-hidden="true"></i>${campBadgeSvg(id,true,false)}${star?`<svg class="gw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.300 6.700 7.400 1.100-5.400 5.200 1.300 7.400-6.600-3.500-6.600 3.500 1.300-7.400L1.300 9.300l7.400-1.100z" fill="#ffd52e" stroke="#5c3b00" stroke-width="1.600" stroke-linejoin="round"/></svg>`:""}</div>
+    <strong>${liga?"Zdobywasz puchar!":"Zdobywasz odznakę!"}</strong><b>${esc(grp.badge)}</b>${star?`<em>Z gwiazdką za Wyzwanie</em>`:""}<small>Dotknij, aby zamknąć</small>`;
+  const off = ()=>{ if(!e.isConnected||e.classList.contains("out")) return; e.classList.add("out"); setTimeout(()=>e.remove(),260); };
+  e.addEventListener("click",off); document.body.append(e); setTimeout(off, red?3200:5200); }catch(x){} }
 /* wyzerowanie postępu: tylko wybrany poziom (Junior albo Wyzwanie), wybrana Liga albo cała Przygoda */
 function campResetDlg(){ const old = document.getElementById("campResetDlg"); if(old) old.remove(); if(!CAMP.data) return;
   const n = g=>g.steps.filter(st=>campDone(st.id)).length, all = CAMP.data.gyms.concat(campLigi()), ile = all.reduce((a,g)=>a+n(g),0), ligi = campLigi().filter(l=>n(l)>0);

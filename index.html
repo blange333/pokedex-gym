@@ -4758,6 +4758,7 @@ function uiIcon(name, cls = "") {
     "Liga": "League",
     "Liga Indigo": "Indigo League",
     /* Liga Johto (data/campaign.json, CAMP_LORE) */
+    "Zdobywasz odznakę!": "You earned a Badge!", "Zdobywasz puchar!": "You won the Cup!", "Z gwiazdką za Wyzwanie": "With a star for Challenge", "Dotknij, aby zamknąć": "Tap to close",
     "↺ Wyzeruj postęp": "↺ Reset progress", "Wyzerować postęp?": "Reset progress?", "Na pewno? Dotknij jeszcze raz": "Are you sure? Tap again", "Przygoda zaczyna się od nowa.": "The Adventure starts over.", "Postęp Ligi wyzerowany.": "League progress reset.", ". Drugi poziom zostaje bez zmian.": ". The other level stays unchanged.",
     "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!": "My Water Pokémon have been waiting for a battle like this! Don't get swept away!",
     "Ojej! Moja fala się rozbiła!": "Oh no! My wave just broke!",
@@ -21142,17 +21143,27 @@ const CAMP = {
 };
 /* postęp osobno dla każdego poziomu: Junior pod "fire-1", Wyzwanie pod "pro:fire-1" (jeden słownik, więc synchronizacja konta działa bez zmian) */
 const campKey = (id,diff)=>((diff||CAMP.diff)==="pro"?"pro:":"")+id;
-(function(){ const s = CAMP.save; if(!s || typeof s!=="object" || Array.isArray(s)){ CAMP.save = {done:{},v:2}; return; } if(s.v>=2) return;
-  s.done = s.done||{}; if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
-  s.v = 2; try{ localStorage.setItem("ptcg-camp-v1", JSON.stringify(s)); }catch(e){} })();
+/* Zapis Przygody jest osobny dla każdego kodu gracza (dawniej wspólny dla całej przeglądarki, więc po zmianie kodu przechodził na drugą osobę).
+   "ptcg-camp-v1" = gra bez kodu; "ptcg-camp-v1-<skrót kodu>" = konto. Postęp bez kodu dołącza do konta dopiero, gdy kod naprawdę zadziała (literówka niczego nie zabiera). */
+const CAMP_LSK = "ptcg-camp-v1", campSuf = ()=>{ try{ return typeof pgKodSuf==="function" ? pgKodSuf() : ""; }catch(e){ return ""; } };
+const campRd = k=>{ try{ const o = JSON.parse(localStorage.getItem(k)||"null"); return o&&typeof o==="object"&&!Array.isArray(o) ? o : null; }catch(e){ return null; } };
+function campNorm(s){ s = s||{}; s.done = s.done&&typeof s.done==="object"&&!Array.isArray(s.done) ? s.done : {}; if(s.v>=2) return s;
+  if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
+  s.v = 2; return s; }
+/* kto = czyj zapis jest w CAMP.save; ok = kod potwierdzony przez serwer */
+function campKto(ok){ const suf = campSuf(), base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = CAMP.kto!==suf;
+  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
+  else if(nowy){ CAMP.kto = suf; CAMP.save = campNorm(mam || (suf && !ok ? null : base)); }
+  return nowy; }
+campKto(false);
 const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
 const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id===id) : null;
 /* odblokowanie Ligi: Indigo po 4 odznakach, Johto po wygranej Indigo (na tym samym poziomie) */
 function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
-function campWin(c){ CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); }
+function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
 function campPersist(){
-  try{ localStorage.setItem("ptcg-camp-v1", JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+  if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
 function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
@@ -22265,6 +22276,7 @@ function campBannerHtml(G){
   if(G.over){
     campReactHide();
     if(!gbEndReady(G)) return "";
+    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
     const win = G.over.w === 0;
     const msg = win
       ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(cleanTitle)}! Kolejna walka odblokowana!`)
@@ -22311,6 +22323,15 @@ function campBannerHtml(G){
     <div class="camp-bar-act"><button type="button" class="btn" onclick="campReactHide();GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
+/* zdobycie odznaki albo pucharu: scena na cały ekran (raz, przy pierwszym zdobyciu na danym poziomie); dotknięcie zamyka */
+function campBadgeFx(grp, star){ try{
+  document.querySelectorAll(".camp-bfx").forEach(e=>e.remove()); const red = matchMedia("(prefers-reduced-motion:reduce)").matches, C = ["#ffd52e","#2f7de1","#e4402a","#2f9e5b","#fff","#a855f7"], liga = !!campLigi().find(l=>l.id===grp.id), id = grp===CAMP.data.league ? "league" : grp.id;
+  const e = document.createElement("div"); e.className = "camp-bfx"+(red?" red":"")+(star?" ma-gw":""); e.setAttribute("role","status");
+  e.innerHTML = `<i class="pr" aria-hidden="true"></i>${red?"":`<span class="kf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*47)%100}vw;--c:${C[i%6]};--d:${(i*83)%900}ms;--t:${1700+(i*131)%1100}ms;--r:${(i*97)%720-360}deg"></i>`).join("")}</span>`}
+    <div class="od"><i class="bl" aria-hidden="true"></i>${campBadgeSvg(id,true,false)}${star?`<svg class="gw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.300 6.700 7.400 1.100-5.400 5.200 1.300 7.400-6.600-3.500-6.600 3.500 1.300-7.400L1.300 9.300l7.400-1.100z" fill="#ffd52e" stroke="#5c3b00" stroke-width="1.600" stroke-linejoin="round"/></svg>`:""}</div>
+    <strong>${liga?"Zdobywasz puchar!":"Zdobywasz odznakę!"}</strong><b>${esc(grp.badge)}</b>${star?`<em>Z gwiazdką za Wyzwanie</em>`:""}<small>Dotknij, aby zamknąć</small>`;
+  const off = ()=>{ if(!e.isConnected||e.classList.contains("out")) return; e.classList.add("out"); setTimeout(()=>e.remove(),260); };
+  e.addEventListener("click",off); document.body.append(e); setTimeout(off, red?3200:5200); }catch(x){} }
 /* wyzerowanie postępu: tylko wybrany poziom (Junior albo Wyzwanie), wybrana Liga albo cała Przygoda */
 function campResetDlg(){ const old = document.getElementById("campResetDlg"); if(old) old.remove(); if(!CAMP.data) return;
   const n = g=>g.steps.filter(st=>campDone(st.id)).length, all = CAMP.data.gyms.concat(campLigi()), ile = all.reduce((a,g)=>a+n(g),0), ligi = campLigi().filter(l=>n(l)>0);
@@ -23963,7 +23984,7 @@ const ustMozna=()=>!!pgKod();
 /* kto jest zalogowany: imię z kodu przy zębatce w każdej zakładce. Reszta kodu działa jak hasło, więc jej nie pokazujemy */
 function ustImie(k){ const i=k.lastIndexOf("-"), n=i>1?k.slice(0,i):k.slice(0,3)+"…"; return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase(); }
 let ustKtoS=null;
-function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS) return; ustKtoS=sig;
+function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS) return; ustKtoS=sig; try{ if(campKto(ok)&&GYM.tab==="camp"&&!GP.G) renderGym(); }catch(x){} /* inny gracz = inny postęp Przygody */
   document.querySelectorAll("[data-ust]").forEach(b=>{ let e=b.querySelector(".ustkto"); if(!k){ if(e) e.remove(); b.classList.remove("ma-kto"); b.setAttribute("aria-label","Ustawienia"); b.title="Ustawienia"; return; }
     if(!e){ e=document.createElement("span"); e.className="ustkto"; e.setAttribute("data-no-i18n",""); b.prepend(e); } const n=ustImie(k); e.textContent=n; e.classList.toggle("zly",!ok); b.classList.add("ma-kto");
     const t=ok?`Zalogowany gracz: ${n}. Ustawienia`:`Kod gracza ${n} nie działa albo brak internetu. Ustawienia`; b.title=t; b.setAttribute("aria-label",t); }); }
@@ -27262,6 +27283,32 @@ body:not(.adv) .grid .tile .thart {
 .camp-rst { display: grid; gap: 8px; margin: 4px 0; }
 .camp-rst .btn { min-height: 48px; justify-content: center; }
 .camp-rst .btn.pewny { background: var(--bad, #c62828); color: #fff; border-color: transparent; }
+
+/* Zdobycie odznaki / pucharu */
+.camp-bfx { position: fixed; inset: 0; z-index: 300; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 20px; overflow: hidden; background: rgba(9, 12, 30, 0.86); color: #fff; text-align: center; cursor: pointer; animation: cbIn 220ms ease-out both; }
+.camp-bfx.out { opacity: 0; transition: opacity 240ms; }
+.camp-bfx .pr { position: absolute; left: 50%; top: 42%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; background: repeating-conic-gradient(rgba(255, 213, 46, 0.2) 0 10deg, transparent 10deg 20deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 38%); mask-image: radial-gradient(circle, #000 0, transparent 38%); animation: cbRot 26s linear infinite; }
+.camp-bfx .od { position: relative; width: min(46vw, 210px); aspect-ratio: 1; margin-bottom: 14px; animation: cbDrop 900ms cubic-bezier(0.2, 1.4, 0.4, 1) 120ms both; }
+.camp-bfx .od .camp-bsvg { width: 100%; height: 100%; filter: drop-shadow(0 0 22px rgba(255, 213, 46, 0.75)); }
+.camp-bfx .bl { position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255, 240, 170, 0.8) 30%, transparent 68%); animation: cbBl 700ms ease-out 620ms both; }
+.camp-bfx .gw { position: absolute; right: -14%; top: -14%; width: 46%; animation: cbGw 700ms cubic-bezier(0.2, 1.5, 0.4, 1) 1250ms both; }
+.camp-bfx > strong { position: relative; font: 900 clamp(24px, 7vw, 40px)/1.1 var(--f-display); animation: cbUp 380ms ease-out 760ms both; }
+.camp-bfx > b { position: relative; font-size: clamp(18px, 5vw, 26px); color: #ffe27a; animation: cbUp 380ms ease-out 880ms both; }
+.camp-bfx > em { position: relative; font-style: normal; font-weight: 700; animation: cbUp 380ms ease-out 1500ms both; }
+.camp-bfx > small { position: relative; margin-top: 10px; opacity: 0.75; font-size: 13px; }
+.camp-bfx .kf i { position: absolute; left: var(--x); top: -20px; width: 9px; height: 14px; background: var(--c); animation: cbKf var(--t) linear var(--d) infinite; }
+.camp-bfx.red .od, .camp-bfx.red .gw, .camp-bfx.red .pr, .camp-bfx.red > * { animation: none; }
+.camp-bfx.red .bl { display: none; }
+@keyframes cbIn { from { opacity: 0; } }
+@keyframes cbRot { to { transform: rotate(360deg); } }
+@keyframes cbDrop { 0% { transform: translateY(-70vh) rotate(-540deg) scale(0.4); } 70% { transform: none; } 82% { transform: scale(1.12, 0.9); } 100% { transform: none; } }
+@keyframes cbBl { 0% { transform: scale(0.2); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes cbGw { 0% { transform: translate(60vw, -50vh) rotate(720deg) scale(3); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; } }
+@keyframes cbUp { 0% { transform: translateY(26px); opacity: 0; } }
+@keyframes cbKf { to { transform: translateY(108vh) rotate(var(--r)); } }
+:root[data-skin="gb"] .camp-bfx { background: var(--fg); color: var(--bg); }
+:root[data-skin="gb"] .camp-bfx > b { color: var(--bg); }
+:root[data-skin="gb"] .camp-bfx .od { animation-timing-function: steps(8, end); }
 </style>
 
 <script>

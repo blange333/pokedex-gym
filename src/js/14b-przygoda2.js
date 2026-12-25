@@ -53,6 +53,7 @@ function campBannerHtml(G){
   if(G.over){
     campReactHide();
     if(!gbEndReady(G)) return "";
+    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
     const win = G.over.w === 0, isBoss = stepIdx === grp.steps.length - 1, was = c.wasDone;
     const msg = win
       ? (was ? `🎉 Rewanż wygrany z ${esc(step.title)}!${isBoss?" Odznaka już jest Twoja, nic się nie zmienia.":""}`

@@ -6,7 +6,7 @@ const ustMozna=()=>!!pgKod();
 /* kto jest zalogowany: imię z kodu przy zębatce w każdej zakładce. Reszta kodu działa jak hasło, więc jej nie pokazujemy */
 function ustImie(k){ const i=k.lastIndexOf("-"), n=i>1?k.slice(0,i):k.slice(0,3)+"…"; return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase(); }
 let ustKtoS=null;
-function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS) return; ustKtoS=sig;
+function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS) return; ustKtoS=sig; try{ if(campKto(ok)&&GYM.tab==="camp"&&!GP.G) renderGym(); }catch(x){} /* inny gracz = inny postęp Przygody */
   document.querySelectorAll("[data-ust]").forEach(b=>{ let e=b.querySelector(".ustkto"); if(!k){ if(e) e.remove(); b.classList.remove("ma-kto"); b.setAttribute("aria-label","Ustawienia"); b.title="Ustawienia"; return; }
     if(!e){ e=document.createElement("span"); e.className="ustkto"; e.setAttribute("data-no-i18n",""); b.prepend(e); } const n=ustImie(k); e.textContent=n; e.classList.toggle("zly",!ok); b.classList.add("ma-kto");
     const t=ok?`Zalogowany gracz: ${n}. Ustawienia`:`Kod gracza ${n} nie działa albo brak internetu. Ustawienia`; b.title=t; b.setAttribute("aria-label",t); }); }
