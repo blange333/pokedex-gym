@@ -182,6 +182,12 @@ jobs:
           node tests/smoke-load.js
           node tests/cover-cf11.js
 
+      - name: UI polish regression tests (headless)
+        run: python3 -m unittest discover -s tests -p 'test_ui_polish.py' -v
+
+      - name: AnimDirector unit tests (headless)
+        run: node tests/anim-director-unit.mjs
+
       - name: Basic secret pattern scan
         run: |
           if git grep -nE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|CLOUDFLARE_API_TOKEN=[A-Za-z0-9_-]{20,})' -- . ':!.github/workflows/pr-checks.yml'; then

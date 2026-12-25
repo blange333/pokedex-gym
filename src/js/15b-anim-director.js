@@ -1,7 +1,19 @@
 /* src/js/15b-anim-director.js — Warstwa widokowa AnimDirector (bez zmian w silniku/botach) */
 const GB_HP_PREV = new Map();
+const GB_HAND_PREV = new Set();
+let GB_HAND_READY = false;
 let GB_HP_GAME = null;
 let GB_LOG_SEEN = 0;
+
+function gbAnimResetGame(G) {
+  if (GB_HP_GAME !== G) {
+    GB_HP_PREV.clear();
+    GB_HAND_PREV.clear();
+    GB_HAND_READY = false;
+    GB_HP_GAME = G;
+    GB_LOG_SEEN = 0;
+  }
+}
 
 function gbAnimOff() {
   try {
@@ -13,7 +25,7 @@ function gbAnimOff() {
 /* 1) Dwuwarstwowy pasek HP (.gb-hpb-lag) */
 function gbHpLagSync(G) {
   try {
-    if (GB_HP_GAME !== G) { GB_HP_PREV.clear(); GB_HP_GAME = G; GB_LOG_SEEN = 0; }
+    gbAnimResetGame(G);
     const B = document.querySelector("#gymMain .gb-board:not(.gb-curtain)");
     if (!B) return;
     const off = gbAnimOff();
@@ -341,6 +353,42 @@ function gbHoloZoom(im, p) {
   im.classList.add("gb-holo"); im.appendChild(gbSheen(0));
 }
 
+/* 6) Podświetlenie świeżo dobranej karty na ręce (.gb-hand-new) + mikro-puls talii (.gb-deck-draw) */
+function gbHandSync(G) {
+  try {
+    gbAnimResetGame(G);
+    const B = gbLiveBoard();
+    if (!B) return;
+    const cards = B.querySelectorAll(".gb-hand [data-gph]");
+    const cur = new Set();
+    const fresh = [];
+    cards.forEach(el => {
+      const k = el.getAttribute("data-gph");
+      if (!k) return;
+      cur.add(k);
+      if (GB_HAND_READY && !GB_HAND_PREV.has(k)) fresh.push(el);
+    });
+    GB_HAND_PREV.clear();
+    cur.forEach(k => GB_HAND_PREV.add(k));
+    if (!GB_HAND_READY) { GB_HAND_READY = true; return; }
+    if (gbAnimOff() || !fresh.length) return;
+    fresh.forEach(el => {
+      el.classList.remove("gb-hand-new");
+      void el.offsetWidth;
+      el.classList.add("gb-hand-new");
+      setTimeout(() => { try { el.classList.remove("gb-hand-new"); } catch (e) {} }, 420);
+    });
+    const deck = B.querySelector(".gb-side.me .gb-pile:not(.disc)");
+    if (deck) {
+      deck.classList.remove("gb-deck-draw");
+      void deck.offsetWidth;
+      deck.classList.add("gb-deck-draw");
+      setTimeout(() => { try { deck.classList.remove("gb-deck-draw"); } catch (e) {} }, 320);
+    }
+    try { gbSfx("card"); } catch (e) {}
+  } catch (e) {}
+}
+
 /* Zbiorczy hook wywoływany z gbFx */
 function gbAnimDirPost(G, AK, hit, ctx) {
   try { gbHoloSync(G); } catch (e) {}
@@ -352,6 +400,7 @@ function gbAnimDirPost(G, AK, hit, ctx) {
   } catch (e) {}
   try { gbStadSync(G); } catch (e) {}
   try { gbHpLagSync(G); } catch (e) {}
+  try { gbHandSync(G); } catch (e) {}
   if (hit && (AK === 0 || AK === 1)) {
     const key = AK === 0 ? "1:-1" : "0:-1";
     const isWeak = gbWeakBurst(key);

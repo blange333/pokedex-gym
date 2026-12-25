@@ -4,7 +4,7 @@ const plain=x=>String(x||"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replac
 function gymSave(d){ if(!SRV.zapis) return Promise.resolve(false); try{ const body=JSON.stringify(d); return fetch("api/gym/game",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:body.length<60000}).then(r=>r.ok).catch(()=>false); }catch(e){ return Promise.resolve(false); } }
 /* @endif */
 function gpAskReport(go){ let dl=document.getElementById("gpRepDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="gpRepDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","gpRepT");
-  dl.innerHTML=`<form class="gprepf"><b id="gpRepT">⚑ Co jest nie tak?</b><p class="hint">Napisz krótko, co się stało. Razem z opisem wyślemy stan stołu i przebieg partii.</p><textarea id="gpRepTx" rows="4" maxlength="2000" aria-label="Opis problemu" placeholder="np. Switch nie zamienił Pokémonów"></textarea><div class="gprepb"><button type="button" class="btn" data-gprepno>Anuluj</button><button type="submit" class="btn primary">Wyślij zgłoszenie</button></div></form>`;
+  dl.innerHTML=`<form class="gprepf"><b id="gpRepT">${uiIcon("flag")} Co jest nie tak?</b><p class="hint">Napisz krótko, co się stało. Razem z opisem wyślemy stan stołu i przebieg partii.</p><textarea id="gpRepTx" rows="4" maxlength="2000" aria-label="Opis problemu" placeholder="np. Switch nie zamienił Pokémonów"></textarea><div class="gprepb"><button type="button" class="btn" data-gprepno>Anuluj</button><button type="submit" class="btn primary">Wyślij zgłoszenie</button></div></form>`;
   document.body.append(dl); const tx=dl.querySelector("textarea"); let ok=false;
   dl.querySelector("[data-gprepno]").onclick=()=>dl.close(); dl.querySelector("form").onsubmit=e=>{ e.preventDefault(); ok=true; dl.close(); };
   dl.addEventListener("close",()=>{ const v=tx.value.trim(); dl.remove(); if(ok) go(v); });
@@ -189,7 +189,7 @@ function baCoachHtml(G){
   if(G.over){
     try{ localStorage.setItem("ptcg-ba-done","1"); }catch(e){}
     return `<div id="baCoach" style="margin:6px 0 10px;padding:12px 14px;border-radius:12px;border:2px solid #2e8b57;background:var(--surface);line-height:1.45">
-      <strong>🎓 Brawo! Lekcja Battle Academy ukończona!</strong><br>
+      <strong>${uiIcon("grad")} Brawo! Lekcja Battle Academy ukończona!</strong><br>
       Znasz już setup, Energię (1 na turę), Ławkę, zakaz Supportera i ataku w 1. turze, ewolucję, Supportera (1 na turę) i Nagrody (2 za Pokémona <em>ex</em>)!
     </div>`;
   }
@@ -225,11 +225,11 @@ function baCoachHtml(G){
     }
   } else {
     locked=false;
-    step="🎓 Pełna swoboda! Graj dalej do 6 Nagród";
+    step="Pełna swoboda! Graj dalej do 6 Nagród";
     tip="Wszystkie akcje są już odblokowane! Pamiętaj: 1 Energia/turę, 1 Supporter/turę, dowolnie wiele Itemów (<strong>Potion</strong>, <strong>Switch</strong>, <strong>Energy Search</strong>).";
   }
   return `<div id="baCoach" style="margin:6px 0 10px;padding:10px 14px;border-radius:12px;border:2px solid ${locked?'#c84321':'#2e8b57'};background:var(--surface);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;line-height:1.4">
-    <div style="flex:1 1 240px"><strong>🎓 ${step}</strong>${locked?' <span style="font-size:.82em;opacity:.8">(prowadzenie za rękę)</span>':''}<br><span>${tip}</span></div>
+    <div style="flex:1 1 240px"><strong>${uiIcon("grad")} ${step}</strong>${locked?' <span style="font-size:.82em;opacity:.8">(prowadzenie za rękę)</span>':''}<br><span>${tip}</span></div>
     <button type="button" class="btn" style="flex:0 0 auto" onclick="GP.ba.free=true;renderGym()">Graj dalej sam</button>
   </div>`;
 }
@@ -240,17 +240,17 @@ function gymBaHtml(){
   const opts=BA_DATA.decks.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
   return `<section class="dksec" style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
     <div style="padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface)">
-      <h3 style="margin:0 0 6px">🎓 Battle Academy 2024 — nauka gry krok po kroku ${done?'<span style="color:#2e8b57;font-size:.85em">✓ ukończono</span>':''}</h3>
+      <h3 style="margin:0 0 6px">${uiIcon("grad")} Battle Academy 2024 — nauka gry krok po kroku ${done?`<span style="color:#2e8b57;font-size:.85em">${uiIcon("check")} ukończono</span>`:''}</h3>
       <p style="margin:0 0 12px;opacity:.9">Idealne na start dla dziecka: ponumerowane talie (<strong>Armarouge ex</strong> vs <strong>Pikachu ex</strong>) bez losowego tasowania i dymek trenera po polsku, który tłumaczy każdą zasadę po kolei.</p>
-      <button type="button" class="btn" style="background:#c84321;color:#fff;border-color:#c84321;font-weight:700;padding:10px 16px" onclick="baStart('lesson','ba24-armarouge','ba24-pikachu')">▶ Zacznij lekcję z trenerem</button>
+      <button type="button" class="btn" style="background:#c84321;color:#fff;border-color:#c84321;font-weight:700;padding:10px 16px" onclick="baStart('lesson','ba24-armarouge','ba24-pikachu')">${uiIcon("play")} Zacznij lekcję z trenerem</button>
     </div>
     <div style="padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface)">
-      <h3 style="margin:0 0 8px">🎮 Gra swobodna (bot „Uczeń”)</h3>
+      <h3 style="margin:0 0 8px">${uiIcon("retro")} Gra swobodna (bot „Uczeń”)</h3>
       <p style="margin:0 0 10px;opacity:.9">Wybierz dowolną z 3 talii z pudełka Battle Academy 2024 i zagraj normalną partię z tasowaniem przeciwko łagodnemu botowi.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <label>Twoja talia: <select onchange="BA_FREE_ME=this.value">${opts}</select></label>
         <label>Rywal: <select onchange="BA_FREE_OPP=this.value">${BA_DATA.decks.map(d=>`<option value="${d.id}"${d.id===BA_FREE_OPP?' selected':''}>${esc(d.name)}</option>`).join("")}</select></label>
-        <button type="button" class="btn" onclick="baStart('free',BA_FREE_ME,BA_FREE_OPP)">⚔ Zagraj swobodnie</button>
+        <button type="button" class="btn" onclick="baStart('free',BA_FREE_ME,BA_FREE_OPP)">${uiIcon("swords")} Zagraj swobodnie</button>
       </div>
     </div>
   </section>`;
@@ -460,17 +460,17 @@ function mpBannerHtml(){
     if(!MP.setupDone){
       const me = G.P[MP.seat];
       const btns = me.hand.map((c,i)=>c&&G.isSetA(c)?`<button type="button" class="btn" style="margin:2px" onclick="mpSendSetup(${i})">${esc(c.n)}</button>`:"").join("");
-      txt = `<strong>👥 ${mpName(MP.rid)} · Tajny Setup:</strong> wybierz swojego Aktywnego Pokémona: ${btns}`;
-    } else txt = `<strong>👥 ${mpName(MP.rid)}:</strong> ⏳ Czekam aż rywal wybierze swojego Aktywnego Pokémona…`;
+      txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)} · Tajny Setup:</strong> wybierz swojego Aktywnego Pokémona: ${btns}`;
+    } else txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Czekam aż rywal wybierze swojego Aktywnego Pokémona…`;
   } else if(rm.status==="finished"){
     const win = rm.winner===MP.seat;
-    txt = `<strong>👥 ${mpName(MP.rid)} · Koniec (${win?"Wygrana!":"Przegrana"})</strong> <button type="button" class="btn" onclick="mpRematch()">🔄 Rewanż</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
+    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)} · Koniec (${win?"Wygrana!":"Przegrana"})</strong> <button type="button" class="btn" onclick="mpRematch()">${uiIcon("refresh")} Rewanż</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
   } else if(G && G.pend && G.pend.p!==MP.seat){
-    txt = `<strong>👥 ${mpName(MP.rid)}:</strong> ⏳ Rywal podejmuje decyzję…`;
+    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Rywal podejmuje decyzję…`;
   } else if(G && G.cur!==MP.seat){
-    txt = `<strong>👥 ${mpName(MP.rid)}:</strong> ⏳ Tura rywala — czekam na ruch…`;
+    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Tura rywala — czekam na ruch…`;
   } else {
-    txt = `<strong>👥 ${mpName(MP.rid)}:</strong> ✅ Twoja tura!`;
+    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("check")} Twoja tura!`;
   }
   return `<div id="mpBar" style="margin:6px 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
     <div>${txt}</div>
@@ -492,7 +492,7 @@ function gymMpHtml(){
     const meP = (rm.players||[]).find(x=>x.seat===MP.seat);
     const pHtml = [0,1].map(i=>{
       const pl = (rm.players||[]).find(x=>x.seat===i);
-      return pl ? `<li>Gracz ${i+1}: <strong>${esc(pl.nick)}</strong> (${esc(pl.deck_name)}) — ${pl.ready?"✅ Gotowy":"⏳ Czeka"}</li>`
+      return pl ? `<li>Gracz ${i+1}: <strong>${esc(pl.nick)}</strong> (${esc(pl.deck_name)}) — ${pl.ready?`${uiIcon("check")} Gotowy`:`${uiIcon("hourglass")} Czeka`}</li>`
                 : `<li style="opacity:.6">Gracz ${i+1}: wolne miejsce…</li>`;
     }).join("");
     return `<section class="dksec" style="max-width:680px;margin:0 auto">
@@ -500,7 +500,7 @@ function gymMpHtml(){
         <h3 style="margin:0 0 8px">${esc(mpName(rm.id))} — Lobby (${(rm.players||[]).length}/2)</h3>
         <ul style="margin:0 0 12px;padding-left:18px;line-height:1.6">${pHtml}</ul>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn" style="background:${meP&&meP.ready?'#2e8b57':'#c84321'};color:#fff;font-weight:700" onclick="mpToggleReady()">${meP&&meP.ready?"✓ Gotowy (kliknij by cofnąć)":"Jestem gotowy ✓"}</button>
+          <button type="button" class="btn" style="background:${meP&&meP.ready?'#2e8b57':'#c84321'};color:#fff;font-weight:700" onclick="mpToggleReady()">${meP&&meP.ready?`${uiIcon("check")} Gotowy (kliknij by cofnąć)`:`Jestem gotowy ${uiIcon("check")}`}</button>
           <button type="button" class="btn" onclick="mpLeave()">Opuść pokój</button>
         </div>
       </div>
@@ -509,7 +509,7 @@ function gymMpHtml(){
   const stLbl = {empty:"Wolny (0/2)",waiting:"Czeka gracz (1/2)",lobby:"Lobby (2/2)",setup:"Setup (2/2)",playing:"W trakcie gry",finished:"Zakończony"};
   const cards = (MP.rooms||[]).map(rm=>{
     const canJoin = rm.status==="empty"||rm.status==="waiting"||rm.status==="finished";
-    const who = (rm.players||[]).map(p=>`${esc(p.nick)} (${p.ready?"✓":"…"})`).join(" vs ") || "Brak graczy";
+    const who = (rm.players||[]).map(p=>`${esc(p.nick)} (${p.ready?uiIcon("check"):"…"})`).join(" vs ") || "Brak graczy";
     return `<div style="padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><strong>${esc(mpName(rm.id))}</strong> · <span>${stLbl[rm.status]||rm.status}</span><br><small style="opacity:.8">${who}</small></div>
       <button type="button" class="btn" ${canJoin?"":"disabled"} onclick="mpJoin('${esc(rm.id)}')">${canJoin?"Dołącz":"Zajęty"}</button>
@@ -519,7 +519,7 @@ function gymMpHtml(){
     <div class="mp-bar">
       <label class="mp-field">Nick: <input type="text" value="${esc(MP.nick)}" maxlength="24" onchange="MP.nick=this.value.trim()||'Gracz'"></label>
       <label class="mp-field">Talia: <select onchange="MP.deck=this.value">${dOpts}</select></label>
-      <button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button>
+      <button type="button" class="btn" onclick="mpRefreshRooms()">${uiIcon("refresh")} Odśwież</button>
     </div>
     ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
     ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">Brak aktywnych pokoi. Kliknij „Odśwież” lub sprawdź połączenie.</p>`}

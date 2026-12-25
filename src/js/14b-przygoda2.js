@@ -31,16 +31,6 @@ function pg2StatsHtml(grp){
     <div class="pg2-tiles">${tile(t,"walk")}${tile(w,"wygranych")}${tile(r,"rewanży")}${tile(best?best:"–","najlepszy wynik (tury)")}</div>
   </div>`;
 }
-function pg2RowsHtml(grp){
-  return grp.steps.map((st, idx)=>{
-    const done = campDone(st.id), unlocked = idx===0 || campDone(grp.steps[idx-1].id), x = pg2Stat(st.id);
-    const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
-    return `<div class="pg2-row${done?" pg2-done":""}" data-step="${esc(st.id)}" style="opacity:${unlocked?1:.55}">
-      <div style="display:flex;gap:10px;align-items:center;flex:1 1 200px;min-width:0">${campAvatarHtml(st,40)}<div style="min-width:0"><strong>${idx+1}. ${esc(st.title)}</strong> <small style="opacity:.75;white-space:nowrap" title="Poziom rywala (bot)">(${botLvlName(lvl)})</small>${done?' <span style="color:#2e8b57">✓</span>':''}<br><small style="opacity:.85">„${esc(st.quote)}”</small>${st.arch?`<br><small style="opacity:.7">🎴 ${esc(st.arch)}</small>`:""}${unlocked&&x.t?`<br><small class="pg2-st">${esc(pg2Fmt(x))}</small>`:""}</div></div>
-      <button type="button" class="btn pg2-btn" ${unlocked?"":"disabled"} style="${unlocked&&!done?'background:#c84321;color:#fff;font-weight:700':''}" onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?'🔒 Zablokowana':done?'⚔ Rewanż':'⚔ Walcz!'}</button>
-    </div>`;
-  }).join("");
-}
 function pg2Pick(arr, seed, fb){ return Array.isArray(arr)&&arr.length ? arr[Math.abs(seed) % arr.length] : (arr||fb||""); }
 function pg2Pokes(P){ return [P.act].concat(P.bench||[]).filter(f=>f && f.c); }
 function pg2IsEx(f){ return (f.c._prizes||1) >= 2 || /\sex$/i.test(String(f.c.n||"")); }
@@ -53,7 +43,8 @@ function pg2NewEx(c, P, key){
 function campBannerHtml(G){
   if(!GP.camp || !G) return "";
   const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
-  if(c.wasDone === undefined){ c.wasDone = campDone(step.id); if(c.wasDone) c.line = pg2Pick(r.rematch, 0, step.quote); }
+  const gLore = campGroupLore(grp.id), sLore = campStepLore(step.id), typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "", baseLine = (sLore && sLore.pre) || step.quote;
+  if(c.wasDone === undefined){ c.wasDone = campDone(step.id); if(c.wasDone) c.line = pg2Pick(r.rematch, 0, baseLine); }
   if(G.over && !c.recorded){
     c.recorded = true;
     pg2Record(c, G);
@@ -66,33 +57,34 @@ function campBannerHtml(G){
       ? (was ? `🎉 Rewanż wygrany z ${esc(step.title)}!${isBoss?" Odznaka już jest Twoja, nic się nie zmienia.":""}`
              : isBoss ? `🎉 Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `🎉 Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
       : (was ? `Rewanż przegrany — Twoje odznaki są bezpieczne. Spróbuj jeszcze raz!` : `Porażka z ${esc(step.title)} — nic nie tracisz, spróbuj ponownie!`);
-    const quote = win ? (r.win||"Świetna walka!") : (r.lose||"Spróbuj jeszcze raz!");
+    const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
+    const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
     const nxt = win && !isBoss && grp.steps[stepIdx+1];
-    return `<div id="campBar" class="pg2-bar ${win?"pg2-win":"pg2-lose"}">
-      <div style="display:flex;gap:10px;align-items:center;flex:1 1 220px;min-width:0">${campAvatarHtml(step,44)}<div style="min-width:0"><strong>${msg}</strong><br><small style="opacity:.9">„${esc(quote)}”</small><br><small class="pg2-st" id="pg2BarStat">${esc(pg2Fmt(pg2Stat(step.id)))}</small></div></div>
+    return `<div id="campBar" class="camp-bar pg2-bar ${win?"is-win pg2-win":"is-lose pg2-lose"}"${typeAttr}>
+      <div class="camp-bar-who">${campAvatarHtml(step,44)}<div class="camp-bar-copy"><strong>${msg}</strong><small style="opacity:.75">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div><small class="pg2-st" id="pg2BarStat">${esc(pg2Fmt(pg2Stat(step.id)))}</small></div></div>
       <div class="pg2-btns">
         <button type="button" class="btn pg2-btn" id="campRematch" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">⚔ Rewanż</button>
         ${nxt?`<button type="button" class="btn pg2-btn" id="campNext" onclick="campStartStep('${esc(grp.id)}',${stepIdx+1})">▶ Następna walka</button>`:""}
         <button type="button" class="btn pg2-btn" id="campSala" onclick="GP.camp=null;GP.G=null;CAMP.view='${esc(grp.id)}';GYM.tab='camp';renderGym()">🏟️ Do Sali</button>
-        <button type="button" class="btn pg2-btn" id="campBack" style="background:#2e8b57;color:#fff;font-weight:700" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
+        <button type="button" class="btn pg2-btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
       </div>
     </div>`;
   }
   const mePz = G.P[0].taken||0, opPz = G.P[1].taken||0, T = G.T||0, remMe = (G.P[0].prizes||[]).length, remOp = (G.P[1].prizes||[]).length;
   if(!c.seeded && !GP.setup && G.P[0].act && G.P[1].act){ c.seeded = true; c.exOp = pg2Pokes(G.P[1]).slice(); c.exMe = pg2Pokes(G.P[0]).slice(); } /* ex wystawione na starcie nie są „nowe” */
-  if(mePz > c.lastMePz){ c.line = campPickLine(r.ko, mePz + T) || step.quote; c.lastMePz = mePz; c.lastT = T; }
-  else if(opPz > c.lastOpPz){ c.line = campPickLine(r.behind, opPz + T) || step.quote; c.lastOpPz = opPz; c.lastT = T; }
-  else if(r.ex && c.seeded && pg2NewEx(c, G.P[1], "exOp")){ c.line = pg2Pick(r.ex, T, step.quote); }
-  else if(r.exMe && c.seeded && pg2NewEx(c, G.P[0], "exMe")){ c.line = pg2Pick(r.exMe, T, step.quote); }
-  else if(r.closeMe && remMe>0 && remMe<=2 && c.closeMe!==remMe){ c.closeMe = remMe; c.line = pg2Pick(r.closeMe, T, step.quote); }
-  else if(r.closeOp && remOp>0 && remOp<=2 && c.closeOp!==remOp){ c.closeOp = remOp; c.line = pg2Pick(r.closeOp, T, step.quote); }
+  if(mePz > c.lastMePz){ c.line = campPickLine(r.ko, mePz + T) || baseLine; c.lastMePz = mePz; c.lastT = T; }
+  else if(opPz > c.lastOpPz){ c.line = campPickLine(r.behind, opPz + T) || baseLine; c.lastOpPz = opPz; c.lastT = T; }
+  else if(r.ex && c.seeded && pg2NewEx(c, G.P[1], "exOp")){ c.line = pg2Pick(r.ex, T, baseLine); }
+  else if(r.exMe && c.seeded && pg2NewEx(c, G.P[0], "exMe")){ c.line = pg2Pick(r.exMe, T, baseLine); }
+  else if(r.closeMe && remMe>0 && remMe<=2 && c.closeMe!==remMe){ c.closeMe = remMe; c.line = pg2Pick(r.closeMe, T, baseLine); }
+  else if(r.closeOp && remOp>0 && remOp<=2 && c.closeOp!==remOp){ c.closeOp = remOp; c.line = pg2Pick(r.closeOp, T, baseLine); }
   else if(T > c.lastT && T >= 3){
-    if(opPz > mePz) c.line = campPickLine(r.behind, T) || step.quote;
-    else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || step.quote;
+    if(opPz > mePz) c.line = campPickLine(r.behind, T) || baseLine;
+    else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
     c.lastT = T;
   }
-  return `<div id="campBar" class="pg2-bar" style="border-color:${step.bg||grp.color||'var(--line)'}">
-    <div style="display:flex;gap:10px;align-items:center;flex:1 1 220px;min-width:0">${campAvatarHtml(step,42)}<div style="min-width:0"><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})${c.wasDone?" · rewanż":""}</small><br><small style="opacity:.92" id="pg2Line">„${esc(c.line||step.quote)}”</small></div></div>
+  return `<div id="campBar" class="camp-bar pg2-bar"${typeAttr}>
+    <div class="camp-bar-who">${campAvatarHtml(step,42)}<div class="camp-bar-copy"><div><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})${c.wasDone?" · rewanż":""}</small></div><div class="camp-dlg" id="pg2Line">„${esc(c.line||baseLine)}”</div></div></div>
     <button type="button" class="btn pg2-btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button>
   </div>`;
 }

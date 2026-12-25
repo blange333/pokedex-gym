@@ -5,14 +5,12 @@
 .pg2-btns .pg2-btn{flex:1 1 140px}
 .pg2-btn{min-height:48px;min-width:48px;justify-content:center;position:relative}
 .pg2-st{opacity:.9;display:inline-block;margin-top:2px}
-.pg2-row{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.pg2-row.pg2-done{border-color:#2e8b57}
 .pg2-stats{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-direction:column;gap:8px}
 .pg2-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .pg2-tile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px;border-radius:8px;background:var(--surface-2);min-width:0}
 .pg2-tile b{font-size:1.25em;line-height:1.1}
 .pg2-tile span{font-size:.72em;opacity:.85;line-height:1.15;overflow-wrap:anywhere}
-:root[data-skin="gb"] .pg2-bar,:root[data-skin="gb"] .pg2-stats,:root[data-skin="gb"] .pg2-row{border-radius:3px}
+:root[data-skin="gb"] .pg2-bar,:root[data-skin="gb"] .pg2-stats{border-radius:3px}
 :root[data-skin="gb"] .pg2-tile{border-radius:2px}
 /* Retro: znacznik „▶” przy najechaniu zmieniał szerokość przycisku i przestawiał rząd w trakcie dotknięcia (dotyk trafiał w sąsiedni element) */
 :root[data-skin="gb"] .btn.pg2-btn:not(:disabled):hover::before,:root[data-skin="gb"] .btn.pg2-btn:not(:disabled):focus-visible::before{content:none!important}

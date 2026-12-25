@@ -18,7 +18,31 @@ const UI_SVG = {
   supporter:'<circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/>',
   speed:    '<path d="M9 2L4 9h4l-1 5 5-7H8z"/>',
   volOn:    '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 5.6a3.5 3.5 0 0 1 0 4.8M13 3.8a6 6 0 0 1 0 8.4"/>',
-  volOff:   '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/>'
+  volOff:   '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/>',
+  eye:      '<path d="M1.8 8s2.3-4.2 6.2-4.2S14.2 8 14.2 8s-2.3 4.2-6.2 4.2S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="2"/>',
+  trophy:   '<path d="M5 2.5h6v3.8a3 3 0 0 1-6 0z"/><path d="M5 4H2.8v1.2A2.2 2.2 0 0 0 5 7.4M11 4h2.2v1.2A2.2 2.2 0 0 1 11 7.4M8 9.3V12M5.5 13.5h5M6.5 12h3"/>',
+  book:     '<path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8.2a1.3 1.3 0 0 0-1.3-1H2.5zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8.2a1.3 1.3 0 0 1 1.3-1h4.2z"/>',
+  refresh:  '<path d="M13 8a5 5 0 1 1-1.5-3.5L13 6"/><path d="M13 2.5V6H9.5"/>',
+  energy:   '<path d="M9 2L4 9h4l-1 5 5-7H8z"/>',
+  fast:     '<path d="M2.5 4.2l5 3.8-5 3.8zM8.5 4.2l5 3.8-5 3.8z" fill="currentColor" stroke="none"/>',
+  retreat:  '<path d="M6.2 4.5L2.5 8l3.7 3.5"/><path d="M3 8h8.5a2 2 0 0 1 2 2v2.5"/>',
+  star:     '<path d="M8 2l1.85 3.75 4.15.6-3 2.9.7 4.1L8 11.4l-3.7 1.95.7-4.1-3-2.9 4.15-.6z"/>',
+  bench:    '<path d="M2.5 8.5h11M3.5 8.5v4.5M12.5 8.5v4.5M3 5.5h10v3H3z"/>',
+  lock:     '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
+  check:    '<path d="M3.2 8.4l3.1 3.1 6.5-6.8"/>',
+  ban:      '<circle cx="8" cy="8" r="5.5"/><path d="M4.2 4.2l7.6 7.6"/>',
+  target:   '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/>',
+  swords:   '<path d="M3 13l7.5-7.5M9.5 3l3.5.5-.5 3.5M13 13L5.5 5.5M6.5 3L3 3.5l.5 3.5M4.5 10.5l1 1M10.5 10.5l1 1"/>',
+  grad:     '<path d="M8 3L1.5 6.2 8 9.4l6.5-3.2z"/><path d="M4 7.5v3.2c0 1 1.8 2 4 2s4-1 4-2V7.5M14.5 6.5v4"/>',
+  users:    '<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13a4 4 0 0 1 8 0"/><circle cx="11.2" cy="6.2" r="1.8"/><path d="M11 9.5a3.2 3.2 0 0 1 3 3.2"/>',
+  map:      '<path d="M2.2 4.2l3.8-1.4 4 1.4 3.8-1.4v9L10 13.2l-4-1.4-3.8 1.4z"/><path d="M6 2.8v9M10 4.2v9"/>',
+  scroll:   '<path d="M4 3h8a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4.5A1.5 1.5 0 0 1 4 3z"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/>',
+  prev:     '<path d="M4 3.5v9M12.5 3.5L6.2 8l6.3 4.5z" fill="currentColor" stroke="none"/>',
+  back:     '<path d="M10.5 3.5L4.5 8l6 4.5z" fill="currentColor" stroke="none"/>',
+  next:     '<path d="M12 3.5v9M3.5 3.5L9.8 8l-6.3 4.5z" fill="currentColor" stroke="none"/>',
+  hourglass:'<path d="M4.5 2.5h7M4.5 13.5h7M5.2 2.5c0 3 2.8 4.2 2.8 5.5s-2.8 2.5-2.8 5.5M10.8 2.5c0 3-2.8 4.2-2.8 5.5s2.8 2.5 2.8 5.5"/>',
+  shield:   '<path d="M8 2l5 2v4c0 3.2-2.2 5.3-5 6-2.8-.7-5-2.8-5-6V4z"/>',
+  spark:    '<path d="M8 2l1.4 4L13.5 8l-4.1 2L8 14l-1.4-4L2.5 8l4.1-2z"/>'
 };
 
 function uiIcon(name, cls = "") {

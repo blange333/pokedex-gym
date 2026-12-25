@@ -53,7 +53,7 @@ const keysDone=o=>Object.keys((o.save&&o.save.done)||{}).sort().join(",");
   ok("A statystyki zerowe",await pg.evaluate(()=>/0\s*walk/.test(document.querySelector("#pg2Stats").innerText.replace(/\n/g," "))));
   await noHScroll(pg,"A-sala"); await hits(pg,".camp .btn,.cm-hit","A-sala"); await shot(pg,"A-sala");
   // prawdziwy klik „Walcz!” w kroku 1
-  await pg.locator(".pg2-row .pg2-btn").first().scrollIntoViewIfNeeded(); await pg.locator(".pg2-row .pg2-btn").first().click();
+  await pg.locator(".camp-step .pg2-btn").first().scrollIntoViewIfNeeded(); await pg.locator(".camp-step .pg2-btn").first().click();
   await pg.waitForFunction(()=>GP.G&&GP.camp,null,{timeout:30000}); await setup(pg);
   await pg.waitForSelector("#campBar",{timeout:20000}); await pg.waitForTimeout(400);
   ok("A start: wasDone=false",await pg.evaluate(()=>GP.camp.wasDone===false));
@@ -89,12 +89,12 @@ const keysDone=o=>Object.keys((o.save&&o.save.done)||{}).sort().join(",");
   ok("B stary zapis: zapis odznak nietknięty po załadowaniu",(await ls(pg)).save&&JSON.stringify((await ls(pg)).save)===oldRaw);
   ok("B stary zapis: statystyki z dawnej wygranej (1/1)",await pg.evaluate(()=>{ const x=pg2Stat("fire-3"); return x.t===1&&x.w===1; }));
   await pg.evaluate(()=>{ CAMP.view="fire"; renderGym(); }); await pg.waitForSelector("#pg2Stats");
-  ok("B Sala: odznaka ✓ i etykiety Rewanż",await pg.evaluate(()=>/✓/.test(document.querySelector("#pg2Stats").innerText)&&[...document.querySelectorAll(".pg2-row .pg2-btn")].every(b=>/Rewanż/.test(b.innerText))));
+  ok("B Sala: odznaka ✓ i etykiety Rewanż",await pg.evaluate(()=>/✓/.test(document.querySelector("#pg2Stats").innerText)&&[...document.querySelectorAll(".camp-step .pg2-btn")].every(b=>/Rewanż/.test(b.innerText))));
   await noHScroll(pg,"B-sala"); await hits(pg,".camp .btn,.cm-hit","B-sala"); await shot(pg,"B-stary-zapis-sala");
   // uszkodzone statystyki nie psują kampanii
   const ctxBad=await newPage({"ptcg-camp-v1":oldRaw,"ptcg-camp-stats-v1":"{{nie-json"}); ok("B uszkodzone statystyki: kampania działa",await ctxBad.pg.evaluate(()=>campBadgesCount()===1&&pg2Stat("fire-1").t===1)); await ctxBad.ctx.close();
   // rewanż z bossem (Blaine, krok 3 Sali): prawdziwy klik
-  await pg.locator('.pg2-row[data-step="fire-3"] .pg2-btn').scrollIntoViewIfNeeded(); await pg.locator('.pg2-row[data-step="fire-3"] .pg2-btn').click();
+  await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').scrollIntoViewIfNeeded(); await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').click();
   await pg.waitForFunction(()=>GP.G&&GP.camp&&GP.camp.step.id==="fire-3",null,{timeout:30000}); await setup(pg); await pg.waitForSelector("#campBar"); await pg.waitForTimeout(300);
   ok("B rewanż: wasDone=true i linia startowa z rewanżu",await pg.evaluate(()=>GP.camp.wasDone===true&&[].concat(GP.camp.step.react.rematch,GP.camp.step.react.ex,GP.camp.step.react.exMe).some(t=>document.querySelector("#pg2Line").innerText.includes(t))),await pg.evaluate(()=>document.querySelector("#pg2Line").innerText+" T="+GP.G.T));
   await shot(pg,"B-rewanz-start");
@@ -105,7 +105,7 @@ const keysDone=o=>Object.keys((o.save&&o.save.done)||{}).sort().join(",");
   await pg.locator("#campSala").click(); await pg.waitForSelector("#pg2Stats");
   ok("B Do Sali: widok Sali, nie mapa",await pg.evaluate(()=>CAMP.view==="fire"&&/rewanży/.test(document.querySelector("#pg2Stats").innerText)));
   await shot(pg,"B-sala-po-rewanzu");
-  await pg.locator('.pg2-row[data-step="fire-3"] .pg2-btn').scrollIntoViewIfNeeded(); await pg.locator('.pg2-row[data-step="fire-3"] .pg2-btn').click();
+  await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').scrollIntoViewIfNeeded(); await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').click();
   await pg.waitForFunction(()=>GP.G&&GP.camp&&!GP.G.over&&GP.camp.step.id==="fire-3",null,{timeout:30000}); await setup(pg);
   await endFight(pg,false,"B-rewanz-przegrany",false); s=await ls(pg);
   ok("B rewanż przegrany: odznaka i zapis nietknięte",JSON.stringify(s.save)===oldRaw&&await pg.evaluate(()=>campBadgesCount()===1&&campBadgeWon(CAMP.data.gyms[0])));
@@ -117,7 +117,7 @@ const keysDone=o=>Object.keys((o.save&&o.save.done)||{}).sort().join(",");
   // pierwsza odznaka dopiero po 3. kroku w nowym zapisie: boss „pierwszy raz” daje odznakę raz
   await ctx.close(); }
 { const {pg,ctx}=await newPage({"ptcg-camp-v1":JSON.stringify({done:{"fire-1":true,"fire-2":true}})});
-  await pg.evaluate(()=>{ CAMP.view="fire"; renderGym(); }); await pg.locator('.pg2-row[data-step="fire-3"] .pg2-btn').click();
+  await pg.evaluate(()=>{ CAMP.view="fire"; renderGym(); }); await pg.locator('.camp-step[data-step="fire-3"] .pg2-btn').click();
   await pg.waitForFunction(()=>GP.G&&GP.camp,null,{timeout:30000}); await setup(pg); await endFight(pg,true,"C-odznaka");
   ok("C boss pierwszy raz: odznaka + komunikat",await pg.evaluate(()=>campBadgesCount()===1&&/Zdobywasz/.test(document.querySelector("#campBar").innerText)));
   await shot(pg,"C-odznaka-zdobyta"); await ctx.close(); }
