@@ -380,14 +380,15 @@ function mpInitLocalGame(room){
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
   const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat, pvp: true});
   for(const q of room.players||[]) if(G.P[q.seat] && q.nick) G.P[q.seat].name = String(q.nick); /* w logu i nagłówku imiona graczy zamiast nazw talii */
-  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, seed: room.seed, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
 function mpSendSetup(actIdx, bench){
   if(!GP.pvp||MP.setupDone) return;
   MP.setupDone = true; GP.su = null;
-  mpSendMove(["setup", MP.seat, actIdx, bench||[]]);
+  MP.setupCall = ["setup", MP.seat, actIdx, bench||[]]; MP.setupT = Date.now(); MP.gotowy = false;
+  mpSendMove(MP.setupCall);
 }
 /* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend), więc oba urządzenia idą tak samo */
 function mpDalej(){
@@ -428,6 +429,8 @@ function mpApplyCall(rec){
 }
 function mpSyncRoom(){
   const rm = MP.room; if(!rm) return;
+  /* rewanż: rywal kliknął „Jeszcze raz” albo zaczęła się nowa partia (inne ziarno), więc stara schodzi ze stołu także u nas */
+  if(GP.pvp && (rm.status==="waiting" || rm.status==="lobby" || (rm.seed && GP.pvp.seed && rm.seed!==GP.pvp.seed))){ GP.pvp = null; GP.G = null; GP.su = null; MP.seq = 0; MP.setupDone = false; MP.setupCall = null; MP.gotowy = false; GYM.tab = "mp"; if(rm.seed) rm.calls = []; }
   if((rm.status==="setup"||rm.status==="playing") && !GP.pvp && rm.decks && rm.decks[0] && rm.decks[1]){
     if(!flowGotowe(mpSyncRoom)) return;
     mpInitLocalGame(rm);
@@ -570,7 +573,8 @@ const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id==
 function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
 function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
-function campPersist(){
+function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie coś wygrać: dołącz jej postęp (poza zerowaniem) */
+  if(!reset && CAMP.kto===campSuf()){ const d = campRd(CAMP_LSK+CAMP.kto); if(d && d.done) CAMP.save.done = Object.assign({}, d.done, CAMP.save.done); }
   if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
