@@ -641,6 +641,48 @@ body:not(.adv) .grid .tile .thart {
   .gb-mon::before, .gb-mon .im::before, .gb-mon .im::after, .gb-mon.gb-hitflash .im { animation: none !important; }
 }
 
+/* 5) Dobranie karty: podświetlenie nowej karty (.gb-hand-new) + mikro-puls talii (.gb-deck-draw)
+      Używa translate (nie koliduje z transform przy hover/.sel ani z --ov !important na .gb-hand) */
+.gb-hand .gb-card.gb-hand-new {
+  animation: gbHandNew 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes gbHandNew {
+  0%   { translate: 0 12px; opacity: 0.35; box-shadow: 0 0 0 2px #f5b935, 0 0 14px rgba(245, 185, 53, 0.65); }
+  45%  { translate: 0 -3px; opacity: 1; box-shadow: 0 0 0 2px var(--accent, #f5b935), 0 0 16px rgba(245, 185, 53, 0.55); }
+  100% { translate: 0 0; opacity: 1; }
+}
+.gb-side.me .gb-pile.gb-deck-draw:not(.disc) {
+  animation: gbDeckDraw 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes gbDeckDraw {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.09); box-shadow: 0 0 0 2px #f5b935, 0 0 14px rgba(245, 185, 53, 0.6); }
+  100% { transform: scale(1); }
+}
+
+/* Retro GB: skokowe klatki steps(4, end) i ostry obrys var(--fg) */
+:root[data-skin="gb"] .gb-hand .gb-card.gb-hand-new {
+  animation: gbHandNewPx 360ms steps(4, end);
+}
+@keyframes gbHandNewPx {
+  0%   { translate: 0 10px; opacity: 0.5; outline: 2px solid var(--fg); outline-offset: 2px; box-shadow: 0 0 0 3px var(--pko); }
+  50%  { translate: 0 -2px; opacity: 1; outline: 2px solid var(--fg); outline-offset: 1px; box-shadow: 0 0 0 2px var(--fg); }
+  100% { translate: 0 0; opacity: 1; outline: 0 solid var(--fg); }
+}
+:root[data-skin="gb"] .gb-side.me .gb-pile.gb-deck-draw:not(.disc) {
+  animation: gbDeckDrawPx 320ms steps(4, end);
+}
+@keyframes gbDeckDrawPx {
+  0%   { transform: scale(1); outline: 2px solid var(--fg); outline-offset: 0; }
+  40%  { transform: scale(1.08); outline: 2px solid var(--fg); outline-offset: 2px; box-shadow: 0 0 0 3px var(--pko); }
+  100% { transform: scale(1); outline: 0 solid var(--fg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-hand .gb-card.gb-hand-new,
+  .gb-side.me .gb-pile.gb-deck-draw:not(.disc) { animation: none !important; }
+}
+
 .ui-ico{display:inline-block;vertical-align:-0.18em;flex:none;pointer-events:none}
 .gtabs button .ui-ico{margin-right:5px}
 :root[data-skin="gb"] .gtabs button[aria-selected="true"] .ui-ico{display:none}
