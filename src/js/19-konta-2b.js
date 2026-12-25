@@ -67,7 +67,7 @@ function parseList(txt){ const col={},nie=[],amb=[]; const bySet={};
     if(k) col[k]=Math.min(999,(col[k]||0)+n); else nie.push(t.slice(0,40)); }
   return {col,nie,amb}; }
 const markImp=()=>{ try{ localStorage.setItem("knt-imp-"+KT.user,"1"); }catch(e){} };
-async function afterLogin(nazwa){ KT.user=nazwa; KT.albId=null; KT.albDom=false; paintBtn(); await loadAll(); await pullDecks();
+async function afterLogin(nazwa){ KT.user=nazwa; KT.albId=null; KT.albDom=false; paintBtn(); await loadAll(); await pullDecks(); syncCampFromRemote();
   let done=false; try{ done=localStorage.getItem("knt-imp-"+nazwa)==="1"; }catch(e){}
   const local=Object.keys(DECKS||{}).filter(i=>!KT.decks[i]);
   if(!done&&local.length){ open("imp"); KT._postImp=()=>maybeMigrAlbum(); }
@@ -384,6 +384,7 @@ KT.skadOpen=skadOpen;
 function openSet(a){ a=a||{}; if(!KT.user) return open("login",{}); const T=mkTotals(), lok=Object.keys(DECKS||{}).filter(i=>!KT.decks[i]).length;
   const el=scrOpen("ktSet",`<div class="mk-bar neutral"><button class="mk-bb" type="button" id="ksBack" aria-label="Wróć">${ic("back")}</button><h1 class="mk-t" id="ktSetT">Konto<small>${esc2(KT.user)}</small></h1></div>
   <div class="mk-wrap"><div class="ks-sec"><button class="ks-row" type="button" data-go="kol">${ic("box","l")}<span class="ks-tx"><b>Moje karty</b><small>${T.tot} ${pl3(T.tot,"karta","karty","kart")} · ${T.roz} ${pl3(T.roz,"różna","różne","różnych")}</small></span>${ic("chevr","s")}</button>
+   <button class="ks-row" type="button" data-go="meta">${ic("deck","l")}<span class="ks-tx"><b>Talie meta (ile mam?)</b><small>Porównaj Moje karty z taliami turniejowymi</small></span>${ic("chevr","s")}</button>
    <button class="ks-row" type="button" data-go="imp">${ic("deck","l")}<span class="ks-tx"><b>Przenieś lokalne talie na konto</b><small>${lok?`W tej przeglądarce: ${lok} ${pl3(lok,"talia","talie","talii")}`:"Wszystkie talie są już na koncie"}</small></span>${ic("chevr","s")}</button>${KT.set.migr_album===false?`<button class="ks-row" type="button" data-go="migr">${ic("album","l")}<span class="ks-tx"><b>Skopiuj album domowy</b><small>Jednorazowy wybór kart z albumu domowego</small></span>${ic("chevr","s")}</button>`:""}</div>
    <div class="ks-sec"><label class="ks-row sw" for="kntAuto"><span class="ks-tx"><b>Brać z albumu automatycznie</b><small>Gdy w talii „z moich kart” nie ma wolnej kopii, „+” weźmie ją z albumu (można cofnąć). Wyłączone: zapyta.</small></span><input type="checkbox" role="switch" id="kntAuto" ${autoOn()?"checked":""}><span class="ks-track" aria-hidden="true"></span></label>
    <label class="ks-row sw" for="kntEn"><span class="ks-tx"><b>Energie podstawowe bez limitu</b><small>Energie podstawowe nie zajmują Moich kart i nie trzeba ich liczyć.</small></span><input type="checkbox" role="switch" id="kntEn" ${KT.set.energia_bez_limitu?"checked":""}><span class="ks-track" aria-hidden="true"></span></label></div>
@@ -395,7 +396,7 @@ function openSet(a){ a=a||{}; if(!KT.user) return open("login",{}); const T=mkTo
   el.setAttribute("aria-labelledby","ktSetT"); const st=t=>{ $$("#ksSt",el).textContent=t||""; $$("#ksSt",el).classList.remove("bad"); };
   $$("#ksBack",el).onclick=()=>scrClose();
   el.addEventListener("click",async e=>{ const b=e.target.closest("[data-go]"); if(!b) return; const g=b.dataset.go;
-    if(g==="kol") openKol({opener:b}); else if(g==="imp") open("imp"); else if(g==="migr"){ scrClose(false); maybeMigrAlbum(true); } else if(g==="out"){ await api("POST","wylogowanie",{}); KT.user=null; KT.col={}; KT.decks={}; KT.albums=[]; KT.albId=null; KT.albDom=false; indexAlbums(); scrClose(false); paintBtn(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){} toast("Wylogowano."); } });
+    if(g==="kol") openKol({opener:b}); else if(g==="meta") openMeta({opener:b}); else if(g==="imp") open("imp"); else if(g==="migr"){ scrClose(false); maybeMigrAlbum(true); } else if(g==="out"){ await api("POST","wylogowanie",{}); KT.user=null; KT.col={}; KT.decks={}; KT.albums=[]; KT.albId=null; KT.albDom=false; indexAlbums(); scrClose(false); paintBtn(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){} toast("Wylogowano."); } });
   const sv=async(key,inp,msg)=>{ const want=inp.checked; inp.disabled=true; const r=await api("PUT","ustawienia",{[key]:want}); inp.disabled=false;
     if(!r.ok){ inp.checked=!want; const s=$$("#ksSt",el); s.textContent=humErr(r.data,"Nie udało się zapisać ustawienia."); s.classList.add("bad"); return; } KT.set={...KT.set,...r.data}; inp.checked=!!KT.set[key]; KT.dirty=true; await loadAll(); KT.dirty=true; st(msg(inp.checked)); };
   $$("#kntAuto",el).onchange=e=>sv("auto_z_albumu",e.target,on=>on?"Zapisano: „+” w talii weźmie wolną kopię z albumu.":"Zapisano: przy braku wolnych kopii zapytam, skąd wziąć.");
@@ -404,6 +405,169 @@ function openSet(a){ a=a||{}; if(!KT.user) return open("login",{}); const T=mkTo
   pf.onsubmit=async e=>{ e.preventDefault(); err(""); const r=await api("POST","zmiana-pin",{pin:$$("#kntP",el).value,nowy:$$("#kntP2",el).value}); if(!r.ok){ err(humErr(r.data,"Nie udało się zmienić PIN-u.")); return; } pf.reset(); pf.hidden=true; pb.setAttribute("aria-expanded","false"); st("PIN zmieniony."); toast("PIN zmieniony."); };
   return el; }
 KT.openKol=openKol; KT.openSet=openSet;
+// ---- Pokrycie talii meta + kopiuj listę braków ----
+function metaResolveKey(name,code,num){
+  try{
+    if(typeof findPid==="function"){ const pid=findPid(name,code,num); if(pid&&PRINTS[pid]) return PRINTS[pid].k; }
+  }catch(e){}
+  const nm=String(name||"").toLowerCase().replace(/’/g,"'");
+  if(nm&&typeof BYKEY!=="undefined"){
+    for(const c of Object.values(BYKEY)){ if(c&&c.n&&c.n.toLowerCase().replace(/’/g,"'")===nm) return c.k; }
+  }
+  return null;
+}
+function metaCoverageOf(d){
+  const needMap=new Map(); let tot=0;
+  for(const row of (d&&Array.isArray(d.list)?d.list:[])){
+    const q=Number(row[0])||0, name=String(row[1]||""), code=row[2], num=row[3];
+    if(!(q>0)) continue; tot+=q;
+    const k=metaResolveKey(name,code,num);
+    const id=k?"k:"+k:"u:"+name.toLowerCase();
+    const cur=needMap.get(id)||{k,name:(k&&BYKEY[k]&&BYKEY[k].n)||name,q:0,unknown:!k};
+    cur.q+=q; needMap.set(id,cur);
+  }
+  let have=0; const missing=[];
+  for(const it of needMap.values()){
+    if(it.k&&KT.unl(it.k)){ have+=it.q; continue; }
+    if(it.k){
+      const owned=KT.col[it.k]||0;
+      const got=Math.min(it.q,owned);
+      have+=got;
+      if(it.q>owned) missing.push({name:it.name,miss:it.q-owned,need:it.q,owned,unknown:false});
+    } else {
+      missing.push({name:it.name,miss:it.q,need:it.q,owned:0,unknown:true});
+    }
+  }
+  missing.sort((a,b)=>b.miss-a.miss||a.name.localeCompare(b.name,"pl"));
+  const miss=Math.max(0,tot-have);
+  const pct=tot?Math.round(have/tot*100):0;
+  return {name:String((d&&d.name)||"Talia"),placing:d&&d.placing,tot,have,miss,pct,missing};
+}
+async function copyTextFallback(txt){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(txt); return true; }
+  }catch(e){}
+  try{
+    const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.left="-9999px"; ta.style.top="0";
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand&&document.execCommand("copy");
+    ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+function openMeta(a){
+  a=a||{}; if(!KT.user) return open("login",{});
+  const list=(typeof TDECKS!=="undefined"&&Array.isArray(TDECKS)?TDECKS:[]).map(metaCoverageOf)
+    .sort((x,y)=>(y.have/(y.tot||1))-(x.have/(x.tot||1))||x.miss-y.miss||(x.placing||999)-(y.placing||999));
+  const enNote=KT.set.energia_bez_limitu?"Energie podstawowe: bez limitu":"Energie podstawowe: liczone z Moich kart";
+  const bodyHtml=list.length?list.map((d,i)=>{
+    const full=d.miss===0;
+    const missHtml=d.missing.map(m=>`<li class="kt-mc-mi"><span class="kt-mc-mq">${m.miss}×</span><span class="kt-mc-mn">${esc2(m.name)}${m.unknown?` <small>(nie w bazie)</small>`:""}</span></li>`).join("");
+    return `<article class="kt-mc-card${full?" is-full":""}">
+      <div class="kt-mc-hd">
+        <div class="kt-mc-tx"><b>${esc2(d.name)}</b><small>${d.placing?`${d.placing}. miejsce · `:""}Masz ${d.have} / ${d.tot} kart · ${full?"Komplet!":"brakuje "+d.miss}</small></div>
+        <span class="kt-mc-pct">${d.pct}%</span>
+      </div>
+      <div class="kt-mc-bar" role="progressbar" aria-valuenow="${d.have}" aria-valuemin="0" aria-valuemax="${d.tot}" aria-label="Pokrycie talii ${esc2(d.name)}: ${d.have} z ${d.tot}"><i class="kt-mc-fill${full?" is-full":""}" style="width:${d.pct}%"></i></div>
+      ${full?`<div class="kt-mc-ok">${ic("free","s")}<span>Masz wszystkie karty do tej talii.</span></div>`:`<details class="kt-mc-det"><summary><span>Brakujące karty (${d.miss})</span>${ic("chev","s")}</summary>
+        <ul class="kt-mc-list">${missHtml}</ul>
+        <button class="kt-btn sm kt-mc-copy" type="button" data-copy-meta="${i}">Kopiuj braki</button></details>`}
+    </article>`;
+  }).join(""):`<div class="mk-empty"><div class="ill">${ic("deck")}</div><h2>Brak talii meta</h2><p>Lista talii turniejowych nie została jeszcze wczytana.</p></div>`;
+  const el=scrOpen("ktMeta",`<div class="mk-bar neutral"><button class="mk-bb" type="button" id="kmBack" aria-label="Wróć">${ic("back")}</button><h1 class="mk-t" id="ktMetaT">Talie meta<small>${esc2(enNote)}</small></h1></div>
+    <div class="mk-wrap"><div class="kt-mc-wrap">${bodyHtml}</div></div>`,a.opener);
+  el.setAttribute("aria-labelledby","ktMetaT");
+  $$("#kmBack",el).onclick=()=>openSet({opener:a.opener});
+  el.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-copy-meta]"); if(!b) return;
+    const d=list[Number(b.dataset.copyMeta)]; if(!d||!d.missing.length) return;
+    const txt=`Braki do talii: ${d.name} (${d.miss} kart)\n`+d.missing.map(m=>`${m.miss}× ${m.name}`).join("\n");
+    const ok=await copyTextFallback(txt);
+    toast(ok?"Skopiowano listę braków.":"Nie udało się skopiować listy.");
+  });
+  return el;
+}
+KT.openMeta=openMeta;
+// ---- Synchronizacja postępu Przygody (ptcg-camp-v1) z ustawieniami konta ----
+const CAMP_LS="ptcg-camp-v1", CAMP_DIFF_LS="ptcg-camp-diff";
+function cleanCampDone(obj){
+  const out={};
+  if(obj&&typeof obj==="object"&&!Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)) if(v) out[String(k)]=true;
+  }
+  return out;
+}
+function readLocalCamp(){
+  try{ const raw=localStorage.getItem(CAMP_LS); const p=raw?JSON.parse(raw):{}; return (p&&typeof p==="object"&&!Array.isArray(p))?p:{}; }catch(e){ return {}; }
+}
+function readLocalCampDiff(){
+  try{ return localStorage.getItem(CAMP_DIFF_LS)||""; }catch(e){ return ""; }
+}
+function campSig(done,diff){
+  return JSON.stringify({d:Object.keys(done||{}).sort(),f:diff||""});
+}
+async function pushCamp(done,diff){
+  if(!KT.user) return;
+  const sig=campSig(done,diff);
+  if(sig===KT._campSig) return;
+  KT._campSig=sig;
+  try{
+    const r=await api("PUT","ustawienia",{camp:{done,diff}});
+    if(r.ok&&r.data) KT.set={...KT.set,...r.data};
+    else KT._campSig="";
+  }catch(e){ KT._campSig=""; }
+}
+function syncCampFromRemote(){
+  if(!KT.user) return;
+  try{
+    const remote=(KT.set&&KT.set.camp&&typeof KT.set.camp==="object"&&!Array.isArray(KT.set.camp))?KT.set.camp:{};
+    const rDone=cleanCampDone(remote.done);
+    const local=readLocalCamp();
+    const lDone=cleanCampDone(local.done);
+    const merged=Object.assign({},rDone,lDone);
+    const lDiff=readLocalCampDiff();
+    const rDiff=typeof remote.diff==="string"?remote.diff:"";
+    const diff=lDiff||rDiff||(typeof CAMP!=="undefined"&&CAMP&&CAMP.diff)||"junior";
+    const remoteMissing=Object.keys(merged).some(k=>!rDone[k])||(diff&&diff!==rDiff);
+    const localMissing=Object.keys(merged).some(k=>!lDone[k]);
+    const nextLocal=Object.assign({},local,{done:merged});
+    if(localMissing||(!lDiff&&rDiff)){
+      try{
+        localStorage.setItem(CAMP_LS,JSON.stringify(nextLocal));
+        if(!lDiff&&rDiff) localStorage.setItem(CAMP_DIFF_LS,rDiff);
+      }catch(e){}
+    }
+    if(typeof CAMP!=="undefined"&&CAMP){
+      CAMP.save=nextLocal;
+      if(!lDiff&&rDiff) CAMP.diff=rDiff;
+    }
+    KT._campSig=campSig(rDone,rDiff);
+    if(remoteMissing) pushCamp(merged,diff);
+  }catch(e){}
+}
+function maybePushLocalCamp(){
+  if(!KT.user) return;
+  try{
+    const local=readLocalCamp();
+    const lDone=cleanCampDone(local.done);
+    const remote=(KT.set&&KT.set.camp&&typeof KT.set.camp==="object"&&!Array.isArray(KT.set.camp))?KT.set.camp:{};
+    const rDone=cleanCampDone(remote.done);
+    const merged=Object.assign({},rDone,lDone);
+    const diff=readLocalCampDiff()||(typeof CAMP!=="undefined"&&CAMP&&CAMP.diff)||(typeof remote.diff==="string"?remote.diff:"junior");
+    const rDiff=typeof remote.diff==="string"?remote.diff:"";
+    if(Object.keys(merged).some(k=>!rDone[k])||(diff&&diff!==rDiff)){
+      pushCamp(merged,diff);
+    }
+  }catch(e){}
+}
+if(typeof campPersist==="function"){
+  const _campPersist=campPersist;
+  campPersist=function(){
+    const r=_campPersist.apply(this,arguments);
+    if(KT.user) maybePushLocalCamp();
+    return r;
+  };
+}
 // ---- usuwanie talii „z moich kart”: kopie wracają do wolnych, toast Cofnij; potwierdzenie z liczbą kopii ----
 KT.gone={};
 async function delRemote(id,was){ const x=await api("DELETE","talie/"+encodeURIComponent(id)); if(!x.ok||!was||!was.own) return x; const z=x.data.zwolnione||[], n=z.reduce((s,q)=>s+q.n,0), u=x.data.usunieta;
@@ -575,8 +739,8 @@ KT.albumDelete=async function(id){ const al=KT.albums.find(a=>a.id===id); if(!al
   const b=document.createElement("button"); b.className="btn"; b.id="kntBtn"; b.type="button"; b.onclick=()=>open(KT.user?"menu":"login",{}); const th=$$("#themeBtn"); if(th) th.before(b); else top.appendChild(b);
   const dbar=$$("#dkfBar"); if(dbar){ const b2=document.createElement("button"); b2.type="button"; b2.id="kntBtn2"; b2.className="dkfb"; b2.innerHTML='<span aria-hidden="true">'+KT.ic("user")+'</span>'; b2.onclick=()=>open(KT.user?"menu":"login",{}); const fs=$$("#dkfFs"); if(fs) dbar.insertBefore(b2,fs); else dbar.appendChild(b2); }   // edytor pelnoekranowy (gym-talie-full) ukrywa naglowek: osobny przycisk konta w jego pasku
   { const nm=$$("#dkfBar .dkfnm"); if(nm&&!$$("#kntDkIc")){ const i=document.createElement("span"); i.id="kntDkIc"; i.className="kt-dkic"; i.hidden=true; i.title="Talia z moich kart"; i.innerHTML=ic("box","s")+'<span class="kt-sr">Talia z moich kart</span>'; nm.before(i); } }
-  if(st.data.zalogowany){ KT.user=st.data.nazwa; await loadAll(); await pullDecks(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){} } paintBtn();
+  if(st.data.zalogowany){ KT.user=st.data.nazwa; await loadAll(); await pullDecks(); syncCampFromRemote(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){} } paintBtn();
   if(KT.user&&KT.set.migr_album===false) setTimeout(()=>maybeMigrAlbum(),400);
-  window.addEventListener("hashchange",()=>{ if(KT.view) close(); if(scr) scrClose(false); });
+  window.addEventListener("hashchange",()=>{ if(KT.view) close(); if(scr) scrClose(false); if(KT.user&&location.hash==="#gym") maybePushLocalCamp(); });
 })();
 })();
