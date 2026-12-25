@@ -478,7 +478,7 @@
     "Siła pomyłek bota": "Bot mistake strength",
     "To znaczy, że obecne wagi są już blisko najlepszych dla tych talii; więcej da poprawa heurystyk bota w kodzie niż dalsze strojenie wag.": "This means current weights are already near-optimal for these decks; improving the bot's heuristics in code will help more than further weight tuning.",
     ", na nowych partiach, których Lab nie widział przy wybieraniu zmian": ", on fresh games Lab didn't see while selecting changes",
-    "Zadania w tle, nocny trening bota i taktyki ludzi działają tylko na serwerze domowym (langesrv). Tutaj użyj „Licz tutaj” – liczy się w tej przeglądarce, dopóki strona jest otwarta.": "Background jobs, nightly bot training, and human tactics only run on the home server (langesrv). Here, use “Run here” — it runs in this browser while the page stays open.",
+    "Zadania w tle, nocny trening bota i taktyki ludzi działają tylko na serwerze domowym. Tutaj użyj „Licz tutaj” – liczy się w tej przeglądarce, dopóki strona jest otwarta.": "Background jobs, nightly bot training, and human tactics only run on the home server. Here, use “Run here” — it runs in this browser while the page stays open.",
     "Zadania liczą się na serwerze domowym, nawet gdy telefon jest wyłączony. Co noc o 1:30 serwer sam trenuje bota, a potem ustawia poziomy trudności.": "Jobs run on the home server even when your phone is off. Every night at 1:30 AM the server trains the bot and recalibrates difficulty levels.",
     "Zapisano talię „": "Saved deck “",
     "Kreator dobierze linię ewolucji, Trenerów i Energię": "The builder picks evolution lines, Trainers, and Energy",

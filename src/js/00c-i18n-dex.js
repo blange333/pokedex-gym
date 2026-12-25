@@ -136,7 +136,7 @@
     "Twoje konto (kod)": "Your account (code)",
     "ten komputer": "this computer",
     "ta przeglądarka": "this browser",
-    "Działa tylko na serwerze domowym (langesrv).": "Available only on the home server (langesrv).",
+    "Działa tylko na serwerze domowym.": "Available only on the home server.",
     "Zapisano w tej przeglądarce": "Saved in this browser",
     "Zapisano na Twoim koncie claude.ai": "Saved to your claude.ai account",
     "Talie zapisują się na Twoim koncie (kod), więc są takie same na każdym urządzeniu, na którym wpiszesz ten kod.": "Decks are saved to your account (code), so they stay in sync on every device where you enter this code.",
