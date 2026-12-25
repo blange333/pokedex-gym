@@ -1,5 +1,5 @@
 const FILE_MODE=location.protocol==="file:";
-let SRV={lab:false,zapis:false}; const SRVT="Działa tylko na serwerze domowym (langesrv).", SRVD=` disabled title="${SRVT}"`;
+let SRV={lab:false,zapis:false}; const SRVT="Działa tylko na serwerze domowym.", SRVD=` disabled title="${SRVT}"`;
 const SRVOFF=(h,t,b="")=>`<div class="gres srvoff"><h3>${h}</h3><p class="hint" style="font-size:12px">${t}</p>${b}</div>`;
 const loadData=n=>FILE_MODE?new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=`data/${n}.js`; sc.onload=()=>{ const v=(window.__PKD||{})[n]; v?ok(v):no(new Error(n)); }; sc.onerror=()=>no(new Error(n)); document.head.appendChild(sc); }):fetch(`data/${n}.json`).then(r=>{ if(!r.ok) throw new Error(n); return r.json(); });
 let DECKS={}, DECK=null, store="local", dbUser=null, dbCol=null, saveTimers={};

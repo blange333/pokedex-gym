@@ -766,6 +766,13 @@
     `;
   }
 
+  /* miniatura karty w wierszach list */
+  function abPic(c){
+    let st = "";
+    try { st = typeof gpPic === "function" ? gpPic(c) : ""; } catch (e) {}
+    return `<i class="lab-ab-pic" aria-hidden="true" style="${st}"></i>`;
+  }
+
   function abDeckListHtml(){
     const busy = !!(S.run && !S.run.done);
     const dis = busy ? " disabled" : "";
@@ -777,11 +784,18 @@
       .sort((a, b) => (ord[a.c.c] - ord[b.c.c]) || (b.q - a.q) || a.c.n.localeCompare(b.c.n));
 
     if (!items.length) return `<p class="hint">Brak kart w wybranej talii.</p>`;
+    const GRP = { P: "Pokémony", T: "Trenerzy", E: "Energia" };
+    let grp = "";
     return `<div class="lab-ab-list">${items.map(it => {
+      const nowa = it.c.c !== grp;
+      grp = it.c.c;
+      const ile = nowa ? items.reduce((n, x) => n + (x.c.c === grp ? x.q : 0), 0) : 0;
+      const hd = nowa ? `<div class="lab-ab-grp">${GRP[grp] || "Inne"} <b>${ile}</b></div>` : "";
       const diff = it.q - it.qA;
       const dCls = diff > 0 ? " is-add" : (diff < 0 ? " is-rem" : "");
       const dTag = diff > 0 ? ` <small class="lab-ab-dtag">+${diff}</small>` : (diff < 0 ? ` <small class="lab-ab-dtag">\u2212${-diff}</small>` : "");
-      return `<div class="lab-ab-item${dCls}">
+      return `${hd}<div class="lab-ab-item${dCls}">
+        ${abPic(it.c)}
         <span class="lab-ab-item-name">${abEsc(it.c.n)}${dTag}</span>
         <span class="lab-ab-qty">
           <button type="button" class="lab-ab-step" data-abdec="${abEsc(it.k)}" aria-label="Odejmij ${abEsc(it.c.n)}"${dis || it.q <= 0 ? " disabled" : ""}>\u2212</button>
@@ -827,10 +841,12 @@
       const cur = Number(S.bKeys[c.k]) || 0;
       const own = hasCol ? abOwned(c.k) : 0;
       const meta = [c.c === "P" ? (c.stage || "Pokémon") : (c.sub || c.c)];
+      if (cur) meta.push(`w talii: ${cur}`);
       if (hasCol) meta.push(`mam: ${own >= 99 ? "∞" : own}`);
       return `<div class="lab-ab-rrow">
-        <span class="lab-ab-rname">${abEsc(c.n)} <small>${abEsc(meta.join(" · "))}</small></span>
-        <button type="button" class="btn lab-ab-addbtn" data-abinc="${abEsc(c.k)}"${dis}>+ Dodaj${cur ? ` (${cur})` : ""}</button>
+        ${abPic(c)}
+        <span class="lab-ab-rname">${abEsc(c.n)}<small>${abEsc(meta.join(" · "))}</small></span>
+        <button type="button" class="btn lab-ab-addbtn" data-abinc="${abEsc(c.k)}"${dis} aria-label="Dodaj ${abEsc(c.n)}">+ Dodaj</button>
       </div>`;
     }).join("")}</div>`;
   }
