@@ -12,7 +12,7 @@ await fs.mkdir(ZRZUTY, { recursive: true });
 const req = createRequire(import.meta.url); let chromium;
 for (const d of [process.env.PW_DIR, ROOT, os.homedir()].filter(Boolean)) { try { chromium = req(req.resolve("playwright", { paths: [d] })).chromium; break; } catch (e) {} }
 if (!chromium) { console.error("brak pakietu playwright (ustaw PW_DIR)"); process.exit(2); }
-const atrapa = "";
+const atrapa = opt.atrapa ? await fs.readFile(path.join(ROOT, "tests/kolekcja-atrapa19a.js"), "utf8") : "";   // --atrapa: do czasu scalenia nowego 19a; bez niej test używa prawdziwego modułu
 const html = await fs.readFile(PAGE, "utf8");
 const htmlBaza = opt.baza ? await fs.readFile(path.resolve(opt.baza), "utf8") : null;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml" };
@@ -64,6 +64,7 @@ async function nowa(vp, skin, o = {}) {
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) errs.push("console: " + m.text().slice(0, 200)); });
   await page.addInitScript(([th, sk, a, noMock, kod]) => {
     try { if (!sessionStorage.getItem("__ini")) { sessionStorage.setItem("__ini", "1"); localStorage.setItem("ptcg-theme", th); localStorage.setItem("ptcg-skin", sk); if (kod) localStorage.setItem("ptcg-kod-organizatora", kod); localStorage.setItem("ptcg-kod-pytany", "1"); } } catch (e) {}
+    if (a) (0, eval)(a);
     
   }, [skin.theme, skin.skin, atrapa, !!o.bezAtrapy, o.kod || ""]);
   await page.goto(baza + (o.query || ""), { waitUntil: "load" });
@@ -108,7 +109,7 @@ for (const [vn, w, h] of VIEWPORTS) for (const [sn, skin] of SKINS) {
   await page.fill("#kntTa", "4 Pikachu ex\n2 Boss's Orders\n1 Rare Candy\n3 Nieistniejąca Karta Xyz"); await page.click('[data-m="add"]'); await page.waitForSelector("#ktMk");
   let d = await doc(page); const kP = await kOf(page, "Pikachu ex"), kB = await kOf(page, "Boss's Orders"), kR = await kOf(page, "Rare Candy");
   ok(d.kolekcja[kP] === 4 && d.kolekcja[kB] === 2 && d.kolekcja[kR] === 1, `${tag}: import dodał 4/2/1 karty (${d.kolekcja[kP]}/${d.kolekcja[kB]}/${d.kolekcja[kR]})`);
-  ok(/Nierozpoznane/.test(await page.textContent("#mkWarn")), `${tag}: import zgłasza nierozpoznany wiersz`);
+  ok(/Pominięto 1 wiersz/.test(await page.textContent("#mkWarn")), `${tag}: import zgłasza nierozpoznany wiersz`);
   // „+” i „−” w Moich kartach
   await page.click(`#kntL [data-k="${kR}"][data-d="1"]`); await page.waitForFunction(k => JSON.parse(localStorage.getItem("ptcg-kolekcja")).kolekcja[k] === 2, kR); ok(true, `${tag}: „+” w Moich kartach: Rare Candy 1→2`);
   await page.click(`#kntL [data-k="${kR}"][data-d="-1"]`); await page.waitForFunction(k => JSON.parse(localStorage.getItem("ptcg-kolekcja")).kolekcja[k] === 1, kR); ok(true, `${tag}: „−” w Moich kartach: Rare Candy 2→1`);
@@ -143,7 +144,7 @@ for (const [vn, w, h] of VIEWPORTS) for (const [sn, skin] of SKINS) {
 }
 
 // ---- kod gracza: zapis na Cloudflare, pierwszy kod przejmuje karty, zmiana kodu nie miesza kolekcji, 404 serwera ----
-if (!opt.tylko) {
+if (!opt.tylko && !opt.atrapa) {
   const tag = "kod"; console.log(`\n== ${tag} (360x740) ==`);
   const { ctx, page, errs, remote } = await nowa([0, 360, 740], SKINS[0][1]);
   const licznik = async () => (await page.textContent("#kolBtn .kolb-n")).trim();
@@ -205,7 +206,7 @@ if (opt.baza && (!opt.tylko || /pusta/.test(opt.tylko))) {
 }
 
 // ---- dwa urządzenia, wspólny serwer (/talie + /kolekcja): talie zwykłe nie trafiają do kolekcji, usunięcia nie wracają ----
-if (!opt.tylko || /2urz/.test(opt.tylko)) {
+if ((!opt.tylko && !opt.atrapa) || /2urz/.test(opt.tylko || "")) {
   const tag = "2urz"; console.log(`\n== ${tag} ==`); const remote = { doc: null, puts: 0, gets: 0 }; const KOD = "KOD-2";
   const A = await nowa([0, 360, 740], SKINS[0][1], { kod: KOD, remote });
   await dodajKarty(A.page, "1 Rare Candy\n2 Boss's Orders"); await A.page.click("#mkBack");

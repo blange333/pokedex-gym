@@ -28378,7 +28378,16 @@ KT.albumDelete=async function(id){ const al=KT.albums.find(a=>a.id===id); if(!al
    (moduł 19a-konta-lokalne.js: kolekcja w localStorage, z kodem gracza także na Cloudflare /kolekcja).
    Bez logowania, PIN-u, rejestracji i albumów. Zapis talii (/talie) i „Mój album” (/album) działają jak dotąd. */
 const LK=window.KONTA_LOK;
-api=async function(m,path,body){ try{ return await LK.api(m,path,body); }catch(e){ console.warn("kolekcja",e); return {ok:false,status:0,data:{error:"Nie udało się zapisać kart."}}; } };
+const T_=(pl,en)=>S.lang==="en"?en:pl;
+let lokGotowe=Promise.resolve(), lokRes=()=>{}, lokBase={};
+function lokBramka(){ lokGotowe=new Promise(r=>{ lokRes=r; }); }
+lokBramka();   // api() czeka na pierwszy init: nic nie woła modułu kolekcji przed lokStart
+api=async function(m,path,body){ await lokGotowe;
+  try{ if(m==="POST"&&path==="kolekcja/ustaw"&&body&&typeof body.k==="string"&&Number.isInteger(body.n)){   // 2b liczy „ustaw n”: zamieniamy na zmianę względną (nigdy cała kolekcja z pamięci ekranu)
+      const k=body.k, base=lokBase[k]!==undefined?lokBase[k]:(KT.col[k]||0), d=body.n-base;
+      if(d===0&&!body.zabierz_z) return {ok:true,status:200,data:{ostrzezenia:[]}};
+      const b2={karty:{[k]:d}}; if(body.zabierz_z) b2.zabierz_z=body.zabierz_z; const r=await LK.api("POST","kolekcja/zmien",b2); if(r&&r.ok) lokBase[k]=body.n; return r; }
+    return await LK.api(m,path,body); }catch(e){ console.warn("kolekcja",e); return {ok:false,status:0,data:{error:T_("Nie udało się zapisać kart.","Could not save the cards.")}}; } };
 KT.api=api; KT.lok=true; KT.user="ta przeglądarka";
 // ---- puste Moje karty = Pokédex jak dotąd: znaczniki tylko, gdy są karty albo talia „z moich kart” ----
 const lokLiczba=()=>{ let t=0; for(const [k,n] of Object.entries(KT.col)) if(BYKEY[k]&&n>0) t+=n; return t; };
@@ -28393,13 +28402,22 @@ for(const n of ["albSet","albHave","albMam","albIn","albHearts","albBlk","albPai
 HE.skad_zabrac="Nie masz wolnej kopii tej karty — leży w innej talii „z moich kart”.";
 { const _hr=renderDeck; renderDeck=function(){ document.body.classList.toggle("knt-in",lokAct()); return _hr.apply(this,arguments); }; }
 // ---- talie mają własną synchronizację (/talie): w kolekcji tylko talie „z moich kart” ----
-{ const _m=mirror; mirror=async function(id){ if(!KT.ownOf(id)) return; return _m.apply(this,arguments); }; }
+{ const _m=mirror; mirror=async function(id){ if(!KT.ownOf(id)&&!(KT.gone[id]&&KT.gone[id].own)) return; return _m.apply(this,arguments); }; }   // własna albo właśnie usunięta „z moich kart” (cofnięcie w oknie talii)
 { const _rd=removeDeck; removeDeck=function(id){ return (KT.ownOf(id)?_rd:sansUser(_rd)).apply(this,arguments); }; }
 pullDecks=async function(){};   // talie nigdy nie wracają z kolekcji (usunięta na A nie wraca na B)
 { const _sm=setMode; setMode=async function(want){ const id=DECK&&DECK.id, was=!!(id&&KT.ownOf(id)); await _sm.apply(this,arguments);
   if(!want&&was&&id&&KT.decks[id]&&!KT.decks[id].own){ await api("DELETE","talie/"+encodeURIComponent(id)); await loadAll(); KT.ix=null; } }; }   // zwykła talia nie zostaje w dokumencie kolekcji
-async function lokOsierocone(){ if(pgKod()&&store!=="server") return; const now=Date.now(); let ch=false;   // talie wczytane na pewno; wpis starszy niż 10 min bez talii = zwolnij karty
-  for(const [id,d] of Object.entries(KT.decks)){ if(!d.own||DECKS[id]||now-(d.updated||0)<600000) continue; await api("DELETE","talie/"+encodeURIComponent(id)); ch=true; }
+let lokTaliOk=null;   // kod, dla którego /talie wczytało się udanie ("" = tryb bez kodu); null = nie wiadomo
+{ const _is=initStore; initStore=async function(){ lokTaliOk=null; const kod=pgKod(); const r=await _is.apply(this,arguments); lokTaliOk=kod?(store==="server"&&pgKod()===kod?kod:null):(store==="local"?"":null); if(lokTaliOk!==null) lokOsierocone(); return r; }; }
+delRemote=async function(id,was){ const x=await api("DELETE","talie/"+encodeURIComponent(id)); if(!x.ok||!was||!was.own) return x; const z=x.data.zwolnione||[], n=z.reduce((s,q)=>s+q.n,0), u=x.data.usunieta;
+  if(n>0&&u) ktToast({lead:"own",icon:"free",ms:9000,html:T_(`Usunięto „${esc2(u.nazwa||was.nazwa)}”. ${n} ${pl3(n,"kopia wróciła","kopie wróciły","kopii wróciło")} do wolnych.`,`Deleted “${esc2(u.nazwa||was.nazwa)}”. ${n} ${n===1?"copy is":"copies are"} free again.`),undo:async()=>{
+    const b=await api("PUT","talie/"+encodeURIComponent(id),{nazwa:u.nazwa,karty:u.karty,own:true}); if(!b.ok){ toast(humErr(b.data,T_("Nie udało się przywrócić talii.","Could not restore the deck."))); return; }
+    try{ GONE_LOCAL.delete(id); }catch(e){} delete KT.gone[id]; await loadAll();   // talia wraca w DECKS, na konto (/talie) i do trybu „z moich kart”
+    if(!DECKS[id]){ DECKS[id]={id,name:u.nazwa,cards:{...u.karty},updated:Date.now()}; lsSave(); persist(DECKS[id]); }
+    KT.ix=null; try{ renderDecks(); redraw(); rerenderGrid(); }catch(e){} toast(T_("Przywrócono talię.","Deck restored.")); }});
+  return x; };
+async function lokOsierocone(){ if(!READY||lokTaliOk===null||lokTaliOk!==(pgKod()||"")) return; const now=Date.now(); let ch=false;   // wpis „own” bez talii, starszy niż 10 min; updated bywa w s albo ms; talii, która istnieje, nie ruszamy
+  for(const [id,d] of Object.entries(KT.decks)){ if(!d.own||DECKS[id]) continue; let u=+d.updated||0; if(!u) continue; if(u<1e12) u*=1000; if(now-u<600000) continue; await api("DELETE","talie/"+encodeURIComponent(id)); ch=true; }
   if(ch){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); } }
 // ---- Cloudflare /kolekcja (wzór: 16-trial-archive-album.js); każdy błąd sieci = praca tylko w przeglądarce ----
 const lokKlucz=()=>"ptcg-kolekcja"+(typeof pgKodSuf==="function"?pgKodSuf():"");
@@ -28407,23 +28425,35 @@ async function lokPobierz(){ const r=await fetch(pgBase()+"/kolekcja",{cache:"no
 async function lokZapisz(doc){ const r=await fetch(pgBase()+"/kolekcja",{method:"PUT",cache:"no-store",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(doc)}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; }   // błąd sieci = odrzucona obietnica = offline
 const lokStan=()=>{ try{ return LK.stan()||{}; }catch(e){ return {}; } };
 function lokLiczby(){ let tot=0,roz=0; for(const [k,n] of Object.entries(KT.col)){ if(BYKEY[k]&&n>0){ tot+=n; roz++; } } return {tot,roz}; }
-function lokStanTxt(){ const T=lokLiczby(), s=lokStan();
+function lokBladTxt(b){ return ({offline:T_("Brak połączenia z internetem, wyślę karty później.","No internet connection; I will send the cards later."),serwer:T_("Serwer nie odpowiada, spróbuję ponownie.","The server is not responding; I will try again."),
+  kod:T_("Kod nie działa. Karty zostają w tej przeglądarce.","The code does not work. Your cards stay in this browser."),zdalny:T_("Konto ma nowszą wersję danych niż ta strona. Zmiany zostają tylko w tej przeglądarce.","The account has a newer data version than this page. Changes stay in this browser only."),
+  "za-duze":T_("Kolekcja jest za duża, żeby wysłać ją na konto. Zostaje w tej przeglądarce.","The collection is too big to send to the account. It stays in this browser."),odrzucone:T_("Serwer odrzucił zapis kolekcji. Karty zostają w tej przeglądarce.","The server rejected the collection. Your cards stay in this browser."),
+  "zapis-lokalny":T_("Nie udało się zapisać w tej przeglądarce. Zmiany mogą zniknąć po zamknięciu strony.","Could not save in this browser. Changes may be lost when you close the page.")})[b]||""; }
+function lokStanTxt(){ const T=lokLiczby(), s=lokStan(), kod=!!pgKod();
   const ile=T.tot?`Masz ${T.tot} ${pl3(T.tot,"kartę","karty","kart")} (${T.roz} ${pl3(T.roz,"różna","różne","różnych")}).`:"Nie dodałeś jeszcze żadnych kart.";
-  const gdzie=s.zKodem?(s.niewyslane?`Zapis: w tej przeglądarce, wysyłam na konto (${s.niewyslane}).`:"Zapis: na koncie (kod gracza) i w tej przeglądarce."):"Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.";
-  return {ile,gdzie,blad:s.blad||null,zKodem:!!s.zKodem}; }
-KT.ustHtml=()=>{ const t=lokStanTxt(); return `<p class="hint ust-kol">${esc2(t.ile)}<br>${esc2(t.gdzie)}${t.blad?"<br>"+esc2(t.blad==="kod"?"Kod gracza nie działa, karty zostają w tej przeglądarce.":"Nie udało się wysłać na konto, spróbuję ponownie."):""}</p><button type="button" class="btn ust-kolb" data-ustkol>Otwórz Moje karty</button>`; };
+  const gdzie=!kod?"Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.":s.konto===true?(s.niewyslane?`Zapis: w tej przeglądarce, wysyłam na konto (${s.niewyslane}).`:"Zapis: na koncie (kod gracza) i w tej przeglądarce."):s.konto===false?"Kod nie działa. Karty zostają w tej przeglądarce.":"Zapis: w tej przeglądarce, łączę z kontem…";
+  return {ile,gdzie,blad:s.blad||null,zKodem:s.konto===true}; }
+KT.ustHtml=()=>{ const t=lokStanTxt(); return `<p class="hint ust-kol">${esc2(t.ile)}<br>${esc2(t.gdzie)}${t.blad&&!(t.blad==="kod"&&/Kod nie działa/.test(t.gdzie))?"<br>"+esc2(lokBladTxt(t.blad)):""}</p><button type="button" class="btn ust-kolb" data-ustkol>Otwórz Moje karty</button>`; };
 // ---- ładowanie / zmiana kodu gracza ----
 let lokSeq=0;
-async function lokStart(opt){ const my=++lokSeq;
+let lokPrzejete=false, lokKodZly=false, lokOstBlad=null;
+async function lokStart(){ const my=++lokSeq; lokBramka(); lokPrzejete=false; lokKodZly=false;
   const kod=!!(pgKod()&&ZBIERACZ_URL);
-  if(kod){ try{ const base="ptcg-kolekcja", kl=lokKlucz();   // pierwszy kod gracza przejmuje karty wpisane bez kodu (raz; kolejny kod ich już nie dostaje)
-    if(kl!==base&&localStorage.getItem(kl)===null&&localStorage.getItem(base)&&!localStorage.getItem(base+":przejete")){ localStorage.setItem(kl,localStorage.getItem(base)); const o=localStorage.getItem(base+":ops"); if(o!==null) localStorage.setItem(kl+":ops",o); localStorage.setItem(base+":przejete",kl); } }catch(e){} }
   try{ await LK.init({k:{by_k:BYKEY,by_pid:PRINTS},pobierz:kod?lokPobierz:null,zapisz:kod?lokZapisz:null,klucz:lokKlucz()}); }catch(e){ console.warn("kolekcja init",e); }
-  if(my!==lokSeq) return; KT.albId=null; KT.albDom=false; await loadAll(); await lokOsierocone(); KT.ix=null; lokPrev=lokAct(); document.body.classList.toggle("knt-in",lokPrev); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); }
-{ const _la=loadAll; loadAll=async function(){ const r=await _la.apply(this,arguments); lokPaintBtn(); return r; }; KT.loadAll=loadAll; }   // licznik na przycisku „Moje karty” po każdym odczycie
+  lokRes(); if(my!==lokSeq) return;
+  KT.albId=null; KT.albDom=false; await loadAll(); KT.ix=null; lokPrev=lokAct(); document.body.classList.toggle("knt-in",lokPrev); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn();   // dane lokalne od razu
+  lokKonto(); lokOsierocone(); }
+// przejęcie kart wpisanych bez kodu dopiero, gdy serwer potwierdził kod (konto===true); zły kod niczego nie zabiera
+function lokKonto(){ const s=lokStan(); if(!pgKod()) return;
+  if(s.konto===true&&!lokPrzejete&&typeof LK.przejmij==="function"){ lokPrzejete=true; const my=lokSeq; (async()=>{ try{ const n=await LK.przejmij("ptcg-kolekcja"); if(my!==lokSeq) return; if(n>0){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); toast(T_(`Dodano do konta ${n} ${pl3(n,"kartę","karty","kart")} wpisane bez kodu.`,`Added ${n} card(s) entered without a code to the account.`)); } }catch(e){ console.warn("przejmij",e); lokPrzejete=false; } })(); }
+  else if(s.konto===false&&!lokKodZly){ lokKodZly=true; toast(lokBladTxt("kod")); } }
+function lokNaZmiane(st,powod){ if(powod==="dane") lokOdswiez(); lokKonto(); const b=(st&&st.blad)||null;
+  if(b!==lokOstBlad){ lokOstBlad=b; if(b==="zapis-lokalny"||b==="za-duze"||b==="odrzucone"||b==="zdalny") toast(lokBladTxt(b)); }
+  lokPaintBtn(); }
+{ const _la=loadAll; loadAll=async function(){ const r=await _la.apply(this,arguments); lokBase={...KT.col}; lokPaintBtn(); return r; }; KT.loadAll=loadAll; }   // licznik na przycisku „Moje karty” po każdym odczycie
 let lokT=null;
-function lokOdswiez(){ clearTimeout(lokT); lokT=setTimeout(async()=>{ if(mkPend>0) return; await loadAll(); await lokOsierocone(); KT.ix=null; if(scr&&scr.id==="ktMk") mkPaint(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); },150); }
-if(typeof pgAskKod==="function"){ const _ask=pgAskKod; pgAskKod=function(){ const old=pgKod(); return Promise.resolve(_ask.apply(this,arguments)).then(v=>{ if(pgKod()!==old) lokStart({bezTalii:true}); return v; }); }; }   // zmiana lub usunięcie kodu: właściwa kolekcja
+function lokOdswiez(){ clearTimeout(lokT); lokT=setTimeout(async()=>{ if(mkPend>0) return; await loadAll(); lokOsierocone(); KT.ix=null; if(scr&&scr.id==="ktMk") mkPaint(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); },150); }
+if(typeof pgAskKod==="function"){ const _ask=pgAskKod; pgAskKod=function(){ const old=pgKod(); return Promise.resolve(_ask.apply(this,arguments)).then(v=>{ if(pgKod()!==old) lokStart(); return v; }); }; }   // zmiana lub usunięcie kodu: właściwa kolekcja
 // ---- wejście: „Moje karty” w Pokédexie ----
 let lokPrev=null;
 function lokSyncAct(){ const a=lokAct(); document.body.classList.toggle("knt-in",a); if(lokPrev!==null&&a!==lokPrev){ lokPrev=a; KT._sig=""; try{ renderDeck(); if(typeof rerenderGrid==="function") rerenderGrid(); }catch(e){ console.warn(e); } } else lokPrev=a; }
@@ -28446,7 +28476,7 @@ openSet=function(a){ a=a||{}; const t=lokStanTxt();
     s.textContent=inp.checked?"Zapisano: energie podstawowe są bez limitu.":"Zapisano: energie podstawowe liczą się jak inne karty — uzupełnij ich liczbę w Moich kartach."; };
   return el; };
 KT.openSet=openSet;
-{ const _openKol=openKol; openKol=function(a){ if(a&&typeof a.warn==="string") a.warn=a.warn.replace(/^Zaimportowano (\d+) kart\./,"Import: $1 kart."); const el=_openKol.apply(this,arguments); if(el&&el.querySelector){ const b=el.querySelector('[data-go="set"]'); if(b){ b.lastChild.textContent="Ustawienia kart"; } const mb=el.querySelector("#mkMore"); if(mb) mb.setAttribute("aria-label","Więcej: import, eksport, ustawienia"); } return el; }; KT.openKol=openKol; }
+{ const _openKol=openKol; openKol=function(a){ const el=_openKol.apply(this,arguments); if(el&&el.querySelector){ const b=el.querySelector('[data-go="set"]'); if(b){ b.lastChild.textContent="Ustawienia kart"; } const mb=el.querySelector("#mkMore"); if(mb) mb.setAttribute("aria-label","Więcej: import, eksport, ustawienia"); } return el; }; KT.openKol=openKol; }
 // ---- brakujące karty w bieżącej talii (z kopiowaniem), niezależnie od trybu talii ----
 function lokBraki(){ if(!DECK) return []; const need={}; for(const [pid,q] of Object.entries(DECK.cards||{})){ const p=PRINTS[pid]; if(p) need[p.k]=(need[p.k]||0)+q; }
   const out=[]; for(const [k,q] of Object.entries(need)){ if(KT.unl(k)) continue; const mam=KT.col[k]||0, inne=KT.usedOthers(k,DECK.id), dost=Math.max(0,mam-inne), br=Math.max(0,q-dost);
@@ -28458,14 +28488,30 @@ function lokBraki(){ if(!DECK) return []; const need={}; for(const [pid,q] of Ob
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-lokbr]")){ const br=lokBraki(); open("braki",{tytul:"Brakujące karty",opis:`Talia „${DECK?DECK.name:""}”: tych kopii nie masz albo są zajęte w innych taliach „z moich kart”.`,braki:br}); } });
 { const _vb=VIEWS.braki; VIEWS.braki=function(a){ _vb.apply(this,arguments); const row=$$("#kntBody .knt-row"); if(!row||!(a.braki||[]).length) return; const c=document.createElement("button"); c.type="button"; c.className="knt-b grow"; c.setAttribute("data-bcopy",""); c.textContent="Kopiuj listę";
     c.onclick=async()=>{ const txt=(a.tytul||"Brakujące karty")+"\n"+a.braki.map(b=>`${b.brakuje}× ${b.nazwa}`).join("\n"); const ok=await copyTextFallback(txt); toast(ok?"Skopiowano listę braków.":"Nie udało się skopiować listy."); }; row.prepend(c); }; }
-{ const _vi=VIEWS.import; VIEWS.import=function(){ _vi.apply(this,arguments); const ta=$$("#kntTa"); if(ta&&S.lang==="en") ta.setAttribute("aria-label","List of cards to import"); }; }   // tłumacz pomija textarea
+{ const _vi=VIEWS.import; VIEWS.import=function(){ _vi.apply(this,arguments); const ta=$$("#kntTa"); if(ta&&S.lang==="en") ta.setAttribute("aria-label","List of cards to import");   // tłumacz pomija textarea
+  $$("#kntBody").querySelectorAll("[data-m]").forEach(b=>{ b.onclick=async()=>{ const R=parseList($$("#kntTa").value), nowa=R.col; if(!Object.keys(nowa).length) return err(T_("Nie rozpoznano żadnej karty.","No card recognized."));
+    const sum=o=>Object.values(o).reduce((s,x)=>s+x,0); let r, dodano=sum(nowa), pomin=[];
+    if(b.dataset.m==="rep"){ const cur={...KT.col}; let zn=0; for(const [k,n] of Object.entries(cur)) zn+=Math.max(0,n-(nowa[k]||0));   // „Zastąp” tylko po potwierdzeniu z liczbą kart, które znikną
+      const okc=await ktConfirm({title:T_("Zastąpić całą kolekcję?","Replace the whole collection?"),ok:T_("Zastąp","Replace"),
+        html:T_(`Masz teraz <b>${sum(cur)}</b> kart, lista ma <b>${sum(nowa)}</b>. Zniknie <b>${zn}</b> ${pl3(zn,"karta","karty","kart")}. Tego nie da się cofnąć.`,`You have <b>${sum(cur)}</b> cards now, the list has <b>${sum(nowa)}</b>. <b>${zn}</b> card(s) will disappear. This cannot be undone.`)});
+      if(!okc) return; r=await api("PUT","kolekcja",{karty:Object.fromEntries(Object.entries(nowa).map(([k,n])=>[k,Math.min(999,n)]))}); }
+    else { r=await api("POST","kolekcja/zmien",{karty:nowa,pomin:true}); pomin=(r.data&&r.data.pominiete)||[]; }
+    if(!r.ok) return err(humErr(r.data,T_("Nie udało się zapisać kart.","Could not save the cards."))||"");
+    const pn=pomin.map(x=>cname(typeof x==="string"?x:x&&x.k)); dodano-=pomin.length?pn.length:0;
+    await loadAll(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid();
+    const lst=(l,n)=>l.slice(0,n).join("; ")+(l.length>n?"…":"");
+    const msg=T_(`Import: ${Object.keys(nowa).length-pn.length} ${pl3(Object.keys(nowa).length-pn.length,"karta","karty","kart")} (razem ${dodano} szt.).`,`Import: ${Object.keys(nowa).length-pn.length} card(s) (${dodano} copies).`)
+      +(R.nie.length?T_(` Pominięto ${R.nie.length} ${pl3(R.nie.length,"wiersz","wiersze","wierszy")}, których nie rozpoznano: ${lst(R.nie,5)}.`,` Skipped ${R.nie.length} line(s) not recognized: ${lst(R.nie,5)}.`):"")
+      +(pn.length?T_(` Pominięto ${pn.length} ${pl3(pn.length,"kartę","karty","kart")} (nieznane tej wersji): ${lst(pn,5)}.`,` Skipped ${pn.length} card(s) unknown to this version: ${lst(pn,5)}.`):"")
+      +(R.amb.length?T_(` Kilka wersji tej nazwy, wybrano pierwszą: ${lst(R.amb,4)}.`,` Several versions of this name, the first was chosen: ${lst(R.amb,4)}.`):"");
+    close(); openKol({warn:msg}); }; }); }; }
 // ---- bez albumów i kont ----
 syncCampFromRemote=function(){}; maybePushLocalCamp=function(){}; maybeMigrAlbum=async function(){};
 document.body.classList.add("knt-lok");
 // ---- start ----
 (async function initLok(){ document.body.insertAdjacentHTML("beforeend",SPR); KT.on=true; lokBtn();
   window.addEventListener("hashchange",()=>{ if(KT.view) close(); if(scr) scrClose(false); });
-  try{ LK.naZmiane((st,powod)=>{ if(powod==='dane') lokOdswiez(); else lokPaintBtn(); }); }catch(e){}
+  try{ LK.naZmiane(lokNaZmiane); }catch(e){}
   for(let i=0;i<600&&!(typeof READY!=="undefined"&&READY);i++) await new Promise(r=>setTimeout(r,100));   // karty i talie wczytują się po starcie strony
   try{ await window.STORE_P; }catch(e){}
   await lokStart();
