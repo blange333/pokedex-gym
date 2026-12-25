@@ -525,6 +525,9 @@ async function pushCamp(done,diff){
 }
 function syncCampFromRemote(){
   if(!KT.user) return;
+/* @if kolekcja_lokalna */
+  return; /* strona publiczna: postęp Przygody trzyma 13-gym-play-mp.js, osobno dla każdego kodu gracza */
+/* @endif */
   try{
     const remote=(KT.set&&KT.set.camp&&typeof KT.set.camp==="object"&&!Array.isArray(KT.set.camp))?KT.set.camp:{};
     const rDone=cleanCampDone(remote.done);
@@ -553,6 +556,9 @@ function syncCampFromRemote(){
 }
 function maybePushLocalCamp(){
   if(!KT.user) return;
+/* @if kolekcja_lokalna */
+  return; /* strona publiczna: postęp Przygody trzyma 13-gym-play-mp.js, osobno dla każdego kodu gracza */
+/* @endif */
   try{
     const local=readLocalCamp();
     const lDone=cleanCampDone(local.done);
