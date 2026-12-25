@@ -98,7 +98,7 @@ function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
   gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
 function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } gbStEnd(G,true,()=>{ G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }); }
-function gpChoose(){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
+function gpChoose(sel){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=Array.isArray(sel)?sel:[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
   if(idx.length<P0.min||idx.length>P0.max){ toast(P0.min===P0.max?`Wybierz ${P0.min}.`:`Wybierz od ${P0.min} do ${P0.max}.`); return; }
   if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["choose",idx]); return; } G.choose(idx); if(GP.setup){} if(G.pend){ renderGym(); return; } if(GP.endAfterPend){ gpEndHuman(); return; }
   if(GP.nextAfterPend){ GP.nextAfterPend=false; if(!G.over){ setTimeout(gpNext,200); } renderGym(); return; }
@@ -540,14 +540,26 @@ const CAMP = {
   deck: "",
   save: (function(){ try{ return JSON.parse(localStorage.getItem("ptcg-camp-v1")||"{}"); }catch(e){ return {}; } })()
 };
+/* postęp osobno dla każdego poziomu: Junior pod "fire-1", Wyzwanie pod "pro:fire-1" (jeden słownik, więc synchronizacja konta działa bez zmian) */
+const campKey = (id,diff)=>((diff||CAMP.diff)==="pro"?"pro:":"")+id;
+(function(){ const s = CAMP.save; if(!s || typeof s!=="object" || Array.isArray(s)){ CAMP.save = {done:{},v:2}; return; } if(s.v>=2) return;
+  s.done = s.done||{}; if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
+  s.v = 2; try{ localStorage.setItem("ptcg-camp-v1", JSON.stringify(s)); }catch(e){} })();
+const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
+const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id===id) : null;
+/* odblokowanie Ligi: Indigo po 4 odznakach, Johto po wygranej Indigo (na tym samym poziomie) */
+function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
+/* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
+function campWin(c){ CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); }
 function campPersist(){
   try{ localStorage.setItem("ptcg-camp-v1", JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
-function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(D.league?[D.league]:[])) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
+function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
 function campModeInfo(){ const m=CAMP.diff==="pro"?"pro":"junior"; campModeLvls(m==="pro"?"junior":"pro"); return CAMP_TRYB[m]+" – rywale: "+campModeLvls(m).join(" → "); }
-function campDone(stepId){ return !!(CAMP.save.done && CAMP.save.done[stepId]); }
-function campBadgeWon(g){ return g.steps.every(st=>campDone(st.id)); }
+function campDone(stepId,diff){ return !!(CAMP.save.done && CAMP.save.done[campKey(stepId,diff)]); }
+function campBadgeWon(g,diff){ return g.steps.every(st=>campDone(st.id,diff)); }
+const campStar = g=>campBadgeWon(g) && campBadgeWon(g,"pro"); /* odznaka z gwiazdką = zdobyta na Wyzwaniu */
 function campBadgesCount(){ return CAMP.data ? CAMP.data.gyms.filter(campBadgeWon).length : 0; }
 async function campEnsure(){
   if(CAMP.data) return CAMP.data;
@@ -585,7 +597,7 @@ async function campSideFor(id){
 async function campStartStep(groupId, stepIdx){
   if(!flowGotowe(()=>campStartStep(groupId, stepIdx))) return;
   if(!CAMP.data) await campEnsure();
-  const grp = groupId==="indigo" ? CAMP.data.league : CAMP.data.gyms.find(x=>x.id===groupId);
+  const grp = campGrp(groupId);
   if(!grp || !grp.steps[stepIdx]) return;
   const st = grp.steps[stepIdx];
   const myDeckId = CAMP.deck || GP.me || "ba24-armarouge";
@@ -597,7 +609,7 @@ async function campStartStep(groupId, stepIdx){
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
-  GP.camp = {groupId, stepIdx, step:st, grp, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
+  GP.camp = {groupId, stepIdx, step:st, grp, diff:CAMP.diff, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
   const G = makeGame(A, B, seed, GP.log, opt); GP.G = G;
   GYM.tab = "play";
   const me = G.P[0], bs = me.hand.filter(G.isSetA);

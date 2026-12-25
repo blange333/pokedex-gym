@@ -158,7 +158,19 @@ function deckStats(){
   return st;
 }
 let deckOpen=false, deckCollapsed=false, deckOpenSet=false, saveWarned=false;
+/* Panel talii: po kliknięciu + albo − karta zostaje na swoim miejscu (także ta z liczbą 0), żeby drugi klik trafił w tę samą. Układ według liczby wraca, gdy kursor wyjdzie z panelu, po kliknięciu poza nim i po zmianie talii. */
+const DKH={on:false,deck:null,sort:0,ord:{},pid:null};
+function dkHoldOff(paint){ if(!DKH.on) return; DKH.on=false; DKH.pid=null; const a=document.activeElement; if(paint&&!(a&&a.closest&&a.closest("#deck")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderDeck(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#deck .dline [data-inc],#deck .dline [data-dec]"); if(b){ DKH.on=true; DKH.pid=b.dataset.inc||b.dataset.dec; } else if(!(e.target.closest&&e.target.closest("#deck"))) dkHoldOff(false); },true);
+$("#deck").addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") dkHoldOff(true); });
+function dkHoldSort(g,arr){ const old=DKH.ord[g];
+  if(DKH.on&&old){ const now=new Map(arr.map(x=>[x[0].id,x])), out=old.filter(id=>PRINTS[id]).map(id=>now.get(id)||[PRINTS[id],0]), known=new Set(old);
+    arr.forEach((x,i)=>{ if(known.has(x[0].id)) return; let at=0; for(let j=i-1;j>=0;j--){ const k=out.findIndex(y=>y[0].id===arr[j][0].id); if(k>=0){ at=k+1; break; } } out.splice(at,0,x); });
+    arr.length=0; arr.push(...out); }
+  DKH.ord[g]=arr.map(x=>x[0].id); }
 function renderDeck(){
+  if(!DECK||DKH.deck!==DECK.id||DKH.sort!==DSORT){ DKH.on=DKH.on&&!!DECK&&DKH.deck===DECK.id&&DKH.sort===DSORT; DKH.deck=DECK?DECK.id:null; DKH.sort=DSORT; DKH.ord={}; }
+  const dkY=()=>{ const b=DKH.on&&DKH.pid&&document.querySelector(`#deck .dline [data-inc="${DKH.pid}"]`); return b?b.getBoundingClientRect().top:null; }, y0=dkY();
   const el=$("#deck"), qaF=document.activeElement&&document.activeElement.id==="dqaIn"?document.activeElement.selectionStart:null; const effOpen=innerWidth>1100?true:deckOpen; if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; } $("#app").classList.toggle("nodeck",!effOpen);
   $("#deckToggle").setAttribute("aria-pressed",String(Boolean(window.DKF&&window.DKF.on)));
   const opts=Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>`<option value="${d.id}"${DECK&&d.id===DECK.id?" selected":""}>${esc(d.name)}</option>`).join("");
@@ -176,15 +188,17 @@ function renderDeck(){
   const lbl={P:"Pokémon",T:"Trener",E:"Energia"};
   const order={P:a=>a,T:null,E:null};
   let any=false;
-  for(const g of ["P","T","E"]){ const arr=groups[g]; if(!arr.length) continue; any=true;
+  for(const g of ["P","T","E"]){ const arr=groups[g]; if(!arr.length&&!(DKH.on&&(DKH.ord[g]||[]).length)) continue; any=true;
     const tsub={Supporter:0,Item:1,Tool:2,Stadium:3};
     if(DSORT===1) arr.sort((a,b)=>BYKEY[a[0].k].n.localeCompare(BYKEY[b[0].k].n)||b[1]-a[1]); else arr.sort((a,b)=>g==="T"?((tsub[BYKEY[a[0].k].sub]??9)-(tsub[BYKEY[b[0].k].sub]??9)||b[1]-a[1]||BYKEY[a[0].k].n.localeCompare(BYKEY[b[0].k].n)):(b[1]-a[1]||BYKEY[a[0].k].n.localeCompare(BYKEY[b[0].k].n)));
+    dkHoldSort(g,arr);
     h+=`<div class="dsec"><span>${lbl[g]}</span><span>${arr.reduce((n,x)=>n+x[1],0)}</span></div>`;
-    arr.forEach(([p,q])=>{const c=BYKEY[p.k];h+=`<div class="dline${ADV?" hasmb":""}"><button class="mini" type="button" data-open="${p.id}" style="${bg(p,"t")}" aria-label="Podgląd ${esc(c.n)}"></button><div class="nm">${esc(c.n)}<small>${SETS[p.s].c} ${esc(p.n)}</small></div><div class="qty"><button type="button" data-dec="${p.id}" aria-label="Odejmij 1× ${esc(c.n)}">−</button><b>${q}</b><button type="button" data-inc="${p.id}" aria-label="Dodaj 1× ${esc(c.n)}"${(!c.basicE&&nameQty(c.n)>=4)||(c.ace&&deckInfo().ace>=1)?" disabled":""}>+</button></div>${ADV?`<button type="button" class="tomb" data-tomaybe="${p.id}" title="Przenieś 1 kopię do listy „do rozważenia”" aria-label="Przenieś 1× ${esc(c.n)} do rozważenia">↓</button>`:""}</div>`});
+    arr.forEach(([p,q])=>{const c=BYKEY[p.k];h+=`<div class="dline${ADV?" hasmb":""}${q?"":" is-zero"}"><button class="mini" type="button" data-open="${p.id}" style="${bg(p,"t")}" aria-label="Podgląd ${esc(c.n)}"></button><div class="nm">${esc(c.n)}<small>${SETS[p.s].c} ${esc(p.n)}</small></div><div class="qty"><button type="button" data-dec="${p.id}" aria-label="Odejmij 1× ${esc(c.n)}"${q?"":" disabled"}>−</button><b>${q}</b><button type="button" data-inc="${p.id}" aria-label="Dodaj 1× ${esc(c.n)}"${(!c.basicE&&nameQty(c.n)>=4)||(c.ace&&deckInfo().ace>=1)?" disabled":""}>+</button></div>${ADV?`<button type="button" class="tomb" data-tomaybe="${p.id}" title="Przenieś 1 kopię do listy „do rozważenia”" aria-label="Przenieś 1× ${esc(c.n)} do rozważenia">↓</button>`:""}</div>`});
   }
   if(!any) h+=`<div class="dempty">Talia jest pusta. Dodaj karty przyciskiem <b>+</b>.</div>`;
   h+=`</div>${ADV?maybeHtml()+notesHtml()+histHtml():""}${deckExtras()}<div class="dtools"><button class="btn" type="button" data-hand>Wylosuj rękę</button><button class="btn" type="button" data-deckimg>Zapisz jako obrazek</button>${TDECKS.length?`<button class="btn" type="button" data-tdecks>Gotowe talie</button>`:""}<button class="btn adv-only" type="button" data-print>Lista na turniej</button></div><div class="dfoot"><button class="btn primary" type="button" id="dExport">Eksport</button><button class="btn" type="button" id="dImport">Import</button><button class="btn" type="button" id="dDup">Duplikuj</button><button class="btn danger" type="button" id="dDel">Usuń</button><span class="store" style="width:100%">${store==="db"?"Zapisano na Twoim koncie claude.ai":store==="server"?"Zapisano: "+esc(STORE_LBL.server):"Zapisano w tej przeglądarce"}</span></div>`;
   el.innerHTML=h; bindDeck();
+  if(y0!=null){ const y1=dkY(); if(y1!=null&&Math.abs(y1-y0)>1) for(let p=document.querySelector("#deck .dlist");p&&p!==document.body;p=p.parentElement) if(p.scrollHeight>p.clientHeight+1&&/auto|scroll/.test(getComputedStyle(p).overflowY)){ p.scrollTop+=y1-y0; break; } } /* komunikat nad listą zmienił wysokość: przycisk zostaje pod palcem */
   if(qaF!=null){ const i=$("#dqaIn"); if(i){ i.focus(); i.setSelectionRange(qaF,qaF); } }
 }
 function maybeHtml(){ const mb=Object.entries(DECK.maybe||{}).filter(([id,q])=>PRINTS[id]&&q>0), n=mb.reduce((a,[,q])=>a+q,0);

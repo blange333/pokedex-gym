@@ -3,6 +3,14 @@ const UST_MAX=1800;
 /* @if pages */
 function ustKodHtml(){ const k=pgKod(), ok=pgRepOk(); return `<p class="hint">${ok?"Kod jest zatwierdzony: talie i albumy zapisują się na Twoim koncie.":k?"Kod nie działa: sprawdź, czy jest poprawny, i połączenie z internetem.":"Z kodem masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${k?"Zmień kod":"Wpisz kod"}</button>`; }
 const ustMozna=()=>!!pgKod();
+/* kto jest zalogowany: imię z kodu przy zębatce w każdej zakładce. Reszta kodu działa jak hasło, więc jej nie pokazujemy */
+function ustImie(k){ const i=k.lastIndexOf("-"), n=i>1?k.slice(0,i):k.slice(0,3)+"…"; return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase(); }
+let ustKtoS=null;
+function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS) return; ustKtoS=sig;
+  document.querySelectorAll("[data-ust]").forEach(b=>{ let e=b.querySelector(".ustkto"); if(!k){ if(e) e.remove(); b.classList.remove("ma-kto"); b.setAttribute("aria-label","Ustawienia"); b.title="Ustawienia"; return; }
+    if(!e){ e=document.createElement("span"); e.className="ustkto"; e.setAttribute("data-no-i18n",""); b.prepend(e); } const n=ustImie(k); e.textContent=n; e.classList.toggle("zly",!ok); b.classList.add("ma-kto");
+    const t=ok?`Zalogowany gracz: ${n}. Ustawienia`:`Kod gracza ${n} nie działa albo brak internetu. Ustawienia`; b.title=t; b.setAttribute("aria-label",t); }); }
+setInterval(()=>{ if(!document.hidden) ustKto(); },1000);
 function ustWyslij(d){ return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
 /* @else */
 function ustKodHtml(){ return `<p class="hint">Tutaj kod nie jest potrzebny: talie i album zapisują się na tym serwerze. Kod działa na stronie publicznej.</p>`; }

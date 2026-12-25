@@ -1541,7 +1541,7 @@ body.gb-drag #gymMain .gb-board .gb-hand{visibility:visible}
 @media (min-width:901px){
   #gymMain .gb-side.op .gb-bench .gb-mon{width:calc(var(--cw)*.8)}
   #gymMain .gb-side.op .gb-act .gb-mon{width:calc(var(--cw)*1.06)}
-  #gymMain .gb-board>.gpreport{position:absolute;right:6px;bottom:72px;z-index:2;font-size:12px}
+  #gymMain .gb-board>.gpreport{position:absolute;right:6px;bottom:calc(var(--gbstrip,72px) + var(--cw)*1.509 + 16px);z-index:2;font-size:12px}
 }
 .gb-stadz>*{left:calc(50% + var(--cw)*.61 + 30px)}
 /* kolory stołu: dzień jasny i kolorowy, noc głęboka i ciemna; karty z obwódką odcinają się od maty */

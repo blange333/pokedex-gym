@@ -244,6 +244,8 @@
     "Dotknij, aby pominąć animację": "Tap to skip animation",
 
     /* --- Statuses (Special Conditions) --- */
+    "Tak": "Yes",
+    "Nie": "No",
     "☠️ Trucizna": "☠️ Poison", "🔥 Oparzenie": "🔥 Burn", "💤 Sen": "💤 Asleep", "💤 Śpi dalej": "💤 Still asleep", "☀️ Budzi się!": "☀️ Wakes up!", "💫 Dezorientacja": "💫 Confused", "💫 Trafia siebie!": "💫 Hits itself!", "⚡ Paraliż": "⚡ Paralyzed", "🔥 Dalej się pali": "🔥 Still burning", "💨 Oparzenie mija": "💨 Burn ends",
     "Wśród obejrzanych kart nie ma pasującego Pokémona.": "No matching Pokémon among the cards you looked at.", "Nikogo nie kładziesz na Ławkę.": "You don't put any Pokémon onto your Bench.", "… nie znajduje pasującego Pokémona.": "… finds no matching Pokémon.",
     "Otruty": "Poisoned",
@@ -714,6 +716,18 @@
     [/^Ławka (.+): (.+)$/, "Bench $1: $2"],
     [/^Ręka (.+); talia (.+), odrzucone (.+)\.$/, "Hand $1; deck $2, discard $3."],
 
+    [/^Zalogowany gracz: (.+)\. Ustawienia$/, "Signed-in player: $1. Settings"],
+    [/^Kod gracza (.+) nie działa albo brak internetu\. Ustawienia$/, "Player code $1 doesn't work or there is no internet. Settings"],
+    [/^(.+): zamienić tego Pokémona z Pokémonem z Ławki\?$/, "$1: switch this Pokémon with one from the Bench?"],
+    [/^(.+): dobrać karty\?$/, "$1: draw cards?"],
+    [/^(.+): zadać więcej obrażeń\?$/, "$1: do more damage?"],
+    [/^(.+): wziąć karty z talii\?$/, "$1: take cards from the deck?"],
+    [/^(.+): odrzucić\?$/, "$1: discard?"],
+    [/^(.+): wtasować tego Pokémona do talii\?$/, "$1: shuffle this Pokémon into the deck?"],
+    [/^(.+): wziąć kartę\?$/, "$1: take a card?"],
+    [/^(.+): dołączyć Energię\?$/, "$1: attach Energy?"],
+    [/^(.+): przenieść Energię\?$/, "$1: move Energy?"],
+    [/^(.+): użyć tego efektu\?$/, "$1: use this effect?"],
     /* Special conditions / coin / between turns */
     [/^Oglądasz (\d+) kart – wybierz Pokémona na Ławkę$/, "You look at $1 cards — choose a Pokémon for your Bench"],
     [/^Na Ławkę z talii: (.+)\. Reszta obejrzanych na spód talii\.$/, "Onto the Bench from the deck: $1. The rest go to the bottom of the deck."],
