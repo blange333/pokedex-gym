@@ -71,7 +71,7 @@ function paintStoreNote(){ pgSyncRep(); const el=$("#storeNote"); if(!el) return
 /* @else */
 function paintStoreNote(){ const el=$("#storeNote"); if(!el) return; el.textContent=store==="db"?"Talie zapisują się na Twoim koncie claude.ai i widzisz je tylko Ty. Gdy zapis na koncie jest niedostępny, zostają w tej przeglądarce.":store==="server"?`Talie zapisują się w programie (${STORE_LBL.server}), więc są takie same na każdym urządzeniu, które go używa.`:FILE_MODE?"Talie zapisują się w tej przeglądarce (Pokédex otwarty z pliku). Nie czyść danych przeglądarki, bo talie znikną.":"Talie zapisują się w tej przeglądarce."; }
 /* @endif */
-function pickActive(){ const a=activeId(); DECK=DECKS[a]||null; if(DECK&&!deckOpenSet){ deckOpen=innerWidth>760; deckCollapsed=innerWidth<=1100; } $("#app").classList.toggle("nodeck",!deckOpen); }
+function pickActive(){ const a=activeId(); DECK=DECKS[a]||null; if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; } else if(DECK&&!deckOpenSet){ deckOpen=innerWidth>760; deckCollapsed=innerWidth<=1100; } $("#app").classList.toggle("nodeck",!deckOpen); }
 /* zapisy talii: jedna kolejka na talię, wersja (ver) chroni przed nadpisaniem zmian z innego urządzenia (409), usunięte talie nie wracają (410) */
 const SAVE_Q={}, INFLIGHT=new Set(), GONE_LOCAL=new Set();
 function qDeck(id,run){ SAVE_Q[id]=(SAVE_Q[id]||Promise.resolve()).then(run,run); return SAVE_Q[id]; }
@@ -159,8 +159,8 @@ function deckStats(){
 }
 let deckOpen=false, deckCollapsed=false, deckOpenSet=false, saveWarned=false;
 function renderDeck(){
-  const el=$("#deck"), qaF=document.activeElement&&document.activeElement.id==="dqaIn"?document.activeElement.selectionStart:null; $("#app").classList.toggle("nodeck",!deckOpen);
-  $("#deckToggle").setAttribute("aria-pressed",deckOpen);
+  const el=$("#deck"), qaF=document.activeElement&&document.activeElement.id==="dqaIn"?document.activeElement.selectionStart:null; const effOpen=innerWidth>1100?true:deckOpen; if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; } $("#app").classList.toggle("nodeck",!effOpen);
+  $("#deckToggle").setAttribute("aria-pressed",String(Boolean(window.DKF&&window.DKF.on)));
   const opts=Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(d=>`<option value="${d.id}"${DECK&&d.id===DECK.id?" selected":""}>${esc(d.name)}</option>`).join("");
   let h=`<div class="dhead"><div class="r" style="display:flex"><select id="deckSel" aria-label="Wybierz talię"><option value="">— wybierz talię —</option>${opts}</select><button class="btn" type="button" id="dNew">Nowa</button><button class="btn only-narrow" type="button" id="dCollapse" aria-label="${innerWidth<=760?"Zamknij panel talii":"Zwiń panel talii"}">${innerWidth<=760?"Zamknij ✕":deckCollapsed?"▲":"▼"}</button></div>`;
   if(DECK&&deckCollapsed&&innerWidth>760){ h+=`<div class="dmini"><b>${deckInfo().n}</b>/60 · ${esc(DECK.name)}</div>`; }
@@ -205,7 +205,7 @@ function bindDeck(){
   $("#dNew").onclick=()=>{snap("nowa talia");newDeck(nextDeckName());deckSwitched();$("#dName")&&$("#dName").select();};
   const un=$("#dUndo"); if(un) un.onclick=undo; const rd=$("#dRedo"); if(rd) rd.onclick=redo; paintUndo();
   const no=$("#dNotes"); if(no) no.oninput=()=>{ DECK.notes=no.value; clearTimeout(no._t); no._t=setTimeout(()=>persist(DECK),600); };
-  const col=$("#dCollapse"); if(col) col.onclick=()=>{ if(innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); return; } deckCollapsed=!deckCollapsed;renderDeck();};
+  const col=$("#dCollapse"); if(col) col.onclick=()=>{ if(innerWidth>1100) return; if(innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); return; } deckCollapsed=!deckCollapsed;renderDeck();};
   const n=$("#dName"); if(n){ n.oninput=()=>{ const v=n.value.trim().slice(0,60)||"Bez nazwy"; if(DECK&&DECK.name!==v){ DECK.name=v; clearTimeout(n._t); n._t=setTimeout(()=>{ persist(DECK); updateBnav(); },400); } }; n.onchange=()=>{ clearTimeout(n._t); const v=n.value.trim().slice(0,60)||"Bez nazwy"; if(DECK){ DECK.name=v; persist(DECK); updateBnav(); } }; }
   const ex=$("#dExport"); if(ex) ex.onclick=()=>showExport(DECK);
   const im=$("#dImport")||$("#dImport2"); if(im) im.onclick=showImport;

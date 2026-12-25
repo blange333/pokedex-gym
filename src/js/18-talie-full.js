@@ -48,6 +48,7 @@
     on=true; prevOpen=deckOpen; B.classList.add("dkfull"); H.classList.add("dkf");
     rodzaj(true);
     deckOpen=true; deckOpenSet=true; deckCollapsed=false;
+    const dt=g("#deckToggle"); if(dt) dt.setAttribute("aria-pressed",String(on));
     try{ renderDeck(); updateBnav(); }catch(e){ console.error(e); }
     setTab(tab||(narrow()&&DECK?"deck":"cards"));
     try{ history.pushState({dkf:1},"",location.href); }catch(e){}
@@ -59,7 +60,8 @@
     rodzaj(false);
     B.classList.remove("dkfull"); H.classList.remove("dkf"); delete B.dataset.dkt; g("#filters").classList.remove("open");
     if(ownFs&&document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} } ownFs=false;
-    deckOpen=innerWidth<=760?false:prevOpen; deckOpenSet=true;
+    deckOpen=innerWidth>1100?true:(innerWidth<=760?false:prevOpen); deckCollapsed=innerWidth>1100?false:deckCollapsed; deckOpenSet=true;
+    const dt=g("#deckToggle"); if(dt) dt.setAttribute("aria-pressed",String(on));
     try{ renderDeck(); updateBnav(); rerenderGrid(); }catch(e){ console.error(e); }
     if(!fromPop&&history.state&&history.state.dkf){ popBusy=true; history.back(); }
   }

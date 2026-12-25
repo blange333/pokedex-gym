@@ -41,7 +41,8 @@ document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{ VIEW=b.d
 $("#sizeR").addEventListener("input",e=>{ TILE=+e.target.value; lsSet("ptcg-tile",TILE); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); });
 $("#moreBtn").onclick=renderMore; io.observe($("#more"));
 const toggleDeck=()=>{deckOpen=!deckOpen;deckOpenSet=true;deckCollapsed=false;renderDeck();updateBnav();};
-$("#deckToggle").onclick=toggleDeck; $("#bnDeck").onclick=toggleDeck;
+$("#deckToggle").onclick=()=>window.DKF?(window.DKF.on?window.DKF.leave(false):window.DKF.enter("cards")):toggleDeck(); $("#bnDeck").onclick=toggleDeck;
+window.addEventListener("resize",()=>{ if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; if($("#app").classList.contains("nodeck")||$("#deck").classList.contains("collapsed")) renderDeck(); } });
 $("#bnFilters").onclick=()=>$("#filters").classList.toggle("open"); $("#fDone").onclick=()=>{$("#filters").classList.remove("open"); window.scrollTo({top:0});};
 $("#app").addEventListener("click",e=>{ if(e.target.id==="app"&&deckOpen&&innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); } });
 let errShown=0; const errToast=m=>{ if(errShown++<2) toast("Ups, coś poszło nie tak: "+m); };
