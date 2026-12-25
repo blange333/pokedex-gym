@@ -1781,6 +1781,9 @@ body:not(.adv) .grid .tile .thart {
     flex-direction: column;
     align-items: stretch;
   }
+  .camp-step-who {
+    flex: 0 0 auto; /* w kolumnie 210px z flex-basis było wysokością: puste miejsce w każdym bloku */
+  }
   .camp-step .btn {
     width: 100%;
   }
@@ -2390,6 +2393,18 @@ body:not(.adv) .grid .tile .thart {
   background-size: cover;
   background-position: center 62%;
   image-rendering: pixelated;
+}
+/* pionowy ekran: cała scena na szerokość stołu u góry, niżej podłoga areny (cover pokazywałby tylko ~40% szerokości) */
+@media (orientation: portrait) {
+  .gb-board.has-tla .camp-tla i {
+    inset: 0 auto auto -8%;
+    width: 116%;
+    aspect-ratio: 160 / 112;
+    background-size: 100% 100%;
+    background-position: 0 0;
+    -webkit-mask-image: linear-gradient(#000 82%, transparent);
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
 }
 .gb-board.has-tla .camp-tla::after {
   z-index: 1;
