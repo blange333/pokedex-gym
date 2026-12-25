@@ -10,7 +10,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -214,9 +214,6 @@ jobs:
       - name: Player code keeps decks and albums (public page)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kod-talie.mjs
 
-      - name: Stany Specjalne – osobne efekty i kolejność
-        run: PW_DIR="$RUNNER_TEMP/pw" node tests/stany-fx.mjs
-
       - name: Touch test catches known CSS regressions (must fail on injected bugs)
         run: |
           export PW_DIR="$RUNNER_TEMP/pw"
@@ -234,3 +231,28 @@ jobs:
             exit 1
           fi
           echo "Brak wykrytych wzorców sekretów."
+
+  # Dłuższe testy w przeglądarce: osobne zadanie, żeby każde mieściło się w limicie 10 minut
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.66.1-${{ runner.os }}
+
+      - name: Install Playwright (chromium)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Stany Specjalne – osobne efekty i kolejność
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/stany-fx.mjs
