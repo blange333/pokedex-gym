@@ -16,7 +16,7 @@
      "bg": "#c84321",
      "deck": "ct-fire-1",
      "lvlJunior": "latwy",
-     "lvlPro": "normalny",
+     "lvlPro": "sredni",
      "quote": "Poczuj ogień Aloli! Zobaczmy, co potrafi Twoja talia!",
      "react": {
       "ko": [
@@ -71,7 +71,7 @@
      "avatar": "🕶️",
      "bg": "#9e2a1c",
      "deck": "ct-fire-3",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Czas na zagadkę i gorącą walkę o Odznakę Wulkanu!",
      "react": {
@@ -137,7 +137,7 @@
      "avatar": "⚡",
      "bg": "#b07d10",
      "deck": "ct-elec-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Dawno nie miałem godnego rywala — pokaż swoją siłę!",
      "react": {
@@ -165,7 +165,7 @@
      "avatar": "🎖️",
      "bg": "#8a620b",
      "deck": "ct-elec-3",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
      "quote": "Błyskawica uderza pierwsza! Walczymy o Odznakę Pioruna!",
      "react": {
@@ -203,7 +203,7 @@
      "avatar": "🌹",
      "bg": "#a83268",
      "deck": "ct-dark-1",
-     "lvlJunior": "latwy",
+     "lvlJunior": "sredni",
      "lvlPro": "normalny",
      "quote": "Przygotuj się na kłopoty — Zespół R wkracza do gry!",
      "react": {
