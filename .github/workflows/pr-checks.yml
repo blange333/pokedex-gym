@@ -182,6 +182,7 @@ jobs:
           export SITE="$GITHUB_WORKSPACE"
           node tests/smoke-load.js
           node tests/cover-cf11.js
+          node tests/log-bota.js
 
       - name: UI polish regression tests (headless)
         run: python3 -m unittest discover -s tests -p 'test_ui_polish.py' -v

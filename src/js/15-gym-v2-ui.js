@@ -95,7 +95,7 @@ function gbPool(G){ const op=G.P[1], M=new Map(), add=c=>{ if(c&&c.n&&c.c&&!M.ha
   for(const k of Object.keys(op)){ const v=op[k]; if(k!=="owner"&&v&&typeof v==="object") walk(v); } return [...M.values()]; }
 const GB_PRI={T:0,E:1,P:2};
 /* zmiana Aktywnego (wycofanie, Switch, Boss's Orders): bez dużej karty na środku, bo Pokémony przesuwają się na stole (gbSwapFx) */
-const GB_SWCAP=/zamiana –|Aktywny teraz|nowy Aktywny|wyciąga .* na Aktywn|^Wyciągasz /;
+const GB_SWCAP=/zamiana –|Aktywny teraz|nowy Aktywny|wyciąga .* na Aktywn|^Wyciąga(sz)? /;
 function gbNamed(pool,cap){ if(!cap||GB_SWCAP.test(cap)||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.test(cap)) return []; let best=null;
   for(const x of pool){ const i=cap.lastIndexOf(x.n); if(i<0) continue; const k=[GB_PRI[x.c]??3,-i,-x.n.length]; if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2])))) best={x,k}; }
   return best?[best.x]:[]; }
@@ -296,6 +296,7 @@ async function gbCoinRun(){ GB_COIN.run=true; GB_COIN.skip=false; try{ await gbQ
 function gbTrPre(G,id){ try{ if(GP.skip||!document.getElementById("gymMain")) return null;
   const a=(G.legal()||[]).find(x=>x.id===id); if(!a||a.hi==null) return null; const c=G.P[0].hand[a.hi]; if(!c||c.c!=="T") return null;
   const el=document.querySelector(`#gymMain .gb-hand [data-gph="${a.hi}"]`); const r=el?el.getBoundingClientRect():null;
+  const d=GBD.drop; GBD.drop=null; if(d&&Date.now()-d.t<400) return {c,r:d,drop:true}; /* przeciągnięta: leci spod palca, nie drugi raz z ręki */
   return {c,r:r&&r.width?r:null}; }catch(e){ return null; } }
 function gbTrFly(t){ const p=PRINTS[bestPrint(t.c)]; if(!p) return; const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
   document.querySelectorAll(".gb-trfly").forEach(x=>x.remove());
@@ -312,7 +313,8 @@ function gbTrFly(t){ const p=PRINTS[bestPrint(t.c)]; if(!p) return; const red=ma
       {transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.265},
       {transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.794,easing:"ease-in"},
       {transform:end,opacity:toDisc?.85:0}];
-  const an=el.animate(k,{duration:red?900:1020,easing:"linear",fill:"forwards"});
+  if(t.drop&&!red) k.splice(0,k.length,{transform:off(t.r)+" rotate(-4deg)",opacity:1,easing:"ease-out"},{transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.25},{transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.7,easing:"ease-in"},{transform:end,opacity:toDisc?.85:0});
+  const an=el.animate(k,{duration:red?900:t.drop?800:1020,easing:"linear",fill:"forwards"});
   an.onfinish=()=>{ el.remove(); if(d&&!red){ d.classList.remove("gb-bump"); void d.offsetWidth; d.classList.add("gb-bump"); } };
   setTimeout(()=>el.remove(),2500); }
 /* efekty stołu: porównanie stołu przed i po odświeżeniu – ewolucja, obrażenia (i ich przesuwanie), tasowanie kart do talii */
@@ -737,6 +739,7 @@ document.addEventListener("pointermove",e=>{ if(GBD.hi==null||e.pointerId!==GBD.
   e.preventDefault(); GBD.ghost.style.transform=`translate(${e.clientX-GBD.ox}px,${e.clientY-GBD.oy}px) rotate(-4deg)`;
   const t=gbHit(e.clientX,e.clientY); document.querySelectorAll("#gymMain .gb-hot").forEach(x=>{ if(x!==t) x.classList.remove("gb-hot"); }); if(t) t.classList.add("gb-hot"); },{passive:false});
 document.addEventListener("pointerup",e=>{ if(GBD.hi==null||e.pointerId!==GBD.id) return; if(!GBD.on){ GBD.hi=null; return; }
+  const gr=GBD.ghost.getBoundingClientRect(); GBD.drop={left:gr.left,top:gr.top,width:GBD.ghost.offsetWidth,height:GBD.ghost.offsetHeight,t:Date.now()};
   GBD.ghost.style.display="none"; const t=gbHit(e.clientX,e.clientY); GPD.block=true; setTimeout(()=>GPD.block=false,50); gbDragEnd();
   if(t&&t.dataset.gbt) gbTarget(t.dataset.gbt);
   else if(t){ const P=gbTargets(gbL()).play; if(P.length===1) gpAct(P[0]); else if(P.length){ GP.choice=P; renderGym(); } }
