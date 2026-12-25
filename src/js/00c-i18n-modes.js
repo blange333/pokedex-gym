@@ -1030,4 +1030,10 @@
   ];
 
   window.I18N_ADD(EXACT, PATTERNS);
+  window.I18N_ADD({
+    "Język aplikacji": "App language",
+    "Polski, pełny angielski (EN) lub nauka słówek": "Polish, full English (EN), or vocabulary study mode",
+    "Język: PL / EN": "Language: PL / EN",
+    "Zapisano język.": "Language saved."
+  }, []);
 })();

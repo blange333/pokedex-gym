@@ -38,7 +38,7 @@ function syncChips(){
   document.body.classList.toggle("vlist",VIEW==="list"&&!S.alb&&!S.arc); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); if($("#sizeR")) $("#sizeR").value=TILE;
   [["#fSub",S.sub],["#fRule",S.rule],["#fType",S.type],["#fMark",S.mark],["#mfAtkT",MF.atkT],["#mfWeak",MF.weak]].forEach(([sel,set])=>document.querySelectorAll(sel+" .chip").forEach(b=>b.setAttribute("aria-pressed",set.has(b.dataset.v))));
   $("#fPrints").setAttribute("aria-pressed",S.prints);$("#fInDeck").setAttribute("aria-pressed",S.inDeck);
-  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; }
+  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; const kl=document.getElementById("kntLang"); if(kl) kl.value=S.lang; document.querySelectorAll("[data-gymlang]").forEach(x=>{ x.textContent=S.lang==="en"?"EN":"PL"; x.setAttribute("aria-pressed",String(S.lang==="en")); }); }
   $("#sortSel").value=S.sort;
 }
 function matches(c){

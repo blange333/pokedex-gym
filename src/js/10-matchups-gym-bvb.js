@@ -157,10 +157,10 @@ addEventListener("hashchange",route);
 document.addEventListener("change",e=>{ const id=e.target.id;
   if(id==="gymMe"){ GYM.me=e.target.value; renderGym(); } else if(id==="gymOpp"){ GYM.opp=e.target.value; renderGym(); } else if(id==="gymN"){ GYM.n=+e.target.value; }
   else if(id==="gymLeagueSel"){ GYM.me="my:"+e.target.value; renderGym(); } });
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-gymrun],[data-gymgame],[data-gtab],[data-gymgo],[data-gymtheme],[data-gymskin]"); if(!t) return;
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-gymrun],[data-gymgame],[data-gtab],[data-gymgo],[data-gymtheme],[data-gymskin],[data-gymlang]"); if(!t) return;
   if(t.dataset.gtab){ GYM.tab=t.dataset.gtab; history.replaceState(null,"","#gym/"+GYM.tab); renderGym(); }
   else if(t.hasAttribute("data-gymrun")) gymRun(); else if(t.hasAttribute("data-gymgame")) gymGame();
-  else if(t.hasAttribute("data-gymtheme")) $("#themeBtn").click(); else if(t.hasAttribute("data-gymskin")) $("#skinBtn").click();
+  else if(t.hasAttribute("data-gymtheme")) $("#themeBtn").click(); else if(t.hasAttribute("data-gymskin")) $("#skinBtn").click(); else if(t.hasAttribute("data-gymlang")){ const nxt=S.lang==="en"?"pl":"en"; const b=document.querySelector(`#langSeg button[data-l="${nxt}"]`); if(b) b.click(); }
   else if(t.dataset.gymgo!=null){ const [tab,id]=t.dataset.gymgo.split("|"); location.hash="#gym/"+tab+(id?"/"+encodeURIComponent(id):""); } });
 /* @if cf11 */
 /* @include js/cf11/ui.js */
