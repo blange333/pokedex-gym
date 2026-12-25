@@ -1733,7 +1733,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
   /* wybór: człowiek przez UI (pick), bot przez botWybor – ta sama lista opcji i ten sam tytuł */
   function fxAsk(p,title,opts,min,max,then){ if(p.i===H){ pick(title,opts,min,max,then); return; }
     const h=H; H=p.i; try{ pick(title,opts,min,max,then); for(let n=0;PEND&&n<60;n++) botWybor(); } finally{ H=h; } }
-  const fxLog=s=>{ lg&&lg(s); };
+  const fxLog=s=>{ lg&&lg(cur!==(opt.human||0)?gbTy3(s):s); }; /* tura rywala: 3. osoba */
   function fxCond(ctx,n){ const {p,o,f}=ctx, q=n.params||{};
     switch(n.op){
       case "coin_heads": return ctx.n===1&&ctx.h===1; case "coin_tails": return ctx.n===1&&ctx.h===0;
@@ -1858,7 +1858,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
           case "selfBA": { for(const d of p.bench.slice()){ if(d.c.tera){ lg&&lg(`… ${nm(d.c)} na Ławce jest chroniony (Tera).`); continue; } d.dmg+=q.n; lg&&lg(`… ${nm(d.c)} na Twojej Ławce dostaje ${q.n}.`); } for(const d of p.bench.slice()) if(d.dmg>=hpOf(d)) ko(o,p,d); return nx(); }   /* kopia fx.selfBA */
           case "paraIf": { if(ctx.gP50){ const tg=o.act; if(tg){ if(rocky(tg)) fxLog(`… ${nm(tg.c)} jest chroniony przed efektami ataku.`); else { applyCond(tg,["paralyzed"]); fxLog(fgOn(tg)?`… Festival Grounds: ${nm(tg.c)} ma Energię – bez stanów specjalnych.`:`${nm(tg.c)}: ${ST_PL.paralyzed}.`); } } } return nx(); }   /* wg tekstu: tylko gdy odrzucono Narzędzie */
           case "refAxeD": { if(f.tool){ lg&&lg(`… ${nm(f.tool)} odrzucone.`); p.discard.push(f.tool); f.tool=null; } return nx(); }   /* kopia fx.refAxe (po obrażeniach) */
-          case "sweep": { let kt=0, ke=0; for(const d of all(o)){ if(rocky(d)) continue; if(d.tool){ o.discard.push(d.tool); lg&&lg(`… ${nm(d.tool)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); d.tool=null; kt++; } const L=d.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const e of L){ d.att.splice(d.att.indexOf(e),1); o.discard.push(e); ke++; } d.e=d.att.flatMap(x=>provOn(x,d.c)); }
+          case "sweep": { let kt=0, ke=0; for(const d of all(o)){ if(!q.stad&&rocky(d)) continue; /* ochrona przed skutkami ataków nie działa na Trenera (Megaton Blower, q.stad) */ if(d.tool){ o.discard.push(d.tool); lg&&lg(`… ${nm(d.tool)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); d.tool=null; kt++; } const L=d.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const e of L){ d.att.splice(d.att.indexOf(e),1); o.discard.push(e); ke++; } d.e=d.att.flatMap(x=>provOn(x,d.c)); }
             lg&&lg(`… rywal traci ${kt} Narzędzi i ${ke} Energii specjalnych.`); if(q.stad&&STAD){ stadOut(STAD); lg&&lg(`… Stadion ${nm(STAD.c)} odrzucony.`); STAD=null; for(const q2 of P) benchTrim(q2); } return nx(); }   /* wg tekstu (kopia fx.cursedE + fx.toolDisc dla wszystkich) */
           case "toolDisc": { const L=all(o).filter(g=>g.tool&&!rocky(g)); if(!L.length){ lg&&lg("… rywal nie ma Tooli do odrzucenia."); return nx(); }   /* kopia fx.toolDisc */
             const dis=g=>{ o.discard.push(g.tool); lg&&lg(`… ${nm(g.tool)} z ${nm(g.c)} trafia na kupkę odrzuconych.`); g.tool=null; };
@@ -2289,6 +2289,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
       case "discard_hand": { if(ctx.costSkip&&!ctx.costUsed&&n.cat==="cost"){ ctx.costUsed=1; return nx(); }
         if(q.n===99){ const L=p.hand.filter(Boolean); p.hand.length=0; p.discard.push(...L); fxLog(`… ${esc(p.name)} odrzuca rękę (${L.length}).`); return nx(); }
         const hand=p.hand.filter(Boolean); if(!hand.length) return nx();
+        if(p.i!==H&&ctx.kind==="trainer"&&ctx.c&&ctx.c._S&&ctx.c._S.morty){ const d0=p.discard.length; discardHandCost(p,q.n); fxLog(`Odrzucasz z ręki: ${p.discard.slice(d0).map(nm).join(", ")}.`); return nx(); } /* bot płaci koszt tak samo jak w starym torze (Iris) */
         return fxAsk(p,`Odrzuć ${q.n} ${q.n===1?"kartę":"karty"} z ręki`,hand.map(x=>({c:x})),q.n,q.n,sel=>{ for(const s of sel){ p.hand.splice(p.hand.indexOf(s.c),1); p.discard.push(s.c); } fxLog(`Odrzucasz z ręki: ${sel.map(s=>nm(s.c)).join(", ")}.`); nx(); }); }
       case "choose_cards": { const flt=String(q.filter), ty=/:([A-Z])$/.test(flt)?SYMT[flt.slice(-1)]:null, k0=flt.replace(/:[A-Z]$/,"");
 /* @if cf11 */
@@ -2312,6 +2313,8 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @endif */
         if(!opts.length){ fxLog("W talii nie ma pasujących kart."); ctx.noOpts=1; return nx(); }
 /* @if cf11 */
+        if(p.i!==H&&ctx.kind==="attack"&&k0==="any"&&dest==="hand"&&ctx.a&&/^You may search your deck for up to \d+ cards and put them into your hand\./.test(ctx.a.e||"")){ ctx.sel=opts.map(x=>x.c).sort((x,y)=>cVal(p,y)-cVal(p,x)).slice(0,nmax); return nx(); } /* bot: najcenniejsze karty, jak fx.tutorN starego toru */
+        if(cf38Old(ctx,p,"esearch")&&dest==="hand"&&opts.every(x=>x.c.basicE)){ const S0=ctx.c._S, ty0=S0.esTypes||(S0.esT?Array(S0.esearch).fill(S0.esT):null), f0=attacker(p), want=!ty0&&f0?missing(f0,topAtk(f0)).miss:[], got=[]; for(let i=0;i<Math.min(nmax,S0.esearch,3);i++){ const L=p.deck.filter(x=>x&&x.basicE&&!got.includes(x)&&ok(x)), x=ty0?L.find(y=>y._etype===ty0[i]):L.find(y=>want.includes(y._etype))||L[0]; if(x) got.push(x); else if(!ty0) break; } ctx.sel=got; return nx(); } /* bot: Energia potrzebna do ataku, jak eFetch starego toru */
         if(k0==="basicP"&&cf38Old(ctx,p,"search")){ const L38=cf36Sel(p,ctx.c._S.search,ctx.dest==="bench"?Math.max(0,benchMax(p)-p.bench.length):99); /* ilosc jak stary tor: S.search.n, na Lawke ograniczona miejscem */ if(L38){ ctx.sel=L38; return nx(); } } /* cf11 3.8bot */ if(cf38Old(ctx,p,"tutor")&&ctx.c.sub==="Supporter"&&F31&&F31.or&&!ctx.c._S.search&&!ctx.c._S.draw&&!ctx.c._S.tutor.onPlay&&!ctx.c._S.tutor.onEvo){ ctx.sel=supTutL(p,ctx.c._S.tutor); return nx(); } /* cf11 3.8bot: Aarune – Supporter-tutor jak stary tor (supTutL) */ if(p.i!==H&&ctx.kind==="trainer"&&ctx.c&&ctx.c._S&&ctx.c._S.search&&(k0==="pokemon"||(F31&&F31.c==="P"&&!F31.or))){ const L36=cf36Sel(p,ctx.c._S.search,nmax); if(L36){ ctx.sel=L36; return nx(); } } /* cf11 3.6bot: bot = fetchP */ if(F31&&F31.c==="T"&&!F31.or&&p.i!==H&&ctx.c&&ctx.c._S&&ctx.c._S.tutor){ const Tu31=ctx.c._S.tutor; let L31; if(p.W.tpV) L31=supTutL(p,Tu31).filter(ok).slice(0,nmax); else { let b=null,bv=0; for(const d of p.deck){ if(!d||!ok(d)) continue; const v=cVal(p,d); if(v>bv){bv=v;b=d;} } L31=b?[b]:[]; } ctx.sel=L31; return nx(); } /* cf11 3.1: bot = selekcja tutora starego toru */
         if(F31&&F31.c==="P"&&!F31.or&&p.i!==H&&ctx.c&&ctx.c._S&&ctx.c._S.search){ const w31=wanted(p), got=[]; for(const nme of w31){ if(got.length>=nmax) break; const x=p.deck.find(d=>d&&d.n===nme&&ok(d)&&!got.includes(d)); if(x) got.push(x); } if(!got.length&&nmax>0&&all(p).length<4){ const x=p.deck.find(ok); if(x) got.push(x); } ctx.sel=got; return nx(); } /* cf11 3.1: bot = selekcja fetchP */
 /* @endif */
@@ -2329,7 +2332,9 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
           if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
 /* @endif */
         if(top.length) p.deck.push(...top.reverse());
-        if(!ctx.noOpts) fxLog(!sel.length?"Nic nie bierzesz.":q.to==="deck_top"?`Kładziesz na wierzch talii: ${sel.map(nm).join(", ")} (pierwsza na samej górze).`:q.to==="discard"?`Odrzucasz z talii: ${sel.map(nm).join(", ")}.`:`Bierzesz: ${sel.map(nm).join(", ")}.`); ctx.sel=[]; ctx.noOpts=0; return nx(); }
+        const tx47=String((ctx.kind==="attack"?ctx.a&&ctx.a.e:ctx.kind==="ability"?ctx.f&&ctx.f.c&&(ctx.f.c.ab||[]).map(x=>x.e).join(" "):ctx.c&&ctx.c.e)||"");
+        if(!ctx.noOpts&&sel.length&&p.i!==(opt.human||0)&&(q.to==="hand"||q.to==="deck_top")&&!/reveal/i.test(tx47)) lg&&lg(`… ${esc(p.name)} ${q.to==="hand"?"bierze z talii":"kładzie na wierzch talii"} ${sel.length} ${sel.length===1?"kartę":sel.length<5?"karty":"kart"}.`); /* karta nie każe pokazać: nie zdradzamy, co wziął rywal */
+        else if(!ctx.noOpts) fxLog(!sel.length?"Nic nie bierzesz.":q.to==="deck_top"?`Kładziesz na wierzch talii: ${sel.map(nm).join(", ")} (pierwsza na samej górze).`:q.to==="discard"?`Odrzucasz z talii: ${sel.map(nm).join(", ")}.`:`Bierzesz: ${sel.map(nm).join(", ")}.`); ctx.sel=[]; ctx.noOpts=0; return nx(); }
 /* @if !cf11 */
       case "switch_self": { if(!p.bench.length) return nx(); const old=p.act;
         return fxAsk(p,"Kto ma wejść na Aktywnego?",p.bench.map(g=>({f:g,c:g.c})),1,1,sel=>{ const b=sel[0].f; p.bench.splice(p.bench.indexOf(b),1); clearSt(p.act); lsEnd(p.act); (lsEnd(p.act),p.bench.push(p.act)); p.act=b; azFx(p,old,c); nx(); }); }

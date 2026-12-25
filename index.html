@@ -2115,6 +2115,7 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
   <div class="seg" id="modeSeg" role="group" aria-label="Tryb"><button type="button" data-m="0" title="Duże przyciski i mniej opcji – dla dzieci">Prosty</button><button type="button" data-m="1" title="Wszystkie filtry, statystyki, skróty klawiszowe (H)">Zaawansowany</button></div>
   <button class="btn" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dzień / noc" title="Dzień / Noc">☀︎/☾</button>
   <button class="btn skinbtn" id="skinBtn" type="button" aria-pressed="false" aria-label="Wygląd Retro" title="Wygląd retro – jak stare gry Pokémon na konsolę przenośną"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button>
+  <button class="btn ustbtn" id="ustBtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button>
 </header>
 
 <div class="app nodeck" id="app">
@@ -2169,18 +2170,18 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 
 <section id="gym" hidden aria-label="Gym – pojedynki talii">
   <header class="gtop"><span class="gbadge" aria-hidden="true"></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span>
-    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button></span></header>
+    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
   <nav class="gtabs" id="gymTabs" role="tablist" aria-label="Gym"><button type="button" role="tab" data-gtab="play"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l7.5 4.5L5 12.5z" fill="currentColor" stroke="none"/></svg> Graj</button><button type="button" role="tab" data-gtab="ba"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H13v12H5.5A2.5 2.5 0 0 1 3 11.5z"/><path d="M6 5h4.5M6 8h4.5"/></svg> Battle Academy</button><button type="button" role="tab" data-gtab="mp"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/></svg> Multiplayer</button><button type="button" role="tab" data-gtab="camp"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5v11M4 3.5h8l-1.8 2.5L12 8.5H4"/></svg> Przygoda</button></nav>
   <div id="gymMain"></div>
 </section>
 <section id="flow" hidden aria-label="Karty – podgląd działania (CardFlow)">
   <header class="gtop"><span class="labbadge" aria-hidden="true"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg></span><h1>Karty <small>podgląd działania (CardFlow)</small></h1><span class="sp"></span>
-    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button></span></header>
+    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
   <div id="flowMain"><p class="hint">Ładuję karty…</p></div>
 </section>
 <section id="lab" hidden aria-label="Deck Lab – ulepszanie talii">
   <header class="gtop"><span class="labbadge" aria-hidden="true"><svg class="ui-ico" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg></span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
-    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button></span></header>
+    <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
   <p class="hint labintro">Wybierz talię i zablokuj karty, których nie chcesz zmieniać. Lab sam podmienia pozostałe karty, rozgrywa tysiące partii botów z wybranymi rywalami i zostawia tylko zmiany, które naprawdę pomagają.</p>
   <div id="labMain"></div>
 </section>
@@ -2574,6 +2575,15 @@ function uiIcon(name, cls = "") {
 
   const EXACT = {
     /* ---------- Page title, top navigation & header ---------- */
+    "Ustawienia": "Settings",
+    "Kod gracza": "Player code",
+    "Zaproponuj zmianę": "Suggest a change",
+    "Co poprawić albo dodać?": "What should we fix or add?",
+    "Wyślij propozycję": "Send suggestion",
+    "Wpisz kod": "Enter code",
+    "Żeby wysłać propozycję, najpierw wpisz kod gracza.": "To send a suggestion, enter your player code first.",
+    "Z kodem masz swoje talie i albumy na każdym urządzeniu.": "With a code, your decks and albums are on every device.",
+    "Dzięki! Propozycja wysłana.": "Thanks! Suggestion sent.",
     "Pokédex – talie Pokémon TCG": "Pokédex – Pokémon TCG Decks",
     "Tryb pracy": "Workspace mode",
     "Karty": "Cards",
@@ -8491,7 +8501,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   /* wybór: człowiek przez UI (pick), bot przez botWybor – ta sama lista opcji i ten sam tytuł */
   function fxAsk(p,title,opts,min,max,then){ if(p.i===H){ pick(title,opts,min,max,then); return; }
     const h=H; H=p.i; try{ pick(title,opts,min,max,then); for(let n=0;PEND&&n<60;n++) botWybor(); } finally{ H=h; } }
-  const fxLog=s=>{ lg&&lg(s); };
+  const fxLog=s=>{ lg&&lg(cur!==(opt.human||0)?gbTy3(s):s); }; /* tura rywala: 3. osoba */
   function fxCond(ctx,n){ const {p,o,f}=ctx, q=n.params||{};
     switch(n.op){
       case "coin_heads": return ctx.n===1&&ctx.h===1; case "coin_tails": return ctx.n===1&&ctx.h===0;
@@ -8536,6 +8546,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       case "discard_hand": { if(ctx.costSkip&&!ctx.costUsed&&n.cat==="cost"){ ctx.costUsed=1; return nx(); }
         if(q.n===99){ const L=p.hand.filter(Boolean); p.hand.length=0; p.discard.push(...L); fxLog(`… ${esc(p.name)} odrzuca rękę (${L.length}).`); return nx(); }
         const hand=p.hand.filter(Boolean); if(!hand.length) return nx();
+        if(p.i!==H&&ctx.kind==="trainer"&&ctx.c&&ctx.c._S&&ctx.c._S.morty){ const d0=p.discard.length; discardHandCost(p,q.n); fxLog(`Odrzucasz z ręki: ${p.discard.slice(d0).map(nm).join(", ")}.`); return nx(); } /* bot płaci koszt tak samo jak w starym torze (Iris) */
         return fxAsk(p,`Odrzuć ${q.n} ${q.n===1?"kartę":"karty"} z ręki`,hand.map(x=>({c:x})),q.n,q.n,sel=>{ for(const s of sel){ p.hand.splice(p.hand.indexOf(s.c),1); p.discard.push(s.c); } fxLog(`Odrzucasz z ręki: ${sel.map(s=>nm(s.c)).join(", ")}.`); nx(); }); }
       case "choose_cards": { const flt=String(q.filter), ty=/:([A-Z])$/.test(flt)?SYMT[flt.slice(-1)]:null, k0=flt.replace(/:[A-Z]$/,"");
         const ok=x=>{ if(!x) return false; switch(k0){ case "any": return true; case "basicP": return x.c==="P"&&x.stage==="Basic"&&(!ty||(x.t||[]).includes(ty)); case "pokemon": return x.c==="P"&&(!ty||(x.t||[]).includes(ty));
@@ -8550,7 +8561,9 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       case "move_card": { const sel=ctx.sel||[], top=[]; for(const x of sel){ const i=p.deck.indexOf(x); if(i>=0) p.deck.splice(i,1); else continue;
           if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
         if(top.length) p.deck.push(...top.reverse());
-        if(!ctx.noOpts) fxLog(!sel.length?"Nic nie bierzesz.":q.to==="deck_top"?`Kładziesz na wierzch talii: ${sel.map(nm).join(", ")} (pierwsza na samej górze).`:q.to==="discard"?`Odrzucasz z talii: ${sel.map(nm).join(", ")}.`:`Bierzesz: ${sel.map(nm).join(", ")}.`); ctx.sel=[]; ctx.noOpts=0; return nx(); }
+        const tx47=String((ctx.kind==="attack"?ctx.a&&ctx.a.e:ctx.kind==="ability"?ctx.f&&ctx.f.c&&(ctx.f.c.ab||[]).map(x=>x.e).join(" "):ctx.c&&ctx.c.e)||"");
+        if(!ctx.noOpts&&sel.length&&p.i!==(opt.human||0)&&(q.to==="hand"||q.to==="deck_top")&&!/reveal/i.test(tx47)) lg&&lg(`… ${esc(p.name)} ${q.to==="hand"?"bierze z talii":"kładzie na wierzch talii"} ${sel.length} ${sel.length===1?"kartę":sel.length<5?"karty":"kart"}.`); /* karta nie każe pokazać: nie zdradzamy, co wziął rywal */
+        else if(!ctx.noOpts) fxLog(!sel.length?"Nic nie bierzesz.":q.to==="deck_top"?`Kładziesz na wierzch talii: ${sel.map(nm).join(", ")} (pierwsza na samej górze).`:q.to==="discard"?`Odrzucasz z talii: ${sel.map(nm).join(", ")}.`:`Bierzesz: ${sel.map(nm).join(", ")}.`); ctx.sel=[]; ctx.noOpts=0; return nx(); }
       case "switch_self": { if(!p.bench.length) return nx(); const old=p.act;
         return fxAsk(p,"Kto ma wejść na Aktywnego?",p.bench.map(g=>({f:g,c:g.c})),1,1,sel=>{ const b=sel[0].f; p.bench.splice(p.bench.indexOf(b),1); clearSt(p.act); lsEnd(p.act); (lsEnd(p.act),p.bench.push(p.act)); p.act=b; azFx(p,old,c); nx(); }); }
       case "switch_gust": { if(!o.bench.length) return nx();
@@ -16581,6 +16594,24 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
     $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route(); try{if(typeof applyI18n==="function")applyI18n();}catch(e){}
   }catch(e){ console.error(e); const L=$("#loading"); if(L) L.textContent="Nie udało się wczytać danych kart. Odśwież stronę."; else toast("Ups, coś poszło nie tak: "+e.message); }
 })();
+/* ===== Ustawienia (zębatka w nagłówku każdej zakładki): kod gracza i propozycja zmiany ===== */
+const UST_MAX=1800;
+function ustKodHtml(){ const k=pgKod(), ok=pgRepOk(); return `<p class="hint">${ok?"Kod jest zatwierdzony: talie i albumy zapisują się na Twoim koncie.":k?"Kod nie działa: sprawdź, czy jest poprawny, i połączenie z internetem.":"Z kodem masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${k?"Zmień kod":"Wpisz kod"}</button>`; }
+const ustMozna=()=>!!pgKod();
+function ustWyslij(d){ return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
+function ustOpen(){ let dl=document.getElementById("ustDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="ustDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","ustT");
+  const m=ustMozna(); dl.innerHTML=`<form class="gprepf"><b id="ustT">Ustawienia</b>
+   <section class="ust-s"><h3>Kod gracza</h3>${ustKodHtml()}</section>
+   <section class="ust-s"><h3><label for="ustTx">Zaproponuj zmianę</label></h3>${m?`<textarea id="ustTx" maxlength="${UST_MAX}" placeholder="Co poprawić albo dodać?"></textarea><p class="hint ust-st" role="status"></p><button type="submit" class="btn primary">Wyślij propozycję</button>`:`<p class="hint">Żeby wysłać propozycję, najpierw wpisz kod gracza.</p>`}</section>
+   <div class="gprepb"><button type="button" class="btn" data-ustzam>Zamknij</button></div></form>`;
+  document.body.append(dl); const st=dl.querySelector(".ust-st"), tx=dl.querySelector("#ustTx"), ok=dl.querySelector('[type="submit"]');
+  dl.addEventListener("click",e=>{ if(e.target===dl||(e.target.closest&&e.target.closest("[data-ustzam]"))) dl.close(); }); dl.addEventListener("close",()=>dl.remove());
+  dl.querySelector("form").onsubmit=async e=>{ e.preventDefault(); if(!tx||ok.disabled) return; const t=tx.value.trim(); if(t.length<3){ st.textContent="Napisz, co zmienić."; tx.focus(); return; }
+    ok.disabled=true; st.textContent="Wysyłam…";
+    const d={typ:"zgloszenie",sugestia:true,opis:"[Sugestia] "+t,tura:0,stol:[{},{}],log:[],talie:[],ekran:(location.hash||"#").slice(0,60),okno:innerWidth+"x"+innerHeight};
+    const r=await ustWyslij(d); ok.disabled=false; if(r){ dl.close(); toast("Dzięki! Propozycja wysłana."); } else st.textContent="Nie udało się wysłać. Tekst zostaje, spróbuj jeszcze raz."; };
+  try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-ust]")) ustOpen(); });
 </script>
 <script>
 /* gym-talie-full */
@@ -19624,6 +19655,33 @@ body:not(.adv) .grid .tile .thart {
     animation: none;
   }
 }
+
+/* Zębatka ustawień w nagłówkach i okno ustawień */
+.ust-s { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
+.ust-s h3 { margin: 0; font: 700 15px/1.2 var(--f-body); }
+.ust-s textarea { width: 100%; box-sizing: border-box; }
+.ust-s .ust-st:empty { display: none; }
+.ust-s .btn { min-height: 44px; }
+:root:not(#hs) body > header.top > #ustBtn { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; order: 6; flex: none; }
+@media (max-width: 760px) {
+  :root:not(#hs) body > header.top { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  :root:not(#hs) body > header.top > #ustBtn { grid-column: 5; grid-row: 1; }
+  :root:not(#hs) body > header.top > #themeBtn,
+  :root:not(#hs) body > header.top > #skinBtn,
+  :root:not(#hs) .gtop .gset .btn { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  :root:not(#hs) .gtop .gset { gap: 4px; }
+  :root:not(#hs) .top > #modeNav a,
+  :root:not(#hs) .gtop > #modeNav a { padding: 0 1px; }
+}
+@media (max-width: 400px) {
+  :root:not(#hs) .top > #modeNav,
+  :root:not(#hs) .gtop > #modeNav { padding: 2px; gap: 1px; grid-template-columns: minmax(0, 46fr) minmax(0, 44fr) minmax(0, 52fr) minmax(0, 44fr); }
+  :root:not(#hs) .top > #modeNav a span,
+  :root:not(#hs) .gtop > #modeNav a span { font-size: 10px; letter-spacing: -0.02em; }
+}
+/* Deck Lab: długie nazwy talii w listach nie rozpychają strony na telefonie */
+.lab-ab-field { min-width: 0; max-width: 100%; }
+.lab-ab-field select { max-width: 100%; min-width: 0; }
 </style>
 
 <script>

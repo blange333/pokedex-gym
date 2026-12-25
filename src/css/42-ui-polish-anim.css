@@ -2801,3 +2801,30 @@ body:not(.adv) .grid .tile .thart {
     animation: none;
   }
 }
+
+/* Zębatka ustawień w nagłówkach i okno ustawień */
+.ust-s { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
+.ust-s h3 { margin: 0; font: 700 15px/1.2 var(--f-body); }
+.ust-s textarea { width: 100%; box-sizing: border-box; }
+.ust-s .ust-st:empty { display: none; }
+.ust-s .btn { min-height: 44px; }
+:root:not(#hs) body > header.top > #ustBtn { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; order: 6; flex: none; }
+@media (max-width: 760px) {
+  :root:not(#hs) body > header.top { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  :root:not(#hs) body > header.top > #ustBtn { grid-column: 5; grid-row: 1; }
+  :root:not(#hs) body > header.top > #themeBtn,
+  :root:not(#hs) body > header.top > #skinBtn,
+  :root:not(#hs) .gtop .gset .btn { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  :root:not(#hs) .gtop .gset { gap: 4px; }
+  :root:not(#hs) .top > #modeNav a,
+  :root:not(#hs) .gtop > #modeNav a { padding: 0 1px; }
+}
+@media (max-width: 400px) {
+  :root:not(#hs) .top > #modeNav,
+  :root:not(#hs) .gtop > #modeNav { padding: 2px; gap: 1px; grid-template-columns: minmax(0, 46fr) minmax(0, 44fr) minmax(0, 52fr) minmax(0, 44fr); }
+  :root:not(#hs) .top > #modeNav a span,
+  :root:not(#hs) .gtop > #modeNav a span { font-size: 10px; letter-spacing: -0.02em; }
+}
+/* Deck Lab: długie nazwy talii w listach nie rozpychają strony na telefonie */
+.lab-ab-field { min-width: 0; max-width: 100%; }
+.lab-ab-field select { max-width: 100%; min-width: 0; }
