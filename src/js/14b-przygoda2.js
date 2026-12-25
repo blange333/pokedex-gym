@@ -8,14 +8,14 @@ const PG2 = {s:(function(){ try{ const o = JSON.parse(localStorage.getItem(PG2_K
 function pg2Save(){ try{ localStorage.setItem(PG2_KEY, JSON.stringify({v:1, s:PG2.s})); }catch(e){} }
 /* krok pokonany w starym zapisie bez statystyk liczymy jako 1 próba i 1 wygrana */
 function pg2Stat(id){
-  const x = PG2.s[id]; if(x) return x;
+  const x = PG2.s[campKey(id)]; if(x) return x;
   return campDone(id) ? {t:1,w:1,l:0,r:0,best:0,first:1} : {t:0,w:0,l:0,r:0,best:0,first:0};
 }
 function pg2Record(c, G){
   const id = c.step.id, win = G.over.w === 0, x = Object.assign({}, pg2Stat(id));
   x.t++; if(win){ x.w++; if(!x.first) x.first = x.t; const T = G.over.T||0; if(T>0 && (!x.best || T<x.best)) x.best = T; } else x.l++;
   if(c.wasDone) x.r = (x.r||0)+1;
-  PG2.s[id] = x; pg2Save();
+  PG2.s[campKey(id,c.diff)] = x; pg2Save();
 }
 function pg2Fmt(x){
   if(!x.t) return "Jeszcze nie walczyłeś";
@@ -48,15 +48,16 @@ function campBannerHtml(G){
   if(G.over && !c.recorded){
     c.recorded = true;
     pg2Record(c, G);
-    if(G.over.w === 0){ CAMP.save.done = CAMP.save.done || {}; CAMP.save.done[step.id] = true; campPersist(); }
+    if(G.over.w === 0){ campWin(c); }
   }
   if(G.over){
     campReactHide();
     if(!gbEndReady(G)) return "";
+    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
     const win = G.over.w === 0, isBoss = stepIdx === grp.steps.length - 1, was = c.wasDone;
     const msg = win
       ? (was ? `🎉 Rewanż wygrany z ${esc(step.title)}!${isBoss?" Odznaka już jest Twoja, nic się nie zmienia.":""}`
-             : isBoss ? `🎉 Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `🎉 Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
+             : isBoss ? `🎉 Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}${c.diff==="pro"?" z gwiazdką ⭐":""}!` : `🎉 Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
       : (was ? `Rewanż przegrany — Twoje odznaki są bezpieczne. Spróbuj jeszcze raz!` : `Porażka z ${esc(step.title)} — nic nie tracisz, spróbuj ponownie!`);
     const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
     const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
