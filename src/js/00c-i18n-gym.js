@@ -246,7 +246,7 @@
     /* --- Statuses (Special Conditions) --- */
     "Tak": "Yes",
     "Nie": "No",
-    "☠️ Trucizna": "☠️ Poison", "🔥 Oparzenie": "🔥 Burn", "💤 Sen": "💤 Asleep", "💤 Śpi dalej": "💤 Still asleep", "☀️ Budzi się!": "☀️ Wakes up!", "💫 Dezorientacja": "💫 Confused", "💫 Trafia siebie!": "💫 Hits itself!", "⚡ Paraliż": "⚡ Paralyzed", "🔥 Dalej się pali": "🔥 Still burning", "💨 Oparzenie mija": "💨 Burn ends",
+    "☠️ Trucizna": "☠️ Poison", "🔥 Oparzenie": "🔥 Burn", "💤 Sen": "💤 Asleep", "💤 Śpi dalej": "💤 Still asleep", "☀️ Budzi się!": "☀️ Wakes up!", "💫 Dezorientacja": "💫 Confused", "💫 Trafia siebie!": "💫 Hits itself!", "⚡ Paraliż": "⚡ Paralyzed", "⚡ Paraliż mija": "⚡ Paralysis ends", "🔥 Dalej się pali": "🔥 Still burning", "💨 Oparzenie mija": "💨 Burn ends",
     "Wśród obejrzanych kart nie ma pasującego Pokémona.": "No matching Pokémon among the cards you looked at.", "Nikogo nie kładziesz na Ławkę.": "You don't put any Pokémon onto your Bench.", "… nie znajduje pasującego Pokémona.": "… finds no matching Pokémon.",
     "Otruty": "Poisoned",
     "Oparzony": "Burned",
@@ -304,6 +304,11 @@
     "Najpierw wybierz talię (brak załadowanych talii).": "Select a deck first (no decks loaded).",
     "⏳ Czekam aż rywal wybierze swojego Aktywnego Pokémona…": "⏳ Waiting for opponent to choose their Active Pokémon…",
     "⏳ Rywal podejmuje decyzję…": "⏳ Opponent is making a choice…",
+    "Rywal podejmuje decyzję…": "Opponent is making a choice…",
+    "Rywal wybiera Pokémona…": "Opponent is choosing a Pokémon…",
+    "⏳ Rywal wybiera Pokémona…": "⏳ Opponent is choosing a Pokémon…",
+    "✅ Twój wybór!": "✅ Your choice!",
+    "Twój wybór!": "Your choice!",
     "⏳ Tura rywala — czekam na ruch…": "⏳ Opponent's turn — waiting for move…",
     "✅ Twoja tura!": "✅ Your turn!",
 

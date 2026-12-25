@@ -1,7 +1,7 @@
 /* src/js/15c-stany-fx.js — Stany Specjalne: własny efekt i osobna chwila (po ataku / między turami / przed atakiem).
    Tylko widok: silnik kończy turę od razu, a stół odtwarzamy z klatek zapisanych przy wpisach logu (jak w gbBotAnim). */
-const GB_ST_TXT = { poison: "☠️ Trucizna", burn: "🔥 Oparzenie", asleep: "💤 Sen", still: "💤 Śpi dalej", wake: "☀️ Budzi się!", confused: "💫 Dezorientacja", selfhit: "💫 Trafia siebie!", paralyzed: "⚡ Paraliż", burnon: "🔥 Dalej się pali", burnoff: "💨 Oparzenie mija" };
-const GB_ST_LOG = [[/ – trucizna: \d+ obrażeń|obrażeń od trucizny/, "poison"], [/ – oparzenie: \d+ obrażeń|obrażeń od oparzenia/, "burn"], [/: oparzenie mija\.$/, "burnoff"], [/ budzi się\.$/, "wake"], [/jest zdezorientowany – reszka/, "selfhit"]];
+const GB_ST_TXT = { poison: "☠️ Trucizna", burn: "🔥 Oparzenie", asleep: "💤 Sen", still: "💤 Śpi dalej", wake: "☀️ Budzi się!", confused: "💫 Dezorientacja", selfhit: "💫 Trafia siebie!", paralyzed: "⚡ Paraliż", paroff: "⚡ Paraliż mija", burnon: "🔥 Dalej się pali", burnoff: "💨 Oparzenie mija" };
+const GB_ST_LOG = [[/ – trucizna: \d+ obrażeń|obrażeń od trucizny/, "poison"], [/ – oparzenie: \d+ obrażeń|obrażeń od oparzenia/, "burn"], [/: oparzenie mija\.$/, "burnoff"], [/ budzi się\.$/, "wake"], [/nie jest już sparaliżowany\.$/, "paroff"], [/jest zdezorientowany – reszka/, "selfhit"]];
 const gbStKind = cap => { const x = GB_ST_LOG.find(r => r[0].test(cap)); return x ? x[1] : null; };
 const GB_ST_SVG = (() => {
   const bub = [[24, 60, 7, 0], [40, 66, 9, 90], [56, 60, 6, 180], [32, 50, 5, 260], [49, 48, 7, 340]].map(([x, y, r, d]) => `<g class="up" style="--d:${d}ms"><circle class="m s" cx="${x}" cy="${y}" r="${r}"/><circle class="l" cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .3}"/></g>`).join("");
@@ -14,7 +14,7 @@ const GB_ST_SVG = (() => {
   const puff = [[28, 60, 9, 0], [44, 56, 11, 90], [54, 64, 8, 180]].map(([x, y, r, d]) => `<circle class="m s up" style="--d:${d}ms" cx="${x}" cy="${y}" r="${r}"/>`).join("");
   const bolt = `<g class="fl" style="--d:0ms;transform-origin:40px 40px"><path class="m s" d="M48 5 20 44h16l-7 31 32-43H44Z"/></g>`;
   const fire = fl(20, .8, 60) + fl(61, .85, 120) + fl(40, 1.15, 0), zzz = z(18, 48, 1, 0) + z(36, 30, 1.25, 160) + z(56, 8, 1.6, 320);
-  return { poison: bub, burn: fire, burnon: fire, asleep: zzz, still: zzz, wake: `<g class="pop"><circle class="m s" cx="40" cy="40" r="15"/>${rays}</g>`, confused: conf, selfhit: conf, paralyzed: bolt, burnoff: puff };
+  return { poison: bub, burn: fire, burnon: fire, asleep: zzz, still: zzz, wake: `<g class="pop"><circle class="m s" cx="40" cy="40" r="15"/>${rays}</g>`, confused: conf, selfhit: conf, paralyzed: bolt, paroff: puff, burnoff: puff };
 })();
 /* efekt na Pokémonie „strona:miejsce”; zwraca czas trwania [ms] */
 function gbStFx(kind, key) {
@@ -40,6 +40,7 @@ function gbStAfter(G, a, b, dm, st, atk) {
     const o = a.mons.get(k); if (!o || o.u !== m.u || !act(k)) return;
     if (st === "wake" && o.st.has("asleep") && !m.st.has("asleep")) gbStFx("wake", k);
     if (st === "burnoff" && o.st.has("burn") && !m.st.has("burn")) gbStFx("burnoff", k);
+    if (st === "paroff" && o.st.has("paralyzed") && !m.st.has("paralyzed")) gbStFx("paroff", k);
     m.st.forEach(s => {
       if (o.st.has(s) || !GB_ST_SVG[s]) return;
       const wait = (atk ? 900 + gbPad(PAD_ATK_PO) : 0) + n++ * 500, sel = `.gb-mon[data-gbu="${m.u}"]`;

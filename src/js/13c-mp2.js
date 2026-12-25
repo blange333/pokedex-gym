@@ -10,7 +10,7 @@ MP.pick = false;   // lista talii rozwinięta
 /* Odświeżanie w tle nie może przeszkadzać: rysujemy tylko, gdy coś się zmieniło, i nigdy w trakcie pisania imienia ani przeciągania karty */
 function mpZajety(){ const a = document.activeElement; return !!(a && a.closest && a.closest("#gymMain .mp-lobby") && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || (typeof GBD!=="undefined" && !!GBD.on); }
 function mpRysuj(){
-  const rm = MP.room, sig = JSON.stringify(MP.rid ? [MP.rid, MP.seq, rm&&rm.status, rm&&rm.players, rm&&rm.winner, MP.setupDone, MP.fails>0] : [MP.rooms, MP.err, MP.fails>0]);
+  const rm = MP.room, po = GP.G ? mpPendOwner(GP.G) : null, sig = JSON.stringify(MP.rid ? [MP.rid, MP.seq, rm&&rm.status, rm&&rm.players, rm&&rm.winner, MP.setupDone, MP.fails>0, po] : [MP.rooms, MP.err, MP.fails>0]);
   if(sig===MP.sig && document.querySelector("#gymMain .mp-lobby, #gymMain .gb-wrap")) return;
   if(mpZajety()){ MP.odloz = true; return; }
   MP.sig = sig; MP.odloz = false; renderGym();
@@ -101,7 +101,8 @@ function mpSchedulePoll(){
   if(GP.pvp && MP.room){
     if(MP.room.status==="setup") ms = 1500;
     else if(MP.room.status==="playing"){
-      const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
+      const po = GP.G ? mpPendOwner(GP.G) : null;
+      const myTurn = GP.G && (po!=null ? po===MP.seat : GP.G.cur===MP.seat);
       ms = myTurn ? 5000 : 1500; /* w swojej turze: szybciej widać, że rywal wyszedł */
     }
   }
@@ -237,8 +238,10 @@ function mpBannerHtml(){
     txt = `<strong>👥 ${esc(mpName(MP.rid))} · Koniec: ${win?"wygrałeś!":"przegrałeś"}</strong> <button type="button" class="btn" onclick="mpRematch()">🔄 Jeszcze raz</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
   } else if(MP.sending){
     txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> 📤 Wysyłam ruch…`;
-  } else if(G && G.pend && G.pend.p!==MP.seat){
-    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Rywal wybiera…`;
+  } else if(G && mpGetPend(G) && mpPendOwner(G)!==MP.seat){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ ${mpPendWaitTxt(G)}`;
+  } else if(G && mpGetPend(G) && mpPendOwner(G)===MP.seat){
+    txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ✅ Twój wybór!`;
   } else if(G && G.cur!==MP.seat){
     txt = `<strong>👥 ${esc(mpName(MP.rid))}:</strong> ⏳ Tura rywala, czekam…`;
   } else {
