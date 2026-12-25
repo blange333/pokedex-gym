@@ -2341,3 +2341,287 @@ body:not(.adv) .grid .tile .thart {
     white-space: normal;
   }
 }
+
+/* --- L. PRZYGODA: estetyczna oprawa 15 pixel-artowych teł GBA, 3 etapy i tematyczny pasek walki --- */
+.gb-board.camp-arena-fire,
+.camp-bar[data-arena="fire"] {
+  --camp-ac: #d94f2b;
+  --camp-ac-2: #ff9f43;
+  --camp-glow: rgba(234, 88, 12, 0.24);
+  --camp-turn-bg: #b93818;
+}
+.gb-board.camp-arena-elec,
+.camp-bar[data-arena="elec"] {
+  --camp-ac: #d99a1b;
+  --camp-ac-2: #38bdf8;
+  --camp-glow: rgba(234, 179, 8, 0.22);
+  --camp-turn-bg: #9a6c06;
+}
+.gb-board.camp-arena-dark,
+.camp-bar[data-arena="dark"] {
+  --camp-ac: #7c52d1;
+  --camp-ac-2: #818cf8;
+  --camp-glow: rgba(124, 82, 209, 0.28);
+  --camp-turn-bg: #5b38a6;
+}
+.gb-board.camp-arena-dragon,
+.camp-bar[data-arena="dragon"] {
+  --camp-ac: #0d9488;
+  --camp-ac-2: #eab308;
+  --camp-glow: rgba(16, 185, 129, 0.24);
+  --camp-turn-bg: #0b7a56;
+}
+.gb-board.camp-arena-league,
+.camp-bar[data-arena="league"] {
+  --camp-ac: #d99a1b;
+  --camp-ac-2: #fde047;
+  --camp-glow: rgba(234, 179, 8, 0.30);
+  --camp-turn-bg: #8c5d08;
+}
+
+/* Estetyczne kadrowanie oryginalnego pixel-artu GBA 160x112 bez ostrego szwu na wysokim ekranie 360x740 */
+.gb-board.has-tla .camp-tla {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--camp-ac, var(--line)) 26%, transparent);
+}
+.gb-board.has-tla .camp-tla i {
+  z-index: 0;
+  background-size: cover;
+  background-position: center 62%;
+  image-rendering: pixelated;
+}
+.gb-board.has-tla .camp-tla::after {
+  z-index: 1;
+}
+.gb-board.has-tla .camp-tla .camp-tla-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* 3-stopniowa estetyczna progresja pixel-artu (Walka 1/3 -> 2/3 -> Boss) w Light i Dark */
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="0"] i {
+  filter: saturate(0.86) contrast(0.95) brightness(1.03);
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="1"] i {
+  filter: saturate(0.98) contrast(1.0) brightness(1.0);
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="2"] i {
+  filter: saturate(1.10) contrast(1.05) brightness(0.98);
+}
+
+/* Miękki welon czytelności + subtelna winieta w Light: karty ostre, pixel-art żywy i czysty */
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="0"]::after {
+  background:
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 45%, color-mix(in srgb, var(--bg) 28%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 20%, transparent), color-mix(in srgb, var(--bg) 12%, transparent) 52%, color-mix(in srgb, var(--bg) 24%, transparent));
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="1"]::after {
+  background:
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 48%, color-mix(in srgb, var(--bg) 24%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 16%, transparent), color-mix(in srgb, var(--bg) 9%, transparent) 52%, color-mix(in srgb, var(--bg) 20%, transparent));
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="2"]::after {
+  background:
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 50%, color-mix(in srgb, var(--bg) 22%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 12%, transparent), color-mix(in srgb, var(--bg) 7%, transparent) 52%, color-mix(in srgb, var(--bg) 16%, transparent));
+}
+
+/* Dark mode: zachowuje żywe barwy pixel-artu GBA bez płaskiej szarej mgły */
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla {
+  filter: none;
+}
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="0"] i {
+  filter: saturate(0.84) brightness(0.72) contrast(0.98);
+}
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="1"] i {
+  filter: saturate(0.96) brightness(0.78) contrast(1.03);
+}
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="2"] i {
+  filter: saturate(1.08) brightness(0.84) contrast(1.08);
+}
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="0"]::after {
+  background:
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 40%, rgba(7, 10, 18, 0.56) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 48%, transparent), color-mix(in srgb, var(--bg) 34%, transparent) 52%, color-mix(in srgb, var(--bg) 50%, transparent));
+}
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="1"]::after {
+  background:
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 44%, rgba(7, 10, 18, 0.50) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 40%, transparent), color-mix(in srgb, var(--bg) 28%, transparent) 52%, color-mix(in srgb, var(--bg) 44%, transparent));
+}
+:root[data-theme="dark"]:not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="2"]::after {
+  background:
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 46%, rgba(7, 10, 18, 0.44) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 34%, transparent), color-mix(in srgb, var(--bg) 22%, transparent) 52%, color-mix(in srgb, var(--bg) 38%, transparent));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla {
+    filter: none;
+  }
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="0"] i {
+    filter: saturate(0.84) brightness(0.72) contrast(0.98);
+  }
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="1"] i {
+    filter: saturate(0.96) brightness(0.78) contrast(1.03);
+  }
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="2"] i {
+    filter: saturate(1.08) brightness(0.84) contrast(1.08);
+  }
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="0"]::after {
+    background:
+      radial-gradient(ellipse 92% 76% at 50% 50%, transparent 40%, rgba(7, 10, 18, 0.56) 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 48%, transparent), color-mix(in srgb, var(--bg) 34%, transparent) 52%, color-mix(in srgb, var(--bg) 50%, transparent));
+  }
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="1"]::after {
+    background:
+      radial-gradient(ellipse 92% 76% at 50% 50%, transparent 44%, rgba(7, 10, 18, 0.50) 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 40%, transparent), color-mix(in srgb, var(--bg) 28%, transparent) 52%, color-mix(in srgb, var(--bg) 44%, transparent));
+  }
+  :root:not([data-theme="light"]):not([data-skin="gb"]) .gb-board.has-tla .camp-tla[data-stage="2"]::after {
+    background:
+      radial-gradient(ellipse 92% 76% at 50% 50%, transparent 46%, rgba(7, 10, 18, 0.44) 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 34%, transparent), color-mix(in srgb, var(--bg) 22%, transparent) 52%, color-mix(in srgb, var(--bg) 38%, transparent));
+  }
+}
+
+/* Subtelna poświata krawędzi żywiołu (wyłącznie obrzeża, zero zasłaniania środka stołu) */
+:root:not([data-skin="gb"]) .gb-board.has-tla .camp-tla .camp-tla-fx {
+  box-shadow: inset 0 0 28px -8px var(--camp-glow, transparent);
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla.is-boss .camp-tla .camp-tla-fx {
+  box-shadow:
+    inset 0 0 38px -6px var(--camp-glow, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--camp-ac-2, var(--camp-ac)) 34%, transparent);
+}
+:root[data-skin="gb"] .camp-tla .camp-tla-fx {
+  display: none;
+}
+
+/* Czystsze, czytelniejsze panele stref na tle pixel-artu (delikatny efekt szkła bez rozmywania kart) */
+:root:not([data-skin="gb"]) .gb-board.has-tla .gb-side > :first-child,
+:root:not([data-skin="gb"]) .gb-board.has-tla .gb-side > :last-child,
+:root:not([data-skin="gb"]) .gb-board.has-tla .gb-stadz .gb-stad0 {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+
+/* Tematyczny akcent koloru Sali na pasku tury i obramowaniu strefy rywala (bez zmiany geometrii) */
+:root:not([data-skin="gb"]) .gb-board.has-tla .gb-turn.op {
+  background: var(--camp-turn-bg, var(--pop));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--camp-ac-2, #fff) 30%, transparent);
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla .gb-side.op {
+  border-color: color-mix(in srgb, var(--camp-ac, var(--pop)) 62%, transparent);
+}
+:root:not([data-skin="gb"]) .gb-board.has-tla.is-boss .gb-side.op {
+  border-color: color-mix(in srgb, var(--camp-ac, #eab308) 80%, #fff 12%);
+  box-shadow: inset 0 0 16px -8px var(--camp-glow, transparent);
+}
+
+/* Tematyczny pasek walki .camp-bar: miniatura portretu, etykieta etapu i złota odznaka Boss */
+.camp-bar[data-arena] {
+  border-color: color-mix(in srgb, var(--camp-ac, var(--gym-c, var(--line))) 72%, var(--line));
+}
+:root:not([data-skin="gb"]) .camp-bar.is-boss:not(.is-win):not(.is-lose) {
+  border-color: #d99a1b;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--camp-ac, #d99a1b) 10%, var(--surface)),
+    var(--surface) 60%,
+    color-mix(in srgb, #eab308 7%, var(--surface))
+  );
+  box-shadow: 0 2px 12px -6px rgba(217, 154, 27, 0.42);
+}
+.camp-bar-av {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-2);
+  border: 2px solid var(--camp-ac, var(--gym-c, var(--line)));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+.camp-bar.is-boss .camp-bar-av {
+  border-color: #eab308;
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.26), 0 2px 8px rgba(0, 0, 0, 0.26);
+}
+.camp-bar-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  min-width: 0;
+}
+.camp-bar-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.camp-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--camp-ac, var(--line)) 45%, transparent);
+  background: color-mix(in srgb, var(--camp-ac, var(--surface-2)) 12%, var(--surface));
+  color: var(--fg);
+}
+.camp-stage-badge.is-boss {
+  background: linear-gradient(135deg, #fde047, #d97706);
+  border-color: #92400e;
+  color: #1c1406;
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow: 0 1px 4px rgba(146, 64, 14, 0.26);
+}
+.camp-stage-badge .ui-ico {
+  width: 12px;
+  height: 12px;
+  vertical-align: 0;
+}
+
+:root[data-skin="gb"] .camp-bar-av {
+  border-radius: 2px;
+  border: 2px solid var(--fg);
+  box-shadow: none;
+}
+:root[data-skin="gb"] .camp-stage-badge {
+  border-radius: 2px;
+  border: 2px solid var(--fg);
+  background: var(--surface-2);
+  color: var(--fg);
+  box-shadow: none;
+}
+:root[data-skin="gb"] .camp-stage-badge.is-boss {
+  background: var(--pko);
+  color: #14140a;
+  border-color: var(--fg);
+  box-shadow: none;
+}
+
+@media (max-width: 620px) {
+  .camp-bar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .camp-bar-av {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+  .camp-stage-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+}

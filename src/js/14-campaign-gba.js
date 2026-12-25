@@ -619,11 +619,25 @@ const TLA_MAP = {"fire-1":["fire",0],"fire-2":["fire",1],"fire-3":["fire",2],"el
   "dark-1":["dark",0],"dark-2":["dark",1],"dark-3":["dark",2],"dragon-1":["dragon",0],"dragon-2":["dragon",1],"dragon-3":["dragon",2],
   "league-1":["league",0],"league-2":["league",1],"league-3":["league",2]};
 function tlaRng(seed){ let s = seed>>>0; return ()=>((s = (s*1664525+1013904223)>>>0)/4294967296); }
-function tlaBands(R,y0,y1,cols){ const h = (y1-y0)/cols.length; cols.forEach((c,i)=>R(0,Math.round(y0+i*h),TLA_W,Math.ceil(h)+1,c)); }
+function tlaBands(R,y0,y1,cols){
+  const h = (y1-y0)/cols.length;
+  cols.forEach((c,i)=>{
+    const top = Math.round(y0+i*h), bot = Math.round(y0+(i+1)*h);
+    R(0,top,TLA_W,Math.max(1,bot-top)+1,c);
+    if(i>0){
+      for(let x=0;x<TLA_W;x+=2) R(x,top-1,1,1,c);
+      for(let x=1;x<TLA_W;x+=2) R(x,top,1,1,cols[i-1]);
+      if(h>=8) for(let x=0;x<TLA_W;x+=4) R(x,top-2,1,1,c);
+    }
+  });
+}
 function tlaDisc(R,cx,cy,r,c){ for(let y=-r;y<=r;y++){ const w = Math.floor(Math.sqrt(r*r-y*y)); R(cx-w,cy+y,2*w+1,1,c); } }
 function tlaTri(R,cx,top,hw,h,c){ for(let i=0;i<h;i++){ const w = Math.round(hw*(i+1)/h); R(cx-w,top+i,2*w+1,1,c); } }
 function tlaGlyph(R,rows,x,y,s,c){ rows.forEach((row,j)=>{ for(let i=0;i<row.length;i++) if(row[i]==="#") R(x+i*s,y+j*s,s,s,c); }); }
-function tlaChecker(R,y0,sz,c1,c2){ for(let y=y0,r=0;y<TLA_H;y+=sz,r++) for(let x=0,i=0;x<TLA_W;x+=sz,i++) R(x,y,sz,sz,(i+r)%2?c1:c2); }
+function tlaChecker(R,y0,sz,c1,c2){
+  for(let y=y0,r=0;y<TLA_H;y+=sz,r++) for(let x=0,i=0;x<TLA_W;x+=sz,i++) R(x,y,sz,sz,(i+r)%2?c1:c2);
+  R(0,y0,TLA_W,1,"rgba(0,0,0,.22)"); R(0,y0+1,TLA_W,1,"rgba(0,0,0,.09)");
+}
 const TLA_GL = {flame:["...#...","..##...",".####.#",".######","#######","#######",".#####."],bolt:["....##.","...##..","..##...",".#####.","...##..","..##...","..#...."],
   cup:["#######","#.###.#","#.###.#",".#####.","..###..","...#...","..###.."],fang:["#.....#","##...##","#######",".#####.",".#.#.#.","..###..","...#..."],
   eye:["..###..",".#...#.","#..#..#",".#...#.","..###.."]};
@@ -701,7 +715,10 @@ function tlaLeague(R,v,f,rg){
 }
 
 /* ---- sceny miejsc z anime/gier (nadpisują wariant Sali, gdy jest wpis w TLA_SC) ---- */
-function tlaFloorStripes(R,y0,c1,c2){ for(let y=y0,i=0;y<TLA_H;y+=8,i++) R(0,y,TLA_W,8,i%2?c1:c2); }
+function tlaFloorStripes(R,y0,c1,c2){
+  for(let y=y0,i=0;y<TLA_H;y+=8,i++) R(0,y,TLA_W,8,i%2?c1:c2);
+  R(0,y0,TLA_W,1,"rgba(0,0,0,.20)"); R(0,y0+1,TLA_W,1,"rgba(0,0,0,.08)");
+}
 function tlaKiawe(R,f,rg){ /* Alola: plaża u stóp wulkanu Wela, ognisko-arena */
   tlaBands(R,0,44,["#2a1a5a","#5a2a6a","#b0405a","#f0783a","#f8b050"]); tlaDisc(R,40,40,10,"#ffe08a");
   tlaTri(R,118,14,48,32,"#2a1418"); R(104,14,28,2,"#ff6a1e"); [[110,5],[120,7],[126,4]].forEach(([x,l],i)=>{ for(let y=0;y<l*4;y++) R(x,16+y,2,1,((y+f*2)%5<2)?"#ffd24a":"#f0601c"); });
@@ -840,8 +857,13 @@ function campTlaEnsure(id){
 function campTlaBoard(){
   const c = (typeof GP!=="undefined") && GP.camp; if(!c || !c.step) return {cls:"", layer:""};
   const id = campTlaId(c.step.id); if(!id) return {cls:"", layer:""};
+  const [k, v] = id.split("-");
+  const isBoss = +v === 2;
   campTlaEnsure(id);
-  return {cls:" has-tla", layer:`<div class="camp-tla" id="campTla" data-tla="${id}" aria-hidden="true"><i class="t0"></i><i class="t1"></i></div>`};
+  return {
+    cls:` has-tla camp-arena-${k} camp-stage-${v}${isBoss?" is-boss":""}`,
+    layer:`<div class="camp-tla" id="campTla" data-tla="${id}" data-arena="${k}" data-stage="${v}" aria-hidden="true"><i class="t0"></i><i class="t1"></i><span class="camp-tla-fx"></span></div>`
+  };
 }
 
 function campBannerHtml(G){
@@ -850,6 +872,18 @@ function campBannerHtml(G){
   const gLore = campGroupLore(grp.id);
   const sLore = campStepLore(step.id);
   const typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "";
+  const totalSteps = Array.isArray(grp.steps) && grp.steps.length ? grp.steps.length : 3;
+  const isBoss = stepIdx === totalSteps - 1;
+  const isLeague = grp.id === "indigo" || grp.id === "league";
+  const arenaKey = TLA_MAP[step.id] ? TLA_MAP[step.id][0] : (isLeague ? "league" : grp.id);
+  const arenaAttr = arenaKey ? ` data-arena="${esc(arenaKey)}"` : "";
+  const bossCls = isBoss ? " is-boss" : "";
+  const cleanTitle = String(step.title || "").replace(/^👑\s*/, "");
+  const avHtml = `<img class="camp-bar-av" src="img/trainers/${esc(step.id)}.webp" alt="" loading="lazy" onerror="this.style.display='none'">`;
+  const bossIco = typeof uiIcon === "function" ? uiIcon(isLeague ? "trophy" : "star", 12) : "";
+  const stageBadge = isBoss
+    ? `<span class="camp-stage-badge is-boss">${bossIco}<span>${isLeague ? "MISTRZ LIGI" : "LIDER SALI"}</span></span>`
+    : `<span class="camp-stage-badge">Walka ${stepIdx + 1}/${totalSteps}</span>`;
   if(G.over && !c.recorded){
     c.recorded = true;
     if(G.over.w === 0){
@@ -861,14 +895,13 @@ function campBannerHtml(G){
   if(G.over){
     if(!gbEndReady(G)) return "";
     const win = G.over.w === 0;
-    const isBoss = stepIdx === grp.steps.length - 1;
     const msg = win
-      ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
-      : `Porażka z ${esc(step.title)} — nic nie tracisz, spróbuj ponownie!`;
+      ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(cleanTitle)}! Kolejna walka odblokowana!`)
+      : `Porażka z ${esc(cleanTitle)} — nic nie tracisz, spróbuj ponownie!`;
     const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
     const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
-    return `<div id="campBar" class="camp-bar ${win?"is-win":"is-lose"}"${typeAttr}>
-      <div class="camp-bar-who">${campAvatarHtml(step,44)}<div class="camp-bar-copy"><strong>${msg}</strong><small style="opacity:.75">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div></div></div>
+    return `<div id="campBar" class="camp-bar ${win?"is-win":"is-lose"}${bossCls}"${typeAttr}${arenaAttr}>
+      <div class="camp-bar-who">${avHtml}<div class="camp-bar-copy"><div class="camp-bar-head"><strong>${msg}</strong>${stageBadge}</div><small class="camp-bar-meta">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div></div></div>
       <div class="camp-bar-act">
         ${win?"":`<button type="button" class="btn" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">↻ Powtórz walkę</button>`}
         <button type="button" class="btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
@@ -888,8 +921,8 @@ function campBannerHtml(G){
     else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
     c.lastT = T;
   }
-  return `<div id="campBar" class="camp-bar"${typeAttr}>
-    <div class="camp-bar-who">${campAvatarHtml(step,42)}<div class="camp-bar-copy"><div><strong>${grp.icon} ${esc(step.title)}</strong> <small style="opacity:.7">(${esc(grp.name)})</small></div><div class="camp-dlg">„${esc(c.line||baseLine)}”</div></div></div>
+  return `<div id="campBar" class="camp-bar${bossCls}"${typeAttr}${arenaAttr}>
+    <div class="camp-bar-who">${avHtml}<div class="camp-bar-copy"><div class="camp-bar-head"><strong>${grp.icon} ${esc(cleanTitle)}</strong>${stageBadge}<small class="camp-bar-meta">(${esc(grp.name)})</small></div><div class="camp-dlg">„${esc(c.line||baseLine)}”</div></div></div>
     <div class="camp-bar-act"><button type="button" class="btn" onclick="GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
