@@ -748,7 +748,7 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
     p.hand.push(...got); shuffleArr(p.deck,r); return got; }
   function eFetch(p,k,ty){ if(ty){ const got=[]; for(const t of ty){ const j=p.deck.findIndex(x=>x&&x.basicE&&x._etype===t); if(j>=0) got.push(p.deck.splice(j,1)[0]); } p.hand.push(...got); shuffleArr(p.deck,r); return got; } const f=attacker(p), want=f?missing(f,topAtk(f)).miss:[]; const got=[]; for(let i=0;i<Math.min(k,3);i++){ let j=p.deck.findIndex(x=>x&&x.basicE&&want.includes(x._etype)); if(j<0) j=p.deck.findIndex(x=>x&&x.basicE); if(j<0) break; got.push(p.deck.splice(j,1)[0]); } p.hand.push(...got); shuffleArr(p.deck,r); return got; }
   function drawEff(p,D){ if(D.recon){ const k=Math.min(D.recon,p.deck.length); if(!k) return 0; const top=p.deck.splice(p.deck.length-k,k).reverse(); /* seria 116: Recon Directive */
-      const take=c=>{ top.splice(top.indexOf(c),1); p.hand.push(c); p.deck.unshift(...top); lg&&lg(p.i===H?`… bierzesz ${nm(c)} na rękę${top.length?`, ${top.map(nm).join(", ")} pod talię`:""}.`:`… bierze 1 kartę na rękę, ${top.length} pod talię.`); };
+      const take=c=>{ top.splice(top.indexOf(c),1); p.hand.push(c); p.deck.unshift(...top); lg&&lg(p.i===H&&(ACTR==null||ACTR===(opt.human||0))?`… bierzesz ${nm(c)} na rękę${top.length?`, ${top.map(nm).join(", ")} pod talię`:""}.`:`… bierze 1 kartę na rękę, ${top.length} pod talię.`); };
       if(p.i===H&&top.length>1){ pick(`Wierzch talii: którą kartę wziąć na rękę? (druga idzie pod talię)`,top.map(c=>({c})),1,1,sel=>take(sel[0].c)); return 1; }
       take(top[0]); return 1; }
 if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce rywala Pokémonów: ${L.length}.`); D=Object.assign({},D,{emma:0,n:L.length}); } /* seria 86 */ if(D.coin){ const h=flip("Moneta"); D=Object.assign({},D,{coin:0,n:h?D.coin[0]:D.coin[1]}); } /* seria 84 */ if(D.perAnc) D=Object.assign({},D,{perAnc:0,n:all(p).filter(g=>LAB_ANC.test(g.c.n)).length}); if(D.perOMega){ const oo=P.find(x=>x!==p); D=Object.assign({},D,{perOMega:0,n:oo?all(oo).filter(g=>g.c.mega).length:0}); } if(D.oppAlt){ const oo=P.find(x=>x!==p); if(oo&&oo.prizes.length<=D.oppAlt.k) D=Object.assign({},D,{n:D.oppAlt.n}); D=Object.assign({},D,{oppAlt:0}); } /* seria 99 */ if(D.more){ const k=drawEff(p,Object.assign({},D,{more:0})); if(p.hand.filter(Boolean).length>=D.more.at){ draw(p,D.more.n); lg&&lg(`… ${D.more.at}+ kart w ręce – dobiera jeszcze ${D.more.n}.`); return k+D.more.n; } return k; } /* seria 82 */ if(D.harl){ const h=flip("Harlequin"); D=Object.assign({},D,{n:h?D.harl[0]:D.harl[2],bothN:h?D.harl[1]:D.harl[3]}); } /* seria 78 */ if(D.oppLow){ const oo=P.find(x=>x!==p); if(oo&&oo.prizes.length<=D.oppLow.k) D=Object.assign({},D,{n:D.n+D.oppLow.n}); } /* seria 75 */ if(D.mode==="lucian"){ const L=[p,P.find(x=>x!==p)].filter(Boolean), any=L.some(q=>q.hand.some(Boolean)); /* seria 39: Lucian */
@@ -3259,7 +3259,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(dbg){ SQ_ST.dbg=SQ_ST.dbg||[]; SQ_ST.dbg.push({T,st,bv:+bm.toFixed(3),c:dbg,ch:best&&best.label}); }
       laLoad(S); if(!best) break;
       const a0=ACTR; let res; ACTR=pi; try{ res=wykonaj(best); } catch(e){ SQ_ST.err++; res=false; } finally{ ACTR=a0; }
-      if(res===false) break; SQ_ST.a++; lg&&lg(`… R3b: ${esc(best.label)} (ocena ${bm.toFixed(3)} → ${bestV.toFixed(3)}, t=${bestT.toFixed(1)}).`); } }
+      if(res===false) break; SQ_ST.a++; window.BOT_LOG&&lg&&lg(`… R3b: ${esc(best.label)} (ocena ${bm.toFixed(3)} → ${bestV.toFixed(3)}, t=${bestT.toFixed(1)}).`); } }
   /* R3b v2 (r3c): beam po sekwencjach akcji, ocena liścia ciągła (laEval po dokończeniu tury i turze rywala) */
   const SQ_K2=new Set([...SQ_K,"energy","retreat"]);
   const sqKey=a=>a.k+"|"+a.label+"|"+(a.karta||"")+"|"+(a.cel||"")+"|"+(a.karta2||"");
@@ -3371,7 +3371,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       for(const key of best.seq){ const fa=sqFind(pi,key); if(!fa) break; const a=fa.a, rn0=rN, dk0=p.deck.length; let res;
         try{ res=sqExec(pi,a,fa.pk); } catch(e){ SQ_ST.err++; res=false; }
         if(res===false) break; done++; SQ_ST.a++;
-        lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
+        window.BOT_LOG&&lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
         if(res==="end"){ p._sqEnd=T; ended=1; break; }
         if(OVER||PEND) break;
         if(W.sqReplan&&(rN!==rn0||p.deck.length!==dk0)) break; }
@@ -3407,7 +3407,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       for(const key of best.seq){ const fa=sqFind(pi,key); if(!fa) break; const a=fa.a, rn0=rN, dk0=p.deck.length; let res;
         try{ res=sqExec(pi,a,fa.pk); } catch(e){ SQ_ST.err++; res=false; }
         if(res===false) break; done++; SQ_ST.a++;
-        lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
+        window.BOT_LOG&&lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
         if(res==="end"){ p._sqEnd=T; ended=1; break; }
         if(OVER||PEND) break;
         if(W.sqReplan&&(rN!==rn0||p.deck.length!==dk0)) break; }

@@ -45,7 +45,7 @@ function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=r
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
   gpRecWrap(G,{...R,calls:R.calls.slice()}); GP.who="bot"; GP.setup=!G.P[0].act; GP.su=null; G.setActor(0);
-  const noC=l=>!/^Claude:/.test(l), tyN=l=>gbTy3(l).replace(/^Rywal: /,""), want=(rep.log||[]).filter(noC).map(tyN), got=GP.log.map(plain).filter(noC).map(tyN); let d=-1; for(let j=0;j<want.length;j++) if(want[j]!==got[j]){ d=j; break; }
+  const noC=l=>!/^Claude:|^… R3[bc]: /.test(l), /* stare zgłoszenia mają w logu notatki bota */ tyN=l=>gbTy3(l).replace(/^Rywal: /,""), want=(rep.log||[]).filter(noC).map(tyN), got=GP.log.map(plain).filter(noC).map(tyN); let d=-1; for(let j=0;j<want.length;j++) if(want[j]!==got[j]){ d=j; break; }
   GP.replay={plik:f||"",opis:rep.opis||"",krokow:R.calls.length,krok:R.calls.length,blad:err?String(err):null,rozjazd:d,
     zgodne:!err&&d<0, logZgl:want.length, logOdtw:got.length};
   GP.replayData={rep,f:f||"",R,calls:R.calls.slice(),step:R.calls.length};

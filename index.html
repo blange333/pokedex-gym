@@ -7035,7 +7035,7 @@ function toolFx(c){ if(c._tfx) return c._tfx; const t=c.e||"", fx={}; let m;
   if((m=t.match(/is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for up to (\d+) cards and put them into your hand/i))) fx.amulet=+m[1]; // Amulet of Hope
   return c._tfx=fx; }
 /* ruch rywala opisany w 3. osobie (silnik pisze logi gracza-człowieka w 2. osobie) */
-const GB_TY3={odrzucasz:"odrzuca",Odrzucasz:"Odrzuca",dobierasz:"dobiera",kładziesz:"kładzie",Kładziesz:"Kładzie",bierzesz:"bierze",przyłączasz:"przyłącza",rzucasz:"rzuca",zagrywasz:"zagrywa",wycofujesz:"wycofuje"};
+const GB_TY3={odrzucasz:"odrzuca",Odrzucasz:"Odrzuca",dobierasz:"dobiera",kładziesz:"kładzie",Kładziesz:"Kładzie",bierzesz:"bierze",przyłączasz:"przyłącza",rzucasz:"rzuca",zagrywasz:"zagrywa",wycofujesz:"wycofuje",Bierzesz:"Bierze",Wyciągasz:"Wyciąga",Dobierasz:"Dobiera",masz:"ma"};
 function gbTy3(s){ return String(s).replace(/^Ty: /,"Rywal: ").replace(/na Twojej Ławce/g,"na Ławce rywala").replace(/(^|[^\p{L}])(\p{L}+)(?![\p{L}])/gu,(m,a,w)=>a+(GB_TY3[w]||w)); }
 /* wagi bota: domyślne = zachowanie sprzed 2026-11-25; nocny trening (Deck Lab) zapisuje lepsze w data/bot-wagi.json */
 const PLANY={"alakazam":{"at":{"Alakazam":1,"Kadabra":0.6,"Dudunsparce":0.3},"b":["Dunsparce","Alakazam","Dudunsparce","Hilda","Dawn"],"tg":["Shuppet","Dreepy"]},"crustle":{"at":{"Crustle":1,"Mega Kangaskhan ex":0.6,"Dwebble":0.4},"b":["Dwebble","Mega Kangaskhan ex","Pokégear 3.0"],"tg":[]},"dhelmise":{"at":{"Dhelmise":1,"Banette":0.4,"Sinistcha":0.3,"Spiritomb":0.3},"b":["Shuppet","Poltchageist","Gwynn","Lillie's Determination","Ultra Ball","Poké Pad"],"tg":[]},"dipplin":{"at":{"Dipplin":1,"Thwackey":0.3,"Seaking":0.3,"Rabsca":0.3},"b":["Applin","Shaymin","Thwackey","Festival Grounds","Rabsca"],"tg":[]},"dragapult":{"at":{"Dragapult ex":1,"Drakloak":0.6,"Budew":0.4,"Munkidori":0.3},"b":["Munkidori","Drakloak","Meowth ex","Fezandipiti ex","Lillie's Determination","Poké Pad"],"tg":[]},"excadrill-mega":{"at":{"Mega Excadrill ex":1,"Metagross":0.4,"Mega Skarmory ex":0.3},"b":["Drilbur","Genesect ex","Metang","Team Rocket's Petrel"],"tg":[]},"greninja":{"at":{"Greninja ex":1,"Mega Froslass ex":0.6,"Mega Starmie ex":0.3,"Dusknoir":0.3,"Meowth ex":0.3},"b":["Froakie","Duskull","Snorunt","Meowth ex","Fezandipiti ex","Budew","Latias ex","Lillie's Determination"],"tg":[]},"honchkrow":{"at":{"Team Rocket's Honchkrow":1,"Team Rocket's Murkrow":0.4,"Team Rocket's Porygon2":0.3,"Team Rocket's Porygon":0.3,"Team Rocket's Articuno":0.3},"b":["Team Rocket's Porygon","Team Rocket's Articuno","Team Rocket's Murkrow","Team Rocket's Petrel","Roto-Stick"],"tg":[]},"lopunny-mega":{"at":{"Mega Lopunny ex":1,"Dudunsparce ex":0.3,"Cacturne":0.3},"b":["Dunsparce","Buneary","Dudunsparce","Fan Rotom","Lillie's Determination"],"tg":[]},"lucario-mega":{"at":{"Mega Lucario ex":1,"Hariyama":0.6,"Solrock":0.4,"Lunatone":0.3},"b":["Riolu","Solrock","Lunatone","Makuhita","Dunsparce","Dudunsparce","Lillie's Determination","Fighting Gong","Poké Pad"],"tg":["Fezandipiti ex","Meowth ex"]},"ogerpon":{"at":{"Mega Kangaskhan ex":1,"Latias ex":1,"Teal Mask Ogerpon ex":0.6,"Lillie's Clefairy ex":0.3,"Raging Bolt ex":0.3,"Iron Leaves ex":0.3,"Chien-Pao":0.3},"b":["Mega Kangaskhan ex","Meowth ex","Fezandipiti ex","Latias ex"],"tg":["Dragapult ex"]},"rayquaza-mega":{"at":{"Mega Rayquaza ex":1,"Mega Kangaskhan ex":0.4,"Latias ex":0.6,"Ethan's Ho-Oh ex":0.3},"b":["Mega Kangaskhan ex","Ethan's Ho-Oh ex","Latias ex","Talonflame ex","Meowth ex","Cyrano","Crispin"],"tg":[]},"sharpedo-mega":{"at":{"Mega Sharpedo ex":1,"Pecharunt ex":0.3,"Fezandipiti ex":0.3,"Yveltal":0.6},"b":["Carvanha","Toxel","Munkidori","Pecharunt ex","Tatsugiri","Toxtricity","Fezandipiti ex"],"tg":[]},"slowking":{"at":{"Slowking":1,"Kyurem":1,"Metagross":0.3,"Mega Kangaskhan ex":0.3,"Annihilape":0.3},"b":["Mega Kangaskhan ex","Kyurem","Academy at Night","Ciphermaniac's Codebreaking","Lillie's Determination","Ultra Ball","Poké Pad","Telepathic Psychic Energy"],"tg":["Drakloak","Dreepy","Dragapult ex"]},"zoroark":{"at":{"N's Zoroark ex":1,"N's Zekrom":1,"N's Reshiram":0.6,"Pecharunt ex":0.3,"Munkidori":0.3,"N's Purrloin":0.4},"b":["N's Zekrom","N's Reshiram","N's Zoroark ex","N's PP Up","Cyrano","Lillie's Determination"],"tg":["Dragapult ex"]}}; /* P9 poradniki */
@@ -7702,7 +7702,7 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
     p.hand.push(...got); shuffleArr(p.deck,r); return got; }
   function eFetch(p,k,ty){ if(ty){ const got=[]; for(const t of ty){ const j=p.deck.findIndex(x=>x&&x.basicE&&x._etype===t); if(j>=0) got.push(p.deck.splice(j,1)[0]); } p.hand.push(...got); shuffleArr(p.deck,r); return got; } const f=attacker(p), want=f?missing(f,topAtk(f)).miss:[]; const got=[]; for(let i=0;i<Math.min(k,3);i++){ let j=p.deck.findIndex(x=>x&&x.basicE&&want.includes(x._etype)); if(j<0) j=p.deck.findIndex(x=>x&&x.basicE); if(j<0) break; got.push(p.deck.splice(j,1)[0]); } p.hand.push(...got); shuffleArr(p.deck,r); return got; }
   function drawEff(p,D){ if(D.recon){ const k=Math.min(D.recon,p.deck.length); if(!k) return 0; const top=p.deck.splice(p.deck.length-k,k).reverse(); /* seria 116: Recon Directive */
-      const take=c=>{ top.splice(top.indexOf(c),1); p.hand.push(c); p.deck.unshift(...top); lg&&lg(p.i===H?`… bierzesz ${nm(c)} na rękę${top.length?`, ${top.map(nm).join(", ")} pod talię`:""}.`:`… bierze 1 kartę na rękę, ${top.length} pod talię.`); };
+      const take=c=>{ top.splice(top.indexOf(c),1); p.hand.push(c); p.deck.unshift(...top); lg&&lg(p.i===H&&(ACTR==null||ACTR===(opt.human||0))?`… bierzesz ${nm(c)} na rękę${top.length?`, ${top.map(nm).join(", ")} pod talię`:""}.`:`… bierze 1 kartę na rękę, ${top.length} pod talię.`); };
       if(p.i===H&&top.length>1){ pick(`Wierzch talii: którą kartę wziąć na rękę? (druga idzie pod talię)`,top.map(c=>({c})),1,1,sel=>take(sel[0].c)); return 1; }
       take(top[0]); return 1; }
 if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce rywala Pokémonów: ${L.length}.`); D=Object.assign({},D,{emma:0,n:L.length}); } /* seria 86 */ if(D.coin){ const h=flip("Moneta"); D=Object.assign({},D,{coin:0,n:h?D.coin[0]:D.coin[1]}); } /* seria 84 */ if(D.perAnc) D=Object.assign({},D,{perAnc:0,n:all(p).filter(g=>LAB_ANC.test(g.c.n)).length}); if(D.perOMega){ const oo=P.find(x=>x!==p); D=Object.assign({},D,{perOMega:0,n:oo?all(oo).filter(g=>g.c.mega).length:0}); } if(D.oppAlt){ const oo=P.find(x=>x!==p); if(oo&&oo.prizes.length<=D.oppAlt.k) D=Object.assign({},D,{n:D.oppAlt.n}); D=Object.assign({},D,{oppAlt:0}); } /* seria 99 */ if(D.more){ const k=drawEff(p,Object.assign({},D,{more:0})); if(p.hand.filter(Boolean).length>=D.more.at){ draw(p,D.more.n); lg&&lg(`… ${D.more.at}+ kart w ręce – dobiera jeszcze ${D.more.n}.`); return k+D.more.n; } return k; } /* seria 82 */ if(D.harl){ const h=flip("Harlequin"); D=Object.assign({},D,{n:h?D.harl[0]:D.harl[2],bothN:h?D.harl[1]:D.harl[3]}); } /* seria 78 */ if(D.oppLow){ const oo=P.find(x=>x!==p); if(oo&&oo.prizes.length<=D.oppLow.k) D=Object.assign({},D,{n:D.n+D.oppLow.n}); } /* seria 75 */ if(D.mode==="lucian"){ const L=[p,P.find(x=>x!==p)].filter(Boolean), any=L.some(q=>q.hand.some(Boolean)); /* seria 39: Lucian */
@@ -8940,7 +8940,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(dbg){ SQ_ST.dbg=SQ_ST.dbg||[]; SQ_ST.dbg.push({T,st,bv:+bm.toFixed(3),c:dbg,ch:best&&best.label}); }
       laLoad(S); if(!best) break;
       const a0=ACTR; let res; ACTR=pi; try{ res=wykonaj(best); } catch(e){ SQ_ST.err++; res=false; } finally{ ACTR=a0; }
-      if(res===false) break; SQ_ST.a++; lg&&lg(`… R3b: ${esc(best.label)} (ocena ${bm.toFixed(3)} → ${bestV.toFixed(3)}, t=${bestT.toFixed(1)}).`); } }
+      if(res===false) break; SQ_ST.a++; window.BOT_LOG&&lg&&lg(`… R3b: ${esc(best.label)} (ocena ${bm.toFixed(3)} → ${bestV.toFixed(3)}, t=${bestT.toFixed(1)}).`); } }
   /* R3b v2 (r3c): beam po sekwencjach akcji, ocena liścia ciągła (laEval po dokończeniu tury i turze rywala) */
   const SQ_K2=new Set([...SQ_K,"energy","retreat"]);
   const sqKey=a=>a.k+"|"+a.label+"|"+(a.karta||"")+"|"+(a.cel||"")+"|"+(a.karta2||"");
@@ -9048,7 +9048,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       for(const key of best.seq){ const fa=sqFind(pi,key); if(!fa) break; const a=fa.a, rn0=rN, dk0=p.deck.length; let res;
         try{ res=sqExec(pi,a,fa.pk); } catch(e){ SQ_ST.err++; res=false; }
         if(res===false) break; done++; SQ_ST.a++;
-        lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
+        window.BOT_LOG&&lg&&lg(`… R3c: ${esc(a.label)} (+${bestM.toFixed(1)}, t=${Math.min(99,bestT).toFixed(1)}).`);
         if(res==="end"){ p._sqEnd=T; ended=1; break; }
         if(OVER||PEND) break;
         if(W.sqReplan&&(rN!==rn0||p.deck.length!==dk0)) break; }
@@ -13546,7 +13546,7 @@ function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=r
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
   gpRecWrap(G,{...R,calls:R.calls.slice()}); GP.who="bot"; GP.setup=!G.P[0].act; GP.su=null; G.setActor(0);
-  const noC=l=>!/^Claude:/.test(l), tyN=l=>gbTy3(l).replace(/^Rywal: /,""), want=(rep.log||[]).filter(noC).map(tyN), got=GP.log.map(plain).filter(noC).map(tyN); let d=-1; for(let j=0;j<want.length;j++) if(want[j]!==got[j]){ d=j; break; }
+  const noC=l=>!/^Claude:|^… R3[bc]: /.test(l), /* stare zgłoszenia mają w logu notatki bota */ tyN=l=>gbTy3(l).replace(/^Rywal: /,""), want=(rep.log||[]).filter(noC).map(tyN), got=GP.log.map(plain).filter(noC).map(tyN); let d=-1; for(let j=0;j<want.length;j++) if(want[j]!==got[j]){ d=j; break; }
   GP.replay={plik:f||"",opis:rep.opis||"",krokow:R.calls.length,krok:R.calls.length,blad:err?String(err):null,rozjazd:d,
     zgodne:!err&&d<0, logZgl:want.length, logOdtw:got.length};
   GP.replayData={rep,f:f||"",R,calls:R.calls.slice(),step:R.calls.length};
@@ -15285,7 +15285,7 @@ function gbPool(G){ const op=G.P[1], M=new Map(), add=c=>{ if(c&&c.n&&c.c&&!M.ha
   for(const k of Object.keys(op)){ const v=op[k]; if(k!=="owner"&&v&&typeof v==="object") walk(v); } return [...M.values()]; }
 const GB_PRI={T:0,E:1,P:2};
 /* zmiana Aktywnego (wycofanie, Switch, Boss's Orders): bez dużej karty na środku, bo Pokémony przesuwają się na stole (gbSwapFx) */
-const GB_SWCAP=/zamiana –|Aktywny teraz|nowy Aktywny|wyciąga .* na Aktywn|^Wyciągasz /;
+const GB_SWCAP=/zamiana –|Aktywny teraz|nowy Aktywny|wyciąga .* na Aktywn|^Wyciąga(sz)? /;
 function gbNamed(pool,cap){ if(!cap||GB_SWCAP.test(cap)||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.test(cap)) return []; let best=null;
   for(const x of pool){ const i=cap.lastIndexOf(x.n); if(i<0) continue; const k=[GB_PRI[x.c]??3,-i,-x.n.length]; if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2])))) best={x,k}; }
   return best?[best.x]:[]; }
@@ -15466,6 +15466,7 @@ async function gbCoinRun(){ GB_COIN.run=true; GB_COIN.skip=false; try{ await gbQ
 function gbTrPre(G,id){ try{ if(GP.skip||!document.getElementById("gymMain")) return null;
   const a=(G.legal()||[]).find(x=>x.id===id); if(!a||a.hi==null) return null; const c=G.P[0].hand[a.hi]; if(!c||c.c!=="T") return null;
   const el=document.querySelector(`#gymMain .gb-hand [data-gph="${a.hi}"]`); const r=el?el.getBoundingClientRect():null;
+  const d=GBD.drop; GBD.drop=null; if(d&&Date.now()-d.t<400) return {c,r:d,drop:true}; /* przeciągnięta: leci spod palca, nie drugi raz z ręki */
   return {c,r:r&&r.width?r:null}; }catch(e){ return null; } }
 function gbTrFly(t){ const p=PRINTS[bestPrint(t.c)]; if(!p) return; const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
   document.querySelectorAll(".gb-trfly").forEach(x=>x.remove());
@@ -15482,7 +15483,8 @@ function gbTrFly(t){ const p=PRINTS[bestPrint(t.c)]; if(!p) return; const red=ma
       {transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.265},
       {transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.794,easing:"ease-in"},
       {transform:end,opacity:toDisc?.85:0}];
-  const an=el.animate(k,{duration:red?900:1020,easing:"linear",fill:"forwards"});
+  if(t.drop&&!red) k.splice(0,k.length,{transform:off(t.r)+" rotate(-4deg)",opacity:1,easing:"ease-out"},{transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.25},{transform:"translate(0,0) scale(1) rotate(-3deg)",opacity:1,offset:.7,easing:"ease-in"},{transform:end,opacity:toDisc?.85:0});
+  const an=el.animate(k,{duration:red?900:t.drop?800:1020,easing:"linear",fill:"forwards"});
   an.onfinish=()=>{ el.remove(); if(d&&!red){ d.classList.remove("gb-bump"); void d.offsetWidth; d.classList.add("gb-bump"); } };
   setTimeout(()=>el.remove(),2500); }
 /* efekty stołu: porównanie stołu przed i po odświeżeniu – ewolucja, obrażenia (i ich przesuwanie), tasowanie kart do talii */
@@ -15894,6 +15896,7 @@ document.addEventListener("pointermove",e=>{ if(GBD.hi==null||e.pointerId!==GBD.
   e.preventDefault(); GBD.ghost.style.transform=`translate(${e.clientX-GBD.ox}px,${e.clientY-GBD.oy}px) rotate(-4deg)`;
   const t=gbHit(e.clientX,e.clientY); document.querySelectorAll("#gymMain .gb-hot").forEach(x=>{ if(x!==t) x.classList.remove("gb-hot"); }); if(t) t.classList.add("gb-hot"); },{passive:false});
 document.addEventListener("pointerup",e=>{ if(GBD.hi==null||e.pointerId!==GBD.id) return; if(!GBD.on){ GBD.hi=null; return; }
+  const gr=GBD.ghost.getBoundingClientRect(); GBD.drop={left:gr.left,top:gr.top,width:GBD.ghost.offsetWidth,height:GBD.ghost.offsetHeight,t:Date.now()};
   GBD.ghost.style.display="none"; const t=gbHit(e.clientX,e.clientY); GPD.block=true; setTimeout(()=>GPD.block=false,50); gbDragEnd();
   if(t&&t.dataset.gbt) gbTarget(t.dataset.gbt);
   else if(t){ const P=gbTargets(gbL()).play; if(P.length===1) gpAct(P[0]); else if(P.length){ GP.choice=P; renderGym(); } }
