@@ -102,11 +102,17 @@ function arcOpen(pid,keep){ hideTip(); const sy=keep?$("#cardModal").scrollTop:0
 document.addEventListener("submit",e=>{ if(e.target&&e.target.id==="arcForm"){ e.preventDefault(); const i=$("#arcQ"); i.blur(); arcSearch(i.value); } });
 /* ---------- albumy kart (ulubione warianty, nie talia) ---------- */
 let ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}, ALBSRV=false, ALBQ=Promise.resolve();
+/* @if kolekcja_lokalna */
+let ALBKOD="";
+/* @endif */
 const albCur=()=>ALB.albums.find(a=>a.id===ALB.active)||ALB.albums[0];
 function albSet(){ const a=albCur(); return new Set(a?a.p:[]); }
 const albLocal=()=>lsSet("ptcg-album",JSON.stringify(ALB));
 /* @if pages */
 async function albLoad(){ ALBSRV=false; try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); if(l&&Array.isArray(l.albums)&&l.albums.length) ALB=l; }catch(e){}
+/* @if kolekcja_lokalna */
+  ALBKOD=pgKod();
+/* @endif */
   if(!FILE_MODE&&(!PAGES||pgAcc())) try{ const r=await fetch(PAGES?pgBase()+"/album":"api/album",PAGES?{cache:"no-store",headers:{"X-Kod":pgKod()}}:{cache:"no-store"}); if(r.ok){ const d=await r.json(); ALBSRV=true;
 /* @else */
 async function albLoad(){ try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); if(l&&Array.isArray(l.albums)&&l.albums.length) ALB=l; }catch(e){}
@@ -116,7 +122,11 @@ async function albLoad(){ try{ const l=JSON.parse(lsGet("ptcg-album")||"null"); 
   if(READY) albRedraw(); }
 function albPush(fn){ if(!ALBSRV) return; ALBQ=ALBQ.then(async()=>{ for(let k=0;k<3;k++){ try{
 /* @if pages */
+/* @if kolekcja_lokalna */
+    const r=await fetch(PAGES?pgBase()+"/album":"api/album",{method:"PUT",headers:PAGES?{"Content-Type":"application/json","X-Kod":ALBKOD}:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
+/* @else */
     const r=await fetch(PAGES?pgBase()+"/album":"api/album",{method:"PUT",headers:PAGES?{"Content-Type":"application/json","X-Kod":pgKod()}:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
+/* @endif */
 /* @else */
     const r=await fetch("api/album",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(ALB)});
 /* @endif */

@@ -12,7 +12,7 @@ const poziom = (pg, i) => pg.locator(".camp-diff button").nth(i).click();
 // wygrana walka: prawdziwy start, partia zakończona wynikiem
 const wygraj = (pg, g, i, przelacz) => pg.evaluate(async ([g, i, przelacz]) => { GP.coinMute = true; window.gymSave = () => {}; await campStartStep(g, i); if (przelacz) CAMP.diff = przelacz; const G = GP.G, deck = GP.camp.step.deck, lvl = GP.lvl; Object.defineProperty(G, "over", { get: () => ({ w: 0, why: "prizes", T: 5, prizes: [6, 0] }), configurable: true }); campBannerHtml(G); campBackToMap(); renderGym(); return [deck, lvl]; }, [g, i, przelacz]);
 let pg = await nowa({ "ptcg-camp-diff": "junior", "ptcg-camp-v1": JSON.stringify({ done: mapa(S15) }) }); let s = await st(pg);
-ok("stary zapis (Junior): 15 z 18, Johto otwarte", s.done === 15 && s.total === 18 && s.liga === "indigo:true,johto:true" && s.gw === 0 && s.rank === "Mistrz Ligi Indigo", s);
+ok("stary zapis (Junior): 15 z 30, Johto otwarte", s.done === 15 && s.total === 30 && s.liga === "indigo:true,johto:true" && s.gw === 0 && s.rank === "Mistrz Ligi Indigo", s);
 await poziom(pg, 1); s = await st(pg); ok("Wyzwanie zaczyna od zera", s.done === 0 && s.liga === "indigo:false,johto:false" && s.won === 0, s);
 let r = await wygraj(pg, "fire", 0); s = await st(pg); ok("wygrana na Wyzwaniu liczy się na Wyzwaniu", s.done === 1, [r, s]); await poziom(pg, 0); s = await st(pg); ok("…a Junior bez zmian", s.done === 15, s);
 await poziom(pg, 1); await wygraj(pg, "fire", 1); await wygraj(pg, "fire", 2, "junior"); await poziom(pg, 1); s = await st(pg); ok("przełączenie poziomu w trakcie walki nie myli zapisu; odznaka z gwiazdką", s.done === 3 && s.won === 1 && s.gw === 1, s);
