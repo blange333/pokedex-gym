@@ -4,8 +4,9 @@
   const EXACT = new Map();
   const PATTERNS = [];
   const ORIG_TXT = new WeakMap();
+  const LAST_TR = new WeakMap();
   const ORIG_ATTR = new WeakMap();
-  const ATTRS = ["placeholder", "title", "aria-label"];
+  const ATTRS = ["placeholder", "title", "aria-label", "label", "alt"];
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "PRE", "CODE", "TEXTAREA", "NOSCRIPT"]);
   let observer = null;
   let applying = false;
@@ -19,7 +20,10 @@
   function I18N_ADD(exactObj, patternArr) {
     if (exactObj && typeof exactObj === "object") {
       for (const [k, v] of Object.entries(exactObj)) {
-        if (k && typeof v === "string") EXACT.set(k.trim(), v);
+        if (k && typeof v === "string") {
+          const nk = k.trim().replace(/\s+/g, " ");
+          if (nk) EXACT.set(nk, v);
+        }
       }
     }
     if (Array.isArray(patternArr)) {
@@ -35,7 +39,9 @@
     if (!raw || typeof raw !== "string") return raw;
     const trimmed = raw.trim();
     if (!trimmed) return raw;
+    const norm = trimmed.replace(/\s+/g, " ");
     let out = EXACT.get(trimmed);
+    if (out === undefined) out = EXACT.get(norm);
     if (out === undefined) {
       let cur = trimmed;
       let changed = false;
@@ -46,7 +52,19 @@
           changed = true;
         }
       }
-      if (!changed) return raw;
+      if (!changed) {
+        if (raw.includes("\n")) {
+          const lines = raw.split("\n");
+          let any = false;
+          const trLines = lines.map(line => {
+            const tl = translateStr(line);
+            if (tl !== line) any = true;
+            return tl;
+          });
+          return any ? trLines.join("\n") : raw;
+        }
+        return raw;
+      }
       out = cur;
     }
     const lead = raw.match(/^\s*/)[0];
@@ -68,14 +86,16 @@
     const cur = node.nodeValue;
     if (!cur || !cur.trim()) return;
     if (en) {
-      if (!ORIG_TXT.has(node)) ORIG_TXT.set(node, cur);
+      if (!ORIG_TXT.has(node) || cur !== LAST_TR.get(node)) ORIG_TXT.set(node, cur);
       const src = ORIG_TXT.get(node);
       const tr = translateStr(src);
+      LAST_TR.set(node, tr);
       if (tr !== cur) node.nodeValue = tr;
     } else if (ORIG_TXT.has(node)) {
       const orig = ORIG_TXT.get(node);
       if (cur !== orig) node.nodeValue = orig;
       ORIG_TXT.delete(node);
+      LAST_TR.delete(node);
     }
   }
 
@@ -176,6 +196,40 @@
     }
     if (en) startObserver();
     else stopObserver();
+  }
+
+  if (typeof window !== "undefined") {
+    for (const name of ["alert", "confirm", "prompt"]) {
+      const orig = window[name];
+      if (typeof orig === "function" && !orig._i18nWrapped) {
+        const wrapped = function (msg, ...rest) {
+          const ctx = this || window;
+          if (isEn() && msg != null) return orig.call(ctx, translateStr(String(msg)), ...rest);
+          return orig.apply(ctx, arguments);
+        };
+        wrapped._i18nWrapped = true;
+        try { window[name] = wrapped; } catch (e) {}
+      }
+    }
+  }
+
+  function applyUrlLang() {
+    try {
+      if (typeof location === "undefined" || !location.search) return;
+      const qLang = new URLSearchParams(location.search).get("lang");
+      if ((qLang === "en" || qLang === "pl") && typeof S !== "undefined" && S) {
+        S.lang = qLang;
+        applyI18n();
+      }
+    } catch (e) {}
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyUrlLang);
+    } else {
+      applyUrlLang();
+    }
   }
 
   root.I18N_ADD = I18N_ADD;

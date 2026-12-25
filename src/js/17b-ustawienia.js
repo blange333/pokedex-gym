@@ -12,6 +12,7 @@ function ustWyslij(d){ return fetch("api/gym/game",{method:"POST",headers:{"Cont
 function ustOpen(){ let dl=document.getElementById("ustDlg"); if(dl) dl.remove(); dl=document.createElement("dialog"); dl.id="ustDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","ustT");
   const m=ustMozna(); dl.innerHTML=`<form class="gprepf"><b id="ustT">Ustawienia</b>
    <section class="ust-s"><h3>Wygląd</h3><button type="button" class="ust-sw" role="switch" data-ustretro aria-checked="${SKIN==="gb"}"><span>Retro</span><i aria-hidden="true"></i></button></section>
+   <section class="ust-s"><h3><label for="ustLang">Język aplikacji</label></h3><select id="ustLang" class="langsel" aria-label="Język aplikacji"><option value="pl">PL</option><option value="en">EN</option><option value="both">PL + EN</option><option value="learn">Nauka EN</option></select></section>
    <section class="ust-s"><h3>Kod gracza</h3>${ustKodHtml()}</section>
 /* @if kolekcja_lokalna */
    ${window.KT&&KT.ustHtml?`<section class="ust-s"><h3>Moje karty</h3>${KT.ustHtml()}</section>`:""}
@@ -24,6 +25,7 @@ function ustOpen(){ let dl=document.getElementById("ustDlg"); if(dl) dl.remove()
   { const kb=dl.querySelector("[data-ustkol]"); if(kb) kb.onclick=()=>{ dl.close(); if(KT.openKol) KT.openKol({}); }; }
 /* @endif */
   dl.querySelector("[data-ustretro]").onclick=e=>{ $("#skinBtn").click(); e.currentTarget.setAttribute("aria-checked",String(SKIN==="gb")); };
+  const ul=dl.querySelector("#ustLang"); if(ul){ try{ if(typeof S!=="undefined"&&S.lang) ul.value=S.lang; }catch(e){} ul.onchange=()=>{ const b=document.querySelector(`#langSeg button[data-l="${ul.value}"]`); if(b) b.click(); }; }
   dl.querySelector("form").onsubmit=async e=>{ e.preventDefault(); if(!tx||ok.disabled) return; const t=tx.value.trim(); if(t.length<3){ st.textContent="Napisz, co zmienić."; tx.focus(); return; }
     ok.disabled=true; st.textContent="Wysyłam…";
     const d={typ:"zgloszenie",sugestia:true,opis:"[Sugestia] "+t,tura:0,stol:[{},{}],log:[],talie:[],ekran:(location.hash||"#").slice(0,60),okno:innerWidth+"x"+innerHeight};

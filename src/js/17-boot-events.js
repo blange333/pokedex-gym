@@ -41,7 +41,8 @@ document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{ VIEW=b.d
 $("#sizeR").addEventListener("input",e=>{ TILE=+e.target.value; lsSet("ptcg-tile",TILE); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); });
 $("#moreBtn").onclick=renderMore; io.observe($("#more"));
 const toggleDeck=()=>{deckOpen=!deckOpen;deckOpenSet=true;deckCollapsed=false;renderDeck();updateBnav();};
-$("#deckToggle").onclick=toggleDeck; $("#bnDeck").onclick=toggleDeck;
+$("#deckToggle").onclick=()=>window.DKF?(window.DKF.on?window.DKF.leave(false):window.DKF.enter("cards")):toggleDeck(); $("#bnDeck").onclick=toggleDeck;
+window.addEventListener("resize",()=>{ if(innerWidth>1100){ deckOpen=true; deckCollapsed=false; if($("#app").classList.contains("nodeck")||$("#deck").classList.contains("collapsed")) renderDeck(); } });
 $("#bnFilters").onclick=()=>$("#filters").classList.toggle("open"); $("#fDone").onclick=()=>{$("#filters").classList.remove("open"); window.scrollTo({top:0});};
 $("#app").addEventListener("click",e=>{ if(e.target.id==="app"&&deckOpen&&innerWidth<=760){ deckOpen=false; deckOpenSet=true; renderDeck(); updateBnav(); } });
 let errShown=0; const errToast=m=>{ if(errShown++<2) toast("Ups, coś poszło nie tak: "+m); };
@@ -69,7 +70,7 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
 /* ---------- boot ---------- */
 (async function boot(){
   route();
-  $("#themeBtn").setAttribute("aria-checked",THEME==="dark"); gbSyncThemeAria(); document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; }
+  $("#themeBtn").setAttribute("aria-checked",THEME==="dark"); gbSyncThemeAria(); document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; document.querySelectorAll("[data-gymlang]").forEach(x=>{ x.textContent=S.lang==="en"?"EN":"PL"; x.setAttribute("aria-pressed",String(S.lang==="en")); }); }
   try{
     const [d,pl,meta,bw]=await Promise.all([loadData("cards"),loadData("pl").catch(()=>({})),loadData("meta").catch(()=>null),FILE_MODE?loadData("bot-wagi").catch(()=>null):fetch("data/bot-wagi.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
     if(bw&&bw.w){ Object.assign(BOTW,bw.w); BOTW_INFO=bw; }

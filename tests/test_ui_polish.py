@@ -165,6 +165,58 @@ class TestUiPolish(unittest.TestCase):
         self.assertGreater(used_count, 0, "Nie znaleziono żadnych wywołań uiIcon(...) w src/js/*.js")
         self.assertEqual(missing, [], f"Nieznane klucze uiIcon(): {missing}")
 
+    def test_brak_przycisku_edytor_w_naglowku(self):
+        """Nagłówek nie ma duplikującego przycisku Edytor (#dkfBtn); zostaje #deckToggle."""
+        html = (ROOT / "src" / "template.html").read_text(encoding="utf-8")
+        self.assertNotIn('id="dkfBtn"', html)
+        self.assertIn('id="deckToggle"', html)
+
+    def test_edytor_desktop_srodkowy_panel(self):
+        """W trybie desktopowym edytora panel talii (.deck) jest w środkowej kolumnie, a katalog (.results) w prawej."""
+        css = re.sub(
+            r"/\*.*?\*/",
+            "",
+            (ROOT / "src" / "css" / "30-talie-full.css").read_text(encoding="utf-8"),
+            flags=re.S,
+        )
+        top_level_blocks = []
+        depth = 0
+        pos = 0
+        selector = ""
+        start = 0
+        for m in re.finditer(r"\{|\}", css):
+            if m.group(0) == "{":
+                if depth == 0:
+                    selector = css[pos:m.start()].strip()
+                    start = m.end()
+                depth += 1
+                pos = m.end()
+            else:
+                depth -= 1
+                if depth == 0:
+                    top_level_blocks.append((selector, css[start:m.start()]))
+                    pos = m.end()
+
+        def bodies_for(target: str) -> list[str]:
+            return [
+                body
+                for sel, body in top_level_blocks
+                if any(part.strip() == target for part in sel.split(","))
+            ]
+
+        deck_bodies = bodies_for("body.dkfull .deck")
+        results_bodies = bodies_for("body.dkfull .results")
+        self.assertTrue(deck_bodies, "Nie znaleziono desktopowej reguły body.dkfull .deck w 30-talie-full.css")
+        self.assertTrue(results_bodies, "Nie znaleziono desktopowej reguły body.dkfull .results w 30-talie-full.css")
+        self.assertTrue(
+            any(re.search(r"\bgrid-column\s*:\s*2\b", b) for b in deck_bodies),
+            f"Oczekiwano grid-column: 2 dla body.dkfull .deck, znaleziono: {deck_bodies}",
+        )
+        self.assertTrue(
+            any(re.search(r"\bgrid-column\s*:\s*3\b", b) for b in results_bodies),
+            f"Oczekiwano grid-column: 3 dla body.dkfull .results, znaleziono: {results_bodies}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
