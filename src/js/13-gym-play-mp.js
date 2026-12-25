@@ -83,7 +83,7 @@ async function gpOpponent(){ const G=GP.G; GP.busy=true; GP.skip=false; renderGy
   else if(GP.anim) await gbBotAnim(G); else G.botTurn();
 /* @endif */
   if(GP.G!==G){ GP.busy=false; return; }
-  G.endTurn(); GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }
+  gbStEnd(G,!GP.anim,()=>{ GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }); }
 async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
   while(!G.over&&calls<4&&GP.G===G){ calls++; const L=G.legal(); if(!L.length) break;
     let res; try{ const rq=await fetch("api/gym/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:GP.who==="claude-sonnet"?"sonnet":"haiku",stan:G.claudeView(1),akcje:L.map(x=>x.label)})});
@@ -93,11 +93,11 @@ async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
     for(const lab of want){ const L2=G.legal(), a=L2.find(x=>x.label===lab); if(!a) continue; const s0=GP.anim?gbOpSnap(G):null; const r=G.act(a.id); while(G.pend) G.autoChoose(); if(r==="end"){ ended=true; break; } renderGym(); if(GP.anim&&!GP.skip) await gbClaudeStep(G,s0); }
     if(ended||!want.length) break; }
   G.setActor(0); return true; }
-function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); try{ const a0=G.legal().find(x=>x.id===id); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear();
+function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
   const fin=()=>{ if(r==="end"&&!G.pend){ gpEndHuman(); return; } if(r==="end") GP.endAfterPend=true; renderGym(); };
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
-  gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
-function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } G.endTurn(); G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }
+  gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
+function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } gbStEnd(G,true,()=>{ G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }); }
 function gpChoose(){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
   if(idx.length<P0.min||idx.length>P0.max){ toast(P0.min===P0.max?`Wybierz ${P0.min}.`:`Wybierz od ${P0.min} do ${P0.max}.`); return; }
   if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["choose",idx]); return; } G.choose(idx); if(GP.setup){} if(G.pend){ renderGym(); return; } if(GP.endAfterPend){ gpEndHuman(); return; }

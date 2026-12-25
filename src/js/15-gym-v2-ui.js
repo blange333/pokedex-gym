@@ -114,7 +114,7 @@ async function gbBotAnim(G){ const L=GP.log, own=Object.prototype.hasOwnProperty
   L.push=function(...a){ GP.coinDefer=[]; let r; try{ r=orig.apply(this,a); } finally{ var coins=GP.coinDefer; GP.coinDefer=null; } try{ gbLazy(); const cap=plain(a[a.length-1]), d=gbDiff(G,snap); snap=d.next; GP.cap=cap; const abI=gbAbDet2(G,cap,abSeen); const fr={pz:[G.P[0].taken||0,G.P[1].taken||0],html:gbBoardHtml(),n:this.length,played:abI&&!/ atakuje „| używa „/.test(cap)?[]:gbNamed(pool,cap),ch:d.ch,cap,coins,ab:abI}; frames.push(fr); if(/ewoluuje/.test(cap)) lz.push(fr); }catch(e){} return r; };
   try{ G.botTurn(); gbLazy(); try{ const lf=frames[frames.length-1]; for(let k=0;lf&&k<5;k++){ const x=gbAbDet2(G,"",abSeen); if(!x) break; frames.push(Object.assign({},lf,{played:[],ch:[],coins:[],ab:x})); } }catch(e){} } finally{ if(own) L.push=orig; else delete L.push; GP.cap=null; }
   GP.skip=false;
-  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbKoIdle(); if(GP.skip||!GP.G||GP.G!==G) break; GP.framePz=f.pz||null; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.ab) gbAbPlay(f.ab,G); if(f.coins&&f.coins.length){ await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } if(/ atakuje „| używa „/.test(f.cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
+  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbKoIdle(); if(GP.skip||!GP.G||GP.G!==G) break; GP.framePz=f.pz||null; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.ab) gbAbPlay(f.ab,G); if(f.coins&&f.coins.length){ if(f.coins.some(c=>c.why==="dezorientacja")) await gbStPre("confused","1:-1"); await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } if(/ atakuje „| używa „/.test(f.cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; GB_FX.st=gbStKind(f.cap); renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
   const fl=document.querySelector(".gb-fly"); if(fl) fl.className="gb-fly";
   GP.frame=null; GP.logN=null; GP.framePz=null; }
 /* ręka: Pokémony (Basic, Stage 1, Stage 2) – Trenerzy (Supporter, Item, Tool, Stadium) – Energie (podstawowe, specjalne) */
@@ -322,7 +322,7 @@ const GB_FX={until:0};
 function gbHold(ms){ GB_FX.until=Math.max(GB_FX.until,Date.now()+ms); }
 function gbFxSnap(){ try{ if((GYM.tab!=="play"&&!(GYM.tab==="mp"&&GP.pvp))||!GP.G) return null; const M=document.getElementById("gymMain"), B=M&&M.querySelector(".gb-board:not(.gb-curtain)"); if(!B) return null;
   const R=e=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null; };
-  const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e)}));
+  const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e),st:new Set([...e.querySelectorAll('[class^="st-"]')].map(x=>x.className.slice(3)))}));
   const num=q=>{ const e=B.querySelector(q); return e?+e.textContent||0:0; }, pile=w=>`.gb-side.${w} .gb-pile:not(.disc)`;
   return {g:GP.G,mons,hand:[...B.querySelectorAll(".gb-hand [data-gph]")].slice(0,8).map(R).filter(Boolean),
     deck:[num(pile("me")+" b"),num(pile("op")+" b")],deckR:[R(B.querySelector(pile("me"))),R(B.querySelector(pile("op")))],
@@ -363,12 +363,12 @@ document.addEventListener("scroll",()=>{ const c=GB_CUR; if(c.el){ c.el.style.to
 window.addEventListener("resize",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 window.addEventListener("orientationchange",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 document.addEventListener("pointerdown",()=>{ const c=GB_CUR; if(!c.el||Date.now()-c.t0<450) return; gbCurEnd(true); const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click",sw,{capture:true,once:true}); setTimeout(()=>document.removeEventListener("click",sw,true),600); },true);
-function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
+function gbFx(a,b,ob){ const AK=GB_FX.atk, ST=GB_FX.st; GB_FX.atk=null; GB_FX.st=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
   const lag=document.querySelector(".gb-trfly")?850:0, evo=[], dm=[];
   b.mons.forEach((m,k)=>{ const o=a.mons.get(k); if(!o||!m.r) return; const ev=o.u===m.u&&o.n!==m.n&&!!m.ev&&(m.ev===o.n||gbEvOf(G,m.ev)===o.n);
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
   const neg=dm.filter(x=>x.dd<0), pos=dm.filter(x=>x.dd>0);
-  if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red));
+  if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red,ST)); try{ gbStAfter(G,a,b,dm,ST,AK===0||AK===1); }catch(e){}
   evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); try{ gbSwapFx(a,b,lag,red); }catch(e){} let hasKo=false;
   try{
     const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
@@ -379,7 +379,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     }
     GB_FX.pzG=G; GB_FX.pz=pzNow;
   }catch(e){}
-  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo}); }catch(e){}
+  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo,st:ST}); }catch(e){}
   [0,1].forEach(i=>{ const k=b.deck[i]-a.deck[i]; if(k>=2&&b.deckR[i]) gbShuf(i?(a.ohand?[a.ohand]:null):(a.hand.length?a.hand:null),b.deckR[i],Math.min(k,7),b.side[i],lag?900:0,red,i); }); }
 function gbFxEl(cls,r,html){ const e=document.createElement("i"); e.className=cls; e.setAttribute("aria-hidden","true"); if(html!=null) e.innerHTML=html;
   if(r){ e.style.left=r.left+"px"; e.style.top=r.top+"px"; e.style.width=r.width+"px"; e.style.height=r.height+"px"; } document.body.appendChild(e); setTimeout(()=>e.remove(),6000); return e; }
@@ -484,7 +484,7 @@ function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const bd=(nom&&!red)?d*2000/nom:d; b.style.animationDuration=(bd/1000*.975)+"s"; document.body.appendChild(b); setTimeout(()=>b.remove(),d+150);
   try{ gbKoSeq(forMe,delta,red,d,dead,nom); }catch(e){}
 }
-function gbDmgPop(x,red){ GBQ.spot=Math.max(GBQ.spot,Date.now()+1200); const r=x.m.r, hit=x.dd>0, e=gbFxEl("gb-dmgpop "+(hit?"hit":"heal"),null,`${hit?"−":"+"}${Math.abs(x.dd)}`);
+function gbDmgPop(x,red,st){ GBQ.spot=Math.max(GBQ.spot,Date.now()+1200); const r=x.m.r, hit=x.dd>0, e=gbFxEl("gb-dmgpop "+(hit?"hit":"heal")+(hit&&st?" dk-"+st:""),null,`${hit?"−":"+"}${Math.abs(x.dd)}`);
   e.style.left=(r.left+r.width/2)+"px"; e.style.top=(r.top+r.height*.35)+"px";
   e.animate(red?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:0}]
     :[{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:"translate(-50%,-50%) scale(1.25)",opacity:1,offset:.18},{transform:"translate(-50%,-75%) scale(1)",opacity:1,offset:.65},{transform:"translate(-50%,-160%) scale(.9)",opacity:0}],{duration:1300,fill:"forwards"});
@@ -519,11 +519,11 @@ function gbShuf(src,to,n,side,delay,red,s){ gbHold(delay+1200); setTimeout(()=>{
     b.animate([{transform:"none",opacity:1},{transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-40)}px) rotate(${sg*22}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.round(dx)}px,${Math.round(dy)}px) rotate(${sg*6}deg) scale(${Math.min(1,to.width/W).toFixed(2)})`,opacity:.15}],{duration:620,delay:j*80,easing:"ease-in-out",fill:"both"}); }
   setTimeout(()=>{ const d=document.querySelector(`#gymMain .gb-side.${s?"op":"me"} .gb-pile:not(.disc)`); if(d){ d.classList.remove("gb-bump"); void d.offsetWidth; d.classList.add("gb-bump"); } },red?0:620+n*80); },delay); }
 function gbShort(t){ return String(t).replace(/\s*[–-]\s*[^–]*?\s*\((?:Ławka \d+|Aktywny)\)\s*$/,"").replace(/\s*\((?:Ławka \d+|Aktywny)\)\s*$/,""); }
-function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; const vh=innerHeight, key="pc"+innerWidth+"x"+vh+"x"+Math.round(b.getBoundingClientRect().width);
+function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; const vh=innerHeight, top=Math.round(b.getBoundingClientRect().top+scrollY), key="pc"+innerWidth+"x"+vh+"x"+top+"x"+Math.round(b.getBoundingClientRect().width); w.style.setProperty("--gbtop",top+"px"); /* log kończy się razem z oknem, także pod paskiem walki w Przygodzie */
   if(GB_FIT.key===key){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); else w.style.removeProperty("--cw"); return; }
   GB_FIT.key=key; GB_FIT.cw=0; w.style.removeProperty("--cw");
   const st=b.querySelector(".gb-strip"), room=()=>0;
-  const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh+28) return false;
+  const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh-4) return false;
     for(const x of b.querySelectorAll(".gb-side>*")) if(x.scrollWidth>x.clientWidth+2) return false; return true; };
   let lo=54, hi=210, best=0; while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
   GB_FIT.cw=best; if(best) w.style.setProperty("--cw",best+"px"); else w.style.removeProperty("--cw"); }

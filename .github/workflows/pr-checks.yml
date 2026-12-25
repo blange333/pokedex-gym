@@ -183,6 +183,7 @@ jobs:
           node tests/smoke-load.js
           node tests/cover-cf11.js
           node tests/log-bota.js
+          node tests/grimsley.js
 
       - name: UI polish regression tests (headless)
         run: python3 -m unittest discover -s tests -p 'test_ui_polish.py' -v
@@ -212,6 +213,9 @@ jobs:
 
       - name: Player code keeps decks and albums (public page)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kod-talie.mjs
+
+      - name: Stany Specjalne – osobne efekty i kolejność
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/stany-fx.mjs
 
       - name: Touch test catches known CSS regressions (must fail on injected bugs)
         run: |

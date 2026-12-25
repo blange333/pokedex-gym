@@ -244,6 +244,8 @@
     "Dotknij, aby pominąć animację": "Tap to skip animation",
 
     /* --- Statuses (Special Conditions) --- */
+    "☠️ Trucizna": "☠️ Poison", "🔥 Oparzenie": "🔥 Burn", "💤 Sen": "💤 Asleep", "💤 Śpi dalej": "💤 Still asleep", "☀️ Budzi się!": "☀️ Wakes up!", "💫 Dezorientacja": "💫 Confused", "💫 Trafia siebie!": "💫 Hits itself!", "⚡ Paraliż": "⚡ Paralyzed", "🔥 Dalej się pali": "🔥 Still burning", "💨 Oparzenie mija": "💨 Burn ends",
+    "Wśród obejrzanych kart nie ma pasującego Pokémona.": "No matching Pokémon among the cards you looked at.", "Nikogo nie kładziesz na Ławkę.": "You don't put any Pokémon onto your Bench.", "… nie znajduje pasującego Pokémona.": "… finds no matching Pokémon.",
     "Otruty": "Poisoned",
     "Oparzony": "Burned",
     "Uśpiony": "Asleep",
@@ -713,6 +715,9 @@
     [/^Ręka (.+); talia (.+), odrzucone (.+)\.$/, "Hand $1; deck $2, discard $3."],
 
     /* Special conditions / coin / between turns */
+    [/^Oglądasz (\d+) kart – wybierz Pokémona na Ławkę$/, "You look at $1 cards — choose a Pokémon for your Bench"],
+    [/^Na Ławkę z talii: (.+)\. Reszta obejrzanych na spód talii\.$/, "Onto the Bench from the deck: $1. The rest go to the bottom of the deck."],
+    [/^… (.+) z talii na Ławkę, reszta obejrzanych na spód\.$/, "… $1 from the deck onto the Bench, the rest to the bottom."],
     [/^(.+) jest zdezorientowany – reszka[,:] (.+) obrażeń dla siebie, atak przepada\.$/, "$1 is Confused — tails, $2 damage to itself, attack fails."],
     [/^(.+) – trucizna: (.+) obrażeń\.$/, "$1 — Poison: $2 damage."],
     [/^(.+) – oparzenie: 20 obrażeń\.$/, "$1 — Burn: 20 damage."],
