@@ -4,7 +4,8 @@ const SRVOFF=(h,t,b="")=>`<div class="gres srvoff"><h3>${h}</h3><p class="hint" 
 const loadData=n=>FILE_MODE?new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=`data/${n}.js`; sc.onload=()=>{ const v=(window.__PKD||{})[n]; v?ok(v):no(new Error(n)); }; sc.onerror=()=>no(new Error(n)); document.head.appendChild(sc); }):fetch(`data/${n}.json`).then(r=>{ if(!r.ok) throw new Error(n); return r.json(); });
 let DECKS={}, DECK=null, store="local", dbUser=null, dbCol=null, saveTimers={};
 const LS_KEY="ptcg-decks";
-function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{}}catch(e){return {}}}
+const isMetaDoc=(id,x)=>(typeof id==="string"&&id.startsWith("__"))||Boolean(x&&x._meta==="camp");
+function lsLoad(){try{const raw=JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{}; for(const k of Object.keys(raw)) if(isMetaDoc(k,raw[k])) delete raw[k]; return raw;}catch(e){return {}}}
 function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(DECKS))}catch(e){}}
 /* @if pages */
 function syncKey(){ return "ptcg-synced-"+(store==="local"?"x":store)+pgKodSuf(); }
@@ -38,7 +39,8 @@ async function initStore(){
       dbCol=db.collection("data/users/"+uid);
     }
     const snap=await dbCol.get();
-    const remote={}; snap.docs.forEach(d=>{const x=d.data(); if(x&&x.cards) remote[d.id]={...JSON.parse(JSON.stringify(x)),id:d.id}}); // deep copy: account data is read-only
+    const remote={}; let campDoc=null;
+    snap.docs.forEach(d=>{const x=d.data(); if(isMetaDoc(d.id,x)){ if(d.id==="__camp_progress"||(x&&x._meta==="camp")) campDoc=x; return; } if(x&&x.cards) remote[d.id]={...JSON.parse(JSON.stringify(x)),id:d.id}}); // deep copy: account data is read-only
     // migrate local-only decks
     // keep whichever copy is newer; send local-only or newer local decks to the account
 /* @if pages */
@@ -52,6 +54,9 @@ async function initStore(){
     syncSave(onSrv,sk);
     const curId=DECK&&DECK.id;
     DECKS=remote; store=kind; lsSave(); paintStoreNote(); if(curId&&DECKS[curId]) DECK=DECKS[curId]; else pickActive();
+/* @if pages */
+    if(PAGES&&pgAcc()&&store==="server"){ try{ if(typeof campKto==="function") campKto(true); if(typeof campSyncMerge==="function") campSyncMerge(campDoc); }catch(e){} }
+/* @endif */
     renderDeck(); rerenderGrid(); updateBnav(); paintSim(); if(READY&&gymOn()) renderGym(); if(READY&&labOn()) renderLab();
 /* @if pages */
   }catch(e){ store="local"; dbCol=null; renderDeck(); paintStoreNote(); }
@@ -93,12 +98,16 @@ async function removeDeck(id){ clearTimeout(saveTimers[id]); delete saveTimers[i
 /* inna karta albo inne urządzenie zmieniło talie → wczytaj z serwera (pomija talie, które właśnie się zapisują) */
 let srvRefBusy=false, srvRefT=null;
 async function srvRefresh(){ if(store!=="server"||!dbCol||srvRefBusy) return; srvRefBusy=true; const t0=Date.now();
-  try{ const snap=await dbCol.get(); const remote={}; snap.docs.forEach(x=>{ const v=x.data(); if(v&&v.cards) remote[x.id]={...JSON.parse(JSON.stringify(v)),id:x.id}; });
+  try{ const snap=await dbCol.get(); const remote={}; let campDoc=null;
+    snap.docs.forEach(x=>{ const v=x.data(); if(isMetaDoc(x.id,v)){ if(x.id==="__camp_progress"||(v&&v._meta==="camp")) campDoc=v; return; } if(v&&v.cards) remote[x.id]={...JSON.parse(JSON.stringify(v)),id:x.id}; });
     const busy=id=>saveTimers[id]||INFLIGHT.has(id); let ch=false;
     for(const [id,rm] of Object.entries(remote)){ if(busy(id)||GONE_LOCAL.has(id)) continue; const cur=DECKS[id];
       if(!cur||(rm.ver||0)>(cur.ver||0)){ DECKS[id]=rm; if(DECK&&DECK.id===id) DECK=rm; ch=true; } }
     for(const [id,d] of Object.entries(DECKS)) if(!remote[id]&&!busy(id)&&(d.ver||0)>0&&!((d._savedAt||0)>=t0)){ delete DECKS[id]; if(DECK&&DECK.id===id){ DECK=null; } ch=true; }
     if(ch){ lsSave(); if(!DECK) pickActive(); deckSwitched(); if($("#decksModal")&&!$("#decksModal").hidden) renderDecks(); }
+/* @if pages */
+    if(PAGES&&pgAcc()&&campDoc){ try{ if(typeof campSyncMerge==="function"&&!CAMP_SYNC.resetPending) campSyncMerge(campDoc); }catch(e){} }
+/* @endif */
   }catch(e){ console.warn(e); } finally{ srvRefBusy=false; } }
 function srvRefreshSoon(){ clearTimeout(srvRefT); srvRefT=setTimeout(srvRefresh,400); }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) srvRefreshSoon(); });

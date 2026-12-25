@@ -397,6 +397,10 @@
     "↻ Powtórz Salę": "↻ Replay Gym",
     "rewanż": "rematch",
     "rewanży": "rematches",
+    "walk": "battles",
+    "wygranych": "wins",
+    "najlepszy wynik (tury)": "best (turns)",
+    "🏟️ Do Sali": "🏟️ To Gym",
     "🗺️ Powrót do mapy": "🗺️ Back to map",
     "← Mapa": "← Map",
     "Wczytuję Kampanię…": "Loading Campaign…",
@@ -1252,6 +1256,19 @@
     [/^Porażka z (.+) — nic nie tracisz, spróbuj ponownie!$/, "Defeated by $1 — nothing lost, try again!"],
     [/^Próby: (\d+) · wygrane: (\d+)(?: · najlepszy wynik: (\d+) tur)?(?: · pierwsza wygrana w próbie (\d+))?$/, function (m, t, w, best, first) {
       return "Attempts: " + t + " · wins: " + w + (best ? " · best: " + best + " turns" : "") + (first ? " · first win on attempt " + first : "");
+    }],
+    [/^(?:📊 )?Statystyki: (.+)$/, function (m, rest) {
+      const badgeMap = {
+        "Odznaka Wulkanu": "Volcano Badge",
+        "Odznaka Pioruna": "Thunder Badge",
+        "Odznaka Bagna": "Marsh Badge",
+        "Odznaka Smoka": "Dragon Badge",
+        "Puchar Mistrza Ligi": "League Champion Cup",
+        "Puchar Srebrnej Konferencji": "Silver Conference Cup"
+      };
+      let out = rest;
+      for (const [pl, en] of Object.entries(badgeMap)) out = out.replace(pl, en);
+      return (m.startsWith("📊 ") ? "📊 " : "") + "Stats: " + out;
     }],
     [/^Moja: (.+)$/, "Mine: $1"],
     [/^Startowa: (.+)$/, "Starter: $1"],

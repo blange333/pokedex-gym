@@ -5137,6 +5137,10 @@ function uiIcon(name, cls = "") {
     "↻ Powtórz Salę": "↻ Replay Gym",
     "rewanż": "rematch",
     "rewanży": "rematches",
+    "walk": "battles",
+    "wygranych": "wins",
+    "najlepszy wynik (tury)": "best (turns)",
+    "🏟️ Do Sali": "🏟️ To Gym",
     "🗺️ Powrót do mapy": "🗺️ Back to map",
     "← Mapa": "← Map",
     "Wczytuję Kampanię…": "Loading Campaign…",
@@ -5992,6 +5996,19 @@ function uiIcon(name, cls = "") {
     [/^Porażka z (.+) — nic nie tracisz, spróbuj ponownie!$/, "Defeated by $1 — nothing lost, try again!"],
     [/^Próby: (\d+) · wygrane: (\d+)(?: · najlepszy wynik: (\d+) tur)?(?: · pierwsza wygrana w próbie (\d+))?$/, function (m, t, w, best, first) {
       return "Attempts: " + t + " · wins: " + w + (best ? " · best: " + best + " turns" : "") + (first ? " · first win on attempt " + first : "");
+    }],
+    [/^(?:📊 )?Statystyki: (.+)$/, function (m, rest) {
+      const badgeMap = {
+        "Odznaka Wulkanu": "Volcano Badge",
+        "Odznaka Pioruna": "Thunder Badge",
+        "Odznaka Bagna": "Marsh Badge",
+        "Odznaka Smoka": "Dragon Badge",
+        "Puchar Mistrza Ligi": "League Champion Cup",
+        "Puchar Srebrnej Konferencji": "Silver Conference Cup"
+      };
+      let out = rest;
+      for (const [pl, en] of Object.entries(badgeMap)) out = out.replace(pl, en);
+      return (m.startsWith("📊 ") ? "📊 " : "") + "Stats: " + out;
     }],
     [/^Moja: (.+)$/, "Mine: $1"],
     [/^Startowa: (.+)$/, "Starter: $1"],
@@ -7187,7 +7204,8 @@ const SRVOFF=(h,t,b="")=>`<div class="gres srvoff"><h3>${h}</h3><p class="hint" 
 const loadData=n=>FILE_MODE?new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=`data/${n}.js`; sc.onload=()=>{ const v=(window.__PKD||{})[n]; v?ok(v):no(new Error(n)); }; sc.onerror=()=>no(new Error(n)); document.head.appendChild(sc); }):fetch(`data/${n}.json`).then(r=>{ if(!r.ok) throw new Error(n); return r.json(); });
 let DECKS={}, DECK=null, store="local", dbUser=null, dbCol=null, saveTimers={};
 const LS_KEY="ptcg-decks";
-function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{}}catch(e){return {}}}
+const isMetaDoc=(id,x)=>(typeof id==="string"&&id.startsWith("__"))||Boolean(x&&x._meta==="camp");
+function lsLoad(){try{const raw=JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{}; for(const k of Object.keys(raw)) if(isMetaDoc(k,raw[k])) delete raw[k]; return raw;}catch(e){return {}}}
 function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(DECKS))}catch(e){}}
 function syncKey(){ return "ptcg-synced-"+(store==="local"?"x":store)+pgKodSuf(); }
 function syncLoad(k){ try{ const a=JSON.parse(localStorage.getItem(k||syncKey())); return Array.isArray(a)?new Set(a):null; }catch(e){ return null; } }
@@ -7212,7 +7230,8 @@ async function initStore(){
       dbCol=db.collection("data/users/"+uid);
     }
     const snap=await dbCol.get();
-    const remote={}; snap.docs.forEach(d=>{const x=d.data(); if(x&&x.cards) remote[d.id]={...JSON.parse(JSON.stringify(x)),id:d.id}}); // deep copy: account data is read-only
+    const remote={}; let campDoc=null;
+    snap.docs.forEach(d=>{const x=d.data(); if(isMetaDoc(d.id,x)){ if(d.id==="__camp_progress"||(x&&x._meta==="camp")) campDoc=x; return; } if(x&&x.cards) remote[d.id]={...JSON.parse(JSON.stringify(x)),id:d.id}}); // deep copy: account data is read-only
     // migrate local-only decks
     // keep whichever copy is newer; send local-only or newer local decks to the account
     const sk="ptcg-synced-"+kind+pgKodSuf(), seen=syncLoad(sk)||new Set(), onSrv=new Set(Object.keys(remote));
@@ -7222,6 +7241,7 @@ async function initStore(){
     syncSave(onSrv,sk);
     const curId=DECK&&DECK.id;
     DECKS=remote; store=kind; lsSave(); paintStoreNote(); if(curId&&DECKS[curId]) DECK=DECKS[curId]; else pickActive();
+    if(PAGES&&pgAcc()&&store==="server"){ try{ if(typeof campKto==="function") campKto(true); if(typeof campSyncMerge==="function") campSyncMerge(campDoc); }catch(e){} }
     renderDeck(); rerenderGrid(); updateBnav(); paintSim(); if(READY&&gymOn()) renderGym(); if(READY&&labOn()) renderLab();
   }catch(e){ store="local"; dbCol=null; renderDeck(); paintStoreNote(); }
 }
@@ -7255,12 +7275,14 @@ async function removeDeck(id){ clearTimeout(saveTimers[id]); delete saveTimers[i
 /* inna karta albo inne urządzenie zmieniło talie → wczytaj z serwera (pomija talie, które właśnie się zapisują) */
 let srvRefBusy=false, srvRefT=null;
 async function srvRefresh(){ if(store!=="server"||!dbCol||srvRefBusy) return; srvRefBusy=true; const t0=Date.now();
-  try{ const snap=await dbCol.get(); const remote={}; snap.docs.forEach(x=>{ const v=x.data(); if(v&&v.cards) remote[x.id]={...JSON.parse(JSON.stringify(v)),id:x.id}; });
+  try{ const snap=await dbCol.get(); const remote={}; let campDoc=null;
+    snap.docs.forEach(x=>{ const v=x.data(); if(isMetaDoc(x.id,v)){ if(x.id==="__camp_progress"||(v&&v._meta==="camp")) campDoc=v; return; } if(v&&v.cards) remote[x.id]={...JSON.parse(JSON.stringify(v)),id:x.id}; });
     const busy=id=>saveTimers[id]||INFLIGHT.has(id); let ch=false;
     for(const [id,rm] of Object.entries(remote)){ if(busy(id)||GONE_LOCAL.has(id)) continue; const cur=DECKS[id];
       if(!cur||(rm.ver||0)>(cur.ver||0)){ DECKS[id]=rm; if(DECK&&DECK.id===id) DECK=rm; ch=true; } }
     for(const [id,d] of Object.entries(DECKS)) if(!remote[id]&&!busy(id)&&(d.ver||0)>0&&!((d._savedAt||0)>=t0)){ delete DECKS[id]; if(DECK&&DECK.id===id){ DECK=null; } ch=true; }
     if(ch){ lsSave(); if(!DECK) pickActive(); deckSwitched(); if($("#decksModal")&&!$("#decksModal").hidden) renderDecks(); }
+    if(PAGES&&pgAcc()&&campDoc){ try{ if(typeof campSyncMerge==="function"&&!CAMP_SYNC.resetPending) campSyncMerge(campDoc); }catch(e){} }
   }catch(e){ console.warn(e); } finally{ srvRefBusy=false; } }
 function srvRefreshSoon(){ clearTimeout(srvRefT); srvRefT=setTimeout(srvRefresh,400); }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) srvRefreshSoon(); });
@@ -21285,10 +21307,78 @@ const campRd = k=>{ try{ const o = JSON.parse(localStorage.getItem(k)||"null"); 
 function campNorm(s){ s = s||{}; s.done = s.done&&typeof s.done==="object"&&!Array.isArray(s.done) ? s.done : {}; if(s.v>=2) return s;
   if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
   s.v = 2; return s; }
+const CAMP_SYNC_ID = "__camp_progress";
+const CAMP_SYNC = { ver: 0, timer: null, busy: false, pending: false, resetPending: false, sig: "" };
+function campSyncResetState(){
+  if(CAMP_SYNC.timer){ clearTimeout(CAMP_SYNC.timer); CAMP_SYNC.timer = null; }
+  CAMP_SYNC.ver = 0; CAMP_SYNC.busy = false; CAMP_SYNC.pending = false; CAMP_SYNC.resetPending = false; CAMP_SYNC.sig = "";
+}
+function campCleanDone(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)) for(const [k,v] of Object.entries(obj)) if(v) out[String(k)] = true;
+  return out;
+}
+function campCleanStars(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)){
+      const n = Number(v);
+      if(Number.isFinite(n) && n>0) out[String(k)] = n;
+    }
+  }
+  return out;
+}
+function campCleanStatEntry(x){
+  if(!x || typeof x!=="object" || Array.isArray(x)) return null;
+  const pos = v=>{ const n = Math.floor(Number(v)||0); return n>0 ? n : 0; };
+  const w = pos(x.w), l = pos(x.l), r = pos(x.r), t = Math.max(pos(x.t), w+l), best = pos(x.best), first = pos(x.first);
+  if(!t && !w && !l && !r && !best && !first) return null;
+  return {t, w, l, r, best, first};
+}
+function campCleanStats(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)){
+      const e = campCleanStatEntry(v);
+      if(e) out[String(k)] = e;
+    }
+  }
+  return out;
+}
+function campMergeStats(local, remote){
+  const a = campCleanStats(local), b = campCleanStats(remote), out = {};
+  const minPos = (x,y)=>(x>0 && y>0) ? Math.min(x,y) : (x>0 ? x : (y>0 ? y : 0));
+  for(const k of new Set([...Object.keys(a), ...Object.keys(b)])){
+    const x = a[k] || {t:0,w:0,l:0,r:0,best:0,first:0}, y = b[k] || {t:0,w:0,l:0,r:0,best:0,first:0};
+    const w = Math.max(x.w, y.w), l = Math.max(x.l, y.l), r = Math.max(x.r, y.r);
+    const t = Math.max(x.t, y.t, w+l);
+    const best = minPos(x.best, y.best), first = minPos(x.first, y.first);
+    if(t || w || l || r || best || first) out[k] = {t, w, l, r, best, first};
+  }
+  return out;
+}
+function campMergeData(local, remote, localDiff){
+  const l = (local && typeof local==="object" && !Array.isArray(local)) ? local : {};
+  const r = (remote && typeof remote==="object" && !Array.isArray(remote)) ? remote : {};
+  const done = Object.assign({}, campCleanDone(r.done), campCleanDone(l.done));
+  const ls = campCleanStars(l.stars), rs = campCleanStars(r.stars), stars = {};
+  for(const k of new Set([...Object.keys(rs), ...Object.keys(ls)])) stars[k] = Math.max(ls[k]||0, rs[k]||0);
+  const stats = campMergeStats(l.stats, r.stats);
+  const ld = (localDiff==="pro" || localDiff==="junior") ? localDiff : "";
+  const rd = (r.diff==="pro" || r.diff==="junior") ? r.diff : "";
+  const diff = ld || rd || "junior";
+  return {v:2, done, stars, stats, diff};
+}
+function campSyncSig(d){
+  const sortObj = o=>{ const out = {}; for(const k of Object.keys(o||{}).sort()) out[k] = o[k]; return out; };
+  return JSON.stringify({d:Object.keys(d.done||{}).sort(), s:sortObj(d.stars), st:sortObj(d.stats), f:d.diff||"junior"});
+}
 /* kto = czyj zapis jest w CAMP.save; ok = kod potwierdzony przez serwer */
-function campKto(ok){ const suf = campSuf(), base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = CAMP.kto!==suf;
-  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
+function campKto(ok){ const suf = campSuf(), prev = CAMP.kto, base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = prev!==suf;
+  if(nowy) campSyncResetState();
+  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); if(b.stars||k.stars) k.stars = Object.assign({}, b.stars||{}, k.stars||{}); if(b.stats||k.stats) k.stats = campMergeStats(k.stats, b.stats); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
   else if(nowy){ CAMP.kto = suf; CAMP.save = campNorm(mam || (suf && !ok ? null : base)); }
+  if(nowy && prev && typeof PG2!=="undefined" && PG2){ PG2.s = campCleanStats(CAMP.save.stats); try{ if(typeof pg2Save==="function") pg2Save(true); }catch(e){} }
   return nowy; }
 campKto(false);
 const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
@@ -21299,9 +21389,99 @@ function campGrpOpen(g){ return !g.requiresLeague || campBadgeWon(campGrp(g.requ
 function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campCoreBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
 function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
+function campSyncOk(){ return typeof PAGES!=="undefined" && !!PAGES && typeof pgAcc==="function" && !!pgAcc() && typeof store!=="undefined" && store==="server" && typeof pgCol==="function"; }
+function campLocalDiff(){ try{ const d = localStorage.getItem("ptcg-camp-diff")||""; return (d==="pro"||d==="junior") ? d : ""; }catch(e){ return ""; } }
+function campSnapshotLocal(){
+  const pgStats = (typeof PG2!=="undefined" && PG2 && PG2.s) ? PG2.s : {};
+  const stats = campMergeStats(CAMP.save.stats, pgStats);
+  return {v:2, done:campCleanDone(CAMP.save.done), stars:campCleanStars(CAMP.save.stars), stats, diff:campLocalDiff() || CAMP.diff || "junior"};
+}
+function campSaveLocalOnly(){
+  try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+}
+function campApplyMerged(merged, hadLocalDiff){
+  const prevSig = campSyncSig(campSnapshotLocal());
+  const nextSig = campSyncSig(merged);
+  CAMP.save.v = 2;
+  CAMP.save.done = merged.done;
+  if(Object.keys(merged.stars).length) CAMP.save.stars = merged.stars; else delete CAMP.save.stars;
+  if(Object.keys(merged.stats).length) CAMP.save.stats = merged.stats; else delete CAMP.save.stats;
+  if(!hadLocalDiff && merged.diff) CAMP.diff = merged.diff;
+  if(typeof PG2!=="undefined" && PG2){ PG2.s = JSON.parse(JSON.stringify(merged.stats)); try{ if(typeof pg2Save==="function") pg2Save(true); }catch(e){} }
+  campSaveLocalOnly();
+  return prevSig !== nextSig;
+}
+function campSyncMerge(remoteDoc){
+  if(!campSyncOk()) return false;
+  const r = (remoteDoc && typeof remoteDoc==="object" && !Array.isArray(remoteDoc)) ? remoteDoc : null;
+  if(r && Number.isInteger(Number(r.ver)) && Number(r.ver)>0) CAMP_SYNC.ver = Number(r.ver);
+  else if(!r) CAMP_SYNC.ver = 0;
+  const hadLocalDiff = !!campLocalDiff();
+  const local = campSnapshotLocal();
+  const merged = campMergeData(local, r, campLocalDiff());
+  const rNorm = r ? {done:campCleanDone(r.done), stars:campCleanStars(r.stars), stats:campCleanStats(r.stats), diff:(r.diff==="pro"||r.diff==="junior")?r.diff:"junior"} : null;
+  if(rNorm) CAMP_SYNC.sig = campSyncSig(rNorm);
+  const changed = campApplyMerged(merged, hadLocalDiff);
+  const mSig = campSyncSig(merged);
+  const hasAny = Object.keys(merged.done).length || Object.keys(merged.stars).length || Object.keys(merged.stats).length || hadLocalDiff;
+  if((!rNorm && hasAny) || (rNorm && mSig !== CAMP_SYNC.sig)) campSyncSoon(false);
+  if(changed){ try{ if(typeof READY!=="undefined" && READY && typeof gymOn==="function" && gymOn()) renderGym(); }catch(e){} }
+  return changed;
+}
+function campSyncSoon(reset){
+  if(!campSyncOk()) return;
+  if(reset) CAMP_SYNC.resetPending = true;
+  if(CAMP_SYNC.timer) clearTimeout(CAMP_SYNC.timer);
+  const expectedSuf = campSuf();
+  CAMP_SYNC.timer = setTimeout(()=>{
+    CAMP_SYNC.timer = null;
+    if(expectedSuf !== campSuf()) return;
+    campSyncPush(CAMP_SYNC.resetPending);
+  }, 1500);
+}
+async function campSyncPush(forceReset, retried){
+  if(!campSyncOk()) return false;
+  if(CAMP_SYNC.busy){ CAMP_SYNC.pending = true; if(forceReset) CAMP_SYNC.resetPending = true; return false; }
+  const expectedSuf = campSuf();
+  if(CAMP.kto !== expectedSuf) return false;
+  const data = campSnapshotLocal();
+  const sig = campSyncSig(data);
+  if(!forceReset && sig === CAMP_SYNC.sig) return false;
+  CAMP_SYNC.busy = true;
+  try{
+    const payload = {name:CAMP_SYNC_ID, cards:{}, _meta:"camp", v:2, updated:Date.now(), ver:CAMP_SYNC.ver||0, done:data.done, stars:data.stars, stats:data.stats, diff:data.diff};
+    const res = await pgCol().doc(CAMP_SYNC_ID).set(payload);
+    if(expectedSuf !== campSuf()) return false;
+    if(res && Number.isInteger(Number(res.ver)) && Number(res.ver)>0) CAMP_SYNC.ver = Number(res.ver);
+    CAMP_SYNC.sig = sig;
+    if(forceReset) CAMP_SYNC.resetPending = false;
+    return true;
+  }catch(e){
+    if(expectedSuf !== campSuf()) return false;
+    if(e && e.code==="conflict" && e.deck && !retried){
+      if(Number.isInteger(Number(e.deck.ver)) && Number(e.deck.ver)>0) CAMP_SYNC.ver = Number(e.deck.ver);
+      if(!forceReset){
+        const merged = campMergeData(campSnapshotLocal(), e.deck, campLocalDiff());
+        campApplyMerged(merged, !!campLocalDiff());
+      }
+      CAMP_SYNC.busy = false;
+      return campSyncPush(forceReset, true);
+    }
+    return false;
+  }finally{
+    CAMP_SYNC.busy = false;
+    if(CAMP_SYNC.pending && expectedSuf === campSuf()){
+      CAMP_SYNC.pending = false;
+      campSyncSoon(CAMP_SYNC.resetPending);
+    }
+  }
+}
 function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie coś wygrać: dołącz jej postęp (poza zerowaniem) */
   if(!reset && CAMP.kto===campSuf()){ const d = campRd(CAMP_LSK+CAMP.kto); if(d && d.done) CAMP.save.done = Object.assign({}, d.done, CAMP.save.done); }
-  if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+  if(CAMP.kto!==campSuf()) campKto(false);
+  if(!reset && typeof PG2!=="undefined" && PG2 && PG2.s && Object.keys(PG2.s).length) CAMP.save.stats = campMergeStats(CAMP.save.stats, PG2.s);
+  try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+  if(typeof campSyncSoon==="function") campSyncSoon(!!reset);
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
 function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
@@ -23097,80 +23277,6 @@ function campReactShow(step, cleanTitle, arenaKey, isBoss, key, text){
   }, 2800);
 }
 
-function campBannerHtml(G){
-  if(!GP.camp || !G){ campReactHide(); return ""; }
-  const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
-  const gLore = campGroupLore(grp.id);
-  const sLore = campStepLore(step.id);
-  const typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "";
-  const totalSteps = Array.isArray(grp.steps) && grp.steps.length ? grp.steps.length : 3;
-  const isBoss = stepIdx === totalSteps - 1;
-  const isLeague = grp.id === "indigo" || grp.id === "league" || grp.id === "johto";
-  const arenaKey = TLA_MAP[step.id] ? TLA_MAP[step.id][0] : (isLeague ? "league" : grp.id);
-  const arenaAttr = arenaKey ? ` data-arena="${esc(arenaKey)}"` : "";
-  const bossCls = isBoss ? " is-boss" : "";
-  const cleanTitle = String(step.title || "").replace(/^👑\s*/, "");
-  const avHtml = `<img class="camp-bar-av" src="img/trainers/${esc(step.id)}.webp" alt="" loading="lazy" onerror="this.style.display='none'">`;
-  const bossIco = typeof uiIcon === "function" ? uiIcon(isLeague ? "trophy" : "star", 12) : "";
-  const stageBadge = isBoss
-    ? `<span class="camp-stage-badge is-boss">${bossIco}<span>${isLeague ? "MISTRZ LIGI" : "LIDER SALI"}</span></span>`
-    : `<span class="camp-stage-badge">Walka ${stepIdx + 1}/${totalSteps}</span>`;
-  if(G.over && !c.recorded){
-    c.recorded = true;
-    if(G.over.w === 0){
-      campWin(c);
-    }
-  }
-  if(G.over){
-    campReactHide();
-    if(!gbEndReady(G)) return "";
-    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
-    const win = G.over.w === 0;
-    const msg = win
-      ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(cleanTitle)}! Kolejna walka odblokowana!`)
-      : `Porażka z ${esc(cleanTitle)} — nic nie tracisz, spróbuj ponownie!`;
-    const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
-    const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
-    return `<div id="campBar" class="camp-bar ${win?"is-win":"is-lose"}${bossCls}"${typeAttr}${arenaAttr}>
-      <div class="camp-bar-who">${avHtml}<div class="camp-bar-copy"><div class="camp-bar-head"><strong>${msg}</strong>${stageBadge}</div><small class="camp-bar-meta">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div></div></div>
-      <div class="camp-bar-act">
-        ${win?"":`<button type="button" class="btn" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">↻ Powtórz walkę</button>`}
-        <button type="button" class="btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
-      </div>
-    </div>`;
-  }
-  const mePz = G.P[0].taken||0, opPz = G.P[1].taken||0, T = G.T||0;
-  const baseLine = (sLore && sLore.pre) || step.quote;
-  if(mePz > c.lastMePz){
-    c.line = campPickLine(r.ko, mePz + T) || baseLine;
-    c.lastMePz = mePz; c.lastT = T; c.popPending = true;
-  } else if(opPz > c.lastOpPz){
-    c.line = campPickLine(r.behind, opPz + T) || baseLine;
-    c.lastOpPz = opPz; c.lastT = T; c.popPending = true;
-  } else if(T > c.lastT && T >= 3){
-    const prevLine = c.line;
-    if(opPz > mePz) c.line = campPickLine(r.behind, T) || baseLine;
-    else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
-    c.lastT = T;
-    if(c.line && c.line !== prevLine) c.popPending = true;
-  } else if(c.popShownT == null){
-    c.popPending = true;
-  }
-  const popTxt = c.line || baseLine;
-  if(G.cur === 1){
-    if(c.popPending && c.popShownT !== T && popTxt){
-      c.popPending = false;
-      c.popShownT = T;
-      campReactShow(step, cleanTitle, arenaKey, isBoss, `${step.id}:${T}:${popTxt}`, popTxt);
-    }
-  } else {
-    campReactHide();
-  }
-  return `<div id="campBar" class="camp-bar is-compact${bossCls}"${typeAttr}${arenaAttr}>
-    <div class="camp-bar-who">${avHtml}<div class="camp-bar-head"><strong>${grp.icon} ${esc(cleanTitle)}</strong>${stageBadge}<small class="camp-bar-meta">${esc(grp.name)}</small></div></div>
-    <div class="camp-bar-act"><button type="button" class="btn" onclick="campReactHide();GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
-  </div>`;
-}
 /* zdobycie odznaki albo pucharu: scena na cały ekran (raz, przy pierwszym zdobyciu na danym poziomie); dotknięcie zamyka */
 function campBadgeFx(grp, star){ try{
   document.querySelectorAll(".camp-bfx").forEach(e=>e.remove()); const red = matchMedia("(prefers-reduced-motion:reduce)").matches, C = ["#ffd52e","#2f7de1","#e4402a","#2f9e5b","#fff","#a855f7"], liga = !!campLigi().find(l=>l.id===grp.id), id = grp===CAMP.data.league ? "league" : grp.id;
@@ -23236,6 +23342,7 @@ function gymCampHtml(){
                 </div>
                 <div class="camp-dlg${done?" is-win":""}">„${esc(quote)}”</div>
                 ${st.arch?`<div class="camp-step-arch">🎴 ${esc(st.arch)}</div>`:""}
+                ${unlocked&&pg2Stat(st.id).t?`<small class="pg2-st">${esc(pg2Fmt(pg2Stat(st.id)))}</small>`:""}
               </div>
             </div>
             <button type="button" class="btn pg2-btn${unlocked&&!done?" camp-fight":""}" ${unlocked?"":"disabled"} onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?`${icoLock} Zablokowana`:done?'↻ Rewanż':'⚔ Walcz!'}</button>
@@ -23252,6 +23359,7 @@ function gymCampHtml(){
           <small>${gLore?`${esc(gLore.city)} · `:""}${esc(grp.badge)}</small>
           <span>${esc(gLore ? gLore.story : grp.desc)}</span>
         </div>
+        ${pg2StatsHtml(grp)}
         ${campTrailMapHtml(grp)}
         ${rows}
       </section>`;
@@ -23338,6 +23446,121 @@ function gpHtml(){ const G=GP.G; if(!G) return gpSetupHtml();
   if(G.over&&!GP.saved&&!G.sandbox){ GP.saved=true; try{ botLvlScore(G); }catch(e){} gymSave({typ:"czlowiek",rec:GP.rec||null,wagi_bota:BOTW_INFO?BOTW_INFO.wersja:0,poziom:GP.who==="bot"?GP.lvl:null,rywal:GP.who==="bot"?"bot":GP.claudeOk===false?"bot (Claude niedostępny)":GP.who,talia_gracza:G.P[0].name,talia_rywala:G.P[1].name,
     wynik:G.over.w===0?"wygrał gracz":G.over.w===1?"wygrał rywal":"remis",powod:G.over.why,tury:G.over.T,nagrody_wziete:G.over.prizes,zaczynal:G.first===0?"gracz":"rywal",log:GP.log.map(plain)}); }
   return gbHtml(); }
+/* ===== Przygoda 2 (flaga przygoda2): statystyki walk, rewanż, nowe reakcje liderów =====
+   Zapis statystyk: osobny klucz "ptcg-camp-stats-v1" ({v:1,s:{idKroku:{t,w,l,r,best,first}}}); zapis odznak "ptcg-camp-v1" zostaje bez zmian,
+   więc stare zapisy działają dalej. t=próby (zakończone walki), w=wygrane, l=porażki/remisy, r=rewanże (walka z już pokonanym),
+   best=najmniej tur w wygranej (0=brak), first=numer próby pierwszej wygranej.
+   Odznaka zależy wyłącznie od CAMP.save.done: rewanż nigdy jej nie zabiera ani nie daje drugi raz. */
+const PG2_KEY = "ptcg-camp-stats-v1";
+const PG2 = {s:(function(){ try{ const o = JSON.parse(localStorage.getItem(PG2_KEY)||"{}"); return o && typeof o.s==="object" && o.s ? o.s : {}; }catch(e){ return {}; } })()};
+function pg2Save(skipSync){
+  try{ localStorage.setItem(PG2_KEY, JSON.stringify({v:1, s:PG2.s})); }catch(e){}
+  if(!skipSync){
+    try{
+      if(typeof CAMP!=="undefined" && CAMP && CAMP.save && typeof campMergeStats==="function"){
+        CAMP.save.stats = campMergeStats(CAMP.save.stats, PG2.s);
+        if(typeof campPersist==="function") campPersist(false);
+      }
+    }catch(e){}
+  }
+}
+/* krok pokonany w starym zapisie bez statystyk liczymy jako 1 próba i 1 wygrana */
+function pg2Stat(id){
+  const k = campKey(id), x = PG2.s[k] || (typeof CAMP!=="undefined" && CAMP && CAMP.save && CAMP.save.stats && CAMP.save.stats[k]); if(x) return x;
+  return campDone(id) ? {t:1,w:1,l:0,r:0,best:0,first:1} : {t:0,w:0,l:0,r:0,best:0,first:0};
+}
+function pg2Record(c, G){
+  const id = c.step.id, win = G.over.w === 0, x = Object.assign({}, pg2Stat(id));
+  x.t++; if(win){ x.w++; if(!x.first) x.first = x.t; const T = G.over.T||0; if(T>0 && (!x.best || T<x.best)) x.best = T; } else x.l++;
+  if(c.wasDone) x.r = (x.r||0)+1;
+  PG2.s[campKey(id,c.diff)] = x; pg2Save();
+}
+function pg2Fmt(x){
+  if(!x.t) return "Jeszcze nie walczyłeś";
+  return "Próby: "+x.t+" · wygrane: "+x.w+(x.best?" · najlepszy wynik: "+x.best+" tur":"")+(x.first?" · pierwsza wygrana w próbie "+x.first:"");
+}
+function pg2StatsHtml(grp){
+  let t=0, w=0, r=0, best=0, first=0;
+  grp.steps.forEach(st=>{ const x = pg2Stat(st.id); t+=x.t; w+=x.w; r+=(x.r||0); if(x.best && (!best||x.best<best)) best = x.best; });
+  const won = grp.steps.every(st=>campDone(st.id));
+  const tile = (n,l)=>`<div class="pg2-tile"><b>${n}</b><span>${l}</span></div>`;
+  return `<div class="pg2-stats" id="pg2Stats" role="group" aria-label="Statystyki: ${esc(grp.badge)}">
+    <strong>📊 Statystyki: ${esc(grp.badge)}${won?" ✓":""}</strong>
+    <div class="pg2-tiles">${tile(t,"walk")}${tile(w,"wygranych")}${tile(r,"rewanży")}${tile(best?best:"–","najlepszy wynik (tury)")}</div>
+  </div>`;
+}
+function pg2Pick(arr, seed, fb){ return Array.isArray(arr)&&arr.length ? arr[Math.abs(seed) % arr.length] : (arr||fb||""); }
+function pg2Pokes(P){ return [P.act].concat(P.bench||[]).filter(f=>f && f.c); }
+function pg2IsEx(f){ return (f.c._prizes||1) >= 2 || /\sex$/i.test(String(f.c.n||"")); }
+/* nowe pokémony ex po danej stronie, których jeszcze nie komentowaliśmy */
+function pg2NewEx(c, P, key){
+  c[key] = c[key] || []; let found = false;
+  pg2Pokes(P).forEach(f=>{ if(pg2IsEx(f) && c[key].indexOf(f)<0){ c[key].push(f); found = true; } });
+  return found;
+}
+function campBannerHtml(G){
+  if(!GP.camp || !G){ campReactHide(); return ""; }
+  const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
+  const gLore = campGroupLore(grp.id), sLore = campStepLore(step.id), typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "", baseLine = (sLore && sLore.pre) || step.quote;
+  if(c.wasDone === undefined){ c.wasDone = campDone(step.id); if(c.wasDone) c.line = pg2Pick(r.rematch, 0, baseLine); }
+  if(G.over && !c.recorded){
+    c.recorded = true;
+    pg2Record(c, G);
+    if(G.over.w === 0){ campWin(c); }
+  }
+  if(G.over){
+    campReactHide();
+    if(!gbEndReady(G)) return "";
+    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
+    const win = G.over.w === 0, isBoss = stepIdx === grp.steps.length - 1, was = c.wasDone;
+    const msg = win
+      ? (was ? `🎉 Rewanż wygrany z ${esc(step.title)}!${isBoss?" Odznaka już jest Twoja, nic się nie zmienia.":""}`
+             : isBoss ? `🎉 Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}${c.diff==="pro"?" z gwiazdką ⭐":""}!` : `🎉 Wygrana z ${esc(step.title)}! Kolejna walka odblokowana!`)
+      : (was ? `Rewanż przegrany — Twoje odznaki są bezpieczne. Spróbuj jeszcze raz!` : `Porażka z ${esc(step.title)} — nic nie tracisz, spróbuj ponownie!`);
+    const quote = win ? ((sLore && sLore.post) || r.win || "Świetna walka!") : (r.lose || "Spróbuj jeszcze raz!");
+    const rankLine = win ? ` · Ranga: ${esc(campProgressStats().rank.title)}` : "";
+    const nxt = win && !isBoss && grp.steps[stepIdx+1];
+    return `<div id="campBar" class="camp-bar pg2-bar ${win?"is-win pg2-win":"is-lose pg2-lose"}"${typeAttr}>
+      <div class="camp-bar-who">${campAvatarHtml(step,44)}<div class="camp-bar-copy"><strong>${msg}</strong><small style="opacity:.75">${esc(grp.name)}${rankLine}</small><div class="camp-dlg ${win?"is-win":"is-lose"}">„${esc(quote)}”</div><small class="pg2-st" id="pg2BarStat">${esc(pg2Fmt(pg2Stat(step.id)))}</small></div></div>
+      <div class="pg2-btns">
+        <button type="button" class="btn pg2-btn" id="campRematch" onclick="campStartStep('${esc(grp.id)}',${stepIdx})">⚔ Rewanż</button>
+        ${nxt?`<button type="button" class="btn pg2-btn" id="campNext" onclick="campStartStep('${esc(grp.id)}',${stepIdx+1})">▶ Następna walka</button>`:""}
+        <button type="button" class="btn pg2-btn" id="campSala" onclick="campReactHide();GP.camp=null;GP.G=null;CAMP.view='${esc(grp.id)}';GYM.tab='camp';renderGym()">🏟️ Do Sali</button>
+        <button type="button" class="btn pg2-btn camp-win-btn" id="campBack" onclick="campBackToMap()">🗺️ Powrót do mapy</button>
+      </div>
+    </div>`;
+  }
+  const prevLine = c.line, mePz = G.P[0].taken||0, opPz = G.P[1].taken||0, T = G.T||0, remMe = (G.P[0].prizes||[]).length, remOp = (G.P[1].prizes||[]).length;
+  if(!c.seeded && !GP.setup && G.P[0].act && G.P[1].act){ c.seeded = true; c.exOp = pg2Pokes(G.P[1]).slice(); c.exMe = pg2Pokes(G.P[0]).slice(); } /* ex wystawione na starcie nie są „nowe” */
+  if(mePz > c.lastMePz){ c.line = campPickLine(r.ko, mePz + T) || baseLine; c.lastMePz = mePz; c.lastT = T; }
+  else if(opPz > c.lastOpPz){ c.line = campPickLine(r.behind, opPz + T) || baseLine; c.lastOpPz = opPz; c.lastT = T; }
+  else if(r.ex && c.seeded && pg2NewEx(c, G.P[1], "exOp")){ c.line = pg2Pick(r.ex, T, baseLine); }
+  else if(r.exMe && c.seeded && pg2NewEx(c, G.P[0], "exMe")){ c.line = pg2Pick(r.exMe, T, baseLine); }
+  else if(r.closeMe && remMe>0 && remMe<=2 && c.closeMe!==remMe){ c.closeMe = remMe; c.line = pg2Pick(r.closeMe, T, baseLine); }
+  else if(r.closeOp && remOp>0 && remOp<=2 && c.closeOp!==remOp){ c.closeOp = remOp; c.line = pg2Pick(r.closeOp, T, baseLine); }
+  else if(T > c.lastT && T >= 3){
+    if(opPz > mePz) c.line = campPickLine(r.behind, T) || baseLine;
+    else if(G.P[1].act && G.P[1].act.dmg > 0) c.line = campPickLine(r.hit, T) || baseLine;
+    c.lastT = T;
+  }
+  /* cienki pasek; kwestia trenera jako dymek w turze rywala (PR #33: karty zostają duże) */
+  const popTxt = c.line || baseLine, arenaKey = TLA_MAP[step.id] ? TLA_MAP[step.id][0] : "", boss = stepIdx === grp.steps.length - 1;
+  if((c.line && c.line !== prevLine) || c.popShownT == null) c.popPending = true;
+  if(G.cur === 1){ if(c.popPending && c.popShownT !== T && popTxt){ c.popPending = false; c.popShownT = T; campReactShow(step, step.title, arenaKey, boss, `${step.id}:${T}:${popTxt}`, popTxt); } }
+  else campReactHide();
+  return `<div id="campBar" class="camp-bar is-compact"${typeAttr}${arenaKey?` data-arena="${arenaKey}"`:""} data-line="${esc(popTxt)}">
+    <div class="camp-bar-who">${campAvatarHtml(step,28)}<div class="camp-bar-head"><strong>${grp.icon} ${esc(step.title)}</strong> <small class="camp-bar-meta">${esc(grp.name)}</small>${c.wasDone?"<small>rewanż</small>":""}</div></div>
+    <div class="camp-bar-act"><button type="button" class="btn" onclick="campReactHide();GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
+  </div>`;
+}
+/* przyciski w oknie końca walki (to okno przykrywa pasek, więc rewanż musi być też tutaj) */
+function pg2PopBtns(){
+  const c = GP.camp, G = GP.G; if(!c || !G || !G.over) return "";
+  const grp = c.grp, i = c.stepIdx, nxt = G.over.w===0 && grp.steps[i+1];
+  return `<button class="btn primary pg2-btn" type="button" id="campRematchPop" onclick="campStartStep('${esc(grp.id)}',${i})">⚔ Rewanż</button>`
+    + (nxt?`<button class="btn pg2-btn" type="button" id="campNextPop" onclick="campStartStep('${esc(grp.id)}',${i+1})">▶ Następna walka</button>`:"")
+    + `<button class="btn primary pg2-btn" type="button" id="campBackPop" style="background:#2e8b57;border-color:#2e8b57;color:#fff" onclick="campBackToMap()">🗺️ Powrót do mapy</button>`;
+}
 /* --- log partii z boku: kolory wg gracza (niebieski = Ty, czerwony = rywal) --- */
 function gpLogNew(){ const L=[]; GP.logW=[]; L.push=function(...a){ for(const s of a){ const G=GP.G; GP.logW.push(G?G.cur:-1); if(typeof s==="string"&&s.startsWith("Rzut monetą")) gbCoinQ(s,G?G.cur:-1); } return Array.prototype.push.apply(this,a); }; return L; }
 function gpLogCls(s,w){ s=String(s); const t=s.replace(/<[^>]+>/g,"").trim(), Pn=GP.G&&GP.G.P;
@@ -23551,7 +23774,7 @@ function gbOverlay(G){
     return `<div class="gb-ov"><div class="gb-dlg" id="gbSetup"><b>Twoja ręka startowa</b><p class="hint">${S.a==null?"Dotknij Pokémona, który zacznie jako <b>Aktywny</b>.":"Pozostałe Basic idą na Ławkę. Dotknij, żeby zostawić na ręce."}</p><div class="gppick">${bi.map(k=>{ const c=me.hand[k], r=k===S.a?"a":S.a==null?"":bn.includes(k)?"b":"h";
       return `<button type="button" class="gpcard${r?" su-"+r:""}" data-gpsetup="${k}" data-gbz="${bestPrint(c)}" aria-pressed="${r==="a"||r==="b"}" style="${gpPic(c)}">${r?`<em class="gb-su">${({a:`${uiIcon("star")} Aktywny`,b:`${uiIcon("bench")} Ławka`,h:`${uiIcon("hand")} Ręka`})[r]}</em>`:""}<span>${esc(c.n)}</span></button>`; }).join("")}</div><div class="row"><button class="btn primary" type="button" data-gpsetup="go"${S.a==null?" disabled":""}>${uiIcon("play")} Zaczynamy</button></div></div></div>`; }
   if(G.over){ if(GB_COIN.run||GB_COIN.q.length||!gbEndReady(G)) return ""; const w=gbOverW(G), pz=gpMeIdx()?[G.over.prizes[1],G.over.prizes[0]]:G.over.prizes;
-    return `<div class="gb-ov"><div class="gb-dlg"><p class="gb-res ${w===0?"ok":"bad"}">${w===0?`${uiIcon("trophy")} Wygrywasz!`:w<0?"Remis":"Wygrywa rywal"}</p><p class="hint" style="text-align:center">${({prizes:"6 nagród",nopoke:"brak Pokémonów w grze",deck:"koniec talii",time:"limit tur",tie:"obaj wygrali jednocześnie"})[G.over.why]||""} · nagrody ${pz[0]}:${pz[1]} · tura ${G.over.T}</p><div class="row">${GP.camp?`<button class="btn primary" type="button" id="campBackPop" style="background:#2e8b57;border-color:#2e8b57;color:#fff;min-height:44px" onclick="campBackToMap()">${uiIcon("map")} Powrót do mapy</button>`:""}<button class="btn${GP.camp?"":" primary"}" type="button" data-gpnew>Nowa partia</button><button class="btn" type="button" data-gpfull>Cały przebieg</button><button class="btn" type="button" data-gbclose>Zobacz stół</button></div></div></div>`; }
+    return `<div class="gb-ov"><div class="gb-dlg"><p class="gb-res ${w===0?"ok":"bad"}">${w===0?`${uiIcon("trophy")} Wygrywasz!`:w<0?"Remis":"Wygrywa rywal"}</p><p class="hint" style="text-align:center">${({prizes:"6 nagród",nopoke:"brak Pokémonów w grze",deck:"koniec talii",time:"limit tur",tie:"obaj wygrali jednocześnie"})[G.over.why]||""} · nagrody ${pz[0]}:${pz[1]} · tura ${G.over.T}</p><div class="row">${GP.camp?pg2PopBtns():""}<button class="btn${GP.camp?"":" primary"}" type="button" data-gpnew>Nowa partia</button><button class="btn" type="button" data-gpfull>Cały przebieg</button><button class="btn" type="button" data-gbclose>Zobacz stół</button></div></div></div>`; }
   if(G.pend&&(GP.pvp?G.pend.p===gpMeIdx():G.cur===0||GP.endAfterPend||!G.P[0].act)){ const P0=G.pend;
     const nP=P0.options.filter(o=>o.c&&o.c.c==="P").length, nT=P0.options.filter(o=>o.c&&o.c.c==="T").length, nE=P0.options.filter(o=>o.c&&o.c.c==="E").length;
     const pkBar=P0.options.length>10?`<div class="gb-pkf" role="group" aria-label="Filtruj opcje"><button type="button" data-gpkf="" aria-pressed="true">Wszystkie (${P0.options.length})</button>${nP?`<button type="button" data-gpkf="P" aria-pressed="false">Pokémon (${nP})</button>`:""}${nT?`<button type="button" data-gpkf="T" aria-pressed="false">Trener (${nT})</button>`:""}${nE?`<button type="button" data-gpkf="E" aria-pressed="false">Energia (${nE})</button>`:""}</div>`:"";
@@ -28233,6 +28456,22 @@ body:not(.adv) .grid .tile .thart {
 #gymMain:has(.gb-wrap) .mp-gtxt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.25; }
 #gym #gymMain:has(.gb-wrap) .mp-gbar .btn { min-height: 44px; padding: 0 10px; flex: none; }
 @media (max-width: 620px) { #gymMain:has(.gb-wrap) .mp-gtxt { font-size: 13px; } #gymMain:has(#mpBar) .gb-wrap { margin-top: -10px; } }
+/* Przygoda 2: statystyki, rewanż. Kolory tylko ze zmiennych motywu (jasny/ciemny/Retro). */
+.pg2-bar{margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:100%;box-sizing:border-box}
+.pg2-bar.pg2-win{border-color:#2e8b57}.pg2-bar.pg2-lose{border-color:#c84321}
+.pg2-btns{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+.pg2-btns .pg2-btn{flex:1 1 140px}
+.pg2-btn{min-height:48px;min-width:48px;justify-content:center;position:relative}
+.pg2-st{opacity:.9;display:inline-block;margin-top:2px}
+.pg2-stats{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-direction:column;gap:8px}
+.pg2-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pg2-tile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px;border-radius:8px;background:var(--surface-2);min-width:0}
+.pg2-tile b{font-size:1.25em;line-height:1.1}
+.pg2-tile span{font-size:.72em;opacity:.85;line-height:1.15;overflow-wrap:anywhere}
+:root[data-skin="gb"] .pg2-bar,:root[data-skin="gb"] .pg2-stats{border-radius:3px}
+:root[data-skin="gb"] .pg2-tile{border-radius:2px}
+/* Retro: znacznik „▶” przy najechaniu zmieniał szerokość przycisku i przestawiał rząd w trakcie dotknięcia (dotyk trafiał w sąsiedni element) */
+:root[data-skin="gb"] .btn.pg2-btn:not(:disabled):hover::before,:root[data-skin="gb"] .btn.pg2-btn:not(:disabled):focus-visible::before{content:none!important}
 /* 43-mp2.css: lobby Multiplayer i komunikat o sieci (flaga mp2). Telefon 360 px najpierw; kolory z zmiennych (jasna, ciemna, retro). */
 .mp-lobby{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0}
 .mp-lobby *{box-sizing:border-box;min-width:0}
