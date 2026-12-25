@@ -16985,11 +16985,12 @@ body.knt-own-deck .tile.kt .incount{background:var(--accent);color:var(--accent-
 }
 
 /* Katalog: wyrównane stopki kart (- 0 +) nawet przy 2-liniowych nazwach w Retro */
-.tile {
+/* bez wierszy widoku „Lista” (.trow = siatka w 00-base.css) */
+.tile:where(:not(.trow)) {
   display: flex;
   flex-direction: column;
 }
-.tile > :last-child {
+.tile:where(:not(.trow)) > :last-child {
   margin-top: auto;
 }
 /* Odsunięcie serduszka ♡ z napisu "Basic" w lewym górnym rogu grafiki */

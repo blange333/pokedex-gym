@@ -72,6 +72,12 @@ def parse_ui_icon_calls(js_text: str) -> list[str]:
 
 
 class TestUiPolish(unittest.TestCase):
+    def test_styl_kafelka_nie_psuje_listy(self):
+        """Goły selektor .tile w tym pliku nadpisywał siatkę wierszy listy (.trow) i układał je w pion."""
+        css = strip_css_comments_and_strings(CSS_POLISH.read_text(encoding="utf-8"))
+        zle = [b for b in re.findall(r"(?m)^\.tile\s*\{([^}]*)\}", css) if "display" in b or "flex-direction" in b]
+        self.assertEqual(zle, [])
+
     def test_naglowki_maja_przyciski_wygladu(self):
         """Dzień/noc i Retro muszą być w nagłówku każdej zakładki (w Gym zniknęły razem z przyciskiem dźwięku)."""
         html = (Path(__file__).resolve().parents[1] / "src/template.html").read_text(encoding="utf-8")
