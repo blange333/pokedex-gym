@@ -33,7 +33,7 @@ if(window.matchMedia){ const mq=matchMedia("(prefers-color-scheme: dark)"), on=e
 $("#themeBtn").onclick=()=>{ THEME=THEME==="dark"?"light":"dark"; lsSet("ptcg-theme",THEME); document.documentElement.dataset.theme=THEME; syncChips(); };
 $("#sortSel").onchange=e=>{S.sort=e.target.value;saveUi();refresh()};
 { const ls=document.getElementById("langSel"); if(ls){ ls.value=S.lang; ls.onchange=()=>{ const b=document.querySelector(`#langSeg button[data-l="${ls.value}"]`); if(b) b.click(); }; } }
-document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveUi();syncChips();rerenderGrid();if(MODAL)openCard(MODAL);});
+document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveUi();syncChips();rerenderGrid();if(MODAL)openCard(MODAL);try{if(typeof applyI18n==="function")applyI18n();}catch(e){}});
 const doResetF=()=>{Object.assign(S,{q:"",cat:"",set:"",hpMin:"",hpMax:"",prints:false,inDeck:false});[S.sub,S.rule,S.type,S.mark].forEach(s=>s.clear());resetMore();$("#q").value="";$("#q2").value="";$("#fSet").value="";$("#hpMin").value="";$("#hpMax").value="";buildSub();refresh();};
 $("#resetTop").onclick=$("#resetEmpty").onclick=doResetF;
 $("#gUndo").onclick=undo;
@@ -86,6 +86,6 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
     for(const c of CARDS){ BYKEY[c.k]=c; c.p=c.prints.map(p=>{p.k=c.k;p.no=parseInt(p.n,10)||0;PRINTS[p.id]=p;return p.id;}); }
     prepBrain();
     $("#totalInfo").textContent=`${CARDS.length} kart · ${Object.keys(PRINTS).length} druków`;
-    $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route();
+    $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route(); try{if(typeof applyI18n==="function")applyI18n();}catch(e){}
   }catch(e){ console.error(e); const L=$("#loading"); if(L) L.textContent="Nie udało się wczytać danych kart. Odśwież stronę."; else toast("Ups, coś poszło nie tak: "+e.message); }
 })();
