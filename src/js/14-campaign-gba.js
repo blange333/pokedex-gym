@@ -2,12 +2,14 @@
    Siatka kafelków 16x16, płótno 192x288 px "sztuki" (12x18 kafelków), skalowane CAŁKOWITĄ wielokrotnością (CSS round(down)),
    paleta 32 kolorów (dzień / noc), własna czcionka bitmapowa 5x7, panel Odznak w stylu menu GBA.
    Animacja 2 klatek = dwa obrazy przełączane CSS steps(1) (wyłączane przy prefers-reduced-motion), zero pętli JS. */
-const CPX_DAY = {g1:"#74c25a",g2:"#68b650",t1:"#245c36",t2:"#3a8a48",t3:"#62b85c",w1:"#3a78cc",w2:"#68a6ee",s1:"#dcbc7c",s2:"#bc9a5c",se:"#8c6c3c",p1:"#f6ecbc",
-  wl:"#f6f2e4",ws:"#cdc5b0",ol:"#262838",dr:"#6b4430",wn:"#7ab8e8",fa:"#e0482c",fb:"#a83020",ea:"#f2c42c",eb:"#b88c14",da:"#8058c8",db:"#553a92",
-  ra:"#34a874",rb:"#1f7552",gd:"#f6d24a",gb:"#a87a00",lk:"#7c8290",sk:"#f6c8a0",fl:"#e8607a",sh:"#4a8a3c",ty:"#f8e890",wh:"#ffffff"};
+const CPX_DAY = {g1:"#74c25a",g2:"#68b650",t1:"#245c36",t2:"#3a8a48",t3:"#62b85c",w1:"#3a78cc",w2:"#68a6ee",wd:"#26589e",wf:"#bce0ff",s1:"#dcbc7c",s2:"#bc9a5c",se:"#8c6c3c",p1:"#f6ecbc",
+  wl:"#f6f2e4",ws:"#cdc5b0",ol:"#262838",dr:"#6b4430",wn:"#7ab8e8",fa:"#e0482c",fb:"#a83020",lv:"#ff8c2c",ea:"#f2c42c",eb:"#b88c14",da:"#8058c8",db:"#553a92",
+  ra:"#34a874",rb:"#1f7552",gd:"#f6d24a",gb:"#a87a00",lk:"#7c8290",sk:"#f6c8a0",fl:"#e8607a",sh:"#4a8a3c",ty:"#f8e890",wh:"#ffffff",
+  va:"#52484c",vb:"#3f363a",vs:"#2e272b",ua:"#8f98a6",ub:"#788290",us:"#586270",ma:"#3f4a5c",mb:"#333c4e",ms:"#252c3c",
+  ha:"#7f9278",hb:"#6a7c64",hs:"#4a5846",pa:"#9e8cc4",pb:"#8672b0",ps:"#614e8a",ca:"#c48c5e",cb:"#ad764b",cs:"#7d5130",la:"#dfd8c8",lb:"#c8bfa8",ls:"#8f8672"};
 const CPX_NIGHT = (()=>{ const o = {}; for(const k in CPX_DAY){ const n = parseInt(CPX_DAY[k].slice(1),16); const f = (v,m,a)=>Math.max(0,Math.min(255,Math.round(v*m+a)));
   const r = f(n>>16,.42,12), g = f((n>>8)&255,.5,20), b = f(n&255,.78,50); o[k] = "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
-  o.wn = "#ffe27a"; o.gd = "#f6d24a"; o.ty = "#f8e890"; o.wh = "#ffffff"; o.wl = "#d9dcec"; return o; })();
+  o.wn = "#ffe27a"; o.gd = "#f6d24a"; o.ty = "#f8e890"; o.wh = "#ffffff"; o.wl = "#d9dcec"; o.lv = "#ff9c38"; return o; })();
 const CPX_FONT = (()=>{ const s = {A:"0e,11,11,1f,11,11,11",B:"1e,11,11,1e,11,11,1e",C:"0e,11,10,10,10,11,0e",D:"1e,11,11,11,11,11,1e",E:"1f,10,10,1e,10,10,1f",F:"1f,10,10,1e,10,10,10",
   G:"0e,11,10,17,11,11,0f",H:"11,11,11,1f,11,11,11",I:"0e,04,04,04,04,04,0e",J:"07,02,02,02,02,12,0c",K:"11,12,14,18,14,12,11",L:"10,10,10,10,10,10,1f",M:"11,1b,15,15,11,11,11",
   N:"11,11,19,15,13,11,11",O:"0e,11,11,11,11,11,0e",P:"1e,11,11,1e,10,10,10",Q:"0e,11,11,11,15,12,0d",R:"1e,11,11,1e,14,12,11",S:"0f,10,10,0e,01,01,1e",T:"1f,04,04,04,04,04,04",
@@ -23,8 +25,12 @@ const CPX_GL = {
   bolt:["....##.","...##..","..##...",".#####.","...##..","..##...","..#...."],
   moon:["..###..",".##....","##.....","##.....","##.....",".##..#.","..###.."],
   fang:["#.....#","##...##","#######",".#####.",".#.#.#.","..###..","...#..."],
+  drop:["...#...","..###..",".#####.","#######","#######",".#####.","..###.."],
+  leaf:["..#####",".######","###.###","##.##..",".###...",".#.....","#......"],
+  star:["...#...","...#...",".#####.","..###..",".##.##.",".#...#.","#.....#"],
+  fist:["..####.",".######","#######","#######",".#####.",".#####.","..###.."],
   cup:["#######","#.###.#","#.###.#",".#####.","..###..","...#...","..###.."]};
-const CPX_GY = {fire:{a:"fa",b:"fb",g:"flame"},elec:{a:"ea",b:"eb",g:"bolt"},dark:{a:"da",b:"db",g:"moon"},dragon:{a:"ra",b:"rb",g:"fang"},league:{a:"gd",b:"gb",g:"cup"}};
+const CPX_GY = {fire:{a:"fa",b:"fb",g:"flame"},elec:{a:"ea",b:"eb",g:"bolt"},dark:{a:"da",b:"db",g:"moon"},dragon:{a:"ra",b:"rb",g:"fang"},water:{a:"w1",b:"w2",g:"drop"},grass:{a:"t2",b:"t1",g:"leaf"},psychic:{a:"fl",b:"da",g:"star"},fighting:{a:"se",b:"dr",g:"fist"},league:{a:"gd",b:"gb",g:"cup"}};
 const CPX_ME = {
   top:["....kkkk....","...krrrrk...","..krrrrrrk..","..kkkkkkkk..","..kssssssk..","..kskssksk..","..kssssssk..","...kssssk...","..kbbbbbbk..",".kkbbwwbbkk.",".ksbbwwbbsk.","..kbbbbbbk..","..kggggggk.."],
   legA:["..kgg..ggk..","..kww..wwk..","...kk..kk..."],
@@ -128,7 +134,7 @@ function cpxWater(R,rows,f,off){
 function cpxStateKey(S){ return S.gyms.map(g=>(g.won?"W":"-")+g.done).join("")+(S.lg.won?"L":S.lg.open?"o":"x")+S.lg.done+S.nB; }
 
 /* Mistrz (lider) Sali na mapie: mała postać (9x12) stoi przed stadionem; kolory wg Sali. Stan: zdobyta = szary + gwiazdka, w trakcie = „!”, Liga zablokowana = sylwetka. */
-const CPX_LD = {fire:{T:"ws",C:"fa",D:"fb"},elec:{T:"ea",C:"sh",D:"t1"},dark:{T:"ol",C:"da",D:"db"},dragon:{T:"fa",C:"wl",D:"fb"},league:{T:"fa",C:"w1",D:"ws",H:"ol"}};
+const CPX_LD = {fire:{T:"ws",C:"fa",D:"fb"},elec:{T:"ea",C:"sh",D:"t1"},dark:{T:"ol",C:"da",D:"db"},dragon:{T:"fa",C:"wl",D:"fb"},water:{T:"w2",C:"w1",D:"ol"},grass:{T:"t3",C:"t2",D:"t1"},psychic:{T:"fl",C:"da",D:"db"},fighting:{T:"s2",C:"se",D:"dr"},league:{T:"fa",C:"w1",D:"ws",H:"ol"}};
 const CPX_LDR = ["..ooooo..",".oTTTTTo.",".oTTTTTo.",".oSSSSSo.",".oSoSoSo.","..oSSSo..",".ooCCCoo.","oCCGGGCCo","oSCCCCCSo",".oDDDDDo.",".oDDoDDo.",".ooo.ooo."];
 function cpxLeader(R,x,y,id,st,f){
   const p = CPX_LD[id] || CPX_LD.league, yy = y - (f&&st!=="won"?1:0), g = st==="won", lk = st==="locked";
@@ -139,17 +145,119 @@ function cpxLeader(R,x,y,id,st,f){
   if(g) cpxSprOl(R,[".#.","###",".#."],x+3,yy-5,{"#":"gd"},"ol");
   else if(st==="live") cpxSprOl(R,["#","#","#",".","#"],x+4,yy-7,{"#":"gd"},"ol");
 }
+function cpxDarkTree(R,x,y){
+  const rows = [[5,6],[3,10],[2,12],[1,14],[1,14],[0,16],[0,16],[0,16],[1,14],[2,12],[3,10]];
+  rows.forEach((r,i)=>R(x+r[0],y+i,r[1],1,"ol"));
+  rows.forEach((r,i)=>{ if(i>0&&i<rows.length-1) R(x+r[0]+1,y+i,r[1]-2,1,i>7?"ms":"mb"); });
+  R(x+4,y+3,3,1,"db"); R(x+3,y+4,2,1,"db"); R(x+9,y+5,3,1,"da"); R(x+5,y+2,2,1,"da");
+  R(x+5,y+11,1,4,"ol"); R(x+10,y+11,1,4,"ol"); R(x+6,y+11,4,4,"vs"); R(x+4,y+15,8,1,"ms");
+}
+function cpxCrystal(R,x,y,c1,c2,c3,f,bob){
+  const yy = y - (bob&&f?1:0);
+  R(x+2,yy,2,1,"ol"); R(x+1,yy+1,4,2,"ol"); R(x,yy+3,6,5,"ol"); R(x+1,yy+8,4,2,"ol"); R(x+2,yy+10,2,1,"ol");
+  R(x+2,yy+1,2,2,c2); R(x+1,yy+3,4,5,c1); R(x+2,yy+8,2,2,c1);
+  R(x+2,yy+2,2,3,c2); R(x+3,yy+3,1,4,c3);
+  if(f){ R(x+1,yy+1,1,1,"wh"); R(x+4,yy+4,1,1,"wh"); } else { R(x+2,yy+2,1,1,"wh"); }
+}
+function cpxTorch(R,x,y,f){
+  R(x+1,y+5,3,7,"ol"); R(x+2,y+6,1,5,"dr"); R(x,y+4,5,2,"ol"); R(x+1,y+4,3,1,"lk");
+  R(x,y+1+(f?0:1),5,3,"fa"); R(x+1,y+(f?0:1),3,3,"lv"); R(x+2,y+1,1,2,f?"wh":"ty");
+  if(f) R(x+3,y-1,1,1,"gd"); else R(x+1,y-1,1,1,"lv");
+}
+function cpxPylon(R,x,y,f){
+  R(x+3,y+2,3,14,"ol"); R(x+4,y+3,1,12,"lk");
+  R(x+1,y+12,7,3,"ol"); R(x+2,y+13,5,1,"us"); R(x+3,y+12,3,1,"wl");
+  R(x,y+5,9,2,"ol"); R(x+1,y+5,7,1,"lk"); R(x+1,y+8,7,2,"ol"); R(x+2,y+8,5,1,"wl");
+  R(x+2,y-2,5,5,"ol"); R(x+3,y-1,3,3,f?"wh":"ea"); R(x+4,y,1,1,f?"ea":"ty");
+  if(f){ R(x-2,y-1,2,1,"ea"); R(x,y-2,1,1,"wh"); R(x+7,y,2,1,"ea"); R(x+8,y+1,1,1,"wh"); }
+  else { R(x-1,y+1,2,1,"wh"); R(x+7,y-2,2,1,"ea"); }
+}
+function cpxPillar(R,x,y,h,accent){
+  R(x,y,8,3,"ol"); R(x+1,y+1,6,1,"wl");
+  R(x+1,y+3,6,h,"ol"); R(x+2,y+3,4,h,"wl"); R(x+5,y+3,1,h,"ws");
+  R(x,y+3+h,8,3,"ol"); R(x+1,y+4+h,6,1,"ws");
+  if(accent){ R(x+3,y+5,2,Math.max(2,h-4),accent); R(x+3,y+1,2,1,"gd"); }
+}
+function cpxBanner(R,x,y,c1,c2,f){
+  R(x+2,y,2,16,"ol"); R(x+3,y+1,1,14,"dr"); R(x+1,y,4,2,"gd");
+  const sw = f?1:0;
+  R(x,y+2,7+sw,9,"ol"); R(x+1,y+3,5+sw,7,c1); R(x+2,y+4,3+sw,2,c2); R(x+2+sw,y+7,2,2,c2);
+  R(x+1,y+10,2,2,"ol"); R(x+4+sw,y+10,2,2,"ol"); R(x+2,y+10,1,1,c1); R(x+5+sw,y+10,1,1,c1);
+}
+function cpxLantern(R,x,y,cGlow,f){
+  R(x,y,6,2,"ol"); R(x+1,y+1,4,1,"lk");
+  R(x+1,y+2,4,4,"ol"); R(x+2,y+3,2,2,f?"wh":cGlow);
+  R(x,y+6,6,2,"ol"); R(x+1,y+6,4,1,"ws"); R(x+2,y+8,2,4,"ol"); R(x+2,y+8,1,3,"lk");
+}
+function cpxSpark(R,x,y,k){ R(x+1,y,1,3,k); R(x,y+1,3,1,k); }
+function cpxGround(R,W,H,seed,base,alt,tuft){
+  const rnd = cpxRng(seed);
+  R(0,0,W,H,base);
+  for(let i=0;i<W*H/70;i++){ const x = Math.floor(rnd()*(W-4)), y = Math.floor(rnd()*(H-3)); R(x,y,3,1,alt); R(x+1,y+1,1,1,alt); }
+  for(let i=0;i<W*H/260;i++){ const x = Math.floor(rnd()*(W-4)), y = Math.floor(rnd()*(H-3)); R(x,y+1,1,1,tuft); R(x+1,y,1,2,tuft); R(x+2,y+1,1,1,tuft); }
+  const fl = []; for(let i=0;i<W*H/900;i++) fl.push([Math.floor(rnd()*(W-6))+2, Math.floor(rnd()*(H-6))+2, rnd()<.5]);
+  return fl;
+}
+function cpxLavaPool(R,x,y,w,h,f){
+  R(x-1,y,w+2,h,"vs"); R(x,y-1,w,h+2,"vs");
+  R(x,y,w,h,"fb"); R(x+1,y+1,w-2,h-2,"fa");
+  const ox = f?2:0;
+  for(let i=0;i<Math.max(1,Math.floor(w/8));i++){
+    const lx = x+2+((i*9+ox)%Math.max(2,w-6)), ly = y+2+((i*5)%Math.max(2,h-4));
+    R(lx,ly,Math.min(5,w-4),2,"lv"); R(lx+1,ly,2,1,f?"wh":"gd");
+  }
+}
+function cpxTileGrid(R,x,y,w,h,sz,cLine,cAlt){
+  for(let yy=y;yy<y+h;yy+=sz) for(let xx=x;xx<x+w;xx+=sz){
+    if(((Math.floor((xx-x)/sz)+Math.floor((yy-y)/sz))&1)===0) R(xx,yy,Math.min(sz,x+w-xx),Math.min(sz,y+h-yy),cAlt);
+  }
+  for(let yy=y;yy<=y+h;yy+=sz) R(x,yy,w,1,cLine);
+  for(let xx=x;xx<=x+w;xx+=sz) R(xx,y,1,h,cLine);
+}
 function cpxDrawMap(th,f,S){
   const W = 192, H = 288, {c,R} = cpxNew(W,H,th);
   const fl = cpxTerrain(R,W,H,11);
+  /* Południowe morze z głębszą falą i wysepką koło Pallet Town */
   const sea = []; [146,142,138,132,126,122,120,118,118,116,116].forEach((xl,i)=>sea.push([xl,244+i*4,W-xl,4]));
-  sea.forEach(r=>R(r[0]-4,r[1],4,4,"s1")); cpxWater(R,sea,f,3);
+  sea.forEach(r=>R(r[0]-4,r[1],4,4,"s1"));
+  cpxWater(R,sea,f,3);
+  sea.forEach((r,i)=>{ if(i>1) R(r[0]+Math.min(20,W-r[0]),r[1],W-r[0]-Math.min(20,W-r[0]),4,"wd"); if((i+f)%2===0) R(r[0]+1,r[1]+1,2,2,"wf"); R(r[0]+10+((i*5+(f?2:0))%24),r[1]+2,4,1,"w2"); });
+  R(156,268,26,16,"s1"); R(158,266,22,2,"wf"); R(159,270,20,11,"g1"); R(160,271,6,2,"g2"); R(176,278,3,2,"s2"); R(162,280,2,2,"fl");
+  /* Jezioro smoków + wodospad (okolice N[4] / Vermilion) */
+  R(0,52,46,66,"ha"); for(let i=0;i<18;i++) R(2+(i*7)%38,56+(i*11)%52,3,2,"hb");
+  R(12,108,34,34,"hs");
   cpxWater(R,[[20,108,18,5],[16,113,26,5],[14,118,30,6],[14,124,30,6],[16,130,26,5],[20,135,18,5]],f,1);
+  /* Strefa Mroku (okolice N[3] / Cerulean) */
+  R(156,92,36,56,"ma"); for(let i=0;i<14;i++) R(158+(i*9)%30,96+(i*7)%48,3,2,"mb");
+  cpxWater(R,[[164,104,20,5],[162,109,24,6],[166,115,16,4]],f,2);
+  R(166,108,6,1,"da"); R(175,112,5,1,f?"fl":"da");
+  cpxCrystal(R,178,124,"db","da","fl",f,false); cpxCrystal(R,160,141,"db","da","wl",f,false);
+  /* Strefa Elektryczna (okolice N[2] / Pewter) */
+  R(0,140,34,58,"ua"); cpxTileGrid(R,0,140,32,56,8,"us","ub");
+  R(14,164,22,2,"us"); R(14+(f?6:1),164,4,2,"ea"); R(26,154,2,12,"us"); R(26,154+(f?2:7),2,3,"ty");
+  cpxPylon(R,4,148,f); cpxPylon(R,6,180,f);
+  /* Strefa Ognia / wulkan (okolice N[1] / Viridian) */
+  R(156,174,36,58,"va"); for(let i=0;i<16;i++) R(158+(i*5)%30,178+(i*9)%50,4,2,"vb");
+  cpxRock(R,162,174,30,22); cpxLavaPool(R,166,192,20,10,f);
+  R(175,212,15,6,"vs"); R(176,213,13,4,"fb"); R(178,214,9,2,f?"lv":"fa");
+  if(f){ R(172,186,1,1,"gd"); R(184,183,1,1,"lv"); } else { R(176,184,1,1,"lv"); R(180,188,1,1,"gd"); }
+  /* Płaskowyż Indigo / góry + taras ceremonialny (okolice N[5]) */
+  R(62,0,90,62,"la"); cpxTileGrid(R,64,2,86,58,8,"ls","lb");
   cpxRock(R,0,32,32,26); cpxRock(R,142,30,50,38); cpxRock(R,170,50,22,22);
-  const T = [[-6,0],[-6,14],[-6,28],[-6,60],[-6,76],[-6,92],[-6,150],[-6,166],[-6,182],[-6,198],[-6,214],[-6,230],[-6,246],[-6,262],[-6,274],[8,196],[10,226],[12,272],[28,270],
-    [182,80],[182,96],[184,148],[180,164],[182,180],[170,266],[182,0],[166,0],[182,128],[8,2],[22,4]];
+  cpxRock(R,148,0,28,28); cpxRock(R,168,14,24,24);
+  /* Wodospad ze szczytów Smoków do jeziora (obok lidera Vermilion) */
+  R(8,56,10,54,"ol"); R(9,56,8,54,"w1"); R(10,56+(f?2:0),2,52,"w2"); R(14,58+(f?0:3),2,48,"wf");
+  R(9,106,8,3,f?"wh":"wf"); R(12,108,12,2,"w2");
+  cpxPillar(R,0,66,12,"ra"); cpxPillar(R,34,94,10,"gd");
+  /* Drzewa (ciemne w strefie Mroku, zielone na reszcie regionu) */
+  const T = [[-6,0],[-6,14],[-6,28],[-6,150],[-6,166],[-6,182],[-6,198],[-6,214],[-6,230],[-6,246],[-6,262],[-6,274],[8,196],[10,226],[12,272],[28,270],
+    [182,80],[182,148],[180,164],[170,262],[182,0],[166,0],[8,2],[22,4]];
   T.slice().sort((a,b)=>a[1]-b[1]).forEach(t=>cpxTree(R,t[0],t[1]));
-  cpxFlowers(R,fl);
+  cpxDarkTree(R,178,94); cpxDarkTree(R,180,114); cpxDarkTree(R,176,136);
+  cpxFlowers(R,fl.filter(p=>!(p[0]>152&&p[1]>170&&p[1]<236)&&!(p[0]<36&&p[1]>136&&p[1]<200)&&!(p[0]>152&&p[1]>88&&p[1]<150)&&!(p[0]>60&&p[1]<64)&&!(p[0]<46&&p[1]>50&&p[1]<118)));
+  /* Chorągwie Ligi Indigo (symetrycznie nad dachem stadionu) */
+  cpxBanner(R,79,8,"w1","gd",f); cpxBanner(R,122,8,"fa","gd",f);
+  if(f){ cpxSpark(R,144,10,"gd"); cpxSpark(R,86,3,"wh"); } else { cpxSpark(R,142,24,"wh"); cpxSpark(R,132,3,"gd"); }
   const N = [{x:46,y:256},{x:140,y:212},{x:52,y:168},{x:140,y:124},{x:52,y:80},{x:104,y:40}];
   const legs = []; for(let i=0;i<5;i++){ const a = N[i], b = N[i+1], m = Math.round((a.y+b.y)/2); legs.push([[a.x,a.y],[a.x,m],[b.x,m],[b.x,b.y]]); }
   legs.forEach(p=>{ for(let j=0;j<3;j++) cpxLeg(R,p[j],p[j+1],12,"se"); });
@@ -220,10 +328,10 @@ function campMapCss(){
 function campOpenGroup(id){ CAMP.view = id; renderGym(); }
 function campLeagueTap(open){ if(open) campOpenGroup("indigo"); else toast("Liga Indigo odblokuje się po zdobyciu 4 odznak Sal."); }
 
-const CPX_CITY = {fire:"VIRIDIAN",elec:"PEWTER",dark:"CERULEAN",dragon:"VERMILION"};
+const CPX_CITY = {fire:"VIRIDIAN",elec:"PEWTER",dark:"CERULEAN",dragon:"VERMILION",water:"PACIFIDLOG",grass:"CELADON",psychic:"MOSSDEEP",fighting:"OREBURGH"};
 function campRegionMapHtml(){
-  const D = CAMP.data, gyms = D.gyms, lg = D.league;
-  const nB = campBadgesCount(), leagueWon = campBadgeWon(lg), lgOpen = nB >= lg.requiredBadges;
+  const D = CAMP.data, gyms = D.gyms.filter(g=>!g.requiresLeague), lg = D.league;
+  const nB = campCoreBadgesCount(), leagueWon = campBadgeWon(lg), lgOpen = nB >= lg.requiredBadges;
   const S = {nB, walked: leagueWon ? 5 : nB, lg:{won:leagueWon, open:lgOpen, done:lg.steps.filter(st=>campDone(st.id)).length},
     gyms: gyms.map(g=>({id:g.id, won:campBadgeWon(g), done:g.steps.filter(st=>campDone(st.id)).length, tot:g.steps.length, city:CPX_CITY[g.id]||g.name, short:String(g.name).replace(/^Sala /i,"")}))};
   const W = 192, H = 288, nodes = [{x:46,y:256},{x:140,y:212},{x:52,y:168},{x:140,y:124},{x:52,y:80},{x:104,y:40}];
@@ -246,7 +354,7 @@ function campMapHtml(){ campMapCss(); return campRegionMapHtml(); }
 function cpxDrawPanel(th,f,P){
   const W = 192, H = 26+P.rows.length*17, {c,R} = cpxNew(W,H,th);
   cpxWin(R,0,0,W,H);
-  cpxText(R,"ODZNAKI",12,9,"ol"); cpxText(R,P.n+"/4",W-12,9,"fb",null,"r"); R(8,19,W-16,1,"w1"); R(8,20,W-16,1,"ws");
+  cpxText(R,"ODZNAKI",12,9,"ol"); cpxText(R,P.n+"/"+P.tot,W-12,9,"fb",null,"r"); R(8,19,W-16,1,"w1"); R(8,20,W-16,1,"ws");
   P.rows.forEach((r,i)=>{ const y = 25+i*17;
     if(r.next) cpxSprOl(R,["#..","##.","###","##.","#.."],10+(f?1:0),y+3,{"#":"fa"},"ol");
     cpxBadge(R,24,y,r.id,r.won,r.star); cpxText(R,r.won?r.name:"???",42,y+3,r.won?"ol":"lk");
@@ -258,35 +366,137 @@ function campBadgePanelHtml(){
   const D = CAMP.data, lg = D.league, nB = campBadgesCount(), lw = campBadgeWon(lg);
   const rows = D.gyms.map(g=>({id:g.id, won:campBadgeWon(g), star:campStar(g), name:g.badge})).concat(campLigi().map(l=>({id:l===lg?"league":l.id, won:campBadgeWon(l), star:campStar(l), name:l.badge})));
   const nx = rows.findIndex(r=>!r.won); if(nx>=0) rows[nx].next = true;
-  const P = {n:nB, rows};
-  const lab = "Odznaki: " + rows.map(r=>r.won?r.name:"jeszcze nie").join(", ") + ". Razem " + nB + " z 4 odznak Sal" + (lw?", Liga zdobyta":"");
+  const P = {n:nB, tot:D.gyms.length, rows};
+  const lab = "Odznaki: " + rows.map(r=>r.won?r.name:"jeszcze nie").join(", ") + ". Razem " + nB + " z " + D.gyms.length + " odznak Sal" + (lw?", Liga zdobyta":"");
   return cpxHtml({key:"pan"+rows.map(r=>(r.won?1:0)+(r.star?"s":"")+(r.next?"n":"")).join(""), W:192, H:26+rows.length*17, frames:2, label:lab, draw:(th,f)=>cpxDrawPanel(th,f,P)});
 }
 
-/* ---------- mapa trasy Sali: 3 walki jako pikselowa droga z portretami ---------- */
-const CPX_TP = [[24,36],[24,86],[84,86]], CPX_TD = [144,86], CPX_TW = 192, CPX_TH = 112;
+/* ---------- mapa trasy Sali: 3 walki jako pikselowa droga z portretami, lider W ŚRODKU budynku Sali ---------- */
+const CPX_TP = [[28,34],[28,84],[144,68]], CPX_TD = [144,88], CPX_TW = 192, CPX_TH = 112;
+const CPX_GSX = 104, CPX_GSY = 18;
+function cpxTrailBiome(R,W,H,T,f){
+  const id = T.id, rnd = cpxRng(T.seed+17);
+  if(id==="fire"){
+    cpxGround(R,W,H,T.seed,"va","vb","vs");
+    cpxRock(R,0,-4,28,22); cpxRock(R,46,-4,24,18); cpxRock(R,78,-4,24,20); cpxRock(R,170,-2,24,22); cpxRock(R,172,92,24,24);
+    cpxLavaPool(R,52,48,40,22,f); cpxLavaPool(R,2,54,14,16,f); cpxLavaPool(R,58,98,28,12,f);
+    cpxTorch(R,94,64,f); cpxTorch(R,184,72,f); cpxTorch(R,44,12,f);
+    for(let i=0;i<5;i++){ const ex = 56+i*9+(f?1:0), ey = 46-((i*5+(f?4:0))%10); R(ex,ey,1,1,i&1?"gd":"lv"); }
+  } else if(id==="elec"){
+    cpxGround(R,W,H,T.seed,"ua","ub","us");
+    cpxTileGrid(R,0,0,W,H,16,"us","ub");
+    /* Przewody energetyczne z impulsem 2-klatkowym */
+    R(0,14,104,3,"ol"); R(0,15,104,1,"us"); for(let x=6;x<100;x+=16) R(x+(f?6:0),15,4,1,"ea");
+    R(46,56,58,3,"ol"); R(46,57,58,1,"us"); for(let x=50;x<102;x+=14) R(x+(f?0:5),57,4,1,f?"wh":"ea");
+    R(68,14,3,44,"ol"); R(69,14,1,44,"us"); R(69,24+(f?14:2),1,5,"ty");
+    /* Pasy ostrzegawcze przed Salą */
+    R(106,90,76,4,"ol"); for(let x=108;x<180;x+=8){ R(x,91,4,2,"ea"); R(x+4,91,4,2,"ol"); }
+    cpxPylon(R,52,44,f); cpxPylon(R,84,44,f); cpxPylon(R,4,52,f); cpxPylon(R,86,2,f);
+  } else if(id==="dark"){
+    cpxGround(R,W,H,T.seed,"ma","mb","ms");
+    [[-4,-6],[44,-8],[78,-8],[176,-6],[-6,96],[176,94]].forEach(t=>cpxDarkTree(R,t[0],t[1]));
+    cpxWater(R,[[52,48,32,6],[48,54,40,8],[52,62,32,6]],f,2);
+    R(56,54,8,1,"da"); R(72,58,6,1,f?"fl":"da");
+    cpxCrystal(R,48,40,"db","da","fl",f,false); cpxCrystal(R,86,52,"db","da","wl",f,false);
+    cpxCrystal(R,6,54,"db","da","fl",f,false); cpxCrystal(R,62,98,"db","da","wl",f,false);
+    cpxLantern(R,94,64,"fl",f); cpxLantern(R,44,68,"ty",f);
+  } else if(id==="dragon"){
+    cpxGround(R,W,H,T.seed,"ha","hb","hs");
+    cpxRock(R,0,-4,24,20); cpxRock(R,44,-4,22,18); cpxRock(R,86,-4,22,18); cpxRock(R,174,90,22,26);
+    /* Górska rzeka i wodospad */
+    R(64,0,22,74,"hs");
+    cpxWater(R,[[66,0,18,16],[66,16,18,18],[64,34,22,20],[64,54,22,20]],f,1);
+    R(68,6+(f?3:0),2,12,"wf"); R(78,12+(f?0:4),2,14,"wf"); R(66,18,18,2,f?"wh":"wf");
+    R(66,68,18,2,f?"wh":"w2");
+    cpxPillar(R,52,48,16,"ra"); cpxPillar(R,90,48,16,"gd"); cpxPillar(R,8,52,14,"ra");
+    cpxBanner(R,182,68,"ra","gd",f);
+  } else if(id==="water"){
+    R(0,0,W,H,"wd");
+    for(let y=2;y<H;y+=10) for(let x=(y%20===2?4:10);x<W-8;x+=20){ const wx = x+(f?3:0); R(wx,y,8,2,"w1"); R(wx+2,y,4,1,((x+y)%40<20)?"wf":"w2"); }
+    /* Wyspa z piaszczystym brzegiem i pianą fal */
+    R(10,12,176,92,"wf"); R(12,14,172,88,"s1"); R(15,17,166,82,"s2"); R(17,19,162,78,"s1");
+    R(10,14+(f?1:0),2,10,"wh"); R(184,26+(f?0:2),2,12,"wh"); R(10,82+(f?2:0),2,10,"wh");
+    /* Kładka / pomost nad zatoczką */
+    cpxWater(R,[[50,44,44,28]],f,3);
+    R(52,52,40,12,"ol"); R(53,53,38,10,"se");
+    for(let x=54;x<90;x+=5){ R(x,53,4,10,((x-54)%10===0)?"s2":"s1"); R(x+4,53,1,10,"ol"); }
+    /* Muszelki i koral */
+    [[18,92,"fl"],[46,98,"wh"],[96,98,"fa"],[176,96,"fl"],[4,44,"wh"],[186,52,"fa"]].forEach(q=>{ R(q[0],q[1],3,2,q[2]); R(q[0]+1,q[1]-1,1,1,"wh"); });
+  } else if(id==="grass"){
+    const fl = cpxTerrain(R,W,H,T.seed);
+    /* Przycięte żywopłoty i bujny ogród */
+    R(46,0,56,14,"ol"); R(47,1,54,12,"t1"); R(47,1,54,8,"t2"); for(let x=50;x<98;x+=8) R(x,2,4,2,"t3");
+    [[-4,-6],[176,-6],[-6,96],[176,96],[64,96]].forEach(t=>cpxTree(R,t[0],t[1]));
+    /* Rabata kwiatowa i oczko wodne z liliami */
+    R(48,44,46,28,"se"); R(50,46,42,24,"g2");
+    cpxWater(R,[[54,49,34,18]],f,1);
+    [[59,54],[72,58],[80,52]].forEach((lp,i)=>{ R(lp[0],lp[1],5,4,"t1"); R(lp[0]+1,lp[1]+1,3,2,"t3"); if(i!==1) R(lp[0]+2,lp[1]+(f?0:1),2,2,"fl"); });
+    cpxFlowers(R,fl.filter(p=>!(p[0]>46&&p[0]<96&&p[1]>42&&p[1]<74)));
+    for(let i=0;i<6;i++){ const fx = 50+i*7, fy = 74; R(fx,fy,3,2,i&1?"fl":"ea"); R(fx+1,fy-1,1,1,"wh"); }
+  } else if(id==="psychic"){
+    cpxGround(R,W,H,T.seed,"pa","pb","ps");
+    cpxTileGrid(R,0,0,W,H,16,"ps","pb");
+    /* Mistyczny krąg runiczny z gwiazdą */
+    const cx = 72, cy = 58;
+    for(let a=0;a<24;a++){ const ang = a*Math.PI/12; R(cx+Math.round(Math.cos(ang)*16),cy+Math.round(Math.sin(ang)*11),1,1,(a&1)?"da":"wl"); }
+    for(let a=0;a<12;a++){ const ang = a*Math.PI/6; R(cx+Math.round(Math.cos(ang)*9),cy+Math.round(Math.sin(ang)*6),1,1,f?"wh":"fl"); }
+    cpxSpark(R,cx-1,cy-1,f?"wh":"gd");
+    R(cx-16,cy,5,1,"wl"); R(cx+12,cy,5,1,"wl"); R(cx,cy-11,1,3,"wl"); R(cx,cy+9,1,3,"wl");
+    /* Lewitujące kryształy */
+    R(50,61,6,2,"ps"); cpxCrystal(R,50,48,"db","da","fl",f,true);
+    R(88,61,6,2,"ps"); cpxCrystal(R,88,48,"db","da","wl",!f,true);
+    R(8,66,6,2,"ps"); cpxCrystal(R,8,52,"da","fl","wh",f,true);
+    if(f){ cpxSpark(R,62,42,"wh"); cpxSpark(R,82,70,"ty"); } else { cpxSpark(R,78,44,"ty"); cpxSpark(R,58,68,"wh"); }
+  } else if(id==="fighting"){
+    cpxGround(R,W,H,T.seed,"ca","cb","cs");
+    cpxRock(R,0,-4,26,22); cpxRock(R,48,-4,24,20); cpxRock(R,80,-4,22,18); cpxRock(R,172,-2,24,22); cpxRock(R,172,92,24,24);
+    /* Piaszczysty krąg treningowy dojo */
+    R(50,42,44,30,"cs"); R(52,44,40,26,"se"); R(54,46,36,22,"s1");
+    R(54,56,36,2,"fa"); R(71,46,2,22,"fa"); R(68,53,8,8,"ol"); R(69,54,6,6,"wl"); R(70,55,4,4,"fa");
+    /* Chorągwie i kamienne latarnie */
+    cpxBanner(R,94,54,"fa","gd",f); cpxBanner(R,182,66,"fa","gd",f);
+    cpxLantern(R,44,64,"wn",f); cpxLantern(R,4,52,"gd",f);
+    for(let i=0;i<5;i++){ const rx = 10+Math.floor(rnd()*80); R(rx,98+Math.floor(rnd()*8),2,1,"cs"); }
+  } else {
+    /* Liga (Indigo / Johto): uroczysty plac marmurowy */
+    cpxGround(R,W,H,T.seed,"la","lb","ls");
+    cpxTileGrid(R,0,0,W,H,16,"ls","lb");
+    /* Dywan ceremonialny */
+    R(52,44,40,28,"ls"); R(54,46,36,24,"wl"); R(58,48,28,20,"fb"); R(60,50,24,16,"fa"); R(62,52,20,12,"gd"); R(64,54,16,8,"fa");
+    /* Kolumny i chorągwie mistrzowskie */
+    cpxPillar(R,48,44,18,"gd"); cpxPillar(R,88,44,18,"gd"); cpxPillar(R,95,24,18,"gd");
+    cpxBanner(R,58,6,"fa","gd",f); cpxBanner(R,78,6,"w1","gd",f); cpxBanner(R,182,58,"fa","gd",f);
+    if(f){ cpxSpark(R,46,38,"gd"); cpxSpark(R,96,12,"wh"); cpxSpark(R,64,98,"gd"); }
+    else { cpxSpark(R,72,38,"wh"); cpxSpark(R,186,44,"gd"); cpxSpark(R,56,96,"wh"); }
+  }
+}
 function cpxDrawTrail(th,f,T){
   const W = CPX_TW, H = CPX_TH, {c,R} = cpxNew(W,H,th), P = CPX_TP, D = CPX_TD;
-  const fl = cpxTerrain(R,W,H,T.seed);
-  [[2,-6],[44,-8],[78,-8],[100,-8],[132,-8],[176,-8],[-4,98],[56,100],[178,100],[60,40],[58,12]].forEach(t=>cpxTree(R,t[0],t[1]));
-  cpxFlowers(R,fl);
-  const L = [[P[0],P[1]],[P[1],P[2]],[P[2],D]];
+  const sx = CPX_GSX, sy = CPX_GSY, R2 = (a,b,w,h,k)=>R(sx+a*2,sy+b*2,w*2,h*2,k);
+  cpxTrailBiome(R,W,H,T,f);
+  /* Droga: P[0] -> P[1] -> wejście do Sali (oś x/y dla czystych pikseli) */
+  const L = [[P[0],P[1]],[P[1],[96,84],[96,88],D],[D,[144,82]]];
   L.forEach(p=>{ for(let j=0;j<p.length-1;j++) cpxLeg(R,p[j],p[j+1],12,"se"); });
   L.forEach((p,i)=>{ const done = T.done[i]; for(let j=0;j<p.length-1;j++){ cpxLeg(R,p[j],p[j+1],10,done?"p1":"s1");
-    const a = p[j], b = p[j+1], len = Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]); for(let t=3;t<len;t+=8) R(a[0]+(b[0]-a[0])*t/len-1,a[1]+(b[1]-a[1])*t/len-1,2,done?2:1,done?"gd":"s2"); } });
-  /* STADION Sali (krok 3 = walka o odznakę): powiększony 2x, kolor żywiołu, flaga; lider stoi OBOK (kafel portretu przy wejściu) */
-  const sx = 104, sy = 24, R2 = (a,b,w,h,k)=>R(sx+a*2,sy+b*2,w*2,h*2,k);
+    const a = p[j], b = p[j+1], len = Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+    for(let t=3;t<len;t+=8) R(a[0]+(b[0]-a[0])*t/len-1,a[1]+(b[1]-a[1])*t/len-1,2,done?2:1,done?"gd":"s2"); } });
+  /* STADION Sali (krok 3 = walka o odznakę): lider stoi W ŚRODKU fasady między oknami */
   cpxGym(R2,0,0,T.id,T.done[2],false);
+  /* Uroczysty chodnik do wejścia Sali (szczególnie Liga i gotowa trasa) */
+  if(T.id==="league"){ R(136,80,16,12,"fb"); R(138,80,12,12,"fa"); R(137,80,1,12,"gd"); R(150,80,1,12,"gd"); }
   if(!T.steps[2].unl) cpxDim(R,sx,sy+14,80,58); else if(!T.done[2]) cpxBrackets(R,sx-3,sy-3,86,78,f,true);
   P.forEach((p,i)=>{ const st = T.steps[i]; const ring = st.done ? "t2" : (st.unl ? CPX_GY[T.id].a : "lk");
     R(p[0]-13,p[1]-13,26,26,"ol"); R(p[0]-12,p[1]-12,24,24,ring); R(p[0]-10,p[1]-10,20,20,"ol");
     if(st.unl) cpxBrackets(R,p[0]-15,p[1]-15,30,30,f,!st.done); else cpxDim(R,p[0]-12,p[1]-12,24,24);
-    if(i===0) cpxText(R,st.name,p[0]+17,p[1]-3,"wh","ol","l"); else cpxText(R,st.name,p[0],p[1]+18,"wh","ol","c"); });
+    const hw = Math.ceil(String(st.name).length*3)+2;
+    if(i===0) cpxText(R,st.name,p[0]+17,p[1]-3,"wh","ol","l");
+    else if(i===1) cpxText(R,st.name,Math.max(hw,Math.min(W-hw,p[0])),p[1]+18,"wh","ol","c");
+    else cpxText(R,st.name,144,98,st.done?"gd":"wh","ol","c"); });
   return c;
 }
 function campTrailMapHtml(grp){
   campMapCss();
-  const steps = grp.steps, W = CPX_TW, H = CPX_TH, P = CPX_TP;
+  const steps = grp.steps, W = CPX_TW, H = CPX_TH, P = CPX_TP, sx = CPX_GSX, sy = CPX_GSY;
   const T = {id:CPX_GY[grp.id]?grp.id:"league", seed:grp.id.length*7+grp.id.charCodeAt(0), done:steps.map(st=>campDone(st.id)),
     steps:steps.map((st,i)=>({name:String(st.title).replace(/^👑\s*/,"").split("·").pop().trim().slice(0,12), done:campDone(st.id), unl:i===0||campDone(steps[i-1].id)}))};
   let over = "";
@@ -294,9 +504,9 @@ function campTrailMapHtml(grp){
     const p = P[i], s = T.steps[i], act = `campStartStep('${esc(grp.id)}',${i})`;
     const lab = `${String(st.title).replace(/^👑\s*/,"")}: ${s.done?"pokonany":(s.unl?"walcz":"zablokowany")}`;
     const hit = (x,y,w,h,l)=>`<div class="cm-hit" ${s.unl?`tabindex="0" role="button" onclick="${act}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${act}}"`:'aria-disabled="true"'} aria-label="${esc(l)}" title="${esc(l)}" style="${cpxPos(x,y,w,h,W,H)}"></div>`;
-    over += hit(p[0]-14,p[1]-14,28,28,lab);
-    if(i===2) over += hit(104,24,80,72,"Stadion: "+lab);
-    over += `<img class="cm-por" alt="" src="img/trainers/${esc(st.id)}.webp" style="${cpxPos(p[0]-10,p[1]-10,20,20,W,H)};opacity:${s.unl?1:.4}">`;
+    if(i===2) over += hit(sx,sy,80,76,"Stadion: "+lab);
+    else over += hit(p[0]-14,p[1]-14,28,28,lab);
+    over += `<img class="cm-por" alt="" src="img/trainers/${esc(st.id)}.webp" style="${cpxPos(p[0]-10,p[1]-10,20,20,W,H)};opacity:${s.unl?1:.4}" onerror="this.style.display='none'">`;
     if(s.done) over += `<img class="cm-ov" alt="" src="${cpxSprUrl("chk",10,10,R=>cpxCheck(R,0,0))}" style="${cpxPos(p[0]+3,p[1]-14,10,10,W,H)}">`;
     else if(!s.unl) over += `<img class="cm-ov" alt="" src="${cpxSprUrl("lock",9,11,R=>cpxLock(R,0,0))}" style="${cpxPos(p[0]-4,p[1]-5,9,11,W,H)}">`;
   });
@@ -346,6 +556,34 @@ const CAMP_LORE = {
       typeLabel: "Smok",
       story: "Starożytna twierdza Mistrzów Smoków. Każda walka wymaga cierpliwości, ochrony Ławki i mądrego zarządzania dwoma typami Energii.",
       badgeDesc: "Odznaka Smoka — przepustka na Płaskowyż Indigo. Przyznawana po pokonaniu Iris, Clair i Lance’a."
+    },
+    water: {
+      city: "Pacifidlog Town",
+      type: "water",
+      typeLabel: "Woda",
+      story: "Pływająca arena pośród głębokich fal i kryształów lodu. Po zdobyciu Ligi Indigo czeka tu mroźna i elegancka seria pojedynków.",
+      badgeDesc: "Odznaka Kaskady — symbol płynnej strategii i opanowania. Przyznawana po pokonaniu Nessy, Wallace’a i Lorelei."
+    },
+    grass: {
+      city: "Celadon City",
+      type: "grass",
+      typeLabel: "Trawa",
+      story: "Zielona szklarnia pełna rzadkich roślin i potężnych ewolucji. Tu wygrywają trenerzy, którzy szybko budują swoją Ławkę.",
+      badgeDesc: "Odznaka Tęczy — znak harmonii z naturą. Zdobywana po wygranej z Gardenią, Mallow i Eriką."
+    },
+    psychic: {
+      city: "Mossdeep City",
+      type: "psychic",
+      typeLabel: "Psychika",
+      story: "Kosmiczne obserwatorium, gdzie liczy się spokój umysłu i przewidywanie każdego ruchu przeciwnika.",
+      badgeDesc: "Odznaka Duszy — dowód intuicji i opanowania. Przyznawana po pokonaniu Olympii, Willa i Caitlin."
+    },
+    fighting: {
+      city: "Oreburgh City",
+      type: "fighting",
+      typeLabel: "Walka",
+      story: "Skalny kanion i arena ciężkiego treningu. Potężne ciosy i twarda obrona sprawdzają każdą talię po Lidze Indigo.",
+      badgeDesc: "Odznaka Głazu — symbol niezłomnej siły. Zdobywana po pokonaniu Roarka, Korriny i Brocka."
     },
     indigo: {
       city: "Indigo Plateau",
@@ -422,6 +660,66 @@ const CAMP_LORE = {
       pre: "Smocza Jama sprawdza każdą słabość. Dragapult ex potrafi uderzyć jednocześnie w przód i w Twoją Ławkę!",
       post: "Wspaniałe zwycięstwo! Odznaka Smoka otwiera przed Tobą bramy samej Ligi Indigo!",
       tip: "Phantom Dive Dragapulta ex zadaje 200 obrażeń i rozkłada 6 liczników na Ławkę. Ewoluuj słabsze Pokémony jak najszybciej, by nie oddać dwóch Nagród naraz w jednej turze."
+    },
+    "water-1": {
+      pre: "Przypływ z Galaru już tu jest! Dondozo ex i Cetitan ex mają masę HP — zobaczmy, czy je przebijesz!",
+      post: "Świetna fala! Pływasz pewnie — Wallace czeka na kolejnej platformie!",
+      tip: "Nessa łączy 260 HP Dondozo ex z 300 HP Cetitan ex. Planuj nokauty w 2 mocnych ciosach i używaj Boss's Orders, żeby nie oddawać darmowych tur."
+    },
+    "water-2": {
+      pre: "Wodna scena błyszczy! Milotic ex i Lapras ex sprawdzą, czy Twoja strategia ma odpowiednią grację.",
+      post: "Wspaniały występ! Lorelei już chłodzi arenę na finał tej Sali!",
+      tip: "Milotic ex chroni się przed Pokémonami Tera, a Finizen → Palafin mocno dobija osłabionych rywali. Zatrzymaj Feebasa wcześnie, zanim wyewoluuje."
+    },
+    "water-3": {
+      pre: "W tej sali lód spotyka się z falą. Mega Froslass ex i Greninja ex nie zostawią Ci miejsca na błąd!",
+      post: "Mistrzowskie opanowanie! Odznaka Kaskady w pełni zasłużenie należy do Ciebie!",
+      tip: "Uważaj na Rare Candy przyspieszające Greninję ex. Pilnuj linii Froakie i Snorunt, by Lorelei nie mogła wybrać najlepszego atakującego."
+    },
+    "grass-1": {
+      pre: "Witaj w zielonym ogrodzie! Yanmega ex i Sinistcha ex rozwijają się błyskawicznie!",
+      post: "Super tempo! Mallow już przygotowuje kolejne trawiaste wyzwanie!",
+      tip: "Bug Catching Set daje Gardenii szybkie wyszukiwanie Pokémonów i Energii. Zbijaj Yanmę i Poltchageista, zanim rozwiną Stage 1."
+    },
+    "grass-2": {
+      pre: "Teal Mask Ogerpon ex już przyspiesza Energię! Czy powstrzymasz mojego Hydrapple ex?",
+      post: "Ależ świetny pojedynek! Erika czeka na Ciebie w głównej szklarni!",
+      tip: "Teal Mask Ogerpon ex dokłada Energię Grass i dobiera karty, wzmacniając atak Hydrapple ex. Usuń Stadion Forest of Vitality lub poluj na Applin/Dipplin."
+    },
+    "grass-3": {
+      pre: "W szklarni Celadon czeka Mega Venusaur ex o potężnych 380 HP! Gotowy na test wytrzymałości?",
+      post: "Piękne zwycięstwo! Odznaka Tęczy z dumą trafia do Twojej gabloty!",
+      tip: "Mega Venusaur ex jest wart aż 3 Nagrody, więc nie rozkładaj obrażeń bez planu. Szykuj silne wykończenie albo celuj w Meowscaradę ex i Ogerpona."
+    },
+    "psychic-1": {
+      pre: "Gwiazdy podpowiadają, że będzie to ciekawa walka. Alcremie ex i Espeon ex są gotowe!",
+      post: "Wspaniała koncentracja! Przed Tobą iluzje Willa!",
+      tip: "Alcremie ex potrafi leczyć po 30 obrażeń co turę. Kończ jej Pokémony jednym mocnym atakiem zamiast zostawiać je z resztką HP."
+    },
+    "psychic-2": {
+      pre: "Widziałeś moje sztuczki z Johto? Mismagius ex i Sylveon ex sprawdzą Twoją czujność!",
+      post: "Przejrzałeś moje iluzje! Teraz zmierzysz się z Caitlin!",
+      tip: "Mystery Garden daje Willowi stały dociąg kart, a Mimikyu ex blokuje ataki Pokémonów ex i V. Miej w talii zwykłego atakującego!"
+    },
+    "psychic-3": {
+      pre: "Spokój i precyzja — oto droga do Odznaki Duszy. Mega Gardevoir ex już rozgrzewa moc!",
+      post: "Znakomite opanowanie! Odznaka Duszy należy do Ciebie!",
+      tip: "Mega Gardevoir ex ma 360 HP i oddaje 3 Nagrody. Celuj wcześnie w Ralts i Kirlia, żeby opóźnić jej wyjście przez Rare Candy."
+    },
+    "fighting-1": {
+      pre: "W kopalni Oreburgh wygrywają najtwardsi! Excadrill ex i Regirock ex stoją jak mur!",
+      post: "Rozłupałeś moją obronę! Korrina czeka z szybkimi ciosami!",
+      tip: "Fighting Gong szybko szuka podstawowych Pokémonów Fighting i Energii. Zatrzymaj Drilbura zanim zamieni się w 270 HP Excadrilla ex."
+    },
+    "fighting-2": {
+      pre: "Poczuj rytm walki! Lucario ex i Medicham ex uderzają bez chwili przerwy!",
+      post: "Niesamowita walka! Czas na finałowe starcie z Brockiem!",
+      tip: "Black Belt's Training wzmacnia obrażenia przeciw Pokémonom ex. Uważaj na nagłe kontry od Koraidona ex i Medichama ex."
+    },
+    "fighting-3": {
+      pre: "Moja skała przetrwała już niejednego mistrza. Mega Zygarde ex i Mamoswine ex są gotowe!",
+      post: "Niesamowita siła i taktyka! Odznaka Głazu trafia w Twoje ręce!",
+      tip: "Mamoswine ex (340 HP) i Mega Zygarde ex (310 HP) są niezwykle wytrzymałe. Pilnuj Gravity Mountain i nokautuj Swinuba zanim wyewoluuje."
     },
     "league-1": {
       pre: "W Lidze Indigo nie ma łatwych rund! Moje waleczne Pokémony trenują każdego dnia, by przebić każdą obronę.",
@@ -520,6 +818,22 @@ function campBadgeSvg(id, won, star){
       c1:"#10b981", c2:"#065f46", c3:"#d1fae5",
       inner:'<path d="M15 15l5.5 6L24 12l3.5 9L33 15l-2.5 16.5L24 36.5l-6.5-5z" fill="currentColor" stroke="var(--b-core)" stroke-width="1.2" stroke-linejoin="round"/><path d="M21 25.5L24 21l3 4.5-3 5z" fill="var(--b-core)"/>'
     },
+    water: {
+      c1:"#2563eb", c2:"#1e3a8a", c3:"#dbeafe",
+      inner:'<path d="M24 10.5c5.8 7.6 10.5 13 10.5 18.8a10.5 10.5 0 0 1-21 0c0-5.8 4.7-11.2 10.5-18.8z" fill="currentColor"/><path d="M19.5 28.5a5 5 0 0 0 4.5 5.2" fill="none" stroke="var(--b-core)" stroke-width="2.2" stroke-linecap="round"/>'
+    },
+    grass: {
+      c1:"#16a34a", c2:"#14532d", c3:"#dcfce7",
+      inner:'<path d="M35 12c-12 0-21 6.5-21 18.5 0 1.4.2 2.8.6 4l4-4c5-5 10.2-8.5 16.4-10.5-4.4 3.5-8.4 7.7-11.5 12.7 1.4.4 2.8.6 4.2.6 11.4 0 18-8.7 18-21.3z" fill="currentColor"/>'
+    },
+    psychic: {
+      c1:"#a855f7", c2:"#581c87", c3:"#f3e8ff",
+      inner:'<circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M24 11l2.4 7.2 7.6.2-6 4.6 2.2 7.4L24 26l-6.2 4.4 2.2-7.4-6-4.6 7.6-.2z" fill="currentColor"/>'
+    },
+    fighting: {
+      c1:"#c2410c", c2:"#7c2d12", c3:"#ffedd5",
+      inner:'<polygon points="15,19 24,11.5 33,19 31,33.5 17,33.5" fill="currentColor"/><path d="M18 22h12M20 27.5h8" stroke="var(--b-core)" stroke-width="2.2" stroke-linecap="round"/>'
+    },
     league: {
       c1:"#f59e0b", c2:"#92400e", c3:"#fef3c7",
       inner:'<path d="M16 12h16v9.2a8 8 0 0 1-16 0z" fill="currentColor"/><path d="M16 15h-4.2a3.2 3.2 0 0 0 3.7 5.2M32 15h4.2a3.2 3.2 0 0 1-3.7 5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 29v5.5M18 36.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 16l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="var(--b-core)"/>'
@@ -590,6 +904,7 @@ function campBadgeCaseHtml(){
   if(!items.some(x=>x.id===CAMP_BADGE_SEL)) CAMP_BADGE_SEL = items[0].id;
   const sel = items.find(x=>x.id===CAMP_BADGE_SEL) || items[0];
   const earnedN = items.filter(x=>!x.liga && x.won).length;
+  const totalGymsN = items.filter(x=>!x.liga).length || 4;
   const btns = items.map(it=>{
     const isSel = it.id === sel.id;
     const tip = `${it.name} (${it.won ? "Zdobyta" : "Niezdobyta · " + it.progress}) — ${it.desc}`;
@@ -602,7 +917,7 @@ function campBadgeCaseHtml(){
   return `<div class="camp-case" role="region" aria-label="Gablota Odznak">
     <div class="camp-case-head">
       <strong>${typeof uiIcon==="function"?uiIcon("shield"):""} Gablota Odznak</strong>
-      <small>${earnedN}/4 odznak Sal${items.some(x=>x.liga&&x.won)?" · Puchar zdobyty!":""}</small>
+      <small>${earnedN}/${totalGymsN} odznak Sal${items.some(x=>x.liga&&x.won)?" · Puchar zdobyty!":""}</small>
     </div>
     <div class="camp-slots">${btns}</div>
     <div class="camp-badge-info" id="campBadgeInfo" data-type="${esc(sel.type)}" aria-live="polite">
@@ -645,6 +960,8 @@ function campSelectBadge(id){
 const TLA_W = 160, TLA_H = 112, TLA_CACHE = {}; let TLA_BOT = "#000";
 const TLA_MAP = {"fire-1":["fire",0],"fire-2":["fire",1],"fire-3":["fire",2],"elec-1":["elec",0],"elec-2":["elec",1],"elec-3":["elec",2],
   "dark-1":["dark",0],"dark-2":["dark",1],"dark-3":["dark",2],"dragon-1":["dragon",0],"dragon-2":["dragon",1],"dragon-3":["dragon",2],
+  "water-1":["water",0],"water-2":["water",1],"water-3":["water",2],"grass-1":["grass",0],"grass-2":["grass",1],"grass-3":["grass",2],
+  "psychic-1":["psychic",0],"psychic-2":["psychic",1],"psychic-3":["psychic",2],"fighting-1":["fighting",0],"fighting-2":["fighting",1],"fighting-3":["fighting",2],
   "league-1":["league",0],"league-2":["league",1],"league-3":["league",2],"johto-1":["league",3],"johto-2":["league",4],"johto-3":["league",5]};
 function tlaRng(seed){ let s = seed>>>0; return ()=>((s = (s*1664525+1013904223)>>>0)/4294967296); }
 function tlaBands(R,y0,y1,cols){
@@ -894,11 +1211,49 @@ function tlaHarrison(R,f,rg){ /* Srebrna Konferencja: stadion pod Mt. Silver, zn
 const TLA_SC = {"fire-0":tlaKiawe,"fire-1":tlaFlannery,"elec-2":tlaSurge,"dark-0":tlaJessie,"dark-1":tlaJames,"dark-2":tlaSabrina,"dragon-0":tlaIris,"dragon-1":tlaClair,"dragon-2":tlaLance,
   "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg),"league-3":tlaMisty,"league-4":tlaGary,"league-5":tlaHarrison,"league-6":tlaBruno};
 /* tlaBruno (dojo) i tlaCynthia (ruiny) zachowane w kodzie, nieużywane (wpisy usunięte z TLA_SC na prośbę: cała Liga na stadionie) */
+function tlaWater(R,v,f,rg){ /* Sala Fali: błękitna zatoka, kryształy lodu i pomost */
+  const P = [["#123c6c","#1c5a98","#2c82c8","#5cb4e8"],["#0e3058","#1a4e84","#2c7ab8","#68c0f0"],["#0a1a38","#143060","#245290","#4884c8"]][v];
+  tlaBands(R,0,56,P);
+  for(let i=0;i<22;i++){ const x = Math.round(rg()*156), y = 4+Math.round(rg()*28)+(f&&i%2?1:0); R(x,y,1+i%2,1,v===2?"#d8f4ff":"#fff4c0"); }
+  [[14,24,18],[46,34,14],[118,28,16],[144,20,20]].forEach(([x,y,w])=>{ tlaTri(R,x,y,w/2,56-y,v===2?"#4a82b4":"#1a4264"); tlaTri(R,x-2,y+4,Math.max(2,w/2-4),52-y,v===2?"#92d4f8":"#3274a4"); });
+  R(0,56,TLA_W,56,"#125294"); R(0,56,TLA_W,2,"#8cd8f8");
+  for(let i=0;i<44;i++) R(Math.round(rg()*152)+(f?2:0),58+Math.round(rg()*50),4+Math.round(rg()*8),1,i%3?"#3c98dc":"#a8e4ff");
+  tlaChecker(R,68,12,"#2a5e8c","#234e78"); tlaArenaLines(R,68,"rgba(180,235,255,.22)");
+  if(v===2){ tlaGlyph(R,["...#...","..###..",".#####.","#######","#######",".#####.","..###.."],66,8,4,"rgba(210,245,255,.8)"); }
+}
+function tlaGrass(R,v,f,rg){ /* Sala Liścia: szklarnia, korony drzew i słoneczna polana */
+  const P = [["#1c4e32","#2c7442","#4ea458","#8ad072"],["#143e2a","#24643c","#449450","#7ec868"],["#102e24","#1c5034","#307846","#5cb05c"]][v];
+  tlaBands(R,0,58,P);
+  for(let x=0;x<TLA_W;x+=24){ R(x,0,2,58,"rgba(255,255,255,.12)"); }
+  [[10,16,22],[40,22,18],[120,18,22],[148,14,20]].forEach(([x,y,r])=>{ tlaDisc(R,x,y,r,"#144224"); tlaDisc(R,x-2,y-2,Math.max(4,r-5),"#2a7838"); tlaDisc(R,x+3,y-4,Math.max(3,r-9),"#5eb84c"); });
+  if(v===2){ tlaDisc(R,80,20,14,"rgba(255,246,180,.28)"); tlaGlyph(R,["..#####",".######","###.###","##.##..",".###...",".#.....","#......"],68,12,3,"#d8ff9a"); }
+  tlaChecker(R,58,12,"#2e6e36","#265c2c"); tlaArenaLines(R,58,"rgba(220,255,180,.20)");
+  for(let i=0;i<24;i++){ const x = Math.round(rg()*152)+2, y = 62+Math.round(rg()*46)+(f&&i%3===0?1:0); R(x,y,2,2,i%3?"#f48fb1":"#ffe066"); }
+}
+function tlaPsychic(R,v,f,rg){ /* Sala Umysłu: obserwatorium, planety i fioletowa posadzka */
+  const P = [["#1c0c3c","#301460","#4e2288","#7840b8"],["#140a34","#241254","#3e1e7a","#6834a8"],["#0c0824","#180e44","#2e1c6c","#523298"]][v];
+  tlaBands(R,0,58,P);
+  for(let i=0;i<44;i++) R(Math.round(rg()*158),Math.round(rg()*52),1,1,(i+f)%3?"#f0e8ff":"#d8a0ff");
+  tlaDisc(R,80,24,14,"#c094ff"); tlaDisc(R,80,24,10,v===2?"#fff0ff":"#8a58e0");
+  for(let x=56;x<105;x++) R(x,24+Math.round(Math.sin((x-80)/12)*4),2,1,"rgba(255,240,255,.75)");
+  if(v===2) tlaGlyph(R,TLA_GL.eye,70,21,2,"#3a146c");
+  tlaChecker(R,58,12,"#321c5a","#281648"); tlaArenaLines(R,58,"rgba(235,190,255,.22)");
+  [[24,80],[136,80],[80,96]].forEach(([x,y],i)=>{ tlaDisc(R,x,y,7,(i+f)%2?"#c084fc":"#a855f7"); tlaDisc(R,x,y,3,"#fdf4ff"); });
+}
+function tlaFighting(R,v,f,rg){ /* Sala Skały: kanion, filary i kamienna arena */
+  const P = [["#3a1e10","#5e3018","#8a4a24","#c4763a"],["#2e160c","#4e2614","#7a3c1c","#b0642c"],["#1e100c","#3a1c12","#622e18","#924a24"]][v];
+  tlaBands(R,0,58,P);
+  [[0,20,44],[26,32,28],[118,24,42],[142,36,24]].forEach(([x,y,w])=>{ tlaTri(R,x+w/2,y,w/2,58-y,"#2a1810"); tlaTri(R,x+w/2+2,y+6,Math.max(2,w/2-6),52-y,"#442618"); });
+  [18,142].forEach(x=>{ R(x-6,22,12,38,"#5c4636"); R(x-6,22,3,38,"#846850"); R(x-8,20,16,4,"#3c2c22"); });
+  if(v===2) for(let i=0;i<14;i++) R(Math.round(rg()*152)+4,6+Math.round(rg()*40)+(f?1:0),2,2,"#ffd2a0");
+  tlaChecker(R,58,12,"#6c4e38","#5c422e"); tlaArenaLines(R,58,"rgba(255,210,160,.20)");
+  R(28,74,104,26,"rgba(0,0,0,.12)");
+}
 function tlaDraw(k,v,f){
   const c = document.createElement("canvas"); c.width = TLA_W; c.height = TLA_H; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
   const R = (a,b,w,h,col)=>{ if(w<=0||h<=0) return; x.fillStyle = col; x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h)); };
   const rg = tlaRng(97+v*13+k.length*7);
-  const sc = TLA_SC[k+"-"+v]; if(sc) sc(R,f,rg); else ({fire:tlaFire,elec:tlaElec,dark:tlaDark,dragon:tlaDragon,league:tlaLeague})[k](R,v,f,rg);
+  const sc = TLA_SC[k+"-"+v]; if(sc) sc(R,f,rg); else ({fire:tlaFire,elec:tlaElec,dark:tlaDark,dragon:tlaDragon,water:tlaWater,grass:tlaGrass,psychic:tlaPsychic,fighting:tlaFighting,league:tlaLeague})[k](R,v,f,rg);
   { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
@@ -947,7 +1302,7 @@ function campTlaEnsure(id){
   st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
 /* rewersy kart rywala w Przygodzie: kolor trenera i znak jego Sali albo Ligi (tylko widok; Twoje karty bez zmian) */
-const TLA_RW = {fire:'<path d="M32 26c4 9 12 13 12 23a12 12 0 0 1-24 0c0-6 4-9 6-14 2 3 3 5 3 7 3-4 4-9 3-16z"/>',elec:'<path d="M36 24 20 48h11l-4 18 17-25H33z"/>',dark:'<path d="M38 26a20 20 0 1 0 8 27 15 15 0 0 1-8-27z"/>',dragon:'<path d="M16 28l9 9 7-13 7 13 9-9-4 26-12 9-12-9z"/>',league:'<path d="M20 28h24v10a12 12 0 0 1-24 0zM30 50h4v8h7v5H23v-5h7z"/><path d="M20 31h-6c0 8 3 11 8 12M44 31h6c0 8-3 11-8 12" fill="none" stroke="#fff" stroke-width="3"/>',woda:'<path d="M32 24c8 12 14 18 14 27a14 14 0 0 1-28 0c0-9 6-15 14-27z"/>',lisc:'<path d="M32 22c4 8 12 6 14 8-2 6-2 10 2 13-6 1-10 4-12 9l-2-1v13h-4V51l-2 1c-2-5-6-8-12-9 4-3 4-7 2-13 2-2 10 0 14-8z"/>',znicz:'<path d="M32 22c2 9 12 12 12 22a12 12 0 0 1-24 0c0-10 10-13 12-22zM24 58h16v4H24z"/>'}, TLA_RWC = {};
+const TLA_RW = {fire:'<path d="M32 26c4 9 12 13 12 23a12 12 0 0 1-24 0c0-6 4-9 6-14 2 3 3 5 3 7 3-4 4-9 3-16z"/>',elec:'<path d="M36 24 20 48h11l-4 18 17-25H33z"/>',dark:'<path d="M38 26a20 20 0 1 0 8 27 15 15 0 0 1-8-27z"/>',dragon:'<path d="M16 28l9 9 7-13 7 13 9-9-4 26-12 9-12-9z"/>',water:'<path d="M32 24c8 12 14 18 14 27a14 14 0 0 1-28 0c0-9 6-15 14-27z"/>',grass:'<path d="M46 25c-16 0-28 9-28 24 0 2 0 4 1 6l6-6c6-6 13-11 21-14-6 5-11 10-15 17 2 1 4 1 6 1 15 0 24-12 24-28z"/>',psychic:'<path d="M32 24l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z"/>',fighting:'<polygon points="18,36 32,24 46,36 43,56 21,56"/>',league:'<path d="M20 28h24v10a12 12 0 0 1-24 0zM30 50h4v8h7v5H23v-5h7z"/><path d="M20 31h-6c0 8 3 11 8 12M44 31h6c0 8-3 11-8 12" fill="none" stroke="#fff" stroke-width="3"/>',woda:'<path d="M32 24c8 12 14 18 14 27a14 14 0 0 1-28 0c0-9 6-15 14-27z"/>',lisc:'<path d="M32 22c4 8 12 6 14 8-2 6-2 10 2 13-6 1-10 4-12 9l-2-1v13h-4V51l-2 1c-2-5-6-8-12-9 4-3 4-7 2-13 2-2 10 0 14-8z"/>',znicz:'<path d="M32 22c2 9 12 12 12 22a12 12 0 0 1-24 0c0-10 10-13 12-22zM24 58h16v4H24z"/>'}, TLA_RWC = {};
 function campRewers(){ const c = typeof GP!=="undefined" && !GP.pvp && GP.camp, st = c && c.step; if(!st) return "";
   if(TLA_RWC[st.id]) return TLA_RWC[st.id]; const z = {"johto-1":"woda","johto-2":"lisc","johto-3":"znicz"}[st.id] || String(st.id).split("-")[0], k = /^#[0-9a-f]{6}$/i.test(st.bg||"") ? st.bg : "#39424f", n = +String(st.id).split("-")[1]||1;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 89.400" preserveAspectRatio="none"><rect width="64" height="89.400" fill="#f4f1e6"/><rect x="3" y="3" width="58" height="83.400" rx="4" fill="${k}"/><path d="M3 45 61 12v66L3 ${86}z" fill="#000" fill-opacity=".16"/>${n===3?'<rect x="6" y="6" width="52" height="77.400" rx="3" fill="none" stroke="#ffd24a" stroke-width="2"/>':""}<circle cx="32" cy="44.700" r="23" fill="#000" fill-opacity=".22"/><circle cx="32" cy="44.700" r="23" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><g fill="#fff">${TLA_RW[z]||TLA_RW.league}</g></svg>`;
@@ -1163,15 +1518,16 @@ function gymCampHtml(){
     }
   }
 
-  // Mapa główna 4 Sal + Liga Indigo
-  const gymCards = CAMP.data.gyms.map(g=>{
+  // Mapa główna 4 Sal podstawowych + Liga Indigo + 4 dodatkowe Sale + Liga Johto
+  const renderGymCard = g=>{
+    const open = campGrpOpen(g);
     const doneN = g.steps.filter(st=>campDone(st.id)).length;
     const won = doneN === g.steps.length;
     const gLore = campGroupLore(g.id);
     const gType = gLore ? gLore.type : "fire";
-    const statusCls = won ? "st-won" : "st-open";
-    const statusTxt = won ? `${icoCheck} Zdobyta` : (doneN>0 ? "W trakcie" : "Odblokowana");
-    return `<article class="camp-card${won?" is-won":""}" data-type="${esc(gType)}">
+    const statusCls = won ? "st-won" : (open ? "st-open" : "st-lock");
+    const statusTxt = won ? `${icoCheck} Zdobyta` : (open ? (doneN>0 ? "W trakcie" : "Odblokowana") : `${icoLock} Zablokowana`);
+    return `<article class="camp-card${won?" is-won":""}${open?"":" is-locked"}" data-type="${esc(gType)}" data-gym="${esc(g.id)}">
       <div>
         <div class="camp-card-head">
           <div class="camp-card-title">
@@ -1182,14 +1538,19 @@ function gymCampHtml(){
           </div>
           <span class="camp-status ${statusCls}">${statusTxt}</span>
         </div>
-        <p class="camp-card-desc">${esc(g.desc)}</p>
+        <p class="camp-card-desc">${open ? esc(g.desc) : "Zdobądź Puchar Ligi Indigo, aby odblokować tę Salę!"}</p>
       </div>
       <div class="camp-card-foot">
         <span class="camp-card-prog">Walki: ${doneN}/${g.steps.length}</span>
-        <button type="button" class="btn${won?"":" camp-cta"}" onclick="CAMP.view='${esc(g.id)}';renderGym()">${won?'↻ Powtórz Salę':'▶ Wybierz drogę'}</button>
+        <button type="button" class="btn${open&&!won?" camp-cta":""}" ${open?"":"disabled"} onclick="CAMP.view='${esc(g.id)}';renderGym()">${!open?`${icoLock} Zablokowana`:(won?'↻ Powtórz Salę':'▶ Wybierz drogę')}</button>
       </div>
     </article>`;
-  }).join("");
+  };
+  const coreGymCards = CAMP.data.gyms.filter(g=>!g.requiresLeague).map(renderGymCard).join("");
+  const bonusGyms = CAMP.data.gyms.filter(g=>!!g.requiresLeague);
+  const bonusGymCards = bonusGyms.length
+    ? `<div class="camp-bonus-head"><h3>Dodatkowe Sale po Lidze Indigo</h3><small>Odblokowane razem z Ligą Johto po zdobyciu Pucharu Ligi Indigo.</small></div><div class="camp-grid">${bonusGyms.map(renderGymCard).join("")}</div>`
+    : "";
 
   const leagueCards = campLigi().map(lg=>{
     const open = campLigaOpen(lg), won = campBadgeWon(lg), done = lg.steps.filter(st=>campDone(st.id)).length, lore = campGroupLore(lg.id);
@@ -1205,7 +1566,7 @@ function gymCampHtml(){
       </div>
       <button type="button" class="btn${open?" camp-cta-lg":""}" ${open?'':'disabled'} onclick="CAMP.view='${esc(lg.id)}';renderGym()">${open?`${lg.icon} Wejdź do Ligi`:`${icoLock} Zablokowana`}</button>
     </article>`;
-  }).join("");
+  });
 
   return `<section class="dksec camp">
     <div class="camp-hero">
@@ -1226,8 +1587,10 @@ function gymCampHtml(){
       ${campBadgeCaseHtml()}
     </div>
     ${campMapHtml()}
-    <div class="camp-grid">${gymCards}</div>
-    ${leagueCards}
+    <div class="camp-grid">${coreGymCards}</div>
+    ${leagueCards[0]||""}
+    ${bonusGymCards}
+    ${leagueCards.slice(1).join("")}
   </section>`;
 }
 

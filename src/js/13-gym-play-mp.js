@@ -98,9 +98,9 @@ function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
   gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
 function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } gbStEnd(G,true,()=>{ G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }); }
-function gpChoose(sel){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=Array.isArray(sel)?sel:[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
+function gpChoose(sel){ const G=GP.G, P0=mpGetPend(G); if(!P0) return; const idx=Array.isArray(sel)?sel:[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
   if(idx.length<P0.min||idx.length>P0.max){ toast(P0.min===P0.max?`Wybierz ${P0.min}.`:`Wybierz od ${P0.min} do ${P0.max}.`); return; }
-  if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["choose",idx]); return; } G.choose(idx); if(GP.setup){} if(G.pend){ renderGym(); return; } if(GP.endAfterPend){ gpEndHuman(); return; }
+  if(GP.pvp&&!GP.pvp._replaying){ if(mpPendOwner(G)!==gpMeIdx()){ toast(mpPendWaitTxt(G)); return; } mpSendMove(["choose",idx]); return; } G.choose(idx); if(GP.setup){} if(G.pend){ renderGym(); return; } if(GP.endAfterPend){ gpEndHuman(); return; }
   if(GP.nextAfterPend){ GP.nextAfterPend=false; if(!G.over){ setTimeout(gpNext,200); } renderGym(); return; }
   if(G.cur!==0&&!G.over){ setTimeout(gpNext,200); renderGym(); return; } renderGym(); }
 
@@ -315,7 +315,8 @@ function mpSchedulePoll(){
   if(GP.pvp && MP.room){
     if(MP.room.status==="setup") ms = 1500;
     else if(MP.room.status==="playing"){
-      const myTurn = GP.G && GP.G.cur===MP.seat && (!GP.G.pend || GP.G.pend.p===MP.seat);
+      const po = GP.G ? mpPendOwner(GP.G) : null;
+      const myTurn = GP.G && (po!=null ? po===MP.seat : GP.G.cur===MP.seat);
       ms = myTurn ? 15000 : 1500; // oszczędny polling: własna tura = tylko heartbeat 15s
     }
   }
@@ -375,12 +376,203 @@ async function mpRematch(){
   if(r.ok && r.data.room){ MP.room=r.data.room; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null; GYM.tab="mp"; renderGym(); mpSchedulePoll(); }
 }
 /* @endif */
+function mpGetPend(G){
+  return (G && G.pend) || (GP.pvp && GP.pvp.pend) || null;
+}
+/* Które miejsce (0 lub 1) jest właścicielem bieżącego wyboru G.pend / GP.pvp.pend. */
+function mpPendOwner(G){
+  const P0 = mpGetPend(G);
+  if(!P0) return null;
+  if(P0.p===0 || P0.p===1) return P0.p;
+  if(P0.who===0 || P0.who===1) return P0.who;
+  if(P0.side===0 || P0.side===1) return P0.side;
+  return G ? G.cur : null;
+}
+function mpPendWaitTxt(G){
+  const P0 = mpGetPend(G);
+  const isPoke = !!(P0 && ((P0.options||[]).some(o=>o&&o.f) || /Pokémon|Aktywn/i.test(P0.title||"")));
+  return isPoke ? "Rywal wybiera Pokémona…" : "Rywal podejmuje decyzję…";
+}
+function mpStSnap(G){
+  if(!G || !G.P) return [null, null];
+  return G.P.map(p=>{
+    const f = p && p.act;
+    if(!f || !f.c) return null;
+    const s = G.stOf(f);
+    return {name: f.c.n, dmg: f.dmg, sp: s.sp||null, poison: !!s.poison, burn: !!s.burn};
+  });
+}
+function mpStLabel(kind){
+  if(typeof GB_ST_TXT!=="undefined" && GB_ST_TXT[kind]) return GB_ST_TXT[kind];
+  const fb = {poison:"☠️ Trucizna",burn:"🔥 Oparzenie",asleep:"💤 Sen",still:"💤 Śpi dalej",wake:"☀️ Budzi się!",confused:"💫 Dezorientacja",selfhit:"💫 Trafia siebie!",paralyzed:"⚡ Paraliż",paroff:"⚡ Paraliż mija",burnon:"🔥 Dalej się pali",burnoff:"💨 Oparzenie mija"};
+  return fb[kind] || kind;
+}
+/* Odtwarzanie efektów stanów specjalnych w MP — wyłącznie warstwa UI (zero zmian w G ani RNG). */
+function mpStCollect(G, pre, logLen0, mode, cur0){
+  const L = GP.log || [], out = [], me = gpMeIdx();
+  const lines = L.slice(logLen0).map(plain);
+  const used = {poison:new Set(), burn:new Set(), burnFlip:new Set(), sleepFlip:new Set(), par:new Set()};
+  const matchSeat = (key, pred)=>{
+    for(const i of [0, 1]){
+      if(used[key].has(i)) continue;
+      if(pre[i] && pred(pre[i])){ used[key].add(i); return i; }
+    }
+    return null;
+  };
+  const pushEv = (kind, seat, text, dmg)=>{
+    const rel = seat!=null ? (seat===me ? 0 : 1) : -1;
+    out.push({kind, seat, rel, key: rel>=0 ? rel+":-1" : "", label: mpStLabel(kind), text: text || mpStLabel(kind), dmg: dmg||0});
+  };
+  for(const ln of lines){
+    let m;
+    if((m = ln.match(/^(.+?) – trucizna: (\d+) obrażeń\.?$/))){
+      const seat = matchSeat("poison", s=>s.poison && s.name===m[1]) ?? matchSeat("poison", s=>s.poison);
+      pushEv("poison", seat, `☠️ ${m[1]}: trucizna (−${m[2]})`, +m[2]);
+    } else if((m = ln.match(/^(.+?) – oparzenie: (\d+) obrażeń\.?$/))){
+      const seat = matchSeat("burn", s=>s.burn && s.name===m[1]) ?? matchSeat("burn", s=>s.burn);
+      pushEv("burn", seat, `🔥 ${m[1]}: oparzenie (−${m[2]})`, +m[2]);
+    } else if((m = ln.match(/^(.+?): oparzenie mija\.$/))){
+      const seat = pre.findIndex(s=>s&&s.burn&&s.name===m[1]);
+      if(seat>=0) used.burnFlip.add(seat);
+      pushEv("burnoff", seat>=0?seat:null, `💨 ${m[1]}: oparzenie mija`);
+    } else if(/^Rzut monetą \(oparzenie\): reszka/.test(ln)){
+      const seat = matchSeat("burnFlip", s=>s.burn);
+      pushEv("burnon", seat, `🔥 ${seat!=null&&pre[seat]?pre[seat].name+": ":""}dalej się pali`);
+    } else if((m = ln.match(/^(.+?) budzi się\.$/))){
+      const seat = pre.findIndex(s=>s&&s.sp==="asleep"&&s.name===m[1]);
+      if(seat>=0) used.sleepFlip.add(seat);
+      pushEv("wake", seat>=0?seat:null, `☀️ ${m[1]} budzi się!`);
+    } else if(/^Rzut monetą \(sen\): reszka/.test(ln)){
+      const seat = matchSeat("sleepFlip", s=>s.sp==="asleep");
+      pushEv("still", seat, `💤 ${seat!=null&&pre[seat]?pre[seat].name+": ":""}śpi dalej`);
+    } else if((m = ln.match(/^(.+?) nie jest już sparaliżowany\.$/))){
+      const seat = matchSeat("par", s=>s.sp==="paralyzed" && s.name===m[1]) ?? matchSeat("par", s=>s.sp==="paralyzed");
+      pushEv("paroff", seat, `⚡ ${m[1]}: paraliż mija`);
+    } else if((m = ln.match(/^(.+?) jest zdezorientowany – reszka[:,]\s*(\d+) obrażeń/))){
+      pushEv("selfhit", cur0, `💫 ${m[1]} trafia siebie (−${m[2]})`, +m[2]);
+    }
+  }
+  if(mode==="act"){
+    const post = mpStSnap(G);
+    for(const i of [0, 1]){
+      const a = pre[i], b = post[i];
+      if(!a || !b || a.name!==b.name) continue;
+      if(!a.poison && b.poison) pushEv("poison", i, `☠️ ${b.name}: trucizna`);
+      if(!a.burn && b.burn) pushEv("burn", i, `🔥 ${b.name}: oparzenie`);
+      if(a.sp!==b.sp && b.sp) pushEv(b.sp, i, `${mpStLabel(b.sp)}: ${b.name}`);
+    }
+  }
+  if(out.length && GP.pvp){
+    GP.pvp.stLog = (GP.pvp.stLog || []).concat(out).slice(-40);
+    GP.pvp.stCap = {text: out.map(e=>e.text).join(" · "), t: Date.now()};
+    mpStPlay(out);
+  }
+  return out;
+}
+function mpStPlay(events){
+  if(!events || !events.length || GP.noFx || GP.coinMute || GP.skip) return;
+  try{
+    if(typeof toast==="function"){
+      const msg = events.map(e=>e.text).filter(Boolean).join(" · ");
+      if(msg) toast(msg);
+    }
+  }catch(e){}
+  const hasBoard = typeof gbStFx==="function" && typeof gbLiveBoard==="function" && !!gbLiveBoard();
+  if(!hasBoard) return;
+  const last = events[events.length-1];
+  if(typeof GB_FX!=="undefined" && last) GB_FX.st = last.kind;
+  events.forEach((ev, idx)=>{
+    if(!ev.key) return;
+    setTimeout(()=>{
+      try{
+        if(GP.pvp && !GP.skip && !GP.noFx && gbLiveBoard()) gbStFx(ev.kind, ev.key);
+      }catch(e){}
+    }, idx * 450);
+  });
+}
+function mpSnapOpp(G, seat){
+  const o = G && G.P && G.P[seat];
+  if(!o) return null;
+  return {
+    i: seat,
+    name: o.name,
+    act: o.act,
+    bench: o.bench.slice(),
+    dmg: new Map([o.act, ...o.bench].filter(Boolean).map(f=>[f, f.dmg]))
+  };
+}
+/* Jeśli silnik w trybie pvp wywołał bota promote() zamiast wyboru właściciela (np. pushD, swopp, whirlDo, biteDo),
+   cofnij tymczasowo auto-wybór i otwórz prawdziwe okno wyboru dla właściciela Pokémonów (zero RNG, deterministycznie na obu urządzeniach). */
+function mpInterceptOppPromote(G, oSnap, logLen0){
+  if(!GP.pvp || !oSnap || G.over || G.pend || GP.pvp.pend) return false;
+  if(!oSnap.act || oSnap.bench.length < 2) return false;
+  const o = G.P[oSnap.i];
+  if(!o || !o.act || o.act === oSnap.act || !oSnap.bench.includes(o.act)) return false;
+  if(o.act.dmg !== oSnap.dmg.get(o.act)) return false;
+  const lines = (GP.log || []).slice(logLen0).map(plain);
+  const pref = oSnap.name + ": nowy Aktywny ";
+  if(!lines.some(l=>l.startsWith(pref))) return false;
+  if(lines.some(l=>/nowy Aktywny .* dostaje \d+/.test(l))) return false;
+  const wasPushed = o.bench.includes(oSnap.act);
+  const wasKOd = !wasPushed && oSnap.act.c && o.discard.includes(oSnap.act.c);
+  if(!wasPushed && !wasKOd) return false;
+  o.act = null;
+  o.bench = oSnap.bench.slice();
+  GP.pvp.pend = {
+    title: "Wybierz nowego Aktywnego Pokémona",
+    options: oSnap.bench.map(f=>({f, c:f.c})),
+    min: 1,
+    max: 1,
+    p: oSnap.i,
+    _mpKind: "promote",
+    _pushed: wasPushed ? oSnap.act : null,
+    _seat: oSnap.i
+  };
+  return true;
+}
+function mpEndTurnSt(G){
+  const L = GP.log, pre = mpStSnap(G), len0 = L ? L.length : 0, cur0 = G.cur;
+  const own = L && Object.prototype.hasOwnProperty.call(L, "push"), orig = L && L.push;
+  const used = new Set(), me = gpMeIdx(), prevWho = GP._coinWho;
+  const pickWho = why=>{
+    const key = why==="sen" ? "asleep" : "burn";
+    for(const i of [0, 1]){
+      const s = pre[i];
+      if(s && !used.has(key+i) && (key==="burn" ? s.burn : s.sp==="asleep")){
+        used.add(key+i);
+        return i;
+      }
+    }
+    return null;
+  };
+  if(L){
+    L.push = function(...a){
+      const s = a[a.length-1];
+      let saved = false;
+      if(typeof s==="string"){
+        const m = s.match(/^Rzut monetą \((sen|oparzenie)\):/);
+        if(m){
+          const owner = pickWho(m[1]);
+          if(owner!=null){ GP._coinWho = owner===me ? 0 : 1; saved = true; }
+        }
+      }
+      try{ return orig.apply(this, a); }
+      finally{ if(saved) GP._coinWho = prevWho; }
+    };
+  }
+  try{ G.endTurn(); }
+  finally{
+    if(L){ if(own) L.push = orig; else delete L.push; }
+    GP._coinWho = prevWho;
+  }
+  mpStCollect(G, pre, len0, "checkup", cur0);
+}
 function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
   const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat, pvp: true});
   for(const q of room.players||[]) if(G.P[q.seat] && q.nick) G.P[q.seat].name = String(q.nick); /* w logu i nagłówku imiona graczy zamiast nazw talii */
-  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, seed: room.seed, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, seed: room.seed, _replaying: false, etap: null, pend: null, stLog: [], stCap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
@@ -390,14 +582,14 @@ function mpSendSetup(actIdx, bench){
   MP.setupCall = ["setup", MP.seat, actIdx, bench||[]]; MP.setupT = Date.now(); MP.gotowy = false;
   mpSendMove(MP.setupCall);
 }
-/* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend), więc oba urządzenia idą tak samo */
+/* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend / GP.pvp.pend), więc oba urządzenia idą tak samo */
 function mpDalej(){
   const G = GP.G, V = GP.pvp;
-  for(let k=0; k<6 && V.etap && !G.over && !G.pend; k++){
-    if(V.etap==="koniec"){ V.etap = "start"; G.endTurn(); }
-    else { G.benchChecks(); if(G.over || G.pend) return; V.etap = null; G.startTurn(); }
+  for(let k=0; k<6 && V.etap && !G.over && !mpGetPend(G); k++){
+    if(V.etap==="koniec"){ V.etap = "start"; mpEndTurnSt(G); }
+    else { G.benchChecks(); if(G.over || mpGetPend(G)) return; V.etap = null; G.startTurn(); }
   }
-  if(!G.over && !G.pend) G.setActor(G.cur);
+  if(!G.over && !mpGetPend(G)) G.setActor(G.cur);
 }
 function mpApplyCall(rec){
   const G = GP.G; if(!G) return;
@@ -412,14 +604,39 @@ function mpApplyCall(rec){
         GP.setup = false; G.finishSetup(); GP.pvp.etap = "start"; mpDalej();
       }
     } else if(c[0]==="act"){
+      if(GP.pvp.pend) GP.pvp.pend = null;
       G.setActor(G.cur);
       let abI=null; try{ if(GP.anim){ const a0=G.legal().find(x=>x.id===c[1]); if(a0&&a0.k==="ability") abI=gbAbInfo(a0.f,G.cur,G); } }catch(e){}
-      const r = G.act(c[1]);
+      const pre = mpStSnap(G), len0 = GP.log ? GP.log.length : 0, cur0 = G.cur;
+      const oSnap = mpSnapOpp(G, 1 - cur0);
+      const prevWho = GP._coinWho;
+      GP._coinWho = cur0===gpMeIdx() ? 0 : 1;
+      let r;
+      try{ r = G.act(c[1]); }
+      finally{ GP._coinWho = prevWho; }
+      mpStCollect(G, pre, len0, "act", cur0);
+      mpInterceptOppPromote(G, oSnap, len0);
       if(abI) setTimeout(()=>gbAbPlay(abI,G),0);
       if(r==="end") GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="choose"){
-      G.choose(c[1]);
-      mpDalej();
+      const pp = GP.pvp.pend;
+      if(pp && pp._mpKind==="promote" && !G.pend){
+        GP.pvp.pend = null;
+        const idx = Array.isArray(c[1]) ? c[1] : [];
+        const pickOpt = pp.options[idx[0]] || pp.options[0];
+        const p = G.P[pp._seat];
+        if(p && pickOpt){
+          const chosen = pickOpt.f;
+          p.act = chosen;
+          p.bench = pp.options.map(o=>o.f).filter(x=>x!==chosen);
+          if(pp._pushed) p.bench.push(pp._pushed);
+          if(GP.log) GP.log.push(`${esc(p.name)}: nowy Aktywny ${esc(chosen.c.n)}.`);
+        }
+        mpDalej();
+      } else {
+        G.choose(c[1]);
+        mpDalej();
+      }
     } else if(c[0]==="end"){
       GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="forfeit"){
@@ -480,8 +697,10 @@ function mpBannerHtml(){
   } else if(rm.status==="finished"){
     const win = rm.winner===MP.seat;
     txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)} · Koniec (${win?"Wygrana!":"Przegrana"})</strong> <button type="button" class="btn" onclick="mpRematch()">${uiIcon("refresh")} Rewanż</button> <button type="button" class="btn" onclick="mpLeave()">Wyjdź</button>`;
-  } else if(G && G.pend && G.pend.p!==MP.seat){
-    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Rywal podejmuje decyzję…`;
+  } else if(G && mpGetPend(G) && mpPendOwner(G)!==MP.seat){
+    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} ${mpPendWaitTxt(G)}`;
+  } else if(G && mpGetPend(G) && mpPendOwner(G)===MP.seat){
+    txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("check")} Twój wybór!`;
   } else if(G && G.cur!==MP.seat){
     txt = `<strong>${uiIcon("users")} ${mpName(MP.rid)}:</strong> ${uiIcon("hourglass")} Tura rywala — czekam na ruch…`;
   } else {
@@ -561,21 +780,185 @@ const campRd = k=>{ try{ const o = JSON.parse(localStorage.getItem(k)||"null"); 
 function campNorm(s){ s = s||{}; s.done = s.done&&typeof s.done==="object"&&!Array.isArray(s.done) ? s.done : {}; if(s.v>=2) return s;
   if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
   s.v = 2; return s; }
+const CAMP_SYNC_ID = "__camp_progress";
+const CAMP_SYNC = { ver: 0, timer: null, busy: false, pending: false, resetPending: false, sig: "" };
+function campSyncResetState(){
+  if(CAMP_SYNC.timer){ clearTimeout(CAMP_SYNC.timer); CAMP_SYNC.timer = null; }
+  CAMP_SYNC.ver = 0; CAMP_SYNC.busy = false; CAMP_SYNC.pending = false; CAMP_SYNC.resetPending = false; CAMP_SYNC.sig = "";
+}
+function campCleanDone(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)) for(const [k,v] of Object.entries(obj)) if(v) out[String(k)] = true;
+  return out;
+}
+function campCleanStars(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)){
+      const n = Number(v);
+      if(Number.isFinite(n) && n>0) out[String(k)] = n;
+    }
+  }
+  return out;
+}
+function campCleanStatEntry(x){
+  if(!x || typeof x!=="object" || Array.isArray(x)) return null;
+  const pos = v=>{ const n = Math.floor(Number(v)||0); return n>0 ? n : 0; };
+  const w = pos(x.w), l = pos(x.l), r = pos(x.r), t = Math.max(pos(x.t), w+l), best = pos(x.best), first = pos(x.first);
+  if(!t && !w && !l && !r && !best && !first) return null;
+  return {t, w, l, r, best, first};
+}
+function campCleanStats(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)){
+      const e = campCleanStatEntry(v);
+      if(e) out[String(k)] = e;
+    }
+  }
+  return out;
+}
+function campMergeStats(local, remote){
+  const a = campCleanStats(local), b = campCleanStats(remote), out = {};
+  const minPos = (x,y)=>(x>0 && y>0) ? Math.min(x,y) : (x>0 ? x : (y>0 ? y : 0));
+  for(const k of new Set([...Object.keys(a), ...Object.keys(b)])){
+    const x = a[k] || {t:0,w:0,l:0,r:0,best:0,first:0}, y = b[k] || {t:0,w:0,l:0,r:0,best:0,first:0};
+    const w = Math.max(x.w, y.w), l = Math.max(x.l, y.l), r = Math.max(x.r, y.r);
+    const t = Math.max(x.t, y.t, w+l);
+    const best = minPos(x.best, y.best), first = minPos(x.first, y.first);
+    if(t || w || l || r || best || first) out[k] = {t, w, l, r, best, first};
+  }
+  return out;
+}
+function campMergeData(local, remote, localDiff){
+  const l = (local && typeof local==="object" && !Array.isArray(local)) ? local : {};
+  const r = (remote && typeof remote==="object" && !Array.isArray(remote)) ? remote : {};
+  const done = Object.assign({}, campCleanDone(r.done), campCleanDone(l.done));
+  const ls = campCleanStars(l.stars), rs = campCleanStars(r.stars), stars = {};
+  for(const k of new Set([...Object.keys(rs), ...Object.keys(ls)])) stars[k] = Math.max(ls[k]||0, rs[k]||0);
+  const stats = campMergeStats(l.stats, r.stats);
+  const ld = (localDiff==="pro" || localDiff==="junior") ? localDiff : "";
+  const rd = (r.diff==="pro" || r.diff==="junior") ? r.diff : "";
+  const diff = ld || rd || "junior";
+  return {v:2, done, stars, stats, diff};
+}
+function campSyncSig(d){
+  const sortObj = o=>{ const out = {}; for(const k of Object.keys(o||{}).sort()) out[k] = o[k]; return out; };
+  return JSON.stringify({d:Object.keys(d.done||{}).sort(), s:sortObj(d.stars), st:sortObj(d.stats), f:d.diff||"junior"});
+}
 /* kto = czyj zapis jest w CAMP.save; ok = kod potwierdzony przez serwer */
-function campKto(ok){ const suf = campSuf(), base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = CAMP.kto!==suf;
-  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
+function campKto(ok){ const suf = campSuf(), prev = CAMP.kto, base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = prev!==suf;
+  if(nowy) campSyncResetState();
+  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); if(b.stars||k.stars) k.stars = Object.assign({}, b.stars||{}, k.stars||{}); if(b.stats||k.stats) k.stats = campMergeStats(k.stats, b.stats); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
   else if(nowy){ CAMP.kto = suf; CAMP.save = campNorm(mam || (suf && !ok ? null : base)); }
+  if(nowy && prev && typeof PG2!=="undefined" && PG2){ PG2.s = campCleanStats(CAMP.save.stats); try{ if(typeof pg2Save==="function") pg2Save(true); }catch(e){} }
   return nowy; }
 campKto(false);
 const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
 const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id===id) : null;
-/* odblokowanie Ligi: Indigo po 4 odznakach, Johto po wygranej Indigo (na tym samym poziomie) */
-function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
+/* odblokowanie Ligi/Sali: Indigo po 4 odznakach Sal podstawowych, Johto oraz 4 dodatkowe Sale po wygranej Indigo (na tym samym poziomie) */
+const campCoreBadgesCount = ()=>CAMP.data ? CAMP.data.gyms.filter(g=>!g.requiresLeague && campBadgeWon(g)).length : 0;
+function campGrpOpen(g){ return !g.requiresLeague || campBadgeWon(campGrp(g.requiresLeague)); }
+function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campCoreBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
 function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
+/* @if pages */
+function campSyncOk(){ return typeof PAGES!=="undefined" && !!PAGES && typeof pgAcc==="function" && !!pgAcc() && typeof store!=="undefined" && store==="server" && typeof pgCol==="function"; }
+function campLocalDiff(){ try{ const d = localStorage.getItem("ptcg-camp-diff")||""; return (d==="pro"||d==="junior") ? d : ""; }catch(e){ return ""; } }
+function campSnapshotLocal(){
+  const pgStats = (typeof PG2!=="undefined" && PG2 && PG2.s) ? PG2.s : {};
+  const stats = campMergeStats(CAMP.save.stats, pgStats);
+  return {v:2, done:campCleanDone(CAMP.save.done), stars:campCleanStars(CAMP.save.stars), stats, diff:campLocalDiff() || CAMP.diff || "junior"};
+}
+function campSaveLocalOnly(){
+  try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+}
+function campApplyMerged(merged, hadLocalDiff){
+  const prevSig = campSyncSig(campSnapshotLocal());
+  const nextSig = campSyncSig(merged);
+  CAMP.save.v = 2;
+  CAMP.save.done = merged.done;
+  if(Object.keys(merged.stars).length) CAMP.save.stars = merged.stars; else delete CAMP.save.stars;
+  if(Object.keys(merged.stats).length) CAMP.save.stats = merged.stats; else delete CAMP.save.stats;
+  if(!hadLocalDiff && merged.diff) CAMP.diff = merged.diff;
+  if(typeof PG2!=="undefined" && PG2){ PG2.s = JSON.parse(JSON.stringify(merged.stats)); try{ if(typeof pg2Save==="function") pg2Save(true); }catch(e){} }
+  campSaveLocalOnly();
+  return prevSig !== nextSig;
+}
+function campSyncMerge(remoteDoc){
+  if(!campSyncOk()) return false;
+  const r = (remoteDoc && typeof remoteDoc==="object" && !Array.isArray(remoteDoc)) ? remoteDoc : null;
+  if(r && Number.isInteger(Number(r.ver)) && Number(r.ver)>0) CAMP_SYNC.ver = Number(r.ver);
+  else if(!r) CAMP_SYNC.ver = 0;
+  const hadLocalDiff = !!campLocalDiff();
+  const local = campSnapshotLocal();
+  const merged = campMergeData(local, r, campLocalDiff());
+  const rNorm = r ? {done:campCleanDone(r.done), stars:campCleanStars(r.stars), stats:campCleanStats(r.stats), diff:(r.diff==="pro"||r.diff==="junior")?r.diff:"junior"} : null;
+  if(rNorm) CAMP_SYNC.sig = campSyncSig(rNorm);
+  const changed = campApplyMerged(merged, hadLocalDiff);
+  const mSig = campSyncSig(merged);
+  const hasAny = Object.keys(merged.done).length || Object.keys(merged.stars).length || Object.keys(merged.stats).length || hadLocalDiff;
+  if((!rNorm && hasAny) || (rNorm && mSig !== CAMP_SYNC.sig)) campSyncSoon(false);
+  if(changed){ try{ if(typeof READY!=="undefined" && READY && typeof gymOn==="function" && gymOn()) renderGym(); }catch(e){} }
+  return changed;
+}
+function campSyncSoon(reset){
+  if(!campSyncOk()) return;
+  if(reset) CAMP_SYNC.resetPending = true;
+  if(CAMP_SYNC.timer) clearTimeout(CAMP_SYNC.timer);
+  const expectedSuf = campSuf();
+  CAMP_SYNC.timer = setTimeout(()=>{
+    CAMP_SYNC.timer = null;
+    if(expectedSuf !== campSuf()) return;
+    campSyncPush(CAMP_SYNC.resetPending);
+  }, 1500);
+}
+async function campSyncPush(forceReset, retried){
+  if(!campSyncOk()) return false;
+  if(CAMP_SYNC.busy){ CAMP_SYNC.pending = true; if(forceReset) CAMP_SYNC.resetPending = true; return false; }
+  const expectedSuf = campSuf();
+  if(CAMP.kto !== expectedSuf) return false;
+  const data = campSnapshotLocal();
+  const sig = campSyncSig(data);
+  if(!forceReset && sig === CAMP_SYNC.sig) return false;
+  CAMP_SYNC.busy = true;
+  try{
+    const payload = {name:CAMP_SYNC_ID, cards:{}, _meta:"camp", v:2, updated:Date.now(), ver:CAMP_SYNC.ver||0, done:data.done, stars:data.stars, stats:data.stats, diff:data.diff};
+    const res = await pgCol().doc(CAMP_SYNC_ID).set(payload);
+    if(expectedSuf !== campSuf()) return false;
+    if(res && Number.isInteger(Number(res.ver)) && Number(res.ver)>0) CAMP_SYNC.ver = Number(res.ver);
+    CAMP_SYNC.sig = sig;
+    if(forceReset) CAMP_SYNC.resetPending = false;
+    return true;
+  }catch(e){
+    if(expectedSuf !== campSuf()) return false;
+    if(e && e.code==="conflict" && e.deck && !retried){
+      if(Number.isInteger(Number(e.deck.ver)) && Number(e.deck.ver)>0) CAMP_SYNC.ver = Number(e.deck.ver);
+      if(!forceReset){
+        const merged = campMergeData(campSnapshotLocal(), e.deck, campLocalDiff());
+        campApplyMerged(merged, !!campLocalDiff());
+      }
+      CAMP_SYNC.busy = false;
+      return campSyncPush(forceReset, true);
+    }
+    return false;
+  }finally{
+    CAMP_SYNC.busy = false;
+    if(CAMP_SYNC.pending && expectedSuf === campSuf()){
+      CAMP_SYNC.pending = false;
+      campSyncSoon(CAMP_SYNC.resetPending);
+    }
+  }
+}
+/* @endif */
 function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie coś wygrać: dołącz jej postęp (poza zerowaniem) */
   if(!reset && CAMP.kto===campSuf()){ const d = campRd(CAMP_LSK+CAMP.kto); if(d && d.done) CAMP.save.done = Object.assign({}, d.done, CAMP.save.done); }
-  if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+  if(CAMP.kto!==campSuf()) campKto(false);
+  if(!reset && typeof PG2!=="undefined" && PG2 && PG2.s && Object.keys(PG2.s).length) CAMP.save.stats = campMergeStats(CAMP.save.stats, PG2.s);
+  try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+/* @if pages */
+  if(typeof campSyncSoon==="function") campSyncSoon(!!reset);
+/* @endif */
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
 function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
@@ -622,6 +1005,7 @@ async function campStartStep(groupId, stepIdx){
   if(!CAMP.data) await campEnsure();
   const grp = campGrp(groupId);
   if(!grp || !grp.steps[stepIdx]) return;
+  if(!campGrpOpen(grp)){ toast("Zdobądź Puchar Ligi Indigo, aby odblokować tę Salę!"); return; }
   const st = grp.steps[stepIdx];
   const myDeckId = CAMP.deck || GP.me || "ba24-armarouge";
   const A = await campSideFor(myDeckId);
@@ -641,5 +1025,5 @@ async function campStartStep(groupId, stepIdx){
 }
 function campAvatarHtml(st, sz){
   const s=sz||48;
-  return `<div style="width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;border:2px solid ${st.bg||'rgba(255,255,255,.45)'};flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35);background:${st.bg||'#222'}"><img src="img/trainers/${esc(st.id)}.webp" alt="${esc(st.title)}" width="${s}" height="${s}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+  return `<div style="position:relative;width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;border:2px solid ${st.bg||'rgba(255,255,255,.45)'};flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35);background:${st.bg||'#222'}"><img src="img/trainers/${esc(st.id)}.webp" alt="${esc(st.title)}" width="${s}" height="${s}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='grid'"><span aria-hidden="true" style="display:none;place-items:center;width:100%;height:100%;font-size:${Math.round(s*0.52)}px;line-height:1">${esc(st.avatar||"🎮")}</span></div>`;
 }

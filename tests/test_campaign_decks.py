@@ -12,6 +12,10 @@ EXPECTED_DECK_IDS = {
     "ct-elec-1", "ct-elec-2", "ct-elec-3",
     "ct-dark-1", "ct-dark-2", "ct-dark-3",
     "ct-dragon-1", "ct-dragon-2", "ct-dragon-3",
+    "ct-water-1", "ct-water-2", "ct-water-3",
+    "ct-grass-1", "ct-grass-2", "ct-grass-3",
+    "ct-psychic-1", "ct-psychic-2", "ct-psychic-3",
+    "ct-fighting-1", "ct-fighting-2", "ct-fighting-3",
     "ct-league-1", "ct-league-2", "ct-league-3",
     "ct-johto-1", "ct-johto-2", "ct-johto-3",
 }

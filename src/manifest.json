@@ -14,7 +14,7 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
-   "przygoda2": false,
+   "przygoda2": true,
    "kolekcja_lokalna": true
   },
   "homelab-live": {
@@ -46,7 +46,7 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
-   "przygoda2": false,
+   "przygoda2": true,
    "kolekcja_lokalna": false
   },
   "homelab": {

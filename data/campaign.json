@@ -556,6 +556,566 @@
      "zywiol": "Dragon"
     }
    ]
+  },
+  {
+   "id": "water",
+   "name": "Sala Fali",
+   "badge": "Odznaka Kaskady",
+   "icon": "🌊",
+   "color": "#2563eb",
+   "requiresLeague": "indigo",
+   "desc": "Potężne fale i chłodna kontrola stołu — odblokowana po zdobyciu Pucharu Ligi Indigo.",
+   "steps": [
+    {
+     "id": "water-1",
+     "title": "Nessa",
+     "avatar": "🌊",
+     "bg": "#1d4ed8",
+     "deck": "ct-water-1",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Przypływ nadchodzi! Sprawdźmy, czy ustoisz przed falą z Galaru!",
+     "react": {
+      "ko": [
+       "Silna kontra! Fala na moment opadła!",
+       "Dobre KO! Ale ocean zawsze odpowiada!"
+      ],
+      "hit": [
+       "Niezłe tempo! Woda nabiera siły!",
+       "Piękny ruch na tej arenie!"
+      ],
+      "behind": [
+       "Płynę z prądem — pokaż swoją odpowiedź!",
+       "Robi się coraz głębiej!"
+      ],
+      "win": "Przepłynąłeś moją falę w wielkim stylu! Wallace już czeka!",
+      "lose": "Przypływ był dziś po mojej stronie — spróbuj jeszcze raz!",
+      "ex": [
+       "Dondozo ex i Cetitan ex ruszają z falą!"
+      ],
+      "exMe": [
+       "Pokémon ex? Dobra, robi się naprawdę ciekawie!"
+      ],
+      "closeMe": [
+       "Zostało Ci już niewiele nagród! Trzymaj kurs!"
+      ],
+      "closeOp": [
+       "Jestem o krok od mety — nie poddawaj się!"
+      ],
+      "rematch": [
+       "Rewanż? Czas na kolejną wysoką falę!"
+      ]
+     },
+     "arch": "Dondozo ex i Cetitan ex",
+     "zywiol": "Water"
+    },
+    {
+     "id": "water-2",
+     "title": "Wallace",
+     "avatar": "💧",
+     "bg": "#0284c7",
+     "deck": "ct-water-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Każda walka jest jak taniec na wodzie. Pokaż mi swój styl!",
+     "react": {
+      "ko": [
+       "Zachwycające KO! Prawdziwa elegancja!",
+       "Przerwałeś moją melodię… świetne zagranie!"
+      ],
+      "hit": [
+       "Wspaniały rytm! Ta arena to docenia!",
+       "Bardzo celny cios!"
+      ],
+      "behind": [
+       "Moja woda prowadzi taniec — zaskocz mnie!",
+       "Gracja i precyzja dają przewagę!"
+      ],
+      "win": "Cudowny występ! Lorelei z przyjemnością sprawdzi Twoją formę!",
+      "lose": "Tym razem woda lśniła jaśniej po mojej stronie. Wpadaj na rewanż!",
+      "ex": [
+       "Oto gwiazda mojej sceny: Milotic ex!"
+      ],
+      "exMe": [
+       "Twój ex dodaje temu pojedynkowi klasy!"
+      ],
+      "closeMe": [
+       "Do finału tej walki brakuje Ci już tylko kroku."
+      ],
+      "closeOp": [
+       "Już widzę finałowy ukłon — jeszcze nie składaj broni!"
+      ],
+      "rematch": [
+       "Rewanż? Zatańczmy jeszcze raz na fali!"
+      ]
+     },
+     "arch": "Milotic ex i Lapras ex",
+     "zywiol": "Water"
+    },
+    {
+     "id": "water-3",
+     "title": "👑 Lorelei",
+     "avatar": "❄️",
+     "bg": "#1e3a8a",
+     "deck": "ct-water-3",
+     "lvlJunior": "trudny",
+     "lvlPro": "trudny",
+     "quote": "Lód i fala nie wybaczają błędów. Walczymy o Odznakę Kaskady!",
+     "react": {
+      "ko": [
+       "Mroźne i skuteczne! Dobrze sobie radzisz!",
+       "Rozbiłeś mój lód — brawo!"
+      ],
+      "hit": [
+       "Chłodna głowa i mocny ruch!",
+       "Twardy cios jak na mistrza przystało!"
+      ],
+      "behind": [
+       "Lód trzyma mocno — masz na to plan?",
+       "Przewaga płynie na moją stronę!"
+      ],
+      "win": "Niesamowite! Odznaka Kaskady w pełni zasłużenie należy do Ciebie!",
+      "lose": "Mróz tym razem wygrał — wróć, gdy rozgrzejesz swoją talię!",
+      "ex": [
+       "Wchodzi Mega Froslass ex. Poczuj ten chłód!"
+      ],
+      "exMe": [
+       "Twój ex robi wrażenie, nawet w tym chłodzie."
+      ],
+      "closeMe": [
+       "Jesteś o krok od Odznaki Kaskady!"
+      ],
+      "closeOp": [
+       "Jeszcze jedna tura i zamrożę tę partię!"
+      ],
+      "rematch": [
+       "Rewanż? Chętnie sprawdzę, czy nadal masz taką formę!"
+      ]
+     },
+     "arch": "Mega Froslass ex i Greninja ex",
+     "zywiol": "Water"
+    }
+   ]
+  },
+  {
+   "id": "grass",
+   "name": "Sala Liścia",
+   "badge": "Odznaka Tęczy",
+   "icon": "🌿",
+   "color": "#16a34a",
+   "requiresLeague": "indigo",
+   "desc": "Szybkie ewolucje i siła natury — odblokowana po zdobyciu Pucharu Ligi Indigo.",
+   "steps": [
+    {
+     "id": "grass-1",
+     "title": "Gardenia",
+     "avatar": "🌱",
+     "bg": "#15803d",
+     "deck": "ct-grass-1",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Moje trawiaste Pokémony aż rwą się do walki! Gotowy na zielony start?",
+     "react": {
+      "ko": [
+       "Ojej, przyciąłeś mój plan! Super KO!",
+       "Ale mocne uderzenie w mój ogród!"
+      ],
+      "hit": [
+       "Świetny ruch! Las aż szumi!",
+       "Rośniesz w siłę z każdą turą!"
+      ],
+      "behind": [
+       "Natura bierze górę! Co wymyślisz?",
+       "Moje liście nabierają rozpędu!"
+      ],
+      "win": "Ale była walka! Mallow już szykuje dla Ciebie swoje przysmaki!",
+      "lose": "Las tym razem był silniejszy — wpadaj jeszcze raz!",
+      "ex": [
+       "Czas na mojego szybkiego ex!"
+      ],
+      "exMe": [
+       "Wow, Twój ex naprawdę błyszczy!"
+      ],
+      "closeMe": [
+       "Prawie zdobyłeś wygraną! Nie zwalniaj!"
+      ],
+      "closeOp": [
+       "Już tylko chwila i wygram!"
+      ],
+      "rematch": [
+       "Rewanż? W moim ogrodzie zawsze jest pora na walkę!"
+      ]
+     },
+     "arch": "Yanmega ex i Sinistcha ex",
+     "zywiol": "Grass"
+    },
+    {
+     "id": "grass-2",
+     "title": "Mallow",
+     "avatar": "🍃",
+     "bg": "#166534",
+     "deck": "ct-grass-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Najlepsza talia jest jak świetne danie: liczy się dobra Energia i wyczucie czasu!",
+     "react": {
+      "ko": [
+       "Auu, ale ostra kontra!",
+       "Zebrałeś świetny plon za ten nokaut!"
+      ],
+      "hit": [
+       "Pyszne zagranie! Podoba mi się!",
+       "Dobrze doprawiona tura!"
+      ],
+      "behind": [
+       "Mój Ogerpon nakręca tempo — dogoń mnie!",
+       "Przepis działa idealnie!"
+      ],
+      "win": "Fantastycznie! Erika będzie zachwycona taką walką!",
+      "lose": "Tym razem wyszło po mojemu — chodźmy na rewanż!",
+      "ex": [
+       "Wchodzi Hydrapple ex! Czas na danie główne!"
+      ],
+      "exMe": [
+       "Twój ex? To będzie naprawdę gorące starcie!"
+      ],
+      "closeMe": [
+       "Zostało Ci tak mało nagród! Ale emocje!"
+      ],
+      "closeOp": [
+       "Jeszcze jeden ruch i podaję zwycięstwo!"
+      ],
+      "rematch": [
+       "Rewanż? Z chęcią jeszcze raz ugotuję tu dobrą walkę!"
+      ]
+     },
+     "arch": "Hydrapple ex i Teal Mask Ogerpon ex",
+     "zywiol": "Grass"
+    },
+    {
+     "id": "grass-3",
+     "title": "👑 Erika",
+     "avatar": "🌸",
+     "bg": "#14532d",
+     "deck": "ct-grass-3",
+     "lvlJunior": "trudny",
+     "lvlPro": "trudny",
+     "quote": "W cieniu szklarni kwitną najpotężniejsze Pokémony. Walczymy o Odznakę Tęczy!",
+     "react": {
+      "ko": [
+       "Niezwykle eleganckie KO… chylę czoła.",
+       "Przerwałeś spokój mojego ogrodu!"
+      ],
+      "hit": [
+       "Bardzo wytworne zagranie.",
+       "Widać, że szanujesz każdą kartę."
+      ],
+      "behind": [
+       "Mój ogród rozkwita na moją korzyść.",
+       "Cierpliwość to siła natury."
+      ],
+      "win": "Wspaniała partia! Odznaka Tęczy z radością trafia do Ciebie!",
+      "lose": "Tym razem wygrał spokój szklarni — zapraszam ponownie.",
+      "ex": [
+       "Oto duma Celadon: Mega Venusaur ex!"
+      ],
+      "exMe": [
+       "Piękny Pokémon ex. Warto było tu przyjść."
+      ],
+      "closeMe": [
+       "Jesteś tuż przed zdobyciem Odznaki Tęczy."
+      ],
+      "closeOp": [
+       "Mój ogród jest bardzo blisko zwycięstwa."
+      ],
+      "rematch": [
+       "Rewanż w szklarni? Z przyjemnością."
+      ]
+     },
+     "arch": "Mega Venusaur ex i Meowscarada ex",
+     "zywiol": "Grass"
+    }
+   ]
+  },
+  {
+   "id": "psychic",
+   "name": "Sala Umysłu",
+   "badge": "Odznaka Duszy",
+   "icon": "✨",
+   "color": "#a855f7",
+   "requiresLeague": "indigo",
+   "desc": "Sztuczki, leczenie i kontrola ręki — odblokowana po zdobyciu Pucharu Ligi Indigo.",
+   "steps": [
+    {
+     "id": "psychic-1",
+     "title": "Olympia",
+     "avatar": "🌙",
+     "bg": "#7e22ce",
+     "deck": "ct-psychic-1",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Gwiazdy pokazują drogę… ale zwycięstwo zależy od Twojej myśli!",
+     "react": {
+      "ko": [
+       "Przebiłeś zasłonę gwiazd! Mocne KO!",
+       "Ciekawy zwrot losu!"
+      ],
+      "hit": [
+       "Wyczuwam silną koncentrację.",
+       "Piękne posunięcie!"
+      ],
+      "behind": [
+       "Gwiazdy układają się po mojej stronie.",
+       "Spójrz uważniej na kolejny ruch."
+      ],
+      "win": "Znakomita intuicja! Will czeka już na Ciebie dalej!",
+      "lose": "Przeznaczenie wybrało dziś mnie — spróbuj ponownie.",
+      "ex": [
+       "Mój ex wchodzi w blasku gwiazd!"
+      ],
+      "exMe": [
+       "Silna aura bije od Twojego ex!"
+      ],
+      "closeMe": [
+       "Jesteś blisko końca tej wizji."
+      ],
+      "closeOp": [
+       "Mój plan niemal się spełnił."
+      ],
+      "rematch": [
+       "Rewanż? Gwiazdy lubią drugą szansę."
+      ]
+     },
+     "arch": "Alcremie ex i Espeon ex",
+     "zywiol": "Psychic"
+    },
+    {
+     "id": "psychic-2",
+     "title": "Will",
+     "avatar": "🎭",
+     "bg": "#6b21a8",
+     "deck": "ct-psychic-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Wytrenowałem umysł w wielu regionach. Przejrzysz moje iluzje?",
+     "react": {
+      "ko": [
+       "Trafiłeś prosto przez iluzję!",
+       "Ha! Niezły nokaut!"
+      ],
+      "hit": [
+       "Dobry plan — widzę Twoją pewność.",
+       "Sprytny ruch!"
+      ],
+      "behind": [
+       "Prowadzę w tej grze umysłów!",
+       "Jeszcze mam asa w rękawie!"
+      ],
+      "win": "Imponujące! Pokonałeś moje sztuczki — teraz czeka Caitlin!",
+      "lose": "Iluzja tym razem zadziałała. Wróć na rewanż!",
+      "ex": [
+       "Poznaj mojego Mismagiusa ex!"
+      ],
+      "exMe": [
+       "No proszę, ex po Twojej stronie. Będzie ciekawie."
+      ],
+      "closeMe": [
+       "Zostały Ci ostatnie nagrody! Uważaj!"
+      ],
+      "closeOp": [
+       "Jeszcze jeden trik i kończę partię!"
+      ],
+      "rematch": [
+       "Rewanż? Tym razem zmienię sztuczki."
+      ]
+     },
+     "arch": "Mismagius ex i Sylveon ex",
+     "zywiol": "Psychic"
+    },
+    {
+     "id": "psychic-3",
+     "title": "👑 Caitlin",
+     "avatar": "🔮",
+     "bg": "#581c87",
+     "deck": "ct-psychic-3",
+     "lvlJunior": "trudny",
+     "lvlPro": "trudny",
+     "quote": "Zachowaj spokój — tylko czysta taktyka da Ci Odznakę Duszy!",
+     "react": {
+      "ko": [
+       "Imponująca siła woli! Piękne KO.",
+       "Nie spodziewałam się tak precyzyjnej kontry."
+      ],
+      "hit": [
+       "Klasa i opanowanie.",
+       "Bardzo dobry wybór."
+      ],
+      "behind": [
+       "Wszystko przebiega spokojnie i na moją korzyść.",
+       "Nie trać spokoju — jeszcze możesz wrócić."
+      ],
+      "win": "Znakomicie! Odznaka Duszy z dumą należy do Ciebie!",
+      "lose": "Spokój wygrał dziś ze mną — wróć, gdy będziesz gotów.",
+      "ex": [
+       "Wchodzi Mega Gardevoir ex. Skup się."
+      ],
+      "exMe": [
+       "Twój ex budzi respekt. Piękna walka."
+      ],
+      "closeMe": [
+       "Dzieli Cię już tylko krok od Odznaki Duszy."
+      ],
+      "closeOp": [
+       "Już niewiele brakuje do zakończenia partii."
+      ],
+      "rematch": [
+       "Rewanż? Chętnie zagram jeszcze raz."
+      ]
+     },
+     "arch": "Mega Gardevoir ex i Lillie's Clefairy ex",
+     "zywiol": "Psychic"
+    }
+   ]
+  },
+  {
+   "id": "fighting",
+   "name": "Sala Skały",
+   "badge": "Odznaka Głazu",
+   "icon": "🪨",
+   "color": "#c2410c",
+   "requiresLeague": "indigo",
+   "desc": "Twarda obrona i potężne ciosy — odblokowana po zdobyciu Pucharu Ligi Indigo.",
+   "steps": [
+    {
+     "id": "fighting-1",
+     "title": "Roark",
+     "avatar": "⛏️",
+     "bg": "#9a3412",
+     "deck": "ct-fighting-1",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "W Oreburgh uczymy się, że prawdziwa siła jest twarda jak skała!",
+     "react": {
+      "ko": [
+       "Łał, rozłupałeś moją obronę!",
+       "Świetne KO! Mocne jak kilof!"
+      ],
+      "hit": [
+       "Solidny cios! Szacunek!",
+       "Nie boisz się twardej walki!"
+      ],
+      "behind": [
+       "Moje skały stoją mocno! Spróbuj je ruszyć!",
+       "Dobra obrona daje mi przewagę!"
+      ],
+      "win": "Niesamowite! Przebiłeś się do Korriny!",
+      "lose": "Skały wytrzymały — wpadaj na rewanż!",
+      "ex": [
+       "Excadrill ex wjeżdża na planszę!"
+      ],
+      "exMe": [
+       "Wow, mocny ex! Będzie twarde starcie!"
+      ],
+      "closeMe": [
+       "Prawie się przebiłeś! Walcz dalej!"
+      ],
+      "closeOp": [
+       "Już niewiele brakuje, trzymaj gardę!"
+      ],
+      "rematch": [
+       "Rewanż? Zawsze jestem gotowy na kolejną rundę!"
+      ]
+     },
+     "arch": "Excadrill ex i Regirock ex",
+     "zywiol": "Fighting"
+    },
+    {
+     "id": "fighting-2",
+     "title": "Korrina",
+     "avatar": "🥋",
+     "bg": "#b45309",
+     "deck": "ct-fighting-2",
+     "lvlJunior": "normalny",
+     "lvlPro": "trudny",
+     "quote": "Poczuj rytm walki! Moje Lucario ex i Medicham ex nie zwalniają tempa!",
+     "react": {
+      "ko": [
+       "Ekstra! Prawdziwy nokaut mistrza!",
+       "Nieźle! Mój plan dostał mocny cios!"
+      ],
+      "hit": [
+       "Super energia! Tak trzymaj!",
+       "Szybki i czysty ruch!"
+      ],
+      "behind": [
+       "Moja aura rośnie! Dogoń nas!",
+       "Rytm walki jest po mojej stronie!"
+      ],
+      "win": "Super pojedynek! Teraz zmierzysz się z samym Brockiem!",
+      "lose": "Było mega blisko — jeszcze raz i wygrasz!",
+      "ex": [
+       "Lucario ex wchodzi na matę!"
+      ],
+      "exMe": [
+       "Masz ex? Świetnie, dajemy na pełnych obrotach!"
+      ],
+      "closeMe": [
+       "Jesteś o krok od wygranej! Dawaj!"
+      ],
+      "closeOp": [
+       "Jeszcze jedna runda i zwycięstwo jest moje!"
+      ],
+      "rematch": [
+       "Rewanż? Właśnie o to chodzi w treningu!"
+      ]
+     },
+     "arch": "Lucario ex i Medicham ex",
+     "zywiol": "Fighting"
+    },
+    {
+     "id": "fighting-3",
+     "title": "👑 Brock",
+     "avatar": "🪨",
+     "bg": "#7c2d12",
+     "deck": "ct-fighting-3",
+     "lvlJunior": "trudny",
+     "lvlPro": "trudny",
+     "quote": "Moja obrona nie pęka od lat. Udowodnij, że zasługujesz na Odznakę Głazu!",
+     "react": {
+      "ko": [
+       "Znakomita technika! Przebiłeś mój mur!",
+       "Solidne KO — masz siłę i głowę do gry!"
+      ],
+      "hit": [
+       "Dobrze przygotowana tura!",
+       "Szanuję taką determinację!"
+      ],
+      "behind": [
+       "Twarda obrona daje efekty!",
+       "Spokój i siła — oto droga Kanto!"
+      ],
+      "win": "Brawo! Odznaka Głazu z dumą trafia do Ciebie!",
+      "lose": "Moja skała przetrwała — przemyśl plan i wróć!",
+      "ex": [
+       "Wchodzi Mega Zygarde ex. Zobacz siłę ziemi!"
+      ],
+      "exMe": [
+       "Twój ex to poważny rywal. Dajmy z siebie wszystko!"
+      ],
+      "closeMe": [
+       "Jesteś tuż przed zdobyciem Odznaki Głazu!"
+      ],
+      "closeOp": [
+       "Trzymam jeszcze przewagę, ale to końcówka!"
+      ],
+      "rematch": [
+       "Rewanż? Chętnie sprawdzę Twój nowy plan!"
+      ]
+     },
+     "arch": "Mega Zygarde ex i Mamoswine ex",
+     "zywiol": "Fighting"
+    }
+   ]
   }
  ],
  "league": {

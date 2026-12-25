@@ -5,10 +5,20 @@
    Odznaka zależy wyłącznie od CAMP.save.done: rewanż nigdy jej nie zabiera ani nie daje drugi raz. */
 const PG2_KEY = "ptcg-camp-stats-v1";
 const PG2 = {s:(function(){ try{ const o = JSON.parse(localStorage.getItem(PG2_KEY)||"{}"); return o && typeof o.s==="object" && o.s ? o.s : {}; }catch(e){ return {}; } })()};
-function pg2Save(){ try{ localStorage.setItem(PG2_KEY, JSON.stringify({v:1, s:PG2.s})); }catch(e){} }
+function pg2Save(skipSync){
+  try{ localStorage.setItem(PG2_KEY, JSON.stringify({v:1, s:PG2.s})); }catch(e){}
+  if(!skipSync){
+    try{
+      if(typeof CAMP!=="undefined" && CAMP && CAMP.save && typeof campMergeStats==="function"){
+        CAMP.save.stats = campMergeStats(CAMP.save.stats, PG2.s);
+        if(typeof campPersist==="function") campPersist(false);
+      }
+    }catch(e){}
+  }
+}
 /* krok pokonany w starym zapisie bez statystyk liczymy jako 1 próba i 1 wygrana */
 function pg2Stat(id){
-  const x = PG2.s[campKey(id)]; if(x) return x;
+  const k = campKey(id), x = PG2.s[k] || (typeof CAMP!=="undefined" && CAMP && CAMP.save && CAMP.save.stats && CAMP.save.stats[k]); if(x) return x;
   return campDone(id) ? {t:1,w:1,l:0,r:0,best:0,first:1} : {t:0,w:0,l:0,r:0,best:0,first:0};
 }
 function pg2Record(c, G){
