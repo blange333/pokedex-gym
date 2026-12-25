@@ -115,11 +115,19 @@ function xAtkFx(a,t,fx){ let m;
   if(/^Put a Trainer card from your discard pile into your hand\.?$/i.test(t)) fx.recT=1; // seria 24: Electromagnetic Sonar
   if((m=t.match(/^This attack does \d+ damage for each of your (.+?) and (.+?) in play/i))) fx.perNm=[m[1],m[2]]; // seria 24: Rumbling Bees
   if((m=t.match(/^If you have (\d+) or fewer Benched Pokémon, this attack does nothing/i))) fx.benchLE=+m[1]; // seria 24: V-Force
+/* @if fix_karty2 */
+  if(/During your opponent's next turn, that Pokémon can't retreat/i.test(t)||/\. During your opponent's next turn, the Defending Pokémon can't retreat/i.test(t)) fx.bind=1; /* fix_karty2: Whirlipede (stan + „the Defending Pokémon”) */ // seria 21: Poison Ring
+/* @else */
   if(/During your opponent's next turn, that Pokémon can't retreat/i.test(t)) fx.bind=1; // seria 21: Poison Ring
+/* @endif */
   if(!fx.shield&&(m=t.match(/^(Flip a coin\. If heads, )?during your opponent's next turn, prevent all damage done to this Pokémon by attacks\.?$/i))) fx.shield={coin:!!m[1],tailsNo:false,kind:"all"}; // seria 21: Cotton Wings
   if(/^This attack does \d+ damage for each Basic Energy card in your opponent's discard pile/i.test(t)) fx.perOBE=1; // seria 21: Back Draft
   if(/^This attack does \d+ damage for each damage counter on all of your Benched Cynthia's Pokémon/i.test(t)) fx.perCynB=1; // seria 21: Raging Curse
+/* @if fix_karty2 */
+  if(a.bonus&&a.cond==="other"&&!(fx.cb||fx.cbEx!=null||fx.extraE||fx.discAb||fx.pair||fx.mash||fx.leaf||/^Flip a coin\. If heads, this attack does \d+ more damage, and heal \d+ damage from this Pokémon/i.test(t))){ const b=bonParse(a.ctext); if(b) fx.bon=b; } // seria 9: warunkowy bonus /* fix_karty2: Magical Leaf – jeden rzut (leaf), bez drugiego z bon */
+/* @else */
   if(a.bonus&&a.cond==="other"&&!(fx.cb||fx.cbEx!=null||fx.extraE||fx.discAb||fx.pair||fx.mash||fx.leaf)){ const b=bonParse(a.ctext); if(b) fx.bon=b; } // seria 9: warunkowy bonus
+/* @endif */
   if(/^Flip a coin until you get tails\. This attack does \d+ more damage for each heads/i.test(t)) fx.untilT=1; // Damage Rush
   if((m=t.match(/^Flip (\d+) coins\. This attack does \d+ more damage for each heads\./i))) fx.nFlip=+m[1]; // seria 35: Acrobatics, Swing Around, Scissor Swing
   if((m=t.match(/This attack also does (\d+) damage to 1 of your Benched Pokémon/i))) fx.selfB=+m[1]; // seria 37: Dual Headbutt, Flash Impact, Overhead Throw
@@ -168,7 +176,11 @@ function xAtkFx(a,t,fx){ let m;
   if((m=t.match(/^Put (\d+) damage counters on your opponent's Pokémon in any way you like\.?$/i))) fx.salvo={n:+m[1],d:10,cnt:1}; // seria 13: Cursed Drop (znaczniki – bez ochrony Ławki i W/R)
   if(/This attack's damage isn't affected by Weakness\./i.test(t)) fx.noW=1; // seria 13: Whirling Envy, Sandy Shocks
   if((m=t.match(/^Discard your hand and draw (\d+) cards/i))) fx.burst=+m[1]; // Burst Roar
+/* @if fix_karty2 */
+  if((m=t.match(/^Place (\d+) damage counters? on your opponent's Active Pokémon\.?$/i))){ fx.noWR=1; a.base=Math.max(a.base,10*m[1]); fx.salvo={n:1,d:10*m[1],uniq:true,cnt:1,act:1}; } /* fix_karty2: znaczniki, nie obrażenia z ataku (Haunter, Poltchageist) */ // Furtive Drop
+/* @else */
   if((m=t.match(/^Place (\d+) damage counters? on your opponent's Active Pokémon\.?$/i))){ fx.noWR=1; a.base=Math.max(a.base,10*m[1]); } // Furtive Drop
+/* @endif */
   if(/^Put a Basic \{G\} Energy card from your discard pile into your hand/i.test(t)) fx.teaE=1; // Tea Server
   if((m=t.match(/^Search your deck for up to (\d+) in any combination of \{G\} Pokémon and Stadium cards/i))) fx.trav=+m[1]; // Traverse Time
   if(/^Choose a random card from your opponent's hand\. Your opponent reveals that card and shuffles it into their deck/i.test(t)) fx.aston=1; // Astonish
@@ -177,6 +189,9 @@ function xAtkFx(a,t,fx){ let m;
   if((m=t.match(/^This attack does (\d+) damage to 1 of your opponent's Pokémon for each damage counter on that Pokémon/i))) fx.salvo={n:1,d:+m[1],uniq:true,perC:1,wr:1}; // seria 11: Stealthy Slash
   if(!fx.salvo&&(m=t.match(/^This attack does (\d+) damage to 1 of your opponent's Pokémon\. If you don't have (\d+) or more Basic \{([A-Z])\} Energy cards in your discard pile, this attack does nothing/i))&&SYMT[m[3]]){ fx.salvo={n:1,d:+m[1],uniq:true,wr:1}; fx.need="discE:"+SYMT[m[3]]+":"+m[2]; } /* seria 103: Tar Cannon */
   if(!fx.salvo&&(m=t.match(/^(?:Discard (?:all|an?|\d+) (?:\{[A-Z]\} )?Energy from this Pokémon(?:\.|,)? (?:and )?)?this attack does (\d+) damage to (\d+) of your opponent's (Benched )?Pokémon( for each Energy attached to this Pokémon)?\. \(Don't apply Weakness/i))) fx.salvo={n:+m[2],d:+m[1],uniq:true,wr:m[3]?0:1,bench:!!m[3],perE:!!m[4]}; // seria 42: Explosion Y, Drop Shot, Crimson Blaster, Power Whip
+/* @if fix_karty2 */
+  if(!fx.salvo&&(m=t.match(/^This attack does (\d+) damage to 1 of your opponent's Pokémon for each \{([A-Z])\} Energy attached to this Pokémon\. \(Don't apply Weakness and Resistance for Benched Pokémon\.\)/i))&&SYMT[m[2]]) fx.salvo={n:1,d:+m[1],uniq:true,wr:1,perE:true,eTy:SYMT[m[2]]}; /* fix_karty2: Genesect, Bug's Cannon (Energie danego typu, cel wybrany) */
+/* @endif */
   if(!fx.salvo&&(m=t.match(/^Discard all Energy from this Pokémon and place (\d+) damage counters on (\d+) of your opponent's Pokémon\.?$/i))) fx.salvo={n:+m[2],d:10*m[1],uniq:true,cnt:1}; // seria 42: Phantasmal Barrage
   if((m=t.match(/This attack does (\d+) damage for each card in your opponent's hand/i))) fx.perOH=+m[1]; // seria 11: Mind Ruler, Resentful Refrain
   if(/^If your opponent has a Stadium in play, discard it\. If you do, your opponent can't play any Stadium cards from their hand during their next turn/i.test(t)){ fx.stadDisc=1; fx.oppStad=1; } // seria 18: Scorching Earth
@@ -192,7 +207,11 @@ function xAtkFx(a,t,fx){ let m;
   if((m=t.match(/^Reveal the top (\d+) cards of your opponent's deck\. You may choose any number of Basic Pokémon you find there and put those Pokémon onto their Bench/i))) fx.flute=+m[1]; /* seria 61: Sableye */
   if(/^During your opponent's next turn, the Defending Pokémon can't retreat\.?$/i.test(t)) fx.bind=1; // Big Bite, Bind Down
   if((m=t.match(/^During your opponent's next turn, attacks used by the Defending Pokémon do (\d+) less damage/i))) fx.growl=+m[1]; // Growl, Charm
+/* @if fix_karty2 */
+  if((m=t.match(/(?:^|\. )During your opponent's next turn, this Pokémon takes (\d+) less damage from attacks/i))) fx.guard=+m[1]; /* fix_karty2: także po zdaniu o odrzuceniu Energii (Donphan, Guarded Rolling) */ // Guard Claw
+/* @else */
   if((m=t.match(/^During your opponent's next turn, this Pokémon takes (\d+) less damage from attacks/i))) fx.guard=+m[1]; // Guard Claw
+/* @endif */
   if((m=t.match(/^For each of your opponent's Pokémon, flip a coin\. If heads, this attack does (\d+) damage to that Pokémon/i))) fx.nullZ=+m[1]; /* seria 67: Nullifying Zero */
   if(/If you attached Energy to a Pokémon in this way, this Pokémon is now Poisoned/i.test(t)) fx.okiP=1; /* seria 67: Poisonous Musculature */
   if(/^You may move any number of damage counters from your opponent's Benched Pokémon to their Active Pokémon/i.test(t)) fx.dColl=1; /* seria 67: Damage Collection */
@@ -237,6 +256,9 @@ function xAtkFx(a,t,fx){ let m;
   else if(/prevent all damage done to this Pokémon by attacks from Evolution Pokémon/i.test(t)) fx.shield={kind:"evo"}; // seria 34: Flashing Barrier
   else if(/prevent all damage done to this Pokémon by attacks from Burned Pokémon/i.test(t)) fx.shield={kind:"burned"}; /* seria 48: Lava Wall */
   else if(/prevent all damage done to this Pokémon by attacks from Pokémon that have an Ability/i.test(t)) fx.shield={kind:"abil"}; /* seria 48: Psy Protection */
+/* @if fix_karty2 */
+  if(fx.shield&&/prevent all damage from and effects of attacks done to this Pokémon/i.test(t)) fx.shield.fxo=1; /* fix_karty2: Fly, Dive – także efekty ataków */
+/* @endif */
   if(/If you don't have Lunatone on your Bench, this attack does nothing/i.test(t)) fx.need="lunatone"; // Cosmic Beam
   else if(/If there is no Stadium in play, this attack does nothing/i.test(t)) fx.need="stadium"; // Assault Landing
   else if(/If your opponent's Active Pokémon isn't Confused, this attack does nothing/i.test(t)) fx.need="oppConf"; // Brain Crush
@@ -251,10 +273,17 @@ const needOk=(k,p,o)=>/^discE:/.test(k)?p.discard.filter(x=>x&&x.basicE&&x._etyp
 function atkFx(a){ if(ATK_FX.has(a)) return ATK_FX.get(a); const t=(a.e||"").replace(/^If you go first, you can use this attack during your first turn\. /i,""), fx={}; let m, m2; /* seria 59 */
   if((m=t.match(/put (\d+) damage counters on your opponent's Benched Pokémon in any way you like/i))) fx.spread=+m[1]*10;
   if((m=t.match(/does (\d+) damage to (1|each|2) of your opponent's Benched Pokémon( that has any damage counters on it)?/i))){ fx.bench=+m[1]; fx.benchN=m[2]==="each"?99:+m[2]; fx.benchHurt=!!m[3]; }
+/* @if fix_karty2 */
+  if(fx.bench&&(m=t.match(/^You may shuffle (\d+) Energy attached to this Pokémon into your deck\. If you do, this attack also does/i))) fx.benchSh=+m[1]; /* fix_karty2: Torrential Pump */
+/* @endif */
   if(fx.bench&&(m=t.match(/^If this Pokémon has at least (\d+) extra Energy attached \(in addition to this attack's cost\), this attack also does/i))) fx.benchXE=+m[1]; /* seria 43: Psyspear */
   if(fx.bench&&/^If a Stadium is in play, this attack also does .+, and discard that Stadium/i.test(t)){ fx.benchSt=1; fx.stadDisc=1; } /* seria 43: Ground Crasher */
   if(fx.bench&&(m=t.match(/^If there are (\d+) or fewer cards in your deck, this attack also does/i))) fx.benchDk=+m[1]; /* seria 128: Hazardous Greed */
+/* @if fix_karty2 */
+  if((m=t.match(/This Pokémon (?:also )?does (\d+) damage to itself/i))) fx.self=+m[1]; /* fix_karty2: druk bez „also” (Miraidon, Thunder) */
+/* @else */
   if((m=t.match(/This Pokémon also does (\d+) damage to itself/i))) fx.self=+m[1];
+/* @endif */
   if((m=t.match(/Discard (all|an?|\d+) (?:\{([A-Z])\} )?Energy from this Pokémon/i))){ fx.disc=m[1]==="all"?99:/^an?$/.test(m[1])?1:+m[1]; if(m[2]) fx.discT=SYMT[m[2]]; } /* seria 42: typ */ if((m=t.match(/^You may discard (\d+) \{([A-Z])\} Energy from this Pokémon and have this attack do (\d+) more damage/i))){ delete fx.disc; delete fx.discT; fx.optDE={n:+m[1],ty:SYMT[m[2]],b:+m[3]}; } /* zgł. 115657: Metallic Hammer */
   if(/(?:This Pokémon|it) can't (?:use attacks|attack) during your next turn|^During your next turn, this Pokémon can't (?:use attacks|attack)\b/i.test(t)) fx.rest="all"; /* seria 58: g15 */ if(/^Flip a coin\. If tails, during your next turn, this Pokémon can't (?:use attacks|attack)/i.test(t)){ fx.restCoin=1; fx.rest="all"; } /* seria 69: Power Rush */ else if((m=t.match(/this Pokémon can't use (?!attacks\b)([^.]+?)(?:\.| during)/i))) fx.rest=m[1]; /* bugi-b1: Rampaging Thunder */
   if((m=t.match(/Place (\d+) damage counters on your opponent's Active Pokémon for each card in your hand/i))) fx.perHand=+m[1]*10;
@@ -266,7 +295,11 @@ function atkFx(a){ if(ATK_FX.has(a)) return ATK_FX.get(a); const t=(a.e||"").rep
   if(/Choose 1 of your Benched ([\w'’-]+ )?Pokémon's attacks and use it as this attack/i.test(t)) fx.copy=(t.match(/Benched ([\w'’-]+) Pokémon's/)||[])[1]||"*";
   if((m=t.match(/If you have (\d+) or more Pokémon that have the (.+?) Ability in your discard pile, this attack does (\d+) more damage/i))) fx.discAb=[+m[1],m[2],+m[3]];
   if((m=t.match(/Attach (up to \d+|an?|\d+) Basic (?:\{([A-Z])\} )?Energy cards? from your (discard pile|deck) to (?:1 of )?your (Benched )?Pokémon/i))) fx.acc={n:/an?$/.test(m[1])?1:+((m[1].match(/\d+/)||[1])[0]),type:m[2]?SYMT[m[2]]:"",from:m[3]==="deck"?"deck":"discard",bench:!!m[4]};
+/* @if fix_karty2 */
+  if(/for each (?:\{[A-Z]\} )?Energy attached to this Pokémon/i.test(t)&&!/^Flip a coin for each (?:\{[A-Z]\} )?Energy attached to this Pokémon\. This attack does \d+ damage for each heads/i.test(t)) fx.perE=true; /* fix_karty2: „Flip a coin for each Energy” – liczbę rzutów liczy gałąź coinX, nie perE (podwójne mnożenie: Volcanion, Brambleghast, Heliolisk, Larry's Dudunsparce ex) */
+/* @else */
   if(/for each (?:\{[A-Z]\} )?Energy attached to this Pokémon/i.test(t)) fx.perE=true;
+/* @endif */
   else if(/for each of your Benched Pokémon(?! that)/i.test(t)) fx.perB=true; /* seria 43: „that has …” liczy eachCnt */
   else if(/for each damage counter on this Pokémon/i.test(t)) fx.perD=true;
   if(/^Discard all Energy from this Pokémon, and take a Prize card/i.test(t)) fx.onyx=1; /* seria 43: Onyx */

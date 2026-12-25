@@ -78,6 +78,8 @@ def przetworz(rel, flagi, stos=()):
 
 def build(cel, man, nadpisz):
     flagi = {**man["targets"][cel], **nadpisz}
+    if flagi.get("fix_fossil2"):  # #16: pełna obsługa skamielin działa na bazie fix_fossil (#5, #6)
+        flagi["fix_fossil"] = True
     html = przetworz(man["template"], flagi)
     czesci = {}
     for slot, wpisy in man["slots"].items():

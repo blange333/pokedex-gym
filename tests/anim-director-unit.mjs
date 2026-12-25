@@ -109,14 +109,9 @@ check("gbHasWeakLog detects weakness once, skips duplicates, resets on new G", (
   assert.equal(ctx.gbHasWeakLog(), true, "po resecie gry powinien ponownie wykryć wpis w logu");
 });
 
-// 4) gbSfx() bez AudioContext nie rzuca wyjątku
-check("gbSfx('hit') and gbSfx('ko') do not throw without AudioContext", () => {
-  vm.runInContext("GB_SFX.on = true;", ctx);
-  assert.doesNotThrow(() => ctx.gbSfx("hit"));
-  assert.doesNotThrow(() => ctx.gbSfx("ko"));
-  assert.doesNotThrow(() => ctx.gbSfx("weak"));
-  assert.doesNotThrow(() => ctx.gbSfx("prize"));
-  assert.doesNotThrow(() => ctx.gbSfx("card"));
+// 4) Gym nie wydaje dźwięków (decyzja użytkownika): brak kodu Web Audio
+check("no sound code", () => {
+  assert.equal(vm.runInContext("typeof gbSfx", ctx), "undefined");
 });
 
 console.log(`anim-director-unit: OK (${passed} checks)`);

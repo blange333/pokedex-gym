@@ -225,6 +225,8 @@
     "🏆 Wygrywasz!": "🏆 You Win!",
     "Wygrywa rywal": "Opponent Wins",
     "Remis": "Tie",
+    "Wygrana!": "Victory!",
+    "Przegrana": "Defeat",
     "Nowa partia": "New Match",
     "Cały przebieg": "Full Log",
     "🗺️ Powrót do mapy": "🗺️ Back to Map",

@@ -32,7 +32,6 @@
     "Dzień / Noc": "Light / Dark",
     "Wygląd Retro": "Retro theme",
     "Wygląd retro – jak stare gry Pokémon na konsolę przenośną": "Retro look – inspired by classic handheld Pokémon games",
-    "Dźwięki Gym": "Gym sounds",
     "Gym – pojedynki talii": "Gym – deck battles",
     "pojedynki talii · bot kontra bot": "deck battles · bot vs. bot",
     "Graj": "Play",

@@ -24,10 +24,11 @@ function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
 /* @if pages */
-function gpStart(){ if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @else */
-function gpStart(){ GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @endif */
+  GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
@@ -39,7 +40,7 @@ async function gpReplayLoad(f){ GYM.tab="play"; let rep;
   try{ const q=await fetch("gym-odtworz/"+encodeURIComponent(f)+(f.endsWith(".json")?"":".json"),{cache:"no-store"}); if(!q.ok) throw 0; rep=await q.json(); }
   catch(e){ toast("Nie ma takiego zgłoszenia do odtworzenia: "+f); renderGym(); return; }
   gpReplay(rep,f); }
-function gpReplay(rep,f){ const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; }
+function gpReplay(rep,f){ if(!flowGotowe(()=>gpReplay(rep,f))) return; const R=rep&&rep.rec; if(!R||!R.decks||!R.decks[0]||!R.decks[1]){ toast("To zgłoszenie nie ma zapisu ruchów (starsza wersja Gym)."); renderGym(); return; } GP.camp=null;
   const A=duelSide(R.decks[0]), B=duelSide(R.decks[1]); A.W=B.W=Object.assign({},BOTW_DEF,R.bw||{}); if(R.bwB) B.W=Object.assign({},BOTW_DEF,R.bwB); B.look=R.lookB!=null?R.lookB:(R.lvl==="trudny"?1:0); GP.G=null; GP.coinMute=true; setTimeout(()=>{ GP.coinMute=false; },0); GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.saved=true; GP.busy=false; GP.endAfterPend=false;
   const G=makeGame(A,B,R.seed,GP.log,R.opt||{human:0}); GP.G=G; let err=null, i=0;
   try{ for(;i<R.calls.length;i++) gpRecRun(G,R.calls[i]); }catch(e){ err=e; console.error("odtwarzanie: błąd w kroku",i,R.calls[i],e); }
@@ -289,6 +290,7 @@ function mpHeaders(){
 /* @endif */
   return h;
 }
+/* @if !mp2 */
 async function mpApi(path, method, body){
   const opt = {method: method||"GET", headers: mpHeaders()};
   if(body!==undefined) opt.body = JSON.stringify(body);
@@ -300,7 +302,9 @@ async function mpApi(path, method, body){
     return {ok:false, status:0, data:{error:"network", message:"Brak połączenia z serwerem Multiplayer."}};
   }
 }
+/* @endif */
 function mpStopPoll(){ if(MP.timer){ clearTimeout(MP.timer); MP.timer=null; } }
+/* @if !mp2 */
 function mpSchedulePoll(){
   mpStopPoll();
   if(typeof document!=="undefined" && document.visibilityState==="hidden") return;
@@ -315,15 +319,19 @@ function mpSchedulePoll(){
   }
   MP.timer = setTimeout(mpPollOnce, ms);
 }
+/* @endif */
 if(typeof document!=="undefined"){
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") mpPollOnce(); else mpStopPoll(); });
 }
+/* @if !mp2 */
 async function mpRefreshRooms(){
   const r = await mpApi("", "GET");
   if(r.ok && r.data.rooms){ MP.rooms = r.data.rooms; MP.err = ""; }
   else MP.err = "Błąd pokoi (" + (r.data.error||r.status) + ")";
   renderGym(); mpSchedulePoll();
 }
+/* @endif */
+/* @if !mp2 */
 async function mpJoin(rid){
   if(MP.busy) return; MP.busy = true;
   try{
@@ -337,6 +345,8 @@ async function mpJoin(rid){
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
+/* @endif */
+/* @if !mp2 */
 async function mpToggleReady(){
   if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
   try{
@@ -347,22 +357,27 @@ async function mpToggleReady(){
     renderGym(); mpSchedulePoll();
   } finally { MP.busy = false; }
 }
+/* @endif */
+/* @if !mp2 */
 async function mpLeave(){
   mpStopPoll();
   if(MP.rid&&MP.token) await mpApi("/"+MP.rid+"/leave", "POST", {});
   MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null;
   GYM.tab="mp"; await mpRefreshRooms();
 }
+/* @endif */
+/* @if !mp2 */
 async function mpRematch(){
   if(!MP.rid||!MP.token) return;
   const r = await mpApi("/"+MP.rid+"/rematch", "POST", {});
   if(r.ok && r.data.room){ MP.room=r.data.room; MP.seq=0; MP.setupDone=false; GP.pvp=null; GP.G=null; GYM.tab="mp"; renderGym(); mpSchedulePoll(); }
 }
+/* @endif */
 function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
   const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat});
-  GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
@@ -403,6 +418,7 @@ function mpApplyCall(rec){
 function mpSyncRoom(){
   const rm = MP.room; if(!rm) return;
   if((rm.status==="setup"||rm.status==="playing") && !GP.pvp && rm.decks && rm.decks[0] && rm.decks[1]){
+    if(!flowGotowe(mpSyncRoom)) return;
     mpInitLocalGame(rm);
   }
   if(GP.pvp && rm.calls && rm.calls.length){
@@ -414,6 +430,7 @@ function mpSyncRoom(){
     mpApi("/"+MP.rid+"/move", "POST", {expected_seq: MP.seq, call: ["over", GP.G.over.w, GP.G.over.why||"prizes"]});
   }
 }
+/* @if !mp2 */
 async function mpSendMove(call){
   if(!MP.rid||!MP.token) return;
   const r = await mpApi("/"+MP.rid+"/move", "POST", {expected_seq: MP.seq, call});
@@ -423,6 +440,8 @@ async function mpSendMove(call){
   }
   if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); renderGym(); mpSchedulePoll(); }
 }
+/* @endif */
+/* @if !mp2 */
 async function mpPollOnce(){
   if(MP.rid){
     const r = await mpApi("/"+MP.rid+"?since="+MP.seq, "GET");
@@ -432,6 +451,8 @@ async function mpPollOnce(){
   }
   mpSchedulePoll();
 }
+/* @endif */
+/* @if !mp2 */
 function mpBannerHtml(){
   if(!GP.pvp||!MP.room) return "";
   const G = GP.G, rm = MP.room;
@@ -457,6 +478,8 @@ function mpBannerHtml(){
     <button type="button" class="btn" onclick="mpLeave()">Opuść / Poddaj się</button>
   </div>`;
 }
+/* @endif */
+/* @if !mp2 */
 function gymMpHtml(){
   if(!MP.rooms && !MP.err){ mpRefreshRooms(); return `<section class="dksec"><p class="loading">Wczytuję 4 pokoje Multiplayer…</p></section>`; }
   const my = Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -503,6 +526,7 @@ function gymMpHtml(){
     ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">Brak aktywnych pokoi. Kliknij „Odśwież” lub sprawdź połączenie.</p>`}
   </section>`;
 }
+/* @endif */
 
 
 /* p-kampania: prototyp kampanii 4 Sale -> 4 Odznaki -> Liga Indigo */

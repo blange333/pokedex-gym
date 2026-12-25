@@ -185,7 +185,7 @@ function labWkShim(base){ /* uruchamiane w Workerze przed kodem strony: atrapa D
   self.requestAnimationFrame=f=>setTimeout(f,16); self.getComputedStyle=()=>D; self.innerWidth=1200; self.innerHeight=800;
   for(const k of ["IntersectionObserver","ResizeObserver","MutationObserver","Image","Audio","HTMLElement","Element","Node","Event","CustomEvent","DOMParser","alert","confirm","prompt","scrollTo","open","print","CSS","visualViewport","screen","speechSynthesis","Option"]) if(!(k in self)) self[k]=D;
   const f0=self.fetch.bind(self); self.fetch=(u,o)=>o&&o.method&&o.method!=="GET"?Promise.reject(new Error("robotnik: tylko odczyt")):f0(typeof u==="string"?new URL(u,base).href:u,o);
-  self.onmessage=e=>{ const m=e.data; if(m.k==="ready"){ let r=false; try{ r=!!READY; }catch(x){} postMessage({k:"ready",r}); return; }
+  self.onmessage=e=>{ const m=e.data; if(m.k==="ready"){ let r=false; try{ r=!!READY&&FLOWX.rdone!==false; }catch(x){} postMessage({k:"ready",r}); return; }
     if(m.k==="w"){ try{ postMessage({k:"res",id:m.id,r:labWork(m.j)}); }catch(x){ postMessage({k:"err",id:m.id,e:String(x&&x.message||x)}); } } }; }
 /* @if bot_worker */
 function labWkUrl(extra){ const S=[...document.scripts].find(s=>!s.src&&s.textContent.includes("function labWkShim")); if(!S) throw new Error("brak kodu strony");

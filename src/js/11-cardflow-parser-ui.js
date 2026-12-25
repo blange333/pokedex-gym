@@ -986,7 +986,7 @@ function RLAB0(p){ switch(p.op){
     if(p.what==="status") return `Odporny na stany: ${(p.sts||[]).map(x=>x==="all"?"wszystkie":x).join(", ")}`; return `Nie może: ${RCANT[p.what]||p.what}`; }
   return p.op+" "+p.what; }
 /* @if cf11 */
-Object.assign(OP,{accel_ab:["⚡",p=>"przyłącz Energię (zdolność)"],accel_do:["⚡",p=>`przyłącz Energię z kupki (${p.A&&p.A.n})`],snipe:["🎯",p=>`${p.d} obrażeń → ${p.n} z Pokémonów rywala`],rule:["📐",p=>RLAB(p)],damage_to:["🎯",p=>`${p.also?"Dodatkowo ":""}${p.n} obrażeń`],counters:["🔴",p=>`${p.n} znaczników obrażeń`],heal:["💚",p=>`Lecz ${p.n===99?"wszystko":p.n}`],status:["☠️",p=>`Stan: ${(p.s||[]).join(" + ")}`]});
+Object.assign(OP,{x35:["🧩",p=>"efekt 3.5a: "+p.k],accel_ab:["⚡",p=>"przyłącz Energię (zdolność)"],accel_do:["⚡",p=>`przyłącz Energię z kupki (${p.A&&p.A.n})`],snipe:["🎯",p=>`${p.d} obrażeń → ${p.n} z Pokémonów rywala`],rule:["📐",p=>RLAB(p)],damage_to:["🎯",p=>`${p.also?"Dodatkowo ":""}${p.n} obrażeń`],counters:["🔴",p=>`${p.n} znaczników obrażeń`],heal:["💚",p=>`Lecz ${p.n===99?"wszystko":p.n}`],status:["☠️",p=>`Stan: ${(p.s||[]).join(" + ")}`]});
 /* @else */
 Object.assign(OP,{rule:["📐",p=>RLAB(p)],damage_to:["🎯",p=>`${p.also?"Dodatkowo ":""}${p.n} obrażeń`],counters:["🔴",p=>`${p.n} znaczników obrażeń`],heal:["💚",p=>`Lecz ${p.n===99?"wszystko":p.n}`],status:["☠️",p=>`Stan: ${(p.s||[]).join(" + ")}`]});
 /* @endif */
@@ -1393,6 +1393,9 @@ function fcPaint(){ const c=CARDS.find(x=>x.k===FLOW.sel); const card=document.q
 /* flow-4b-end */
 /* @if cf11 */
 /* @include js/cf11/sandbox.js */
+/* @if edytor4e */
+/* @include js/cf11/edytor4e.js */
+/* @endif */
 /* @endif */
 /* flow-uwagi-start */
 /* CardFlow – uwagi użytkownika do kart (/api/card-notes) + filtr „Do pomocy” + plakietka „ma uwagi”. Tylko UI #flow; silnik gry bez zmian. */

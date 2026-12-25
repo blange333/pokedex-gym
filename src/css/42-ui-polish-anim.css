@@ -245,6 +245,8 @@ body:not(.adv) .grid .tile .thart {
     min-width: 38px;
     min-height: 36px;
   }
+  /* powiększone pole dotyku (::after) musi trzymać się swojego przycisku; bez tego stos odrzuconych przykrywał cały stół */
+  .gb-undo, .gb-hintbtn, .gb-pile.disc { position: relative; }
   .gb-undo::after,
   .gb-hintbtn::after,
   .gb-animt::after,
@@ -1779,6 +1781,9 @@ body:not(.adv) .grid .tile .thart {
     flex-direction: column;
     align-items: stretch;
   }
+  .camp-step-who {
+    flex: 0 0 auto; /* w kolumnie 210px z flex-basis było wysokością: puste miejsce w każdym bloku */
+  }
   .camp-step .btn {
     width: 100%;
   }
@@ -2389,6 +2394,18 @@ body:not(.adv) .grid .tile .thart {
   background-position: center 62%;
   image-rendering: pixelated;
 }
+/* pionowy ekran: cała scena na szerokość stołu u góry, niżej podłoga areny (cover pokazywałby tylko ~40% szerokości) */
+@media (orientation: portrait) {
+  .gb-board.has-tla .camp-tla i {
+    inset: 0 auto auto -8%;
+    width: 116%;
+    aspect-ratio: 160 / 112;
+    background-size: 100% 100%;
+    background-position: 0 0;
+    -webkit-mask-image: linear-gradient(#000 82%, transparent);
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+}
 .gb-board.has-tla .camp-tla::after {
   z-index: 1;
 }
@@ -2626,6 +2643,25 @@ body:not(.adv) .grid .tile .thart {
   }
 }
 
+/* Koniec partii: krótka scena przed oknem wyniku */
+.gb-endfx { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(8, 12, 24, 0.66); animation: gbEndBg 0.25s ease-out; }
+.gb-endfx > div { position: relative; display: grid; justify-items: center; gap: 10px; }
+.gb-endfx em { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); }
+.gb-endfx em svg { width: 52px; height: 52px; }
+.gb-endfx b { font: 800 34px/1.1 var(--f-display); color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+.gb-endfx.win em { color: #b07a00; background: #ffe9a6; animation: gbEndPop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.gb-endfx.win b { animation: gbEndPop 0.5s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.gb-endfx.lose em, .gb-endfx.tie em { color: #4a5568; background: #dfe4ec; }
+.gb-endfx.lose > div, .gb-endfx.tie > div { animation: gbEndDrop 0.7s cubic-bezier(0.3, 0.1, 0.3, 1) both; }
+.gb-endfx i { position: absolute; left: 50%; top: 46px; width: 9px; height: 13px; margin: -6px -4px; background: var(--c); border-radius: 2px; opacity: 0; animation: gbEndConf 1.1s var(--d) cubic-bezier(0.1, 0.7, 0.4, 1) both; }
+:root[data-skin="gb"] .gb-endfx em { border-radius: 4px; border: 3px solid var(--fg); background: var(--bg); color: var(--fg); box-shadow: none; }
+:root[data-skin="gb"] .gb-endfx i { background: var(--bg); border: 2px solid var(--fg); border-radius: 0; animation-timing-function: steps(6); }
+@keyframes gbEndBg { from { opacity: 0; } }
+@keyframes gbEndPop { from { transform: scale(0.2); opacity: 0; } }
+@keyframes gbEndDrop { from { transform: translateY(-70px) rotate(-4deg); opacity: 0; } 70% { transform: translateY(6px); opacity: 1; } }
+@keyframes gbEndConf { 0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(200deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gb-endfx { display: none; } }
+
 /* Kompaktowy 1-linijkowy pasek podczas walki (nie zmniejsza rozmiaru kart) */
 .camp-bar.is-compact {
   padding: 5px 10px;
@@ -2679,6 +2715,7 @@ body:not(.adv) .grid .tile .thart {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: max-content;
   max-width: min(350px, calc(100vw - 24px));
   padding: 8px 12px;
   border-radius: 14px;

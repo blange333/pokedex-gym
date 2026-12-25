@@ -1,0 +1,16 @@
+/* Przygoda 2: statystyki, rewanż. Kolory tylko ze zmiennych motywu (jasny/ciemny/Retro). */
+.pg2-bar{margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:100%;box-sizing:border-box}
+.pg2-bar.pg2-win{border-color:#2e8b57}.pg2-bar.pg2-lose{border-color:#c84321}
+.pg2-btns{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+.pg2-btns .pg2-btn{flex:1 1 140px}
+.pg2-btn{min-height:48px;min-width:48px;justify-content:center;position:relative}
+.pg2-st{opacity:.9;display:inline-block;margin-top:2px}
+.pg2-stats{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-direction:column;gap:8px}
+.pg2-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pg2-tile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px;border-radius:8px;background:var(--surface-2);min-width:0}
+.pg2-tile b{font-size:1.25em;line-height:1.1}
+.pg2-tile span{font-size:.72em;opacity:.85;line-height:1.15;overflow-wrap:anywhere}
+:root[data-skin="gb"] .pg2-bar,:root[data-skin="gb"] .pg2-stats{border-radius:3px}
+:root[data-skin="gb"] .pg2-tile{border-radius:2px}
+/* Retro: znacznik „▶” przy najechaniu zmieniał szerokość przycisku i przestawiał rząd w trakcie dotknięcia (dotyk trafiał w sąsiedni element) */
+:root[data-skin="gb"] .btn.pg2-btn:not(:disabled):hover::before,:root[data-skin="gb"] .btn.pg2-btn:not(:disabled):focus-visible::before{content:none!important}

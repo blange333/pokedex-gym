@@ -614,7 +614,7 @@ function campSelectBadge(id){
    Sale: fire (lawa, wulkan, paleniska), elec (kable, błyski, cewki), dark (księżyc, mgła, kryształy), dragon (kolumny, skały, smok); league (hala, trybuny, reflektory).
    3 warianty na Salę (v0/v1/v2 = kolejny trener, v2 = Mistrz Sali) – inny akcent i inne dekoracje. 2 klatki (CSS steps, wyłączone przy reduced-motion), zero pętli JS.
    Tło leży pod planszą (z-index:-1) i jest przykryte welonem koloru strony (kontrast tekstu); karty/pola mają własne nieprzezroczyste tła. */
-const TLA_W = 160, TLA_H = 112, TLA_CACHE = {}; let TLA_TOP = "#000";
+const TLA_W = 160, TLA_H = 112, TLA_CACHE = {}; let TLA_BOT = "#000";
 const TLA_MAP = {"fire-1":["fire",0],"fire-2":["fire",1],"fire-3":["fire",2],"elec-1":["elec",0],"elec-2":["elec",1],"elec-3":["elec",2],
   "dark-1":["dark",0],"dark-2":["dark",1],"dark-3":["dark",2],"dragon-1":["dragon",0],"dragon-2":["dragon",1],"dragon-3":["dragon",2],
   "league-1":["league",0],"league-2":["league",1],"league-3":["league",2]};
@@ -846,7 +846,7 @@ function tlaDraw(k,v,f){
   const R = (a,b,w,h,col)=>{ if(w<=0||h<=0) return; x.fillStyle = col; x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h)); };
   const rg = tlaRng(97+v*13+k.length*7);
   const sc = TLA_SC[k+"-"+v]; if(sc) sc(R,f,rg); else ({fire:tlaFire,elec:tlaElec,dark:tlaDark,dragon:tlaDragon,league:tlaLeague})[k](R,v,f,rg);
-  TLA_TOP = "#"+[...x.getImageData(0,0,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,"0")).join("");
+  { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
 function campTlaId(stepId){ const m = TLA_MAP[stepId]; return m ? m[0]+"-"+m[1] : ""; }
@@ -871,8 +871,8 @@ function campTlaCss(){
 function campTlaEnsure(id){
   const st = campTlaCss(); if(TLA_CACHE[id]) return;
   const [k,v] = id.split("-"); TLA_CACHE[id] = 1;
-  const u0 = tlaDraw(k,+v,0), top = TLA_TOP, u1 = tlaDraw(k,+v,1);
-  st.textContent += `\n.camp-tla[data-tla="${id}"]{background:${top}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
+  const u0 = tlaDraw(k,+v,0), bot = TLA_BOT, u1 = tlaDraw(k,+v,1);
+  st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
 /* kontrakt: zwraca {cls, layer} dla planszy walki kampanii; poza kampanią puste */
 function campTlaBoard(){
@@ -915,6 +915,7 @@ function campReactShow(step, cleanTitle, arenaKey, isBoss, key, text){
   }, 2800);
 }
 
+/* @if !przygoda2 */
 function campBannerHtml(G){
   if(!GP.camp || !G){ campReactHide(); return ""; }
   const c = GP.camp, {grp, step, stepIdx} = c, r = step.react || {};
@@ -990,6 +991,7 @@ function campBannerHtml(G){
     <div class="camp-bar-act"><button type="button" class="btn" onclick="campReactHide();GP.camp=null;GP.G=null;GYM.tab='camp';renderGym()">← Mapa</button></div>
   </div>`;
 }
+/* @endif */
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }
   if(CAMP.err) return `<section class="dksec camp"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
@@ -1022,7 +1024,7 @@ function gymCampHtml(){
         const statusCls = done ? "st-won" : (unlocked ? "st-open" : "st-lock");
         const statusTxt = done ? `${icoCheck} Pokonany` : (unlocked ? "Odblokowana" : `${icoLock} Zablokowana`);
         const tipHtml = sLore && sLore.tip ? `<details class="camp-tip"><summary><span class="camp-tip-lbl">${icoHint} Podpowiedź trenera</span></summary><div class="camp-tip-body">${esc(sLore.tip)}</div></details>` : "";
-        return `<article class="camp-step${done?" is-won":""}${!unlocked?" is-locked":""}" data-type="${esc(gType)}">
+        return `<article class="camp-step${done?" is-won":""}${!unlocked?" is-locked":""}" data-type="${esc(gType)}" data-step="${esc(st.id)}">
           <div class="camp-step-top">
             <div class="camp-step-who">
               ${campAvatarHtml(st,44)}
@@ -1034,9 +1036,12 @@ function gymCampHtml(){
                 </div>
                 <div class="camp-dlg${done?" is-win":""}">„${esc(quote)}”</div>
                 ${st.arch?`<div class="camp-step-arch">🎴 ${esc(st.arch)}</div>`:""}
+/* @if przygoda2 */
+                ${unlocked&&pg2Stat(st.id).t?`<small class="pg2-st">${esc(pg2Fmt(pg2Stat(st.id)))}</small>`:""}
+/* @endif */
               </div>
             </div>
-            <button type="button" class="btn${unlocked&&!done?" camp-fight":""}" ${unlocked?"":"disabled"} onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?`${icoLock} Zablokowana`:done?'↻ Rewanż':'⚔ Walcz!'}</button>
+            <button type="button" class="btn pg2-btn${unlocked&&!done?" camp-fight":""}" ${unlocked?"":"disabled"} onclick="campStartStep('${esc(grp.id)}',${idx})">${!unlocked?`${icoLock} Zablokowana`:done?'↻ Rewanż':'⚔ Walcz!'}</button>
           </div>
           ${tipHtml}
         </article>`;
@@ -1050,6 +1055,9 @@ function gymCampHtml(){
           <small>${gLore?`${esc(gLore.city)} · `:""}${esc(grp.badge)}</small>
           <span>${esc(gLore ? gLore.story : grp.desc)}</span>
         </div>
+/* @if przygoda2 */
+        ${pg2StatsHtml(grp)}
+/* @endif */
         ${campTrailMapHtml(grp)}
         ${rows}
       </section>`;

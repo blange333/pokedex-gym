@@ -117,64 +117,6 @@ function gbStadSync(G) {
   } catch (e) {}
 }
 
-/* 4) Proceduralne Mikro-SFX (Web Audio API, 0 plików zewnętrznych) */
-const GB_SFX_KEY = "ptcg-gym-sfx";
-const GB_SFX = {
-  ctx: null,
-  on: (function () { try { return localStorage.getItem(GB_SFX_KEY) === "1"; } catch (e) { return false; } })()
-};
-
-function gbSfxSyncBtn() {
-  try {
-    document.querySelectorAll("[data-gymsfx]").forEach(b => {
-      b.setAttribute("aria-pressed", GB_SFX.on ? "true" : "false");
-      b.title = GB_SFX.on ? "Dźwięki Gym: włączone" : "Dźwięki Gym: wyłączone";
-      b.innerHTML = (typeof uiIcon === "function") ? uiIcon(GB_SFX.on ? "volOn" : "volOff") : (GB_SFX.on ? "SFX ON" : "SFX OFF");
-    });
-  } catch (e) {}
-}
-
-function gbSfx(kind) {
-  try {
-    if (!GB_SFX.on || gbAnimOff()) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!GB_SFX.ctx) GB_SFX.ctx = new AC();
-    const ctx = GB_SFX.ctx;
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const retro = document.documentElement.dataset.skin === "gb";
-    const t0 = ctx.currentTime;
-    const tone = (f0, f1, dur, vol, delay = 0, type = null) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type || (retro ? "square" : "triangle");
-      o.frequency.setValueAtTime(f0, t0 + delay);
-      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + delay + dur);
-      g.gain.setValueAtTime(0.0001, t0 + delay);
-      g.gain.linearRampToValueAtTime(vol, t0 + delay + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t0 + delay); o.stop(t0 + delay + dur + 0.02);
-    };
-    if (kind === "hit") { tone(190, 82, 0.11, 0.09); }
-    else if (kind === "weak") { tone(320, 620, 0.09, 0.08); tone(540, 210, 0.14, 0.09, 0.06); }
-    else if (kind === "ko") { tone(240, 60, 0.28, 0.12); tone(140, 48, 0.34, 0.09, 0.08); }
-    else if (kind === "prize") { tone(523, 523, 0.09, 0.07, 0); tone(659, 659, 0.09, 0.07, 0.07); tone(784, 784, 0.16, 0.08, 0.14); }
-    else if (kind === "card") { tone(420, 280, 0.05, 0.04, 0, retro ? "square" : "sine"); }
-  } catch (e) {}
-}
-
-if (typeof document !== "undefined") {
-  document.addEventListener("click", e => {
-    const b = e.target && e.target.closest && e.target.closest("[data-gymsfx]");
-    if (!b) return;
-    GB_SFX.on = !GB_SFX.on;
-    try { localStorage.setItem(GB_SFX_KEY, GB_SFX.on ? "1" : "0"); } catch (_) {}
-    gbSfxSyncBtn();
-    if (GB_SFX.on) gbSfx("card");
-  });
-  setTimeout(gbSfxSyncBtn, 0);
-}
-
 /* ===== 5) VFX: błysk ewolucji, żywiołowe trafienia, holo (tylko widok, nieblokujące, bez dźwięku) ===== */
 const gbRetro = () => document.documentElement.dataset.skin === "gb";
 const gbLiveBoard = () => document.querySelector("#gymMain .gb-board:not(.gb-curtain)");
@@ -385,7 +327,6 @@ function gbHandSync(G) {
       deck.classList.add("gb-deck-draw");
       setTimeout(() => { try { deck.classList.remove("gb-deck-draw"); } catch (e) {} }, 320);
     }
-    try { gbSfx("card"); } catch (e) {}
   } catch (e) {}
 }
 
@@ -403,7 +344,6 @@ function gbAnimDirPost(G, AK, hit, ctx) {
   try { gbHandSync(G); } catch (e) {}
   if (hit && (AK === 0 || AK === 1)) {
     const key = AK === 0 ? "1:-1" : "0:-1";
-    const isWeak = gbWeakBurst(key);
-    try { gbSfx(isWeak ? "weak" : "hit"); } catch (e) {}
+    gbWeakBurst(key);
   }
 }

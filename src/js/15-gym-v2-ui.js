@@ -94,10 +94,19 @@ function gbPool(G){ const op=G.P[1], M=new Map(), add=c=>{ if(c&&c.n&&c.c&&!M.ha
   const walk=v=>{ if(!v) return; if(Array.isArray(v)) v.forEach(walk); else if(v.c&&typeof v.c==="object"){ add(v.c); (v.att||[]).forEach(add); (v.e||[]).forEach(add); if(v.tool) add(v.tool); } else add(v); };
   for(const k of Object.keys(op)){ const v=op[k]; if(k!=="owner"&&v&&typeof v==="object") walk(v); } return [...M.values()]; }
 const GB_PRI={T:0,E:1,P:2};
-function gbNamed(pool,cap){ if(!cap||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.test(cap)) return []; let best=null;
+/* zmiana Aktywnego (wycofanie, Switch, Boss's Orders): bez dużej karty na środku, bo Pokémony przesuwają się na stole (gbSwapFx) */
+const GB_SWCAP=/zamiana –|Aktywny teraz|nowy Aktywny|wyciąga .* na Aktywn|^Wyciągasz /;
+function gbNamed(pool,cap){ if(!cap||GB_SWCAP.test(cap)||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.test(cap)) return []; let best=null;
   for(const x of pool){ const i=cap.lastIndexOf(x.n); if(i<0) continue; const k=[GB_PRI[x.c]??3,-i,-x.n.length]; if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2])))) best={x,k}; }
   return best?[best.x]:[]; }
-function gbMark(ch){ const els=[document.querySelector("#gymMain .gb-side.op .gb-act [data-gbz]"),...document.querySelectorAll("#gymMain .gb-side.op .gb-bench [data-gbz]")]; ch.forEach(i=>els[i]&&els[i].classList.add("gb-new")); }
+/* zamiana Aktywnego z Ławką: oba Pokémony jadą ze starego miejsca na nowe (zamiast powiększania) */
+function gbSwapFx(a,b,lag,red){ if(red) return; let n=0; const d=GP.speed===2?520:390, px=document.documentElement.dataset.skin==="gb";
+  b.mons.forEach((m,k)=>{ if(!m.r||!m.u) return; let ok=null; a.mons.forEach((o,j)=>{ if(j!==k&&o.u===m.u&&j[0]===k[0]&&o.r) ok={o,j}; }); if(!ok||!(k.endsWith(":-1")||ok.j.endsWith(":-1"))) return;
+    const e=document.querySelector(`#gymMain .gb-board:not(.gb-curtain) .gb-mon[data-gbm="${k}"]`); if(!e||!e.animate) return; const o=ok.o.r, r=m.r, up=k.endsWith(":-1"), s=o.width/r.width, dx=o.left-r.left, dy=o.top-r.top, side=(up?-1:1)*Math.min(34,r.width*.45), z=e.style.zIndex;
+    e.style.zIndex=up?"31":"30"; e.style.transformOrigin="0 0"; const an=e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:`translate(${dx/2+side}px,${dy/2}px) scale(${(1+s)/2}) rotate(${up?-5:5}deg)`},{transform:"none"}],{duration:d,delay:lag,easing:px?"steps(6)":"cubic-bezier(.4,0,.2,1)",fill:"backwards"});
+    an.onfinish=an.oncancel=()=>{ e.style.zIndex=z; e.style.transformOrigin=""; }; n++; });
+  if(n){ GB_FX.sw=Date.now(); (GB_FX.swl||(GB_FX.swl=[])).push(n); GB_FX.swl=GB_FX.swl.slice(-20); gbHold(lag+d+60); } }
+function gbMark(ch){ if(Date.now()-(GB_FX.sw||0)<250) return; const els=[document.querySelector("#gymMain .gb-side.op .gb-act [data-gbz]"),...document.querySelectorAll("#gymMain .gb-side.op .gb-bench [data-gbz]")]; ch.forEach(i=>els[i]&&els[i].classList.add("gb-new")); }
 /* jeden krok rywala-Claude: pokaż zagraną kartę i podświetl zmienione miejsce */
 async function gbClaudeStep(G,s0){ if(!s0) return; const d=gbDiff(G,s0), ln=GP.log[GP.log.length-1], cap=ln?plain(ln):""; await gbFly(gbNamed(gbPool(G),cap),cap,{ch:d.ch}); if(/ atakuje „| używa „/.test(cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.G!==G) return; } GB_FX.atk=/ atakuje „| używa „/.test(cap)?1:null; renderGym(); gbMark(d.ch); await gbWait(Math.max(900,GB_FX.until-Date.now())); }
 /* podgląd tury rywala: bot gra od razu, a my zapisujemy stół po każdym jego ruchu i odtwarzamy klatki */
@@ -182,8 +191,11 @@ function gbPickIsDeck(P0,G){ const dk=G.P[0].deck, o=P0.options; if(!dk||!dk.len
   const k=o.length; if(k<dk.length){ const top=new Set(dk.slice(-k)), bot=new Set(dk.slice(0,k)); if(o.every(x=>top.has(x.c))||o.every(x=>bot.has(x.c))) return false; } return true; }
 function gbKeyCmp(a,b){ for(let j=0;j<a.length;j++){ if(a[j]<b[j]) return -1; if(a[j]>b[j]) return 1; } return 0; }
 /* kolejność kafelków: [{o,i} | {o,ro:1,n}] – i = oryginalny indeks opcji; g = grupa kopii (tylko gdy kopii >1), dup = ukryty duplikat grupy, n = liczba kopii */
+/* Pokémon, do którego dołączona jest Energia z okna wyboru (pola opcji: f, src, g, d); null = Energia z ręki, talii lub kupki */
+function gbPickOwn(o){ if(!o||!o.c||o.c.c!=="E") return null; for(const k of ["f","src","g","d"]){ const f=o[k]; if(f&&f.c&&f.c.c==="P"&&Array.isArray(f.att)) return f; } return null; }
+function gbPickOwnWh(f,G){ const q=G.P[0].act===f||G.P[0].bench.includes(f)?G.P[0]:G.P[1]; return f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(f)+1}`; }
 function gbPickOrder(P0,G){ const opts=P0.options, plain=opts.map((o,i)=>({o,i}));
-  if(!opts.length||opts.some(o=>o.f||!o.c)) return plain;
+  if(!opts.length||opts.some(o=>o.f||!o.c||gbPickOwn(o))) return plain;
   const kk=r=>String(r.o.c.k||r.o.c.n||""), cmp=(a,b)=>gbKeyCmp(gbKey(a.o.c),gbKey(b.o.c))||(kk(a)<kk(b)?-1:kk(a)>kk(b)?1:0)||((a.ro?1:0)-(b.ro?1:0))||((a.i||0)-(b.i||0));
   let rows=plain.slice();
   if(P0.max>1){ const gs=new Map(); rows.sort(cmp); rows.forEach(r=>{ const k=kk(r), g=gs.get(k); if(!g) gs.set(k,{n:1,first:r}); else{ g.n++; r.dup=true; } });
@@ -210,12 +222,16 @@ function gbOverlay(G){
     return `<div class="gb-ov"><div class="gb-dlg" id="gbSetup"><b>Twoja ręka startowa</b><p class="hint">${S.a==null?"Dotknij Pokémona, który zacznie jako <b>Aktywny</b>.":"Pozostałe Basic idą na Ławkę. Dotknij, żeby zostawić na ręce."}</p><div class="gppick">${bi.map(k=>{ const c=me.hand[k], r=k===S.a?"a":S.a==null?"":bn.includes(k)?"b":"h";
       return `<button type="button" class="gpcard${r?" su-"+r:""}" data-gpsetup="${k}" data-gbz="${bestPrint(c)}" aria-pressed="${r==="a"||r==="b"}" style="${gpPic(c)}">${r?`<em class="gb-su">${({a:`${uiIcon("star")} Aktywny`,b:`${uiIcon("bench")} Ławka`,h:`${uiIcon("hand")} Ręka`})[r]}</em>`:""}<span>${esc(c.n)}</span></button>`; }).join("")}</div><div class="row"><button class="btn primary" type="button" data-gpsetup="go"${S.a==null?" disabled":""}>${uiIcon("play")} Zaczynamy</button></div></div></div>`; }
   if(G.over){ if(GB_COIN.run||GB_COIN.q.length||!gbEndReady(G)) return ""; const w=G.over.w;
+/* @if przygoda2 */
+    return `<div class="gb-ov"><div class="gb-dlg"><p class="gb-res ${w===0?"ok":"bad"}">${w===0?`${uiIcon("trophy")} Wygrywasz!`:w<0?"Remis":"Wygrywa rywal"}</p><p class="hint" style="text-align:center">${({prizes:"6 nagród",nopoke:"brak Pokémonów w grze",deck:"koniec talii",time:"limit tur",tie:"obaj wygrali jednocześnie"})[G.over.why]||""} · nagrody ${G.over.prizes[0]}:${G.over.prizes[1]} · tura ${G.over.T}</p><div class="row">${GP.camp?pg2PopBtns():""}<button class="btn${GP.camp?"":" primary"}" type="button" data-gpnew>Nowa partia</button><button class="btn" type="button" data-gpfull>Cały przebieg</button><button class="btn" type="button" data-gbclose>Zobacz stół</button></div></div></div>`; }
+/* @else */
     return `<div class="gb-ov"><div class="gb-dlg"><p class="gb-res ${w===0?"ok":"bad"}">${w===0?`${uiIcon("trophy")} Wygrywasz!`:w<0?"Remis":"Wygrywa rywal"}</p><p class="hint" style="text-align:center">${({prizes:"6 nagród",nopoke:"brak Pokémonów w grze",deck:"koniec talii",time:"limit tur",tie:"obaj wygrali jednocześnie"})[G.over.why]||""} · nagrody ${G.over.prizes[0]}:${G.over.prizes[1]} · tura ${G.over.T}</p><div class="row">${GP.camp?`<button class="btn primary" type="button" id="campBackPop" style="background:#2e8b57;border-color:#2e8b57;color:#fff;min-height:44px" onclick="campBackToMap()">${uiIcon("map")} Powrót do mapy</button>`:""}<button class="btn${GP.camp?"":" primary"}" type="button" data-gpnew>Nowa partia</button><button class="btn" type="button" data-gpfull>Cały przebieg</button><button class="btn" type="button" data-gbclose>Zobacz stół</button></div></div></div>`; }
+/* @endif */
   if(G.pend&&(G.cur===0||GP.endAfterPend||!G.P[0].act)){ const P0=G.pend;
     const nP=P0.options.filter(o=>o.c&&o.c.c==="P").length, nT=P0.options.filter(o=>o.c&&o.c.c==="T").length, nE=P0.options.filter(o=>o.c&&o.c.c==="E").length;
     const pkBar=P0.options.length>10?`<div class="gb-pkf" role="group" aria-label="Filtruj opcje"><button type="button" data-gpkf="" aria-pressed="true">Wszystkie (${P0.options.length})</button>${nP?`<button type="button" data-gpkf="P" aria-pressed="false">Pokémon (${nP})</button>`:""}${nT?`<button type="button" data-gpkf="T" aria-pressed="false">Trener (${nT})</button>`:""}${nE?`<button type="button" data-gpkf="E" aria-pressed="false">Energia (${nE})</button>`:""}</div>`:"";
     const canU=gbUndoIdx()>=0;
-    return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg${GP.pkAll===P0?" gp-all":""}" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${gbPickOrder(P0,G).map(({o,i,ro,n,g,dup})=>{ if(ro) return gbPickRo(o,n); const q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard${dup?" gp-dup":""}" data-gpk="${i}"${g?` data-gpg="${esc(g)}"`:""} data-gpcat="${esc((o.c&&o.c.c)||"")}" data-gbz="${bestPrint(o.c)}" data-i="${i}" aria-pressed="false" style="${gpPic(o.c)}">${o.f?gbMini(o.f,G):""}${g?`<em class="gp-n">${dup?"":"×"+n}</em>`:""}<span>${esc(o.c.n)}${where?`<br>${where}`:""}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button>${gbPickAllBtn(P0,G)}<button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
+    return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg${GP.pkAll===P0?" gp-all":""}" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${gbPickOrder(P0,G).map(({o,i,ro,n,g,dup})=>{ if(ro) return gbPickRo(o,n); const own=gbPickOwn(o), q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard${dup?" gp-dup":""}" data-gpk="${i}"${g?` data-gpg="${esc(g)}"`:""} data-gpcat="${esc((o.c&&o.c.c)||"")}" ${o.rew?"":`data-gbz="${bestPrint(o.c)}" `}data-i="${i}" aria-pressed="false"${own?` aria-label="${esc(`${o.c.n} – ${own.c.n}, ${gbPickOwnWh(own,G)}`)}"`:""} style="${o.rew?"background:var(--back)":gpPic(o.c)}">${own?`<i class="gp-own" aria-hidden="true"><b style="${gpPic(own.c)}"></b></i>`:o.f?gbMini(o.f,G):""}${g?`<em class="gp-n">${dup?"":"×"+n}</em>`:""}<span>${own?`<b class="gp-ownn">${esc(own.c.n)}</b>${gbPickOwnWh(own,G)}`:esc(o.c.n)+(where?`<br>${where}`:"")}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button>${gbPickAllBtn(P0,G)}<button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
   return ""; }
 /* ===== koniec partii po animacji + „oddech" (gym-anim-koend) ===== */
 /* STAŁE ODDECHU [ms] (jedno miejsce): przed atakiem bota (po podpisie karty) / po ataku (przed KO lub kolejnym komunikatem pasa) / przed NOKAUT (po liczbie obrażeń) / po NOKAUT (przed kolejnym komunikatem, nagrodą, popupem końca) */
@@ -226,10 +242,16 @@ const GBE_SEL=".gb-fly.in,.gb-fly.fl2,.gb-fly.out,.gb-trfly,.gb-kobanner,.gb-kor
 const GBE={g:null,t0:0,ok:null,tm:null};
 function gbEndBusy(){ const n=Date.now(); return !!(GP.G&&!GP.skip&&(GB_FX.w||GBQ.q.length||n<GBQ.endAt||n<GBQ.spot||n<GBQ.hold||n<GB_FX.until||n<(GBQ.koDone||0)||GB_COIN.run||GB_COIN.q.length||document.querySelector(GBE_SEL))); }
 function gbEndPoll(G,ms){ clearTimeout(GBE.tm); GBE.tm=setTimeout(()=>{ if(GP.G!==G||!G.over||GBE.ok===G||GP.ovHide||GYM.tab!=="play") return; if(gbEndReady(G)) renderGym(); else gbEndPoll(G,80); },ms); }
+/* krótka scena przed oknem wyniku: wygrana = puchar i konfetti, przegrana = opadający napis; dotknięcie pomija. Zwraca czas [ms], 0 = bez animacji */
+function gbEndFx(G){ try{ if(GP.skip||GP.replay||GYM.tab!=="play"||!document.querySelector("#gymMain .gb-wrap")||matchMedia("(prefers-reduced-motion:reduce)").matches) return 0; const w=G.over.w, k=w===0?"win":w<0?"tie":"lose", ms=k==="win"?1500:1200, ic=w===0?"trophy":"flag";
+  const e=document.createElement("div"); e.className="gb-endfx "+k; e.setAttribute("aria-hidden","true"); const C=["#f2c94c","#2f7de1","#d6453a","#2f9e5b","#fff"];
+  e.innerHTML=`<div>${k==="win"?Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--r:${90+(i*37)%70}px;--c:${C[i%5]};--d:${(i%4)*40}ms"></i>`).join(""):""}<em>${uiIcon(ic)}</em><b>${k==="win"?"Wygrana!":k==="tie"?"Remis":"Przegrana"}</b></div>`;
+  document.body.appendChild(e); const off=()=>{ e.remove(); if(GBE.fx===G&&GBE.ok!==G){ GBE.fxT=0; if(GP.G===G) renderGym(); } }; e.addEventListener("pointerdown",ev=>{ ev.preventDefault(); }); e.addEventListener("click",off); setTimeout(()=>e.remove(),ms); return ms; }catch(x){ return 0; } }
 /* true, gdy wolno już pokazać popup/pasek wyniku; zapis wyniku i postępu NIE czeka (dzieje się w renderze jak dotąd) */
 function gbEndReady(G){ if(GBE.g!==G){ GBE.g=G; GBE.t0=Date.now(); GBE.ok=null; clearTimeout(GBE.tm); }
   if(GBE.ok===G) return true; const n=Date.now(), cap=GBE.t0+(GP.speed===1?GBE_MAX*.6:GBE_MAX);
-  if(n>=GBE.t0+GBE_MIN&&(!gbEndBusy()||n>=cap)){ GBE.ok=G; try{ document.querySelectorAll(".gb-dmgpop,.gb-dmgtok").forEach(e=>e.remove()); }catch(e){} GBE.log={dt:n-GBE.t0,cap:n>=cap,skip:!!GP.skip,w:!!GB_FX.w,coin:!!GB_COIN.run,el:((document.querySelector(GBE_SEL)||{}).className||""),q:GBQ.q.length,endAt:GBQ.endAt-n,hold:GBQ.hold-n,spot:GBQ.spot-n,until:GB_FX.until-n}; return true; }
+  if(GBE.fx===G&&n<GBE.fxT){ gbEndPoll(G,GBE.fxT-n+20); return false; }
+  if(n>=GBE.t0+GBE_MIN&&(!gbEndBusy()||n>=cap)){ if(GBE.fx!==G){ GBE.fx=G; const ms=gbEndFx(G); if(ms){ GBE.fxT=n+ms; gbEndPoll(G,ms+20); return false; } } GBE.ok=G; try{ document.querySelectorAll(".gb-dmgpop,.gb-dmgtok").forEach(e=>e.remove()); }catch(e){} GBE.log={dt:n-GBE.t0,cap:n>=cap,skip:!!GP.skip,w:!!GB_FX.w,coin:!!GB_COIN.run,el:((document.querySelector(GBE_SEL)||{}).className||""),q:GBQ.q.length,endAt:GBQ.endAt-n,hold:GBQ.hold-n,spot:GBQ.spot-n,until:GB_FX.until-n}; return true; }
   try{ (GBE.hist=GBE.hist||[]).push([n-GBE.t0,(GB_FX.w?"w ":"")+(GBQ.q.length?"q ":"")+(n<GBQ.endAt?"endAt ":"")+(n<GBQ.spot?"spot ":"")+(n<GBQ.hold?"hold ":"")+(n<GB_FX.until?"until ":"")+(GB_COIN.run||GB_COIN.q.length?"coin ":"")+((document.querySelector(GBE_SEL)||{}).className||"")]); if(GBE.hist.length>40) GBE.hist.shift(); }catch(e){}
   gbEndPoll(G,GBE_MIN);
   return false; }
@@ -342,7 +364,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
   const neg=dm.filter(x=>x.dd<0), pos=dm.filter(x=>x.dd>0);
   if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red));
-  evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); let hasKo=false;
+  evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); try{ gbSwapFx(a,b,lag,red); }catch(e){} let hasKo=false;
   try{
     const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
     if(GB_FX.pzG===G && GB_FX.pz){
@@ -422,7 +444,7 @@ function gbKoDmg(a,b,AK,dMe,dOp,red){ if(AK!==0&&AK!==1) return; const key=AK===
 function gbKoDead(a,b,forMe){ const sd=forMe?"1":"0", alive=new Set(); b.mons.forEach((m,k)=>{ if(k[0]===sd) alive.add(m.u); }); let best=null;
   a.mons.forEach((o,k)=>{ if(k[0]!==sd||alive.has(o.u)||!o.r) return; if(!best||k===sd+":-1") best={r:o.r,id:o.id,n:o.n,k}; }); return best; }
 /* spadanie do discardu + lot nagród (pozycje z DOM w chwili startu elementu pasa) */
-function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; try{ if(typeof gbSfx==="function") gbSfx("ko"); }catch(e){} const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
+function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
   const disc=W0.querySelector(`.gb-side.${sd} .gb-pile.disc`), dr=disc&&disc.getBoundingClientRect(), cen=r=>[r.left+r.width/2,r.top+r.height/2], bump=e=>{ if(e){ e.classList.remove("gb-bump"); void e.offsetWidth; e.classList.add("gb-bump"); } };
   if(red){ setTimeout(()=>bump(disc),Math.round(d*.5)); return; }
   try{ if(dead) gbCurHide(dead.k); }catch(e){}
@@ -438,7 +460,7 @@ function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; try{ if(typeof
     const el=gbFxEl("gb-koprz",{left:qx-W/2,top:qy-H/2,width:W,height:H}), op=forMe?1:.6;
     el.animate([{opacity:0,transform:"scale(.6)"},{opacity:op,transform:"scale(1)",offset:.08},
       {opacity:op,transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-(forMe?34:12))}px) rotate(${forMe?sg*10:0}deg) scale(${forMe?1.15:.9})`,offset:.5},
-      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1){ bump(hand); try{ if(typeof gbSfx==="function") gbSfx("prize"); }catch(e){} } }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
+      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1){ bump(hand); } }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
 function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const tgt=document.querySelector(forMe?"#gymMain .gb-side.op .gb-act":"#gymMain .gb-side.me .gb-act")||document.querySelector("#gymMain .gb-board");
   const brd=document.querySelector("#gymMain .gb-board");

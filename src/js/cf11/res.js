@@ -8,7 +8,7 @@
 const has=(o,k)=>o!=null&&typeof o==="object"&&Object.prototype.hasOwnProperty.call(o,k);
 /* @if cf11 */
 const DID_SRC=new Set(["draw","draw_until","choose_cards","move_card","discard_energy","discard_hand","mill","switch_self","switch_gust","damage","damage_plus","damage_per","counters","heal","status","shuffle_deck","prize_mod","shuffle_into_deck","may"]);
-const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails"]); /* cf11 ignore-fx */
+const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails","x51d"]); /* cf11 ignore-fx */
 /* @else */
 const DID_SRC=new Set(["draw","draw_until","move_card","discard_energy","discard_hand","mill","switch_self","switch_gust","damage","damage_plus","damage_per","counters","heal","status","shuffle_deck","prize_mod","shuffle_into_deck","may"]);
 const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects"]); /* cf11 ignore-fx */
@@ -100,6 +100,9 @@ function makeRuntime(env){
 
   /* ---- botMay: deterministyczny (bez r()/flip), D5 + decyzja P2-2 (bot płaci CZĘŚCIEJ, jak dzisiejszy optDE: tylko gdy bez premii nie ma jeszcze KO) ---- */
   function botMay(ctx,it){ const {p,o,f}=ctx; const cs=costsOf(ctx,it);
+/* @if cf11 */
+    if(!cs.length&&window.cf36MayNo&&window.cf36MayNo(ctx,it)) return false; /* cf11 3.6bot: Teleportation Burst – bot zostaje */
+/* @endif */
     if(!cs.length){ let need=0; eachNode(it.then,n=>{ if(n.op==="draw"||n.op==="draw_until") need=Math.max(need,n.params.n||0); });
       if(need&&p.deck.length-need<1) return false; return true; }
     if(ctx.phase!=="D"||!o.act||!f) return false;
