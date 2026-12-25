@@ -40,7 +40,9 @@ const UI_SVG = {
   prev:     '<path d="M4 3.5v9M12.5 3.5L6.2 8l6.3 4.5z" fill="currentColor" stroke="none"/>',
   back:     '<path d="M10.5 3.5L4.5 8l6 4.5z" fill="currentColor" stroke="none"/>',
   next:     '<path d="M12 3.5v9M3.5 3.5L9.8 8l-6.3 4.5z" fill="currentColor" stroke="none"/>',
-  hourglass:'<path d="M4.5 2.5h7M4.5 13.5h7M5.2 2.5c0 3 2.8 4.2 2.8 5.5s-2.8 2.5-2.8 5.5M10.8 2.5c0 3-2.8 4.2-2.8 5.5s2.8 2.5 2.8 5.5"/>'
+  hourglass:'<path d="M4.5 2.5h7M4.5 13.5h7M5.2 2.5c0 3 2.8 4.2 2.8 5.5s-2.8 2.5-2.8 5.5M10.8 2.5c0 3-2.8 4.2-2.8 5.5s2.8 2.5 2.8 5.5"/>',
+  shield:   '<path d="M8 2l5 2v4c0 3.2-2.2 5.3-5 6-2.8-.7-5-2.8-5-6V4z"/>',
+  spark:    '<path d="M8 2l1.4 4L13.5 8l-4.1 2L8 14l-1.4-4L2.5 8l4.1-2z"/>'
 };
 
 function uiIcon(name, cls = "") {

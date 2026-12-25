@@ -892,3 +892,917 @@ body:not(.adv) .grid .tile .thart {
   .hs-hand{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+/* --- J. PRZYGODA (rangi, Gablota Odznak SVG, karty Sal, dymki dialogowe) --- */
+.camp {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.camp *, .camp *::before, .camp *::after {
+  box-sizing: border-box;
+}
+
+/* Akcenty żywiołów (7 typów + smok) */
+.camp [data-type="fire"]      { --gym-c: #d94f2b; --gym-bg: rgba(217, 79, 43, 0.12); }
+.camp [data-type="water"]     { --gym-c: #2563eb; --gym-bg: rgba(37, 99, 235, 0.12); }
+.camp [data-type="grass"]     { --gym-c: #16a34a; --gym-bg: rgba(22, 163, 74, 0.12); }
+.camp [data-type="lightning"] { --gym-c: #d9a21b; --gym-bg: rgba(217, 162, 27, 0.14); }
+.camp [data-type="psychic"]   { --gym-c: #a855f7; --gym-bg: rgba(168, 85, 247, 0.13); }
+.camp [data-type="darkness"]  { --gym-c: #6b4bb7; --gym-bg: rgba(107, 75, 183, 0.14); }
+.camp [data-type="dragon"]    { --gym-c: #2e8b57; --gym-bg: rgba(46, 139, 87, 0.13); }
+.camp [data-type="league"]    { --gym-c: #d99a1b; --gym-bg: rgba(217, 154, 27, 0.16); }
+
+/* Główny panel nagłówkowy Przygody */
+.camp-hero {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.camp-hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.camp-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(19px, 4.5vw, 24px);
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.camp-diff {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.camp-diff .btn {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.camp-diff .btn.is-junior {
+  background: #2e8b57;
+  border-color: #2e8b57;
+  color: #fff;
+  font-weight: 700;
+}
+.camp-diff .btn.is-pro {
+  background: #c84321;
+  border-color: #c84321;
+  color: #fff;
+  font-weight: 700;
+}
+.camp-mode-info {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.camp-deck-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.camp-deck-row label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.camp-deck-row select {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: 500 14px/1.2 var(--f-body);
+}
+
+/* System rang i pasek postępu */
+.camp-rank {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.camp-rank-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.camp-rank-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.camp-rank-ico {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.camp-rank-name small {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 700;
+}
+.camp-rank-name strong {
+  display: block;
+  font-family: var(--f-display);
+  font-size: clamp(16px, 3.8vw, 20px);
+  line-height: 1.2;
+}
+.camp-rank-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.camp-pill {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  white-space: nowrap;
+}
+.camp-pill-gold {
+  border-color: #d9a21b;
+  background: rgba(217, 162, 27, 0.14);
+}
+.camp-prog {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.camp-prog > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2e8b57, #eab308);
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.camp-rank-sub {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Gablota Odznak (Badge Case SVG) */
+.camp-case {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.camp-case-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.camp-case-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.camp-case-head small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.camp-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.camp-slot {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--fg);
+  padding: 8px 4px;
+  min-height: 82px;
+  min-width: 44px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.camp-slot:hover {
+  border-color: var(--gym-c, var(--accent));
+}
+.camp-slot.is-sel {
+  border-color: var(--gym-c, var(--accent));
+  background: var(--gym-bg, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gym-c, var(--accent)) 28%, transparent);
+}
+.camp-slot.is-locked .camp-slot-ico {
+  filter: grayscale(1);
+  opacity: 0.58;
+}
+.camp-slot-ico {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+}
+.camp-bsvg {
+  width: 42px;
+  height: 42px;
+  display: block;
+}
+.camp-slot.is-won .camp-bsvg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+.camp-slot-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.camp-slot-st {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1;
+}
+.camp-slot.is-won .camp-slot-st {
+  color: #16a34a;
+}
+.camp-badge-info {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gym-c, var(--accent));
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.camp-badge-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.camp-badge-info p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.camp-badge-info small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Statusy */
+.camp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.camp-status.st-won {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.35);
+}
+.camp-status.st-open {
+  background: var(--gym-bg, rgba(37, 99, 235, 0.12));
+  color: var(--fg);
+  border-color: color-mix(in srgb, var(--gym-c, var(--accent)) 45%, transparent);
+}
+.camp-status.st-lock {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* Karty Sal na mapie */
+.camp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.camp-card {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 14px 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.camp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--gym-c, var(--accent));
+}
+.camp-card.is-won {
+  border-color: var(--gym-c, #2e8b57);
+}
+.camp-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.camp-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.camp-card-title strong {
+  font-family: var(--f-display);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.camp-card-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.camp-type-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--gym-bg);
+  color: var(--gym-c);
+}
+.camp-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--fg);
+  opacity: 0.9;
+}
+.camp-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.camp-card-prog {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.camp-card .btn {
+  min-height: 44px;
+  flex: 1 1 140px;
+  justify-content: center;
+}
+.camp-card .btn.camp-cta {
+  background: var(--gym-c, var(--accent));
+  border-color: var(--gym-c, var(--accent));
+  color: #fff;
+  font-weight: 700;
+}
+.camp-card[data-type="lightning"] .btn.camp-cta,
+.camp-card[data-type="league"] .btn.camp-cta {
+  color: #181409;
+  border-color: #a6780c;
+}
+
+/* Karta Ligi Indigo */
+.camp-league-card {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 16px 15px 20px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+.camp-league-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: var(--gym-c, #d99a1b);
+}
+.camp-league-card.is-open {
+  border-color: #d99a1b;
+  background: linear-gradient(135deg, color-mix(in srgb, #d99a1b 10%, var(--surface)), var(--surface));
+}
+.camp-league-card.is-locked {
+  opacity: 0.78;
+}
+.camp-league-body {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.camp-league-body strong {
+  font-family: var(--f-display);
+  font-size: 19px;
+  line-height: 1.2;
+}
+.camp-league-body p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.camp-league-card .btn {
+  min-height: 44px;
+  min-width: 150px;
+  justify-content: center;
+}
+.camp-league-card .btn.camp-cta-lg {
+  background: #d9a21b;
+  border-color: #b5830d;
+  color: #14120c;
+  font-weight: 800;
+}
+
+/* Ścieżka Sali / Ligi */
+.camp-sala-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.camp-sala-head h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(18px, 4.4vw, 23px);
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.camp-sala-head .btn {
+  min-height: 44px;
+}
+.camp-story {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--gym-c, var(--line)) 45%, var(--line));
+  border-left: 5px solid var(--gym-c, var(--accent));
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.camp-story small {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.camp-step {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.camp-step.is-won {
+  border-color: #2e8b57;
+}
+.camp-step.is-locked {
+  opacity: 0.65;
+}
+.camp-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.camp-step-who {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.camp-step-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.camp-step-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.camp-step-name strong {
+  font-size: 15px;
+}
+.camp-step-lvl {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.camp-step-arch {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+.camp-step .btn {
+  min-height: 44px;
+  min-width: 124px;
+  justify-content: center;
+}
+.camp-step .btn.camp-fight {
+  background: #c84321;
+  border-color: #a93518;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Stylowy dymek dialogowy lidera (GBA-inspired) */
+.camp-dlg {
+  position: relative;
+  margin-top: 2px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.camp-dlg::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  transform: rotate(45deg);
+}
+.camp-dlg.is-win {
+  border-color: #2e8b57;
+  background: rgba(46, 139, 87, 0.1);
+}
+.camp-dlg.is-win::before {
+  background: var(--surface);
+  border-color: #2e8b57;
+}
+.camp-dlg.is-lose {
+  border-color: #c84321;
+  background: rgba(200, 67, 33, 0.1);
+}
+.camp-dlg.is-lose::before {
+  background: var(--surface);
+  border-color: #c84321;
+}
+
+/* Zwijana wskazówka taktyczna („Podpowiedź trenera”) */
+.camp-tip {
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.camp-tip > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.camp-tip > summary::-webkit-details-marker {
+  display: none;
+}
+.camp-tip > summary::after {
+  content: "▾";
+  font-size: 12px;
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+.camp-tip[open] > summary::after {
+  transform: rotate(180deg);
+}
+.camp-tip-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.camp-tip-body {
+  padding: 0 12px 11px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg);
+  opacity: 0.92;
+}
+
+/* Baner lidera w trakcie / po walce */
+.camp-bar {
+  margin: 6px 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--gym-c, var(--line));
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.camp-bar.is-win { border-color: #2e8b57; }
+.camp-bar.is-lose { border-color: #c84321; }
+.camp-bar-who {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.camp-bar-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.camp-bar-act {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.camp-bar-act .btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+.camp-bar-act .btn.camp-win-btn {
+  background: #2e8b57;
+  border-color: #2e8b57;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Animacja połysku zdobytej odznaki (wyłączana przy reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .camp-slot.is-won .camp-bsvg-glint {
+    animation: campBadgeGlint 4.2s ease-in-out infinite;
+  }
+  @keyframes campBadgeGlint {
+    0%, 76%, 100% { opacity: 0.16; transform: translateX(0); }
+    86% { opacity: 0.42; transform: translateX(6px); }
+  }
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .camp-status.st-won {
+  color: #86efac;
+  background: rgba(22, 163, 74, 0.2);
+  border-color: rgba(134, 239, 172, 0.4);
+}
+:root[data-theme="dark"] .camp-slot.is-won .camp-slot-st {
+  color: #86efac;
+}
+:root[data-theme="dark"] .camp-card:not([data-type="lightning"]):not([data-type="league"]) .btn.camp-cta {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="dark"] .camp-league-card.is-open {
+  background: linear-gradient(135deg, rgba(217, 154, 27, 0.16), var(--surface));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .camp-status.st-won {
+    color: #86efac;
+    background: rgba(22, 163, 74, 0.2);
+    border-color: rgba(134, 239, 172, 0.4);
+  }
+  :root:not([data-theme="light"]) .camp-slot.is-won .camp-slot-st {
+    color: #86efac;
+  }
+  :root:not([data-theme="light"]) .camp-league-card.is-open {
+    background: linear-gradient(135deg, rgba(217, 154, 27, 0.16), var(--surface));
+  }
+}
+
+/* Retro GB: pikselowe ramki, brak miękkich cieni, Press Start 2P na nagłówkach/rangach */
+:root[data-skin="gb"] .camp-hero,
+:root[data-skin="gb"] .camp-rank,
+:root[data-skin="gb"] .camp-case,
+:root[data-skin="gb"] .camp-card,
+:root[data-skin="gb"] .camp-league-card,
+:root[data-skin="gb"] .camp-step,
+:root[data-skin="gb"] .camp-story,
+:root[data-skin="gb"] .camp-badge-info,
+:root[data-skin="gb"] .camp-tip,
+:root[data-skin="gb"] .camp-bar {
+  border-radius: 2px;
+  border-width: 2px;
+  border-color: var(--fg);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.22);
+}
+:root[data-skin="gb"] .camp-dlg {
+  border-radius: 0;
+  border: 2px solid var(--fg);
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 4px var(--fg);
+  background: var(--surface);
+  padding: 10px 12px;
+}
+:root[data-skin="gb"] .camp-dlg::before {
+  background: var(--surface);
+  border-left: 2px solid var(--fg);
+  border-bottom: 2px solid var(--fg);
+}
+:root[data-skin="gb"] .camp-title,
+:root[data-skin="gb"] .camp-rank-name strong,
+:root[data-skin="gb"] .camp-card-title strong,
+:root[data-skin="gb"] .camp-league-body strong,
+:root[data-skin="gb"] .camp-sala-head h3 {
+  font-family: var(--f-display);
+  font-size: clamp(11px, 3.1vw, 14px);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+:root[data-skin="gb"] .camp-slot {
+  border-radius: 2px;
+  border-width: 2px;
+}
+:root[data-skin="gb"] .camp-slot.is-won .camp-bsvg {
+  filter: none;
+}
+:root[data-skin="gb"] .camp-prog {
+  border-radius: 0;
+  border: 2px solid var(--fg);
+}
+:root[data-skin="gb"] .camp-prog > i {
+  background: var(--fg);
+  transition-timing-function: steps(6, end);
+}
+:root[data-skin="gb"] .camp-pill,
+:root[data-skin="gb"] .camp-status,
+:root[data-skin="gb"] .camp-type-tag {
+  border-radius: 2px;
+}
+:root[data-skin="gb"][data-theme="dark"] .camp-hero,
+:root[data-skin="gb"][data-theme="dark"] .camp-rank,
+:root[data-skin="gb"][data-theme="dark"] .camp-case,
+:root[data-skin="gb"][data-theme="dark"] .camp-card,
+:root[data-skin="gb"][data-theme="dark"] .camp-league-card,
+:root[data-skin="gb"][data-theme="dark"] .camp-step,
+:root[data-skin="gb"][data-theme="dark"] .camp-story,
+:root[data-skin="gb"][data-theme="dark"] .camp-badge-info,
+:root[data-skin="gb"][data-theme="dark"] .camp-tip,
+:root[data-skin="gb"][data-theme="dark"] .camp-bar {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+:root[data-skin="gb"][data-theme="dark"] .camp-prog > i {
+  background: var(--pko);
+}
+:root[data-skin="gb"][data-theme="dark"] .camp-dlg {
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 4px var(--fg);
+}
+:root[data-skin="gb"] .camp-slot.is-won .camp-bsvg-glint {
+  animation-timing-function: steps(2, end);
+}
+
+/* Mobile 360x740: zero overflow X, wygodne cele dotykowe */
+@media (max-width: 620px) {
+  .camp-hero { padding: 11px; }
+  .camp-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .camp-slot {
+    min-height: 76px;
+    padding: 6px 4px;
+  }
+  .camp-dlg::before {
+    display: none;
+  }
+  .camp-step-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .camp-step .btn {
+    width: 100%;
+  }
+  .camp-card .btn,
+  .camp-league-card .btn {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .camp-diff {
+    width: 100%;
+  }
+  .camp-diff .btn {
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-prog > i,
+  .camp-slot,
+  .camp-tip > summary::after {
+    transition: none !important;
+  }
+  .camp-slot.is-won .camp-bsvg-glint {
+    animation: none !important;
+    opacity: 0.18;
+  }
+}
