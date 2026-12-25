@@ -2141,3 +2141,203 @@ body:not(.adv) .grid .tile .thart {
     transition: none !important;
   }
 }
+
+/* --- K. DECK LAB v2.1 (Opening Hand Sim, Dead Card Analysis, Meta Pool Selector) --- */
+.lab-ab-pool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--fg);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.lab-ab-pool select,
+.lab-ab-pool .btn,
+.lab-ab-pool button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 12.5px/1.2 var(--f-body);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.lab-ab-pool button[aria-pressed="true"],
+.lab-ab-pool button.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}
+
+.lab-ab-handsim {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 12.5px;
+  color: var(--fg);
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.lab-ab-hs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.lab-ab-hs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.lab-ab-hs-pos {
+  color: var(--ok, #15803d);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lab-ab-hs-neg {
+  color: var(--bad, #b91c1c);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lab-ab-dead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 12.5px;
+  color: var(--fg);
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.lab-ab-dead-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #d97706;
+  background: color-mix(in srgb, #f59e0b 16%, var(--surface));
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Dark theme */
+:root[data-theme="dark"] .lab-ab-hs-pos {
+  color: #86efac;
+}
+:root[data-theme="dark"] .lab-ab-hs-neg {
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .lab-ab-dead-tag {
+  color: #fcd34d;
+  border-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 20%, var(--surface));
+}
+:root[data-theme="dark"] .lab-ab-pool button[aria-pressed="true"],
+:root[data-theme="dark"] .lab-ab-pool button.is-active {
+  color: #93c5fd;
+}
+
+/* Retro GB skin */
+:root[data-skin="gb"] .lab-ab-pool,
+:root[data-skin="gb"] .lab-ab-pool select,
+:root[data-skin="gb"] .lab-ab-pool .btn,
+:root[data-skin="gb"] .lab-ab-pool button,
+:root[data-skin="gb"] .lab-ab-handsim,
+:root[data-skin="gb"] .lab-ab-hs-row,
+:root[data-skin="gb"] .lab-ab-dead,
+:root[data-skin="gb"] .lab-ab-dead-tag {
+  border-radius: 3px;
+  border: 2px solid var(--fg);
+}
+:root[data-skin="gb"] .lab-ab-handsim,
+:root[data-skin="gb"] .lab-ab-dead,
+:root[data-skin="gb"] .lab-ab-pool {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.22);
+}
+:root[data-skin="gb"][data-theme="dark"] .lab-ab-handsim,
+:root[data-skin="gb"][data-theme="dark"] .lab-ab-dead,
+:root[data-skin="gb"][data-theme="dark"] .lab-ab-pool {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+:root[data-skin="gb"] .lab-ab-dead-tag {
+  border-color: var(--pko, #7a6b1f);
+  background: color-mix(in srgb, var(--pko, #d9c462) 28%, var(--surface));
+  color: var(--fg);
+}
+:root[data-skin="gb"] .lab-ab-handsim h4,
+:root[data-skin="gb"] .lab-ab-dead h4,
+:root[data-skin="gb"] .lab-ab-handsim > strong,
+:root[data-skin="gb"] .lab-ab-dead > strong {
+  font-family: var(--f-display);
+  font-size: clamp(10.5px, 2.8vw, 12px);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+/* Mobile 360x740: bez overflow X, cele dotykowe >= 44px */
+@media (max-width: 620px) {
+  .lab-ab-pool {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+  }
+  .lab-ab-pool select,
+  .lab-ab-pool .btn,
+  .lab-ab-pool button {
+    width: 100%;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .lab-ab-handsim,
+  .lab-ab-dead {
+    padding: 10px;
+  }
+  .lab-ab-hs-grid {
+    grid-template-columns: 1fr;
+  }
+  .lab-ab-hs-row {
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+  .lab-ab-dead table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .lab-ab-dead-tag {
+    white-space: normal;
+  }
+}

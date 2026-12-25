@@ -192,6 +192,23 @@
     "szkodzi": "hurts",
     "nie widać wyraźnej różnicy": "no clear difference",
 
+    /* ===== Deck Lab v2 / v2.1 (12b-deck-lab-credibility.js & 12c-deck-lab-ab.js) ===== */
+    "Szybki test A/B (2 warianty)": "Quick A/B Test (2 Variants)",
+    "Spójność ręki startowej (1000 rozdań)": "Opening Hand Consistency (1000 deals)",
+    "Analiza kart (najczęściej martwe na ręce)": "Card Analysis (Most Often Dead in Hand)",
+    "kandydat do wymiany": "cut candidate",
+    "Tylko z mojej kolekcji": "Only from my collection",
+    "Top 10 meta": "Top 10 Meta",
+    "Holdout 26 (spoza Top 10)": "Holdout 26 (Outside Top 10)",
+    "Pełna meta (36 talii Limitless)": "Full Meta (36 Limitless Decks)",
+    "Zaczynasz vs Idziesz drugi": "Going First vs Going Second",
+    "Pewna poprawa": "Confident Improvement",
+    "Obiecująca (warto potwierdzić)": "Promising (Worth Confirming)",
+    "W granicach szumu": "Within Noise",
+    "Regresja": "Regression",
+    "Zapisz wariant B jako nową talię": "Save Variant B as New Deck",
+    "Wypróbuj B w Gym": "Try B in Gym",
+
     /* ===== Konta 2B (19-konta-2b.js & feat/konta-plus) ===== */
     "Talie meta (ile mam?)": "Meta decks (how many do I own?)",
     "Kopiuj braki": "Copy missing",

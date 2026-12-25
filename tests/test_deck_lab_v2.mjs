@@ -190,4 +190,89 @@ check("labHasCollection: true when PAGES=false and KT.user present", () => {
   eq(ctx.labHasCollection(), true, "logged-in user on non-PAGES should enable collection");
 });
 
+// 6) v2.1: labHandCompare()
+check("labHandCompare: returns a, b, delta with valid hand metrics (0-100%)", () => {
+  MOCK_BYKEY["bas-1"] = { key: "bas-1", n: "Basic One", c: "P", stage: "Basic", coverage: "full" };
+  MOCK_BYKEY["bas-2"] = { key: "bas-2", n: "Basic Two", c: "P", stage: "Basic", coverage: "full" };
+  MOCK_BYKEY["bas-3"] = { key: "bas-3", n: "Basic Three", c: "P", stage: "Basic", coverage: "full" };
+  MOCK_BYKEY["sup-1"] = { key: "sup-1", n: "Supporter Alpha", c: "T", sub: "Supporter", coverage: "full" };
+  MOCK_BYKEY["ene-1"] = { key: "ene-1", n: "Basic Energy", c: "E", basicE: true, coverage: "full" };
+  MOCK_BYKEY["itm-1"] = { key: "itm-1", n: "Item Dummy", c: "T", sub: "Item", coverage: "full" };
+
+  const deckA = { "bas-1": 4, "sup-1": 4, "ene-1": 10, "itm-1": 42 };
+  const deckB = { "bas-1": 4, "bas-2": 4, "bas-3": 4, "sup-1": 4, "ene-1": 10, "itm-1": 34 };
+  const r = ctx.labHandCompare(deckA, deckB, 1000);
+  ok(r && r.a && r.b && r.delta, "labHandCompare must return { a, b, delta }");
+  for (const side of [r.a, r.b]) {
+    ok(side.mulliganPct >= 0 && side.mulliganPct <= 100, `mulliganPct out of 0-100: ${side.mulliganPct}`);
+    ok(side.basicSupPct >= 0 && side.basicSupPct <= 100, `basicSupPct out of 0-100: ${side.basicSupPct}`);
+    ok(side.basicEnePct >= 0 && side.basicEnePct <= 100, `basicEnePct out of 0-100: ${side.basicEnePct}`);
+    ok(typeof side.avgBasics === "number" && side.avgBasics >= 0, `invalid avgBasics: ${side.avgBasics}`);
+  }
+  ok(typeof r.delta.mulliganPct === "number", "delta.mulliganPct must be numeric");
+  ok(typeof r.delta.basicSupPct === "number", "delta.basicSupPct must be numeric");
+  ok(typeof r.delta.basicEnePct === "number", "delta.basicEnePct must be numeric");
+  ok(typeof r.delta.avgBasics === "number", "delta.avgBasics must be numeric");
+});
+
+check("labHandCompare: more Basics gives lower mulliganPct (delta.mulliganPct < 0)", () => {
+  const lowBasics = { "bas-1": 4, "sup-1": 4, "ene-1": 10, "itm-1": 42 };
+  const highBasics = { "bas-1": 4, "bas-2": 4, "bas-3": 4, "sup-1": 4, "ene-1": 10, "itm-1": 34 };
+  const r = ctx.labHandCompare(lowBasics, highBasics, 1000);
+  ok(
+    r.delta.mulliganPct < 0,
+    `expected delta.mulliganPct < 0 when B has 12 Basics vs A's 4 Basics, got ${r.delta.mulliganPct} (A=${r.a.mulliganPct}, B=${r.b.mulliganPct})`
+  );
+  ok(r.b.avgBasics > r.a.avgBasics, `expected B.avgBasics > A.avgBasics (${r.b.avgBasics} vs ${r.a.avgBasics})`);
+});
+
+// 7) v2.1: labDeadCardStats()
+check("labDeadCardStats: computes deadPct, playedCount, winWhenPlayedPct from 10 synthetic games", () => {
+  const games = [
+    { win: true,  drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot", "c-mid"], endHand: ["c-dead"] },
+    { win: true,  drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot"],          endHand: ["c-dead", "c-mid"] },
+    { win: false, drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot", "c-mid"], endHand: ["c-dead"] },
+    { win: true,  drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot"],          endHand: ["c-dead", "c-mid"] },
+    { win: false, drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot"],          endHand: ["c-dead", "c-mid"] },
+    { win: true,  drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot", "c-mid"], endHand: ["c-dead"] },
+    { win: true,  drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot"],          endHand: ["c-dead", "c-mid"] },
+    { win: false, drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot"],          endHand: ["c-dead", "c-mid"] },
+    { win: true,  drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot", "c-dead", "c-mid"], endHand: [] },
+    { win: false, drawn: ["c-hot", "c-dead", "c-mid"], played: ["c-hot", "c-mid"], endHand: ["c-dead"] },
+  ];
+  const r = ctx.labDeadCardStats(games);
+  ok(r && Array.isArray(r.topDead), "labDeadCardStats must return object with topDead array");
+  const find = (key) => r.topDead.find((x) => (x.k || x.key || x.card || x.name) === key);
+  const dead = find("c-dead");
+  const hot = find("c-hot");
+  const mid = find("c-mid");
+  ok(dead && hot && mid, "expected entries for c-dead, c-hot, c-mid");
+  eq(dead.deadPct, 90, `c-dead deadPct expected 90, got ${dead.deadPct}`);
+  eq(dead.playedCount, 1, `c-dead playedCount expected 1, got ${dead.playedCount}`);
+  eq(dead.winWhenPlayedPct, 100, `c-dead winWhenPlayedPct expected 100, got ${dead.winWhenPlayedPct}`);
+  eq(mid.deadPct, 50, `c-mid deadPct expected 50, got ${mid.deadPct}`);
+  eq(mid.playedCount, 5, `c-mid playedCount expected 5, got ${mid.playedCount}`);
+  eq(hot.deadPct, 0, `c-hot deadPct expected 0, got ${hot.deadPct}`);
+  eq(hot.playedCount, 10, `c-hot playedCount expected 10, got ${hot.playedCount}`);
+  eq(hot.winWhenPlayedPct, 60, `c-hot winWhenPlayedPct expected 60, got ${hot.winWhenPlayedPct}`);
+});
+
+check("labDeadCardStats: sorts topDead descending by deadPct", () => {
+  const games = [
+    { win: true,  drawn: ["a-low", "b-high", "c-mid"], played: ["a-low", "c-mid"], endHand: ["b-high"] },
+    { win: false, drawn: ["a-low", "b-high", "c-mid"], played: ["a-low"],          endHand: ["b-high", "c-mid"] },
+    { win: true,  drawn: ["a-low", "b-high", "c-mid"], played: ["a-low", "c-mid"], endHand: ["b-high"] },
+    { win: false, drawn: ["a-low", "b-high", "c-mid"], played: ["a-low"],          endHand: ["b-high", "c-mid"] },
+  ];
+  const r = ctx.labDeadCardStats(games);
+  ok(r.topDead.length >= 3, "expected at least 3 items in topDead");
+  for (let i = 1; i < r.topDead.length; i++) {
+    ok(
+      r.topDead[i - 1].deadPct >= r.topDead[i].deadPct,
+      `topDead not sorted desc at index ${i}: ${r.topDead[i - 1].deadPct} < ${r.topDead[i].deadPct}`
+    );
+  }
+  eq(r.topDead[0].k || r.topDead[0].key || r.topDead[0].name, "b-high", "highest deadPct card must be first");
+});
+
 console.log(`test_deck_lab_v2: OK (${passed} checks, ${assertions} assertions)`);
