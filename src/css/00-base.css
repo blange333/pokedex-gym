@@ -1684,7 +1684,7 @@ body.gym-mode:has(.gb-wrap) .mnav{margin:6px auto}
 /* @endif */
 /* @if pages */
 /* @if cf11 */
-.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],#modeNav [data-mn="lab"],a[href^="#lab"],#gymTabs [data-gtab="duel"]{display:none!important}
+.srvoff,[data-gptrain][disabled],[disabled][title^="Działa tylko na serwerze"],#gymTabs [data-gtab="duel"]{display:none!important}
 /* @endif */
 /* @endif */
 /* @if pages */
@@ -1696,6 +1696,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* @endif */
 /* @if pages */
 /* @if cf11 */
-#modeNav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#modeNav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 /* @endif */
 /* @endif */

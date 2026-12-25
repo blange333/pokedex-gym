@@ -168,4 +168,24 @@ check(() => {
   }
 });
 
+// 8. 100% EN coverage guard: campaign.json (all Polish strings), whitespace/multiline, new Przygoda badges
+const campPath = path.resolve(__dirname, "../data/campaign.json");
+if (fs.existsSync(campPath)) {
+  const campData = JSON.parse(fs.readFileSync(campPath, "utf8"));
+  const PL_DIAC = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
+  const campMissed = [];
+  (function walkCamp(o) {
+    if (typeof o === "string") {
+      if (PL_DIAC.test(o) && PL_DIAC.test(ctx.I18N_TR(o))) campMissed.push(o);
+    } else if (Array.isArray(o)) o.forEach(walkCamp);
+    else if (o && typeof o === "object") Object.values(o).forEach(walkCamp);
+  })(campData);
+  check(() => assert.equal(campMissed.length, 0, `Untranslated campaign.json strings: ${campMissed.slice(0, 5).join(" | ")}`));
+}
+check(() => assert.equal(ctx.I18N_TR("Walka 2/3"), "Battle 2/3"));
+check(() => assert.equal(ctx.I18N_TR("LIDER SALI"), "GYM LEADER"));
+check(() => assert.equal(ctx.I18N_TR("MISTRZ LIGI"), "LEAGUE CHAMPION"));
+check(() => assert.equal(ctx.I18N_TR("Wypróbuj\n   kartę"), "Try card"));
+check(() => assert.equal(ctx.I18N_TR("Uwagi\nZgłoś"), "Notes\nSubmit"));
+
 console.log(`PASS test_i18n_en.mjs: ${assertions} assertions, exact=${stats.exact}, patterns=${stats.patterns}`);

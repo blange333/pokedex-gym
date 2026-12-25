@@ -69,7 +69,7 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
 /* ---------- boot ---------- */
 (async function boot(){
   route();
-  $("#themeBtn").setAttribute("aria-checked",THEME==="dark"); gbSyncThemeAria(); document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; }
+  $("#themeBtn").setAttribute("aria-checked",THEME==="dark"); gbSyncThemeAria(); document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; document.querySelectorAll("[data-gymlang]").forEach(x=>{ x.textContent=S.lang==="en"?"EN":"PL"; x.setAttribute("aria-pressed",String(S.lang==="en")); }); }
   try{
     const [d,pl,meta,bw]=await Promise.all([loadData("cards"),loadData("pl").catch(()=>({})),loadData("meta").catch(()=>null),FILE_MODE?loadData("bot-wagi").catch(()=>null):fetch("data/bot-wagi.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
     if(bw&&bw.w){ Object.assign(BOTW,bw.w); BOTW_INFO=bw; }
