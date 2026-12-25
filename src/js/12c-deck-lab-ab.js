@@ -22,13 +22,20 @@
     bKeys: {},
     query: "",
     onlyOwned: false,
-    oppMode: "meta", // "meta" | "one"
+    oppMode: "meta", // "meta" | "holdout" | "meta36" | "one"
     oppOne: 0,
     budget: 20,
     run: null,
     lastSavedId: null,
     lastSavedSig: null
   };
+
+  let ab36Cache = null;
+  let ab36Loaded = false;
+  let ab36Loading = false;
+  let ab36Fallback = false;
+  let ab36Promise = null;
+  const abOppSideCache = new Map();
 
   let panelEl = null;
   let observer = null;
@@ -214,23 +221,126 @@
     return list.slice(0, AB_META_LIMIT).map(x => x.i).sort((a, b) => a - b);
   }
 
+  function abTop10Sets(){
+    const tds = abTDecks();
+    const ids = new Set();
+    const names = new Set();
+    for (const d of tds) {
+      if (!d) continue;
+      if (d.id) ids.add(String(d.id).trim().toLowerCase());
+      if (d.name) names.add(String(d.name).trim().toLowerCase());
+    }
+    return { ids, names };
+  }
+
+  function abHoldoutDecks(pool){
+    const { ids, names } = abTop10Sets();
+    return (pool || []).filter(d => {
+      if (!d) return false;
+      const did = d.id ? String(d.id).trim().toLowerCase() : "";
+      const dnm = d.name ? String(d.name).trim().toLowerCase() : "";
+      if (did && ids.has(did)) return false;
+      if (dnm && names.has(dnm)) return false;
+      return true;
+    });
+  }
+
+  function abLoad36(){
+    if (ab36Loaded && ab36Cache) return Promise.resolve(ab36Cache);
+    if (ab36Promise) return ab36Promise;
+    ab36Loading = true;
+    const finishFallback = () => {
+      ab36Cache = abTDecks().slice();
+      ab36Fallback = true;
+      ab36Loaded = true;
+      ab36Loading = false;
+      ab36Promise = null;
+      return ab36Cache;
+    };
+    if (typeof fetch !== "function") {
+      return Promise.resolve(finishFallback());
+    }
+    ab36Promise = fetch("data/talie-36-limitless.json")
+      .then(r => (r && r.ok) ? r.json() : null)
+      .then(j => {
+        const arr = Array.isArray(j) ? j : (j && Array.isArray(j.decks) ? j.decks : null);
+        const valid = arr ? arr.filter(d => d && Array.isArray(d.list) && d.list.length > 0) : [];
+        if (!valid.length) return finishFallback();
+        ab36Cache = valid;
+        ab36Fallback = false;
+        ab36Loaded = true;
+        ab36Loading = false;
+        ab36Promise = null;
+        return ab36Cache;
+      })
+      .catch(() => finishFallback());
+    return ab36Promise;
+  }
+
   function abSelectedOpps(){
     const tds = abTDecks();
-    if (!tds.length) return [];
     if (S.oppMode === "one") {
+      if (!tds.length) return [];
       const idx = Math.max(0, Math.min(tds.length - 1, Number(S.oppOne) || 0));
-      return [{ idx, name: tds[idx].name || ("Talia #" + (idx + 1)), rawW: 1, w: 1 }];
+      return [{ idx, name: tds[idx].name || ("Talia #" + (idx + 1)), deck: tds[idx], tdIdx: idx, rawW: 1, w: 1 }];
     }
+    if (S.oppMode === "holdout" || S.oppMode === "meta36") {
+      const pool = (ab36Cache && ab36Cache.length) ? ab36Cache : tds;
+      const picked = (S.oppMode === "holdout" && !ab36Fallback) ? abHoldoutDecks(pool) : pool;
+      const finalList = picked.length ? picked : tds;
+      if (!finalList.length) return [];
+      const raw = finalList.map((d, idx) => ({
+        idx,
+        name: d.name || ("Talia #" + (idx + 1)),
+        deck: d,
+        tdIdx: ab36Fallback ? idx : null,
+        rawW: Math.max(1, parseInt(d.lists, 10) || 1),
+        w: 0
+      }));
+      const tot = raw.reduce((s, o) => s + o.rawW, 0) || 1;
+      for (const o of raw) o.w = o.rawW / tot;
+      return raw;
+    }
+    if (!tds.length) return [];
     const idxs = abMetaIndices();
     const raw = idxs.map(idx => ({
       idx,
       name: tds[idx].name || ("Talia #" + (idx + 1)),
+      deck: tds[idx],
+      tdIdx: idx,
       rawW: Math.max(1, parseInt(tds[idx].lists, 10) || 1),
       w: 0
     }));
     const tot = raw.reduce((s, o) => s + o.rawW, 0) || 1;
     for (const o of raw) o.w = o.rawW / tot;
     return raw;
+  }
+
+  function abOppSide(deckObj, tdIdx, fallbackIdx){
+    if (tdIdx != null && typeof labSide === "function") return labSide({ td: tdIdx });
+    if (tdIdx != null && typeof tdDeck === "function" && typeof duelSide === "function") return duelSide(tdDeck(tdIdx));
+    if (!deckObj) return null;
+    const cacheKey = (deckObj.id || deckObj.name || ("idx-" + (fallbackIdx || 0)));
+    if (abOppSideCache.has(cacheKey)) return abOppSideCache.get(cacheKey);
+    const cards = {};
+    if (Array.isArray(deckObj.list) && typeof findPid === "function") {
+      for (const [q, name, code, num] of deckObj.list) {
+        const pid = findPid(name, code, num);
+        if (pid) cards[pid] = (cards[pid] || 0) + q;
+      }
+    }
+    const st = deckObj._star || (deckObj._star = (typeof tdStar === "function" ? tdStar(deckObj) : null) || {});
+    const d = {
+      id: "td36-" + (deckObj.id || fallbackIdx || 0),
+      name: deckObj.name || "Rywal",
+      cards,
+      star: st.c ? st.c.k : undefined,
+      meta: deckObj.id
+    };
+    const side = duelSide(d);
+    if (abOppSideCache.size > 80) abOppSideCache.clear();
+    abOppSideCache.set(cacheKey, side);
+    return side;
   }
 
   function abLoadBaseDeck(src){
@@ -272,10 +382,33 @@
     return duelSide(d);
   }
 
-  function abPlayGame(sideP, sideOpp, seed, forceFirst){
+  function abExtractCardsFromGame(G, out){
+    if (!out || !G || !G.P || !G.P[0]) return;
+    const p0 = G.P[0];
+    const keyOf = c => (c && (c.k || c.n)) ? (c.k || c.n) : null;
+    const endHand = [];
+    for (const c of (p0.hand || [])) { const k = keyOf(c); if (k) endHand.push(k); }
+    const played = [];
+    for (const c of (p0.discard || [])) { const k = keyOf(c); if (k) played.push(k); }
+    const pushFighter = f => {
+      if (!f) return;
+      const fk = keyOf(f.c); if (fk) played.push(fk);
+      if (f.tool) { const tk = keyOf(f.tool); if (tk) played.push(tk); }
+      for (const a of (f.att || [])) { const ak = keyOf(a); if (ak) played.push(ak); }
+    };
+    pushFighter(p0.act);
+    for (const f of (p0.bench || [])) pushFighter(f);
+    out.endHand = endHand;
+    out.played = played;
+  }
+
+  function abPlayGame(sideP, sideOpp, seed, forceFirst, out){
     if (typeof makeGame === "function" && (forceFirst === 0 || forceFirst === 1)) {
       const G = makeGame(sideP, sideOpp, seed, null, { first: forceFirst });
-      if (G.over) return G.over;
+      if (G.over) {
+        abExtractCardsFromGame(G, out);
+        return G.over;
+      }
       for (const p of G.P) G.setupSide(p);
       G.finishSetup();
       while (!G.over) {
@@ -284,6 +417,7 @@
         G.botTurn();
         G.endTurn();
       }
+      abExtractCardsFromGame(G, out);
       return G.over;
     }
     return duelGame(sideP, sideOpp, seed);
@@ -378,7 +512,10 @@
         deltaPP: w1 > 0 ? (d1 / w1) * 100 : 0
       },
       rows,
-      oppMode: run.oppMode
+      oppMode: run.oppMode,
+      oppFallback: !!run.oppFallback,
+      handSim: (typeof labHandCompare === "function") ? labHandCompare(run.baseKeys, run.bKeys, 1000) : null,
+      deadCards: (typeof labDeadCardStats === "function") ? labDeadCardStats(run.deadRecsB || []) : null
     };
   }
 
@@ -390,25 +527,29 @@
       abToast("Wariant B jest nielegalny: " + leg.issues.join(", ") + ".");
       return;
     }
+    if ((S.oppMode === "holdout" || S.oppMode === "meta36") && !ab36Loaded) {
+      abLoad36().then(() => {
+        abRender();
+        if (!S.run || S.run.done) abStartRun();
+      });
+      return;
+    }
     const opps = abSelectedOpps();
     if (!opps.length) {
       abToast("Brak dostępnych talii rywali.");
       return;
     }
     const nPerOpp = Number(S.budget) || 20;
-    let sideA, sideB;
+    let sideA, sideB, oppSides;
     try {
       sideA = abBuildSide(S.baseKeys, S.baseName + " (A)");
       sideB = abBuildSide(S.bKeys, S.baseName + " (B)");
+      oppSides = opps.map(o => abOppSide(o.deck, o.tdIdx, o.idx));
     } catch (e) {
       console.error(e);
       abToast("Nie udało się przygotować talii do symulacji.");
       return;
     }
-    const oppSides = opps.map(o => {
-      if (typeof labSide === "function") return labSide({ td: o.idx });
-      return duelSide(tdDeck(o.idx));
-    });
 
     const run = {
       done: false,
@@ -417,6 +558,7 @@
       t0: performance.now(),
       opps,
       oppMode: S.oppMode,
+      oppFallback: (S.oppMode === "holdout" || S.oppMode === "meta36") && ab36Fallback,
       nPerOpp,
       totalPairs: opps.length * nPerOpp,
       donePairs: 0,
@@ -428,6 +570,7 @@
       baseKeys: Object.assign({}, S.baseKeys),
       bKeys: Object.assign({}, S.bKeys),
       baseName: S.baseName,
+      deadRecsB: [],
       stats: opps.map(() => ({ n: 0, sumA: 0, sumB: 0, sumD: 0, sumD2: 0, n0: 0, a0: 0, b0: 0, n1: 0, a1: 0, b1: 0 })),
       result: null
     };
@@ -450,9 +593,13 @@
         const oppSide = run.oppSides[run.oi];
 
         const gA = abPlayGame(run.sideA, oppSide, seed, forceFirst);
-        const gB = abPlayGame(run.sideB, oppSide, seed, forceFirst);
+        const gInfoB = {};
+        const gB = abPlayGame(run.sideB, oppSide, seed, forceFirst, gInfoB);
         const sA = abScore(gA);
         const sB = abScore(gB);
+        if (Array.isArray(gInfoB.endHand)) {
+          run.deadRecsB.push({ win: sB === 1, endHand: gInfoB.endHand, played: gInfoB.played || [] });
+        }
         const d = sB - sA;
         const st = run.stats[run.oi];
         st.n++;
@@ -714,6 +861,83 @@
     if (fill) fill.style.width = pct.toFixed(1) + "%";
   }
 
+  function abHandSimHtml(hs){
+    if (!hs || !hs.a || !hs.b || !hs.delta) return "";
+    const row = (label, aVal, bVal, dVal, unit, digits, lowerIsBetter) => {
+      const aTxt = abFmtNum(aVal, digits) + unit;
+      const bTxt = abFmtNum(bVal, digits) + unit;
+      const sign = dVal > 0 ? "+" : (dVal < 0 ? "\u2212" : "");
+      const dUnit = unit === "%" ? " pp" : unit;
+      const dTxt = sign + abFmtNum(Math.abs(dVal), digits) + dUnit;
+      const good = lowerIsBetter ? dVal < -0.05 : dVal > 0.05;
+      const bad = lowerIsBetter ? dVal > 0.05 : dVal < -0.05;
+      const cls = good ? "is-pos" : (bad ? "is-neg" : "");
+      return `<tr>
+        <td>${label}</td>
+        <td>${aTxt} \u2192 <strong>${bTxt}</strong></td>
+        <td class="${cls}">${dTxt}</td>
+      </tr>`;
+    };
+    return `
+      <div class="lab-ab-card lab-ab-handsim">
+        <div class="lab-ab-subhead">Sp\u00f3jno\u015b\u0107 r\u0119ki startowej (${hs.runs || 1000} rozda\u0144)</div>
+        <div class="lab-ab-table-wrap">
+          <table class="lab-ab-table">
+            <thead>
+              <tr><th>Metryka</th><th>A \u2192 B</th><th>\u0394</th></tr>
+            </thead>
+            <tbody>
+              ${row("Mulligany", hs.a.mulliganPct, hs.b.mulliganPct, hs.delta.mulliganPct, "%", 1, true)}
+              ${row("Basic + Supporter / szuk.", hs.a.basicSupPct, hs.b.basicSupPct, hs.delta.basicSupPct, "%", 1, false)}
+              ${row("Basic + Energia", hs.a.basicEnePct, hs.b.basicEnePct, hs.delta.basicEnePct, "%", 1, false)}
+              ${row("\u015ar. Basic\u00f3w na r\u0119ce", hs.a.avgBasics, hs.b.avgBasics, hs.delta.avgBasics, "", 2, false)}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function abDeadCardsHtml(dead){
+    if (!dead || !dead.totalGames) return "";
+    const top = Array.isArray(dead.topDead) ? dead.topDead : [];
+    if (!top.length) {
+      return `
+        <div class="lab-ab-card lab-ab-dead">
+          <div class="lab-ab-subhead">Analiza kart (najcz\u0119\u015bciej martwe na r\u0119ce)</div>
+          <p class="hint">Za ma\u0142o partii, aby wskaza\u0107 martwe karty (wymagane min. 4 partie z kart\u0105).</p>
+        </div>`;
+    }
+    const rowsHtml = top.map(it => {
+      const c = abCard(it.k);
+      const pid = c && Array.isArray(c.p) && c.p[0] ? c.p[0] : "";
+      const nameCell = pid
+        ? `<button type="button" class="btn lab-ab-preview" data-open="${abEsc(pid)}" title="Podgl\u0105d karty">${abEsc(it.name)}</button>`
+        : abEsc(it.name);
+      const dCls = it.deadPct >= 45 ? "is-neg" : "";
+      const wrTxt = it.winWhenPlayedPct != null ? abFmtNum(it.winWhenPlayedPct, 1) + "%" : "\u2013";
+      const hintTxt = it.deadPct >= 45 ? "<em>kandydat do wymiany</em>" : "\u2013";
+      return `<tr>
+        <td>${nameCell}</td>
+        <td>${it.games}</td>
+        <td class="${dCls}">${abFmtNum(it.deadPct, 1)}% <small>(${it.deadCount}/${it.games})</small></td>
+        <td>${wrTxt}</td>
+        <td>${hintTxt}</td>
+      </tr>`;
+    }).join("");
+    return `
+      <div class="lab-ab-card lab-ab-dead">
+        <div class="lab-ab-subhead">Analiza kart (najcz\u0119\u015bciej martwe na r\u0119ce)</div>
+        <div class="lab-ab-table-wrap">
+          <table class="lab-ab-table">
+            <thead>
+              <tr><th>Karta</th><th>Partie</th><th>Martwe</th><th>WR po zagraniu</th><th>Wskaz\u00f3wka</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
   function abReportHtml(){
     const run = S.run;
     if (!run || !run.done || !run.result) return "";
@@ -723,6 +947,10 @@
     const elapsed = (R.elapsedMs / 1000).toFixed(1).replace(".", ",");
     const partialNote = R.aborted
       ? `<p class="hint">Przerwano po ${R.donePairs}/${R.totalPairs} parach – poniższe liczby są częściowe.</p>`
+      : "";
+    const isWeighted = R.oppMode === "meta" || R.oppMode === "meta36" || R.oppMode === "holdout";
+    const modeNote = R.oppFallback
+      ? `<p class="hint">Pula 36 talii niedostępna – użyto zapasowego Top 10 meta.</p>`
       : "";
 
     const splitCard = (title, s) => `
@@ -734,7 +962,7 @@
 
     const rowsHtml = R.rows.map(r => {
       const dCls = r.deltaPP > 0.05 ? "is-pos" : (r.deltaPP < -0.05 ? "is-neg" : "");
-      const weightTxt = R.oppMode === "meta" ? ` <small>${Math.round(r.w * 100)}%</small>` : "";
+      const weightTxt = isWeighted ? ` <small>${abFmtNum(r.w * 100, r.w < 0.05 ? 1 : 0)}%</small>` : "";
       return `<tr>
         <td>${abEsc(r.name)}${weightTxt}</td>
         <td>${r.n}</td>
@@ -757,12 +985,17 @@
         </div>
         <div class="lab-ab-verdict-wr">Winrate: A <strong>${abFmtPct(R.winA)}</strong> → B <strong>${abFmtPct(R.winB)}</strong></div>
         ${partialNote}
+        ${modeNote}
       </div>
+
+      ${abHandSimHtml(R.handSim)}
 
       <div class="lab-ab-split">
         ${splitCard("Zaczynasz (1. tura)", R.first0)}
         ${splitCard("Idziesz drugi (2. tura)", R.first1)}
       </div>
+
+      ${abDeadCardsHtml(R.deadCards)}
 
       <div class="lab-ab-card">
         <div class="lab-ab-subhead">Matchupy (posortowane po Δ pp: największe zyski → straty)</div>
@@ -849,6 +1082,13 @@
     const oppOpts = tds.map((d, i) => `<option value="${i}"${i === S.oppOne ? " selected" : ""}>${abEsc(d.name)}</option>`).join("");
     const budgetOpts = AB_BUDGETS.map(b => `<option value="${b.n}"${b.n === S.budget ? " selected" : ""}>${abEsc(b.label)}</option>`).join("");
     const metaCount = Math.min(AB_META_LIMIT, tds.length);
+    const pool36Count = (ab36Cache && !ab36Fallback) ? ab36Cache.length : 36;
+    const holdoutCount = (ab36Cache && !ab36Fallback) ? abHoldoutDecks(ab36Cache).length : 26;
+    const poolNote = (S.oppMode === "holdout" || S.oppMode === "meta36")
+      ? (ab36Loading
+        ? `<p class="hint">Wczytuję pulę 36 talii Limitless…</p>`
+        : (ab36Fallback ? `<p class="hint">Brak pliku data/talie-36-limitless.json – używam zapasowego Top 10 meta.</p>` : ""))
+      : "";
 
     panelEl.innerHTML = head + `
       <div class="lab-ab-body">
@@ -862,7 +1102,9 @@
               <label class="lab-ab-field">
                 <span>Rywale</span>
                 <select id="labAbOppMode"${dis}>
-                  <option value="meta"${S.oppMode === "meta" ? " selected" : ""}>Cała meta (${metaCount} talii)</option>
+                  <option value="meta"${S.oppMode === "meta" ? " selected" : ""}>Top 10 meta (${metaCount} talii)</option>
+                  <option value="holdout"${S.oppMode === "holdout" ? " selected" : ""}>Holdout ${holdoutCount} (spoza Top 10)</option>
+                  <option value="meta36"${S.oppMode === "meta36" ? " selected" : ""}>Pełna meta (${pool36Count} talii Limitless)</option>
                   <option value="one"${S.oppMode === "one" ? " selected" : ""}>1 wybrany rywal (kontra)</option>
                 </select>
               </label>
@@ -871,6 +1113,7 @@
                 <select id="labAbBudget"${dis}>${budgetOpts}</select>
               </label>
             </div>
+            ${poolNote}
             ${S.oppMode === "one" && tds.length ? `
               <label class="lab-ab-field">
                 <span>Wybrany rywal</span>
@@ -941,7 +1184,15 @@
         S.run = null;
         abRender();
       } else if (t.id === "labAbOppMode") {
-        S.oppMode = t.value === "one" ? "one" : "meta";
+        const val = t.value;
+        S.oppMode = (val === "one" || val === "holdout" || val === "meta36") ? val : "meta";
+        if ((S.oppMode === "holdout" || S.oppMode === "meta36") && !ab36Loaded) {
+          abRender();
+          abLoad36().then(() => {
+            if (S.oppMode === "holdout" || S.oppMode === "meta36") abRender();
+          });
+          return;
+        }
         abRender();
       } else if (t.id === "labAbOppOne") {
         S.oppOne = parseInt(t.value, 10) || 0;
@@ -1004,6 +1255,10 @@
     if (location.hash.startsWith("#lab")) {
       setTimeout(abEnsurePanel, 0);
     }
+  }
+
+  if (typeof window !== "undefined") {
+    window.abLoad36 = abLoad36;
   }
 
   window.addEventListener("hashchange", abOnRoute);

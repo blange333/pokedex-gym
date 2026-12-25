@@ -181,4 +181,166 @@ if(typeof window!=="undefined"){
   window.labDiffHtml=labDiffHtml;
   window.labOwnedQty=labOwnedQty;
   window.labHasCollection=labHasCollection;
+  window.labHandCompare=labHandCompare;
+  window.labDeadCardStats=labDeadCardStats;
+}
+
+/* ======================= Hand Sim A vs B + Analizator martwych kart ======================= */
+
+const _LAB_HS_BASIC=1, _LAB_HS_SUP=2, _LAB_HS_SEARCH=4, _LAB_HS_ENERGY=8;
+
+function _labHsFlags(c){
+  if(!c) return 0;
+  let f=0;
+  if(c.c==="P"&&c.stage==="Basic") f|=_LAB_HS_BASIC;
+  else if(c.c==="E") f|=_LAB_HS_ENERGY;
+  else if(c.c==="T"){
+    if(c.sub==="Supporter") f|=_LAB_HS_SUP;
+    if(c.sub==="Item"){
+      const roles=c._roles;
+      const S=c._S;
+      if((Array.isArray(roles)&&(roles.includes("searchP")||roles.includes("searchE")))||
+         !!(S&&(S.search||S.tutor||S.dig||S.esearch))){
+        f|=_LAB_HS_SEARCH;
+      }
+    }
+  }
+  return f;
+}
+
+function _labHsExpand(keys){
+  const tmp=[];
+  for(const [k,qRaw] of Object.entries(keys||{})){
+    const q=Math.floor(Number(qRaw)||0);
+    if(q<=0) continue;
+    const fl=_labHsFlags(_labCardByKey(k));
+    for(let i=0;i<q;i++) tmp.push(fl);
+  }
+  const arr=typeof Uint8Array==="function"?new Uint8Array(tmp.length):new Array(tmp.length);
+  for(let i=0;i<tmp.length;i++) arr[i]=tmp[i];
+  return arr;
+}
+
+function _labHsSimOne(masks,runs,seed){
+  const n=masks.length;
+  if(n<7||runs<=0){
+    return {mulliganPct:0,basicSupPct:0,basicEnePct:0,avgBasics:0};
+  }
+  const work=typeof Uint8Array==="function"?new Uint8Array(n):masks.slice();
+  if(typeof Uint8Array==="function") work.set(masks);
+  let state=(seed>>>0)||0x51a7c3d1;
+  let mulligans=0, basicSup=0, basicEne=0, basicSum=0;
+  for(let r=0;r<runs;r++){
+    let bCnt=0, hasSupOrSearch=false, hasEnergy=false;
+    for(let i=0;i<7;i++){
+      state=(state+0x6d2b79f5)|0;
+      let t=Math.imul(state^(state>>>15),1|state);
+      t=(t+Math.imul(t^(t>>>7),61|t))^t;
+      const rnd=((t^(t>>>14))>>>0)/4294967296;
+      const j=i+((rnd*(n-i))|0);
+      const f=work[j];
+      work[j]=work[i];
+      work[i]=f;
+      if(f&_LAB_HS_BASIC) bCnt++;
+      if(f&(_LAB_HS_SUP|_LAB_HS_SEARCH)) hasSupOrSearch=true;
+      if(f&_LAB_HS_ENERGY) hasEnergy=true;
+    }
+    basicSum+=bCnt;
+    if(bCnt===0) mulligans++;
+    else {
+      if(hasSupOrSearch) basicSup++;
+      if(hasEnergy) basicEne++;
+    }
+  }
+  return {
+    mulliganPct:+((mulligans/runs)*100).toFixed(1),
+    basicSupPct:+((basicSup/runs)*100).toFixed(1),
+    basicEnePct:+((basicEne/runs)*100).toFixed(1),
+    avgBasics:+(basicSum/runs).toFixed(2)
+  };
+}
+
+/**
+ * Szybkie parowane porównanie spójności ręki startowej A vs B (domyślnie 1000 rozdań, <10 ms).
+ */
+function labHandCompare(baseKeys,newKeys,n=1000){
+  const runs=Math.max(1,Math.floor(Number(n)||1000));
+  const seed=0x51a7c3d1;
+  const a=_labHsSimOne(_labHsExpand(baseKeys),runs,seed);
+  const b=_labHsSimOne(_labHsExpand(newKeys),runs,seed);
+  return {
+    a,
+    b,
+    delta:{
+      mulliganPct:+(b.mulliganPct-a.mulliganPct).toFixed(1),
+      basicSupPct:+(b.basicSupPct-a.basicSupPct).toFixed(1),
+      basicEnePct:+(b.basicEnePct-a.basicEnePct).toFixed(1),
+      avgBasics:+(b.avgBasics-a.avgBasics).toFixed(2)
+    },
+    runs
+  };
+}
+
+/**
+ * Statystyki „martwych kart” na podstawie zakończonych partii: {win, endHand, played}.
+ */
+function labDeadCardStats(records){
+  const list=Array.isArray(records)?records:[];
+  const map=new Map();
+  const touch=id=>{
+    let st=map.get(id);
+    if(!st){
+      const c=_labCardByKey(id);
+      st={
+        k:id,
+        name:c&&c.n?c.n:String(id),
+        games:0,
+        deadCount:0,
+        deadPct:0,
+        playedCount:0,
+        winWhenPlayedCount:0,
+        winWhenPlayedPct:null
+      };
+      map.set(id,st);
+    }
+    return st;
+  };
+  for(const rec of list){
+    if(!rec) continue;
+    const win=!!rec.win;
+    const handSet=new Set();
+    const playedSet=new Set();
+    if(Array.isArray(rec.endHand)){
+      for(const id of rec.endHand) if(id!=null&&id!=="") handSet.add(String(id));
+    }
+    if(Array.isArray(rec.played)){
+      for(const id of rec.played) if(id!=null&&id!=="") playedSet.add(String(id));
+    }
+    const seen=new Set();
+    if(Array.isArray(rec.drawn)){
+      for(const id of rec.drawn) if(id!=null&&id!=="") seen.add(String(id));
+    }
+    for(const id of handSet) seen.add(id);
+    for(const id of playedSet) seen.add(id);
+    for(const id of seen){
+      const st=touch(id);
+      st.games++;
+      if(handSet.has(id)) st.deadCount++;
+      if(playedSet.has(id)){
+        st.playedCount++;
+        if(win) st.winWhenPlayedCount++;
+      }
+    }
+  }
+  const cards=[];
+  for(const st of map.values()){
+    st.deadPct=st.games>0?+((st.deadCount/st.games)*100).toFixed(1):0;
+    st.winWhenPlayedPct=st.playedCount>0?+((st.winWhenPlayedCount/st.playedCount)*100).toFixed(1):null;
+    delete st.winWhenPlayedCount;
+    cards.push(st);
+  }
+  const byDead=(x,y)=>y.deadPct-x.deadPct||y.deadCount-x.deadCount||x.name.localeCompare(y.name);
+  cards.sort(byDead);
+  const topDead=cards.filter(x=>x.games>=4).slice(0,6);
+  return {totalGames:list.length,cards,topDead};
 }
