@@ -37,10 +37,10 @@ const FLOWX=window.FLOWX={ver:"4C+",saved:new Map(),drafts:new Map(),test:new Se
       this.srv.loaded=true; this.srv.n=this.saved.size; }catch(e){} },
 /* @endif */
 /* @if !pages */
-  async load(){ try{ const r=await fetch("api/card-flows",{cache:"no-store"}); if(!r.ok) return; const L=await r.json(); const arr=Array.isArray(L)?L:(L&&(L.flows||L.items))||[];
+  async load(){ try{ const r=await fetch("api/card-flows?pelne=1",{cache:"no-store"}); if(!r.ok) return; const L=await r.json(); const arr=Array.isArray(L)?L:(L&&(L.flows||L.items))||[];
 /* @endif */
 /* @if cf11 */
-      const got=new Map(), kol=arr.filter(it=>(it.cardKey||it.k)&&it.approved!==false); let nr=0; /* pobieranie po 8 naraz; zapis do saved w kolejności listy */
+      const got=new Map(), kol=[]; let nr=0; for(const it of arr){ const k=it.cardKey||it.k; if(!k||it.approved===false) continue; if(Array.isArray(it.effects)) got.set(k,it); else kol.push(it); } /* serwer oddaje komplet kart w liście (?pelne=1); starszy serwer = same nagłówki, wtedy pobieranie po 8 naraz */
       await Promise.all(Array.from({length:8},async()=>{ while(nr<kol.length){ const k=kol[nr++], id=k.cardKey||k.k; try{ const rr=await fetch("api/card-flows/"+encodeURIComponent(id),{cache:"no-store"}); if(rr.ok) got.set(id,await rr.json()); }catch(e){} } }));
       for(const it of arr){ const k=it.cardKey||it.k; if(!k) continue; if(it.approved===false){ this.drafts.set(k,it); continue; } const d=got.get(k); if(d&&/^cardflow\/v1(\.1)?$/.test(d.schema)){ try{ window.FG.migrate(d); if(window.CF11UI&&window.CF11UI.regFlow) window.CF11UI.regFlow(d); /* cf11 P6c load */ }catch(e){} if(d.approved===true) this.saved.set(k,d); else this.drafts.set(k,d); } }
       this.srv.loaded=true; this.srv.n=this.saved.size; try{ if(typeof window.cfDfRefresh==="function") window.cfDfRefresh(); }catch(e){} }catch(e){} },
