@@ -167,9 +167,11 @@ function baFilterLegal(G, allL){
 }
 function baStart(mode, meId, oppId){
   if(!BA_DATA){ baEnsure().then(()=>BA_DATA&&baStart(mode,meId,oppId)); return; }
+  if(!flowGotowe(()=>baStart(mode,meId,oppId))) return;
   const A=baSide(meId||"ba24-armarouge"), B=baSide(oppId||"ba24-pikachu");
   if(!A||!B){ toast("Brak talii Battle Academy."); return; }
   GP.who="bot"; GP.lvl="latwy"; B.W=botLvlW("latwy"); B.look=0;
+  GP.camp=null; GP.pvp=null; GP.rec=null; /* wygrana w Battle Academy nie zalicza przerwanej walki Przygody; nagranie poprzedniej partii nie zostaje */
   const isLesson=(mode==="lesson"), opt={human:0, noShuffle:isLesson, first:isLesson?0:null};
   const seed=isLesson?20240101:Math.floor(Math.random()*1e9);
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
@@ -581,6 +583,7 @@ async function campSideFor(id){
   return gpSide(id);
 }
 async function campStartStep(groupId, stepIdx){
+  if(!flowGotowe(()=>campStartStep(groupId, stepIdx))) return;
   if(!CAMP.data) await campEnsure();
   const grp = groupId==="indigo" ? CAMP.data.league : CAMP.data.gyms.find(x=>x.id===groupId);
   if(!grp || !grp.steps[stepIdx]) return;
@@ -590,7 +593,7 @@ async function campStartStep(groupId, stepIdx){
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
   const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
-  GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null;
+  GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null; GP.rec=null; /* bez nagrania poprzedniej partii (robotnik bota liczyłby tamtą) */
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);

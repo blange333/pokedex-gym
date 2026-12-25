@@ -110,7 +110,7 @@ window.cfSandboxStart=function(cardKey){
     GP.G=G; GP.log=log; GP.who="bot"; GP.setup=false; GP.su=null; GP.busy=false;
     GP.pend=null; GP.endAfterPend=false; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
     GP.hint=null; GP.replay=null; GP.replayData=null; GP.frame=null; GP.cap=null; GP.logN=null;
-    GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=true; GP.rec=null; GP.sandbox=true;
+    GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=true; GP.rec=null; GP.camp=null; GP.sandbox=true;
     if(typeof gbClear==="function") gbClear();
     log.push(`<b>🧪 Tryb testowy (sandbox):</b> ${esc(c.n)} — gotowy stół w 2. turze (nie zapisuje partii ani zgłoszeń).`);
   }
