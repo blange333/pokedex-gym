@@ -2817,6 +2817,2910 @@
    ]
   },
   {
+   "id": "ct-water-1",
+   "name": "Nessa — Dondozo ex i Cetitan ex",
+   "sala": "water",
+   "postac": "Nessa",
+   "zywiol": "Water",
+   "arch": "Dondozo ex i Cetitan ex",
+   "uzasadnienie": "Wytrzymałe wodne Pokémony z wysokim HP: 2× Dondozo ex oraz Cetoddle → Cetitan ex (300 HP), wspierane przez linię Buizel → Floatzel.",
+   "poziom": 4,
+   "list": [
+    [
+     2,
+     "Dondozo ex",
+     "DRI",
+     "66"
+    ],
+    [
+     3,
+     "Cetoddle",
+     "DRI",
+     "64"
+    ],
+    [
+     1,
+     "Cetitan ex",
+     "DRI",
+     "65"
+    ],
+    [
+     3,
+     "Buizel",
+     "DRI",
+     "57"
+    ],
+    [
+     2,
+     "Floatzel",
+     "DRI",
+     "58"
+    ],
+    [
+     3,
+     "Cramorant",
+     "TWM",
+     "58"
+    ],
+    [
+     2,
+     "Bruxish",
+     "SSP",
+     "49"
+    ],
+    [
+     2,
+     "Tatsugiri",
+     "SVP",
+     "118"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     1,
+     "Carmine",
+     "TWM",
+     "145"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Energy Search",
+     "POR",
+     "72"
+    ],
+    [
+     20,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     2,
+     "Dondozo ex",
+     "DRI",
+     "66"
+    ],
+    [
+     3,
+     "Cetoddle",
+     "DRI",
+     "64"
+    ],
+    [
+     1,
+     "Cetitan ex",
+     "DRI",
+     "65"
+    ],
+    [
+     3,
+     "Buizel",
+     "DRI",
+     "57"
+    ],
+    [
+     2,
+     "Floatzel",
+     "DRI",
+     "58"
+    ],
+    [
+     3,
+     "Cramorant",
+     "TWM",
+     "58"
+    ],
+    [
+     2,
+     "Bruxish",
+     "SSP",
+     "49"
+    ],
+    [
+     2,
+     "Tatsugiri",
+     "SVP",
+     "118"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     1,
+     "Carmine",
+     "TWM",
+     "145"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Energy Search",
+     "POR",
+     "72"
+    ],
+    [
+     21,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-water-2",
+   "name": "Wallace — Milotic ex i Lapras ex",
+   "sala": "water",
+   "postac": "Wallace",
+   "zywiol": "Water",
+   "arch": "Milotic ex i Lapras ex",
+   "uzasadnienie": "Elegancka kontrola wodnej planszy: Feebas → Milotic ex blokuje ataki Pokémonów Tera, a Lapras ex i Keldeo ex trzymają wysokie tempo.",
+   "poziom": 5,
+   "list": [
+    [
+     3,
+     "Feebas",
+     "SSP",
+     "41"
+    ],
+    [
+     2,
+     "Milotic ex",
+     "SSP",
+     "42"
+    ],
+    [
+     1,
+     "Lapras ex",
+     "POR",
+     "22"
+    ],
+    [
+     1,
+     "Keldeo ex",
+     "WHT",
+     "30"
+    ],
+    [
+     3,
+     "Finizen",
+     "TWM",
+     "59"
+    ],
+    [
+     2,
+     "Palafin",
+     "PBL",
+     "22"
+    ],
+    [
+     2,
+     "Tatsugiri",
+     "SVP",
+     "118"
+    ],
+    [
+     2,
+     "Cramorant",
+     "TWM",
+     "58"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Hilda",
+     "WHT",
+     "84"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     1,
+     "Pokégear 3.0",
+     "BLK",
+     "84"
+    ],
+    [
+     20,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Feebas",
+     "SSP",
+     "41"
+    ],
+    [
+     2,
+     "Milotic ex",
+     "SSP",
+     "42"
+    ],
+    [
+     1,
+     "Lapras ex",
+     "POR",
+     "22"
+    ],
+    [
+     1,
+     "Keldeo ex",
+     "WHT",
+     "30"
+    ],
+    [
+     3,
+     "Finizen",
+     "TWM",
+     "59"
+    ],
+    [
+     2,
+     "Palafin",
+     "PBL",
+     "22"
+    ],
+    [
+     2,
+     "Tatsugiri",
+     "SVP",
+     "118"
+    ],
+    [
+     2,
+     "Cramorant",
+     "TWM",
+     "58"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     1,
+     "Hilda",
+     "WHT",
+     "84"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     1,
+     "Pokégear 3.0",
+     "BLK",
+     "84"
+    ],
+    [
+     21,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-water-3",
+   "name": "Lorelei — Mega Froslass ex i Greninja ex",
+   "sala": "water",
+   "postac": "Lorelei",
+   "zywiol": "Water",
+   "arch": "Mega Froslass ex i Greninja ex",
+   "uzasadnienie": "Połączenie siły Snorunt → Mega Froslass ex z elastycznym Stage 2 Froakie → Frogadier → Greninja ex (z Rare Candy).",
+   "poziom": 6,
+   "list": [
+    [
+     3,
+     "Snorunt",
+     "ASC",
+     "46"
+    ],
+    [
+     2,
+     "Mega Froslass ex",
+     "ASC",
+     "47"
+    ],
+    [
+     3,
+     "Froakie",
+     "MEP",
+     "60"
+    ],
+    [
+     2,
+     "Frogadier",
+     "TWM",
+     "57"
+    ],
+    [
+     2,
+     "Greninja ex",
+     "SCR",
+     "41"
+    ],
+    [
+     1,
+     "Kyurem ex",
+     "BLK",
+     "28"
+    ],
+    [
+     2,
+     "Tatsugiri",
+     "SVP",
+     "118"
+    ],
+    [
+     2,
+     "Cramorant",
+     "TWM",
+     "58"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Dawn",
+     "PFL",
+     "87"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     17,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Snorunt",
+     "ASC",
+     "46"
+    ],
+    [
+     2,
+     "Mega Froslass ex",
+     "ASC",
+     "47"
+    ],
+    [
+     3,
+     "Froakie",
+     "MEP",
+     "60"
+    ],
+    [
+     2,
+     "Frogadier",
+     "TWM",
+     "57"
+    ],
+    [
+     2,
+     "Greninja ex",
+     "SCR",
+     "41"
+    ],
+    [
+     1,
+     "Kyurem ex",
+     "BLK",
+     "28"
+    ],
+    [
+     2,
+     "Tatsugiri",
+     "SVP",
+     "118"
+    ],
+    [
+     2,
+     "Cramorant",
+     "TWM",
+     "58"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Dawn",
+     "PFL",
+     "87"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     18,
+     "Water Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-grass-1",
+   "name": "Gardenia — Yanmega ex i Sinistcha ex",
+   "sala": "grass",
+   "postac": "Gardenia",
+   "zywiol": "Grass",
+   "arch": "Yanmega ex i Sinistcha ex",
+   "uzasadnienie": "Szybkie ewolucje Stage 1 (Yanma → Yanmega ex oraz Poltchageist → Sinistcha ex) wspierane przez Heracrossa i Scythera.",
+   "poziom": 4,
+   "list": [
+    [
+     3,
+     "Yanma",
+     "DRI",
+     "2"
+    ],
+    [
+     2,
+     "Yanmega ex",
+     "DRI",
+     "3"
+    ],
+    [
+     2,
+     "Poltchageist",
+     "TWM",
+     "21"
+    ],
+    [
+     1,
+     "Sinistcha ex",
+     "TWM",
+     "23"
+    ],
+    [
+     3,
+     "Heracross",
+     "DLR",
+     "1"
+    ],
+    [
+     2,
+     "Scyther",
+     "TEF",
+     "1"
+    ],
+    [
+     2,
+     "Shroomish",
+     "TEF",
+     "6"
+    ],
+    [
+     2,
+     "Breloom",
+     "DRI",
+     "6"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Carmine",
+     "TWM",
+     "145"
+    ],
+    [
+     4,
+     "Bug Catching Set",
+     "TWM",
+     "143"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Forest of Vitality",
+     "MEG",
+     "117"
+    ],
+    [
+     20,
+     "Grass Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Yanma",
+     "DRI",
+     "2"
+    ],
+    [
+     2,
+     "Yanmega ex",
+     "DRI",
+     "3"
+    ],
+    [
+     2,
+     "Poltchageist",
+     "TWM",
+     "21"
+    ],
+    [
+     1,
+     "Sinistcha ex",
+     "TWM",
+     "23"
+    ],
+    [
+     3,
+     "Heracross",
+     "DLR",
+     "1"
+    ],
+    [
+     2,
+     "Scyther",
+     "TEF",
+     "1"
+    ],
+    [
+     2,
+     "Shroomish",
+     "TEF",
+     "6"
+    ],
+    [
+     2,
+     "Breloom",
+     "DRI",
+     "6"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     1,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Carmine",
+     "TWM",
+     "145"
+    ],
+    [
+     4,
+     "Bug Catching Set",
+     "TWM",
+     "143"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Forest of Vitality",
+     "MEG",
+     "117"
+    ],
+    [
+     21,
+     "Grass Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-grass-2",
+   "name": "Mallow — Hydrapple ex i Ogerpon ex",
+   "sala": "grass",
+   "postac": "Mallow",
+   "zywiol": "Grass",
+   "arch": "Hydrapple ex i Teal Mask Ogerpon ex",
+   "uzasadnienie": "Teal Mask Ogerpon ex przyspiesza Energię Grass na planszę, a Stage 2 Hydrapple ex zamienia ją w ogromne obrażenia.",
+   "poziom": 5,
+   "list": [
+    [
+     3,
+     "Applin",
+     "DRI",
+     "16"
+    ],
+    [
+     2,
+     "Dipplin",
+     "SCR",
+     "13"
+    ],
+    [
+     2,
+     "Hydrapple ex",
+     "SCR",
+     "14"
+    ],
+    [
+     2,
+     "Teal Mask Ogerpon ex",
+     "SVP",
+     "166"
+    ],
+    [
+     2,
+     "Heracross",
+     "DLR",
+     "1"
+    ],
+    [
+     2,
+     "Carnivine",
+     "CRI",
+     "4"
+    ],
+    [
+     2,
+     "Tropius",
+     "30C",
+     "5"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Hilda",
+     "WHT",
+     "84"
+    ],
+    [
+     4,
+     "Bug Catching Set",
+     "TWM",
+     "143"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Forest of Vitality",
+     "MEG",
+     "117"
+    ],
+    [
+     19,
+     "Grass Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Applin",
+     "DRI",
+     "16"
+    ],
+    [
+     2,
+     "Dipplin",
+     "SCR",
+     "13"
+    ],
+    [
+     2,
+     "Hydrapple ex",
+     "SCR",
+     "14"
+    ],
+    [
+     2,
+     "Teal Mask Ogerpon ex",
+     "SVP",
+     "166"
+    ],
+    [
+     2,
+     "Heracross",
+     "DLR",
+     "1"
+    ],
+    [
+     2,
+     "Carnivine",
+     "CRI",
+     "4"
+    ],
+    [
+     2,
+     "Tropius",
+     "30C",
+     "5"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Hilda",
+     "WHT",
+     "84"
+    ],
+    [
+     4,
+     "Bug Catching Set",
+     "TWM",
+     "143"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Forest of Vitality",
+     "MEG",
+     "117"
+    ],
+    [
+     20,
+     "Grass Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-grass-3",
+   "name": "Erika — Mega Venusaur ex i Meowscarada ex",
+   "sala": "grass",
+   "postac": "Erika",
+   "zywiol": "Grass",
+   "arch": "Mega Venusaur ex i Meowscarada ex",
+   "uzasadnienie": "Potężny ogród Kanto i Paldei: Mega Venusaur ex (380 HP) oraz Meowscarada ex wspierane przez Teal Mask Ogerpon ex i Forest of Vitality.",
+   "poziom": 6,
+   "list": [
+    [
+     3,
+     "Bulbasaur",
+     "MEG",
+     "1"
+    ],
+    [
+     2,
+     "Ivysaur",
+     "MEG",
+     "2"
+    ],
+    [
+     2,
+     "Mega Venusaur ex",
+     "MEG",
+     "3"
+    ],
+    [
+     2,
+     "Sprigatito",
+     "DLR",
+     "12"
+    ],
+    [
+     1,
+     "Floragato",
+     "DLR",
+     "13"
+    ],
+    [
+     2,
+     "Meowscarada ex",
+     "DLR",
+     "14"
+    ],
+    [
+     1,
+     "Teal Mask Ogerpon ex",
+     "SVP",
+     "166"
+    ],
+    [
+     2,
+     "Heracross",
+     "DLR",
+     "1"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Dawn",
+     "PFL",
+     "87"
+    ],
+    [
+     4,
+     "Bug Catching Set",
+     "TWM",
+     "143"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Forest of Vitality",
+     "MEG",
+     "117"
+    ],
+    [
+     17,
+     "Grass Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Bulbasaur",
+     "MEG",
+     "1"
+    ],
+    [
+     2,
+     "Ivysaur",
+     "MEG",
+     "2"
+    ],
+    [
+     2,
+     "Mega Venusaur ex",
+     "MEG",
+     "3"
+    ],
+    [
+     2,
+     "Sprigatito",
+     "DLR",
+     "12"
+    ],
+    [
+     1,
+     "Floragato",
+     "DLR",
+     "13"
+    ],
+    [
+     2,
+     "Meowscarada ex",
+     "DLR",
+     "14"
+    ],
+    [
+     1,
+     "Teal Mask Ogerpon ex",
+     "SVP",
+     "166"
+    ],
+    [
+     2,
+     "Heracross",
+     "DLR",
+     "1"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Dawn",
+     "PFL",
+     "87"
+    ],
+    [
+     4,
+     "Bug Catching Set",
+     "TWM",
+     "143"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Forest of Vitality",
+     "MEG",
+     "117"
+    ],
+    [
+     18,
+     "Grass Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-psychic-1",
+   "name": "Olympia — Alcremie ex i Espeon ex",
+   "sala": "psychic",
+   "postac": "Olympia",
+   "zywiol": "Psychic",
+   "arch": "Alcremie ex i Espeon ex",
+   "uzasadnienie": "Leczenie z Alcremie ex i sprytne ataki Espeon ex wsparte przez Spoink → Grumpig oraz Mawile.",
+   "poziom": 4,
+   "list": [
+    [
+     3,
+     "Milcery",
+     "JTG",
+     "74"
+    ],
+    [
+     2,
+     "Alcremie ex",
+     "JTG",
+     "75"
+    ],
+    [
+     3,
+     "Eevee",
+     "DLR",
+     "78"
+    ],
+    [
+     1,
+     "Espeon ex",
+     "30C",
+     "70"
+    ],
+    [
+     3,
+     "Spoink",
+     "MEG",
+     "62"
+    ],
+    [
+     2,
+     "Grumpig",
+     "MEG",
+     "63"
+    ],
+    [
+     2,
+     "Girafarig",
+     "TEF",
+     "66"
+    ],
+    [
+     2,
+     "Mawile",
+     "POR",
+     "32"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Carmine",
+     "TWM",
+     "145"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Energy Search",
+     "POR",
+     "72"
+    ],
+    [
+     1,
+     "Mystery Garden",
+     "MEG",
+     "122"
+    ],
+    [
+     19,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Milcery",
+     "JTG",
+     "74"
+    ],
+    [
+     2,
+     "Alcremie ex",
+     "JTG",
+     "75"
+    ],
+    [
+     3,
+     "Eevee",
+     "DLR",
+     "78"
+    ],
+    [
+     1,
+     "Espeon ex",
+     "30C",
+     "70"
+    ],
+    [
+     3,
+     "Spoink",
+     "MEG",
+     "62"
+    ],
+    [
+     2,
+     "Grumpig",
+     "MEG",
+     "63"
+    ],
+    [
+     2,
+     "Girafarig",
+     "TEF",
+     "66"
+    ],
+    [
+     2,
+     "Mawile",
+     "POR",
+     "32"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     1,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Carmine",
+     "TWM",
+     "145"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Energy Search",
+     "POR",
+     "72"
+    ],
+    [
+     1,
+     "Mystery Garden",
+     "MEG",
+     "122"
+    ],
+    [
+     20,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-psychic-2",
+   "name": "Will — Mismagius ex i Sylveon ex",
+   "sala": "psychic",
+   "postac": "Will",
+   "zywiol": "Psychic",
+   "arch": "Mismagius ex i Sylveon ex",
+   "uzasadnienie": "Iluzje i taktyka: Misdreavus → Mismagius ex oraz Eevee → Sylveon ex uzupełnione przez Mimikyu ex i linię Grumpiga.",
+   "poziom": 5,
+   "list": [
+    [
+     3,
+     "Misdreavus",
+     "ASC",
+     "85"
+    ],
+    [
+     2,
+     "Mismagius ex",
+     "PFL",
+     "36"
+    ],
+    [
+     3,
+     "Eevee",
+     "DLR",
+     "78"
+    ],
+    [
+     1,
+     "Sylveon ex",
+     "SSP",
+     "86"
+    ],
+    [
+     1,
+     "Mimikyu ex",
+     "JTG",
+     "69"
+    ],
+    [
+     2,
+     "Spoink",
+     "MEG",
+     "62"
+    ],
+    [
+     2,
+     "Grumpig",
+     "MEG",
+     "63"
+    ],
+    [
+     2,
+     "Mawile",
+     "POR",
+     "32"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Hilda",
+     "WHT",
+     "84"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     1,
+     "Pokégear 3.0",
+     "BLK",
+     "84"
+    ],
+    [
+     2,
+     "Mystery Garden",
+     "MEG",
+     "122"
+    ],
+    [
+     18,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Misdreavus",
+     "ASC",
+     "85"
+    ],
+    [
+     2,
+     "Mismagius ex",
+     "PFL",
+     "36"
+    ],
+    [
+     3,
+     "Eevee",
+     "DLR",
+     "78"
+    ],
+    [
+     1,
+     "Sylveon ex",
+     "SSP",
+     "86"
+    ],
+    [
+     1,
+     "Mimikyu ex",
+     "JTG",
+     "69"
+    ],
+    [
+     2,
+     "Spoink",
+     "MEG",
+     "62"
+    ],
+    [
+     2,
+     "Grumpig",
+     "MEG",
+     "63"
+    ],
+    [
+     2,
+     "Mawile",
+     "POR",
+     "32"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Hilda",
+     "WHT",
+     "84"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     1,
+     "Pokégear 3.0",
+     "BLK",
+     "84"
+    ],
+    [
+     2,
+     "Mystery Garden",
+     "MEG",
+     "122"
+    ],
+    [
+     19,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-psychic-3",
+   "name": "Caitlin — Mega Gardevoir ex i Clefairy ex",
+   "sala": "psychic",
+   "postac": "Caitlin",
+   "zywiol": "Psychic",
+   "arch": "Mega Gardevoir ex i Lillie's Clefairy ex",
+   "uzasadnienie": "Potężna talia Psychic z Stage 2 Mega Gardevoir ex (360 HP), Lillie's Clefairy ex oraz Mega Diancie ex i Mystery Garden.",
+   "poziom": 6,
+   "list": [
+    [
+     4,
+     "Ralts",
+     "MEG",
+     "58"
+    ],
+    [
+     2,
+     "Kirlia",
+     "MEG",
+     "59"
+    ],
+    [
+     2,
+     "Mega Gardevoir ex",
+     "MEG",
+     "60"
+    ],
+    [
+     2,
+     "Lillie's Clefairy ex",
+     "SVP",
+     "195"
+    ],
+    [
+     1,
+     "Mega Diancie ex",
+     "PFL",
+     "41"
+    ],
+    [
+     2,
+     "Mawile",
+     "POR",
+     "32"
+    ],
+    [
+     2,
+     "Girafarig",
+     "TEF",
+     "66"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Dawn",
+     "PFL",
+     "87"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     2,
+     "Mystery Garden",
+     "MEG",
+     "122"
+    ],
+    [
+     17,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     4,
+     "Ralts",
+     "MEG",
+     "58"
+    ],
+    [
+     2,
+     "Kirlia",
+     "MEG",
+     "59"
+    ],
+    [
+     2,
+     "Mega Gardevoir ex",
+     "MEG",
+     "60"
+    ],
+    [
+     2,
+     "Lillie's Clefairy ex",
+     "SVP",
+     "195"
+    ],
+    [
+     1,
+     "Mega Diancie ex",
+     "PFL",
+     "41"
+    ],
+    [
+     2,
+     "Mawile",
+     "POR",
+     "32"
+    ],
+    [
+     2,
+     "Girafarig",
+     "TEF",
+     "66"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Dawn",
+     "PFL",
+     "87"
+    ],
+    [
+     4,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     2,
+     "Buddy-Buddy Poffin",
+     "TEF",
+     "144"
+    ],
+    [
+     2,
+     "Mystery Garden",
+     "MEG",
+     "122"
+    ],
+    [
+     18,
+     "Psychic Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-fighting-1",
+   "name": "Roark — Excadrill ex i Regirock ex",
+   "sala": "fighting",
+   "postac": "Roark",
+   "zywiol": "Fighting",
+   "arch": "Excadrill ex i Regirock ex",
+   "uzasadnienie": "Twarda defensywa Oreburgh: Drilbur → Excadrill ex oraz Regirock ex wsparte przez Terrakiona, Sawka i Fighting Gong.",
+   "poziom": 4,
+   "list": [
+    [
+     3,
+     "Drilbur",
+     "BLK",
+     "45"
+    ],
+    [
+     2,
+     "Excadrill ex",
+     "BLK",
+     "46"
+    ],
+    [
+     1,
+     "Regirock ex",
+     "DRI",
+     "101"
+    ],
+    [
+     3,
+     "Makuhita",
+     "MEG",
+     "72"
+    ],
+    [
+     2,
+     "Hariyama",
+     "MEG",
+     "73"
+    ],
+    [
+     3,
+     "Terrakion",
+     "WHT",
+     "54"
+    ],
+    [
+     2,
+     "Sawk",
+     "WHT",
+     "49"
+    ],
+    [
+     2,
+     "Throh",
+     "BLK",
+     "50"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Black Belt's Training",
+     "SVP",
+     "219"
+    ],
+    [
+     4,
+     "Fighting Gong",
+     "MEG",
+     "116"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     20,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Drilbur",
+     "BLK",
+     "45"
+    ],
+    [
+     2,
+     "Excadrill ex",
+     "BLK",
+     "46"
+    ],
+    [
+     1,
+     "Regirock ex",
+     "DRI",
+     "101"
+    ],
+    [
+     3,
+     "Makuhita",
+     "MEG",
+     "72"
+    ],
+    [
+     2,
+     "Hariyama",
+     "MEG",
+     "73"
+    ],
+    [
+     3,
+     "Terrakion",
+     "WHT",
+     "54"
+    ],
+    [
+     2,
+     "Sawk",
+     "WHT",
+     "49"
+    ],
+    [
+     2,
+     "Throh",
+     "BLK",
+     "50"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     1,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Black Belt's Training",
+     "SVP",
+     "219"
+    ],
+    [
+     4,
+     "Fighting Gong",
+     "MEG",
+     "116"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     21,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-fighting-2",
+   "name": "Korrina — Lucario ex i Medicham ex",
+   "sala": "fighting",
+   "postac": "Korrina",
+   "zywiol": "Fighting",
+   "arch": "Lucario ex i Medicham ex",
+   "uzasadnienie": "Dynamiczne sztuki walki: Riolu → Lucario ex i Meditite → Medicham ex z przyspieszeniem Fighting Gong i Black Belt's Training.",
+   "poziom": 5,
+   "list": [
+    [
+     3,
+     "Riolu",
+     "PRE",
+     "50"
+    ],
+    [
+     2,
+     "Lucario ex",
+     "PRE",
+     "51"
+    ],
+    [
+     3,
+     "Meditite",
+     "ASC",
+     "103"
+    ],
+    [
+     1,
+     "Medicham ex",
+     "SCR",
+     "80"
+    ],
+    [
+     1,
+     "Koraidon ex",
+     "ASC",
+     "121"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     2,
+     "Terrakion",
+     "WHT",
+     "54"
+    ],
+    [
+     2,
+     "Sawk",
+     "WHT",
+     "49"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Black Belt's Training",
+     "SVP",
+     "219"
+    ],
+    [
+     4,
+     "Fighting Gong",
+     "MEG",
+     "116"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Energy Search",
+     "POR",
+     "72"
+    ],
+    [
+     20,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Riolu",
+     "PRE",
+     "50"
+    ],
+    [
+     2,
+     "Lucario ex",
+     "PRE",
+     "51"
+    ],
+    [
+     3,
+     "Meditite",
+     "ASC",
+     "103"
+    ],
+    [
+     1,
+     "Medicham ex",
+     "SCR",
+     "80"
+    ],
+    [
+     1,
+     "Koraidon ex",
+     "ASC",
+     "121"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     2,
+     "Terrakion",
+     "WHT",
+     "54"
+    ],
+    [
+     2,
+     "Sawk",
+     "WHT",
+     "49"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     1,
+     "Black Belt's Training",
+     "SVP",
+     "219"
+    ],
+    [
+     4,
+     "Fighting Gong",
+     "MEG",
+     "116"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     2,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Energy Search",
+     "POR",
+     "72"
+    ],
+    [
+     21,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ct-fighting-3",
+   "name": "Brock — Mega Zygarde ex i Mamoswine ex",
+   "sala": "fighting",
+   "postac": "Brock",
+   "zywiol": "Fighting",
+   "arch": "Mega Zygarde ex i Mamoswine ex",
+   "uzasadnienie": "Legendarna skała Kanto: Mega Zygarde ex (310 HP), Swinub → Piloswine → Mamoswine ex (340 HP) oraz Cornerstone Mask Ogerpon ex.",
+   "poziom": 6,
+   "list": [
+    [
+     3,
+     "Swinub",
+     "JTG",
+     "77"
+    ],
+    [
+     2,
+     "Piloswine",
+     "JTG",
+     "78"
+    ],
+    [
+     2,
+     "Mamoswine ex",
+     "JTG",
+     "79"
+    ],
+    [
+     2,
+     "Mega Zygarde ex",
+     "MEP",
+     "71"
+    ],
+    [
+     1,
+     "Cornerstone Mask Ogerpon ex",
+     "TWM",
+     "112"
+    ],
+    [
+     3,
+     "Terrakion",
+     "WHT",
+     "54"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     3,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Black Belt's Training",
+     "SVP",
+     "219"
+    ],
+    [
+     4,
+     "Fighting Gong",
+     "MEG",
+     "116"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Gravity Mountain",
+     "SSP",
+     "177"
+    ],
+    [
+     18,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ],
+   "listJunior": [
+    [
+     3,
+     "Swinub",
+     "JTG",
+     "77"
+    ],
+    [
+     2,
+     "Piloswine",
+     "JTG",
+     "78"
+    ],
+    [
+     2,
+     "Mamoswine ex",
+     "JTG",
+     "79"
+    ],
+    [
+     2,
+     "Mega Zygarde ex",
+     "MEP",
+     "71"
+    ],
+    [
+     1,
+     "Cornerstone Mask Ogerpon ex",
+     "TWM",
+     "112"
+    ],
+    [
+     3,
+     "Terrakion",
+     "WHT",
+     "54"
+    ],
+    [
+     2,
+     "Hitmontop",
+     "ASC",
+     "102"
+    ],
+    [
+     4,
+     "Lillie's Determination",
+     "MEG",
+     "119"
+    ],
+    [
+     2,
+     "Boss's Orders",
+     "MEG",
+     "114"
+    ],
+    [
+     2,
+     "Judge",
+     "POR",
+     "76"
+    ],
+    [
+     2,
+     "Black Belt's Training",
+     "SVP",
+     "219"
+    ],
+    [
+     4,
+     "Fighting Gong",
+     "MEG",
+     "116"
+    ],
+    [
+     3,
+     "Ultra Ball",
+     "ASC",
+     "213"
+    ],
+    [
+     3,
+     "Rare Candy",
+     "MEG",
+     "125"
+    ],
+    [
+     2,
+     "Switch",
+     "MEG",
+     "130"
+    ],
+    [
+     2,
+     "Night Stretcher",
+     "SFA",
+     "61"
+    ],
+    [
+     1,
+     "Poké Pad",
+     "ASC",
+     "198"
+    ],
+    [
+     1,
+     "Gravity Mountain",
+     "SSP",
+     "177"
+    ],
+    [
+     19,
+     "Fighting Energy",
+     "MEE",
+     "0"
+    ]
+   ]
+  },
+  {
    "id": "ct-league-1",
    "name": "Bruno — Pięści Kanto: Hariyama, Annihilape, Hawlucha",
    "sala": "league",

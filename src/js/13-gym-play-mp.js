@@ -569,8 +569,10 @@ function campKto(ok){ const suf = campSuf(), base = campRd(CAMP_LSK), mam = camp
 campKto(false);
 const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
 const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id===id) : null;
-/* odblokowanie Ligi: Indigo po 4 odznakach, Johto po wygranej Indigo (na tym samym poziomie) */
-function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
+/* odblokowanie Ligi/Sali: Indigo po 4 odznakach Sal podstawowych, Johto oraz 4 dodatkowe Sale po wygranej Indigo (na tym samym poziomie) */
+const campCoreBadgesCount = ()=>CAMP.data ? CAMP.data.gyms.filter(g=>!g.requiresLeague && campBadgeWon(g)).length : 0;
+function campGrpOpen(g){ return !g.requiresLeague || campBadgeWon(campGrp(g.requiresLeague)); }
+function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campCoreBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
 function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
 function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie coś wygrać: dołącz jej postęp (poza zerowaniem) */
@@ -622,6 +624,7 @@ async function campStartStep(groupId, stepIdx){
   if(!CAMP.data) await campEnsure();
   const grp = campGrp(groupId);
   if(!grp || !grp.steps[stepIdx]) return;
+  if(!campGrpOpen(grp)){ toast("Zdobądź Puchar Ligi Indigo, aby odblokować tę Salę!"); return; }
   const st = grp.steps[stepIdx];
   const myDeckId = CAMP.deck || GP.me || "ba24-armarouge";
   const A = await campSideFor(myDeckId);
@@ -641,5 +644,5 @@ async function campStartStep(groupId, stepIdx){
 }
 function campAvatarHtml(st, sz){
   const s=sz||48;
-  return `<div style="width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;border:2px solid ${st.bg||'rgba(255,255,255,.45)'};flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35);background:${st.bg||'#222'}"><img src="img/trainers/${esc(st.id)}.webp" alt="${esc(st.title)}" width="${s}" height="${s}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+  return `<div style="position:relative;width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;border:2px solid ${st.bg||'rgba(255,255,255,.45)'};flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35);background:${st.bg||'#222'}"><img src="img/trainers/${esc(st.id)}.webp" alt="${esc(st.title)}" width="${s}" height="${s}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='grid'"><span aria-hidden="true" style="display:none;place-items:center;width:100%;height:100%;font-size:${Math.round(s*0.52)}px;line-height:1">${esc(st.avatar||"🎮")}</span></div>`;
 }

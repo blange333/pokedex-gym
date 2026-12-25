@@ -919,6 +919,7 @@ body:not(.adv) .grid .tile .thart {
 .camp [data-type="psychic"]   { --gym-c: #a855f7; --gym-bg: rgba(168, 85, 247, 0.13); }
 .camp [data-type="darkness"]  { --gym-c: #6b4bb7; --gym-bg: rgba(107, 75, 183, 0.14); }
 .camp [data-type="dragon"]    { --gym-c: #2e8b57; --gym-bg: rgba(46, 139, 87, 0.13); }
+.camp [data-type="fighting"]  { --gym-c: #c2410c; --gym-bg: rgba(194, 65, 12, 0.13); }
 .camp [data-type="league"]    { --gym-c: #d99a1b; --gym-bg: rgba(217, 154, 27, 0.16); }
 
 /* Główny panel nagłówkowy Przygody */
@@ -1124,8 +1125,27 @@ body:not(.adv) .grid .tile .thart {
 }
 .camp-slots {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
+}
+.camp-bonus-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 2px 2px 0;
+}
+.camp-bonus-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.camp-bonus-head small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.camp-card.is-locked {
+  opacity: 0.72;
 }
 .camp-slot {
   appearance: none;
@@ -2377,6 +2397,34 @@ body:not(.adv) .grid .tile .thart {
   --camp-glow: rgba(16, 185, 129, 0.24);
   --camp-turn-bg: #0b7a56;
 }
+.gb-board.camp-arena-water,
+.camp-bar[data-arena="water"] {
+  --camp-ac: #2563eb;
+  --camp-ac-2: #38bdf8;
+  --camp-glow: rgba(37, 99, 235, 0.24);
+  --camp-turn-bg: #1d4ed8;
+}
+.gb-board.camp-arena-grass,
+.camp-bar[data-arena="grass"] {
+  --camp-ac: #16a34a;
+  --camp-ac-2: #86efac;
+  --camp-glow: rgba(22, 163, 74, 0.24);
+  --camp-turn-bg: #15803d;
+}
+.gb-board.camp-arena-psychic,
+.camp-bar[data-arena="psychic"] {
+  --camp-ac: #a855f7;
+  --camp-ac-2: #e879f9;
+  --camp-glow: rgba(168, 85, 247, 0.26);
+  --camp-turn-bg: #7e22ce;
+}
+.gb-board.camp-arena-fighting,
+.camp-bar[data-arena="fighting"] {
+  --camp-ac: #c2410c;
+  --camp-ac-2: #fb923c;
+  --camp-glow: rgba(194, 65, 12, 0.26);
+  --camp-turn-bg: #9a3412;
+}
 .gb-board.camp-arena-league,
 .camp-bar[data-arena="league"] {
   --camp-ac: #d99a1b;
@@ -2746,6 +2794,10 @@ body:not(.adv) .grid .tile .thart {
 .camp-react-pop[data-arena="elec"] { --camp-ac: #d99a1b; }
 .camp-react-pop[data-arena="dark"] { --camp-ac: #7c52d1; }
 .camp-react-pop[data-arena="dragon"] { --camp-ac: #0d9488; }
+.camp-react-pop[data-arena="water"] { --camp-ac: #2563eb; }
+.camp-react-pop[data-arena="grass"] { --camp-ac: #16a34a; }
+.camp-react-pop[data-arena="psychic"] { --camp-ac: #a855f7; }
+.camp-react-pop[data-arena="fighting"] { --camp-ac: #c2410c; }
 .camp-react-pop[data-arena="league"] { --camp-ac: #d99a1b; }
 .camp-react-pop.is-boss {
   border-color: #eab308;
