@@ -561,10 +561,78 @@ const campRd = k=>{ try{ const o = JSON.parse(localStorage.getItem(k)||"null"); 
 function campNorm(s){ s = s||{}; s.done = s.done&&typeof s.done==="object"&&!Array.isArray(s.done) ? s.done : {}; if(s.v>=2) return s;
   if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
   s.v = 2; return s; }
+const CAMP_SYNC_ID = "__camp_progress";
+const CAMP_SYNC = { ver: 0, timer: null, busy: false, pending: false, resetPending: false, sig: "" };
+function campSyncResetState(){
+  if(CAMP_SYNC.timer){ clearTimeout(CAMP_SYNC.timer); CAMP_SYNC.timer = null; }
+  CAMP_SYNC.ver = 0; CAMP_SYNC.busy = false; CAMP_SYNC.pending = false; CAMP_SYNC.resetPending = false; CAMP_SYNC.sig = "";
+}
+function campCleanDone(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)) for(const [k,v] of Object.entries(obj)) if(v) out[String(k)] = true;
+  return out;
+}
+function campCleanStars(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)){
+      const n = Number(v);
+      if(Number.isFinite(n) && n>0) out[String(k)] = n;
+    }
+  }
+  return out;
+}
+function campCleanStatEntry(x){
+  if(!x || typeof x!=="object" || Array.isArray(x)) return null;
+  const pos = v=>{ const n = Math.floor(Number(v)||0); return n>0 ? n : 0; };
+  const w = pos(x.w), l = pos(x.l), r = pos(x.r), t = Math.max(pos(x.t), w+l), best = pos(x.best), first = pos(x.first);
+  if(!t && !w && !l && !r && !best && !first) return null;
+  return {t, w, l, r, best, first};
+}
+function campCleanStats(obj){
+  const out = {};
+  if(obj && typeof obj==="object" && !Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)){
+      const e = campCleanStatEntry(v);
+      if(e) out[String(k)] = e;
+    }
+  }
+  return out;
+}
+function campMergeStats(local, remote){
+  const a = campCleanStats(local), b = campCleanStats(remote), out = {};
+  const minPos = (x,y)=>(x>0 && y>0) ? Math.min(x,y) : (x>0 ? x : (y>0 ? y : 0));
+  for(const k of new Set([...Object.keys(a), ...Object.keys(b)])){
+    const x = a[k] || {t:0,w:0,l:0,r:0,best:0,first:0}, y = b[k] || {t:0,w:0,l:0,r:0,best:0,first:0};
+    const w = Math.max(x.w, y.w), l = Math.max(x.l, y.l), r = Math.max(x.r, y.r);
+    const t = Math.max(x.t, y.t, w+l);
+    const best = minPos(x.best, y.best), first = minPos(x.first, y.first);
+    if(t || w || l || r || best || first) out[k] = {t, w, l, r, best, first};
+  }
+  return out;
+}
+function campMergeData(local, remote, localDiff){
+  const l = (local && typeof local==="object" && !Array.isArray(local)) ? local : {};
+  const r = (remote && typeof remote==="object" && !Array.isArray(remote)) ? remote : {};
+  const done = Object.assign({}, campCleanDone(r.done), campCleanDone(l.done));
+  const ls = campCleanStars(l.stars), rs = campCleanStars(r.stars), stars = {};
+  for(const k of new Set([...Object.keys(rs), ...Object.keys(ls)])) stars[k] = Math.max(ls[k]||0, rs[k]||0);
+  const stats = campMergeStats(l.stats, r.stats);
+  const ld = (localDiff==="pro" || localDiff==="junior") ? localDiff : "";
+  const rd = (r.diff==="pro" || r.diff==="junior") ? r.diff : "";
+  const diff = ld || rd || "junior";
+  return {v:2, done, stars, stats, diff};
+}
+function campSyncSig(d){
+  const sortObj = o=>{ const out = {}; for(const k of Object.keys(o||{}).sort()) out[k] = o[k]; return out; };
+  return JSON.stringify({d:Object.keys(d.done||{}).sort(), s:sortObj(d.stars), st:sortObj(d.stats), f:d.diff||"junior"});
+}
 /* kto = czyj zapis jest w CAMP.save; ok = kod potwierdzony przez serwer */
-function campKto(ok){ const suf = campSuf(), base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = CAMP.kto!==suf;
-  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
+function campKto(ok){ const suf = campSuf(), prev = CAMP.kto, base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = prev!==suf;
+  if(nowy) campSyncResetState();
+  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); if(b.stars||k.stars) k.stars = Object.assign({}, b.stars||{}, k.stars||{}); if(b.stats||k.stats) k.stats = campMergeStats(k.stats, b.stats); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
   else if(nowy){ CAMP.kto = suf; CAMP.save = campNorm(mam || (suf && !ok ? null : base)); }
+  if(nowy && prev && typeof PG2!=="undefined" && PG2){ PG2.s = campCleanStats(CAMP.save.stats); try{ if(typeof pg2Save==="function") pg2Save(true); }catch(e){} }
   return nowy; }
 campKto(false);
 const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
@@ -573,9 +641,103 @@ const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id==
 function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
 /* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
 function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
+/* @if pages */
+function campSyncOk(){ return typeof PAGES!=="undefined" && !!PAGES && typeof pgAcc==="function" && !!pgAcc() && typeof store!=="undefined" && store==="server" && typeof pgCol==="function"; }
+function campLocalDiff(){ try{ const d = localStorage.getItem("ptcg-camp-diff")||""; return (d==="pro"||d==="junior") ? d : ""; }catch(e){ return ""; } }
+function campSnapshotLocal(){
+  const pgStats = (typeof PG2!=="undefined" && PG2 && PG2.s) ? PG2.s : {};
+  const stats = campMergeStats(CAMP.save.stats, pgStats);
+  return {v:2, done:campCleanDone(CAMP.save.done), stars:campCleanStars(CAMP.save.stars), stats, diff:campLocalDiff() || CAMP.diff || "junior"};
+}
+function campSaveLocalOnly(){
+  try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+}
+function campApplyMerged(merged, hadLocalDiff){
+  const prevSig = campSyncSig(campSnapshotLocal());
+  const nextSig = campSyncSig(merged);
+  CAMP.save.v = 2;
+  CAMP.save.done = merged.done;
+  if(Object.keys(merged.stars).length) CAMP.save.stars = merged.stars; else delete CAMP.save.stars;
+  if(Object.keys(merged.stats).length) CAMP.save.stats = merged.stats; else delete CAMP.save.stats;
+  if(!hadLocalDiff && merged.diff) CAMP.diff = merged.diff;
+  if(typeof PG2!=="undefined" && PG2){ PG2.s = JSON.parse(JSON.stringify(merged.stats)); try{ if(typeof pg2Save==="function") pg2Save(true); }catch(e){} }
+  campSaveLocalOnly();
+  return prevSig !== nextSig;
+}
+function campSyncMerge(remoteDoc){
+  if(!campSyncOk()) return false;
+  const r = (remoteDoc && typeof remoteDoc==="object" && !Array.isArray(remoteDoc)) ? remoteDoc : null;
+  if(r && Number.isInteger(Number(r.ver)) && Number(r.ver)>0) CAMP_SYNC.ver = Number(r.ver);
+  else if(!r) CAMP_SYNC.ver = 0;
+  const hadLocalDiff = !!campLocalDiff();
+  const local = campSnapshotLocal();
+  const merged = campMergeData(local, r, campLocalDiff());
+  const rNorm = r ? {done:campCleanDone(r.done), stars:campCleanStars(r.stars), stats:campCleanStats(r.stats), diff:(r.diff==="pro"||r.diff==="junior")?r.diff:"junior"} : null;
+  if(rNorm) CAMP_SYNC.sig = campSyncSig(rNorm);
+  const changed = campApplyMerged(merged, hadLocalDiff);
+  const mSig = campSyncSig(merged);
+  const hasAny = Object.keys(merged.done).length || Object.keys(merged.stars).length || Object.keys(merged.stats).length || hadLocalDiff;
+  if((!rNorm && hasAny) || (rNorm && mSig !== CAMP_SYNC.sig)) campSyncSoon(false);
+  if(changed){ try{ if(typeof READY!=="undefined" && READY && typeof gymOn==="function" && gymOn()) renderGym(); }catch(e){} }
+  return changed;
+}
+function campSyncSoon(reset){
+  if(!campSyncOk()) return;
+  if(reset) CAMP_SYNC.resetPending = true;
+  if(CAMP_SYNC.timer) clearTimeout(CAMP_SYNC.timer);
+  const expectedSuf = campSuf();
+  CAMP_SYNC.timer = setTimeout(()=>{
+    CAMP_SYNC.timer = null;
+    if(expectedSuf !== campSuf()) return;
+    campSyncPush(CAMP_SYNC.resetPending);
+  }, 1500);
+}
+async function campSyncPush(forceReset, retried){
+  if(!campSyncOk()) return false;
+  if(CAMP_SYNC.busy){ CAMP_SYNC.pending = true; if(forceReset) CAMP_SYNC.resetPending = true; return false; }
+  const expectedSuf = campSuf();
+  if(CAMP.kto !== expectedSuf) return false;
+  const data = campSnapshotLocal();
+  const sig = campSyncSig(data);
+  if(!forceReset && sig === CAMP_SYNC.sig) return false;
+  CAMP_SYNC.busy = true;
+  try{
+    const payload = {name:CAMP_SYNC_ID, cards:{}, _meta:"camp", v:2, updated:Date.now(), ver:CAMP_SYNC.ver||0, done:data.done, stars:data.stars, stats:data.stats, diff:data.diff};
+    const res = await pgCol().doc(CAMP_SYNC_ID).set(payload);
+    if(expectedSuf !== campSuf()) return false;
+    if(res && Number.isInteger(Number(res.ver)) && Number(res.ver)>0) CAMP_SYNC.ver = Number(res.ver);
+    CAMP_SYNC.sig = sig;
+    if(forceReset) CAMP_SYNC.resetPending = false;
+    return true;
+  }catch(e){
+    if(expectedSuf !== campSuf()) return false;
+    if(e && e.code==="conflict" && e.deck && !retried){
+      if(Number.isInteger(Number(e.deck.ver)) && Number(e.deck.ver)>0) CAMP_SYNC.ver = Number(e.deck.ver);
+      if(!forceReset){
+        const merged = campMergeData(campSnapshotLocal(), e.deck, campLocalDiff());
+        campApplyMerged(merged, !!campLocalDiff());
+      }
+      CAMP_SYNC.busy = false;
+      return campSyncPush(forceReset, true);
+    }
+    return false;
+  }finally{
+    CAMP_SYNC.busy = false;
+    if(CAMP_SYNC.pending && expectedSuf === campSuf()){
+      CAMP_SYNC.pending = false;
+      campSyncSoon(CAMP_SYNC.resetPending);
+    }
+  }
+}
+/* @endif */
 function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie coś wygrać: dołącz jej postęp (poza zerowaniem) */
   if(!reset && CAMP.kto===campSuf()){ const d = campRd(CAMP_LSK+CAMP.kto); if(d && d.done) CAMP.save.done = Object.assign({}, d.done, CAMP.save.done); }
-  if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+  if(CAMP.kto!==campSuf()) campKto(false);
+  if(!reset && typeof PG2!=="undefined" && PG2 && PG2.s && Object.keys(PG2.s).length) CAMP.save.stats = campMergeStats(CAMP.save.stats, PG2.s);
+  try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+/* @if pages */
+  if(typeof campSyncSoon==="function") campSyncSoon(!!reset);
+/* @endif */
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
 function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
