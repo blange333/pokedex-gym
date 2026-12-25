@@ -247,6 +247,8 @@ body:not(.adv) .grid .tile .thart {
   }
   .gb-undo::after,
   .gb-hintbtn::after,
+  .gb-animt::after,
+  .gb-quit::after,
   .gb-pile.disc::after {
     content: "";
     position: absolute;
@@ -284,7 +286,8 @@ body:not(.adv) .grid .tile .thart {
   .fl-chips::-webkit-scrollbar { display: none; }
   .fl-chips button {
     flex: none;
-    min-height: 38px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .fl-list {
     max-height: 52vh;
@@ -641,3 +644,53 @@ body:not(.adv) .grid .tile .thart {
 .ui-ico{display:inline-block;vertical-align:-0.18em;flex:none;pointer-events:none}
 .gtabs button .ui-ico{margin-right:5px}
 :root[data-skin="gb"] .gtabs button[aria-selected="true"] .ui-ico{display:none}
+
+/* --- J. UI POLISH R2: Pokédex (brak podwójnego SZUKAJ, cele dotykowe >= 44px, ikony SVG) --- */
+/* Desktop: ukryj drugie pole wyszukiwania #qForm w .rbar (widoczne jest #q w .filters); zachowaj na mobile i w trybie pełnoekranowym dkfull */
+@media (min-width: 761px) {
+  body:not(.dkfull) .rbar .msearch.arcsearch {
+    display: none;
+  }
+}
+
+.labbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.labbadge .ui-ico {
+  width: 22px;
+  height: 22px;
+}
+#dkfBtn .ui-ico,
+#resetTop .ui-ico,
+#resetEmpty .ui-ico,
+#gUndo .ui-ico {
+  margin-right: 4px;
+}
+
+/* Mobile 360x740: cele dotykowe >= 44x44 px bez overflow X */
+@media (max-width: 620px) {
+  .filters .chips .chip {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+  }
+  .fhead .btn,
+  .fhead .fclear,
+  .rbar .btn,
+  .rbar select,
+  #lab .btn,
+  #lab select {
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+  }
+  .rbar {
+    gap: 6px;
+  }
+  .rbar .msearch.arcsearch {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}

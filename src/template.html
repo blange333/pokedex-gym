@@ -44,7 +44,7 @@
   <button class="btn" type="button" data-wizopen>Kreator talii</button>
   <button class="btn" id="deckToggle" type="button">Talie</button>
   <button class="btn" id="decksBtn" type="button" data-dkall title="Przegląd i zarządzanie wszystkimi taliami">Moje talie</button>
-  <button class="btn" id="dkfBtn" type="button" data-dkf title="Edytor talii na cały ekran">⛶ Edytor</button>
+  <button class="btn" id="dkfBtn" type="button" data-dkf title="Edytor talii na cały ekran"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg> Edytor</button>
   <div class="seg" id="modeSeg" role="group" aria-label="Tryb"><button type="button" data-m="0" title="Duże przyciski i mniej opcji – dla dzieci">Prosty</button><button type="button" data-m="1" title="Wszystkie filtry, statystyki, skróty klawiszowe (H)">Zaawansowany</button></div>
   <button class="btn" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dzień / noc" title="Dzień / Noc">☀︎/☾</button>
   <button class="btn skinbtn" id="skinBtn" type="button" aria-pressed="false" aria-label="Wygląd Retro" title="Wygląd retro – jak stare gry Pokémon na konsolę przenośną"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button>
@@ -52,7 +52,7 @@
 
 <div class="app nodeck" id="app">
   <aside class="filters" id="filters" aria-label="Filtry">
-    <div class="fhead"><b>Filtry</b><button class="btn fclear" id="resetTop" type="button" disabled>✕ Wyczyść filtry</button></div>
+    <div class="fhead"><b>Filtry</b><button class="btn fclear" id="resetTop" type="button" disabled><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg> Wyczyść filtry</button></div>
     <div class="fgroup"><label for="q">Szukaj</label><input id="q" type="search" placeholder="Nazwa, atak, efekt…"></div>
     <div class="fgroup adv-only"><span class="lbl">Rodzaj</span><div class="chips" id="fCat"></div></div>
     <div class="fgroup adv-only" id="gSub"><span class="lbl">Podtyp</span><div class="chips" id="fSub"></div></div>
@@ -80,7 +80,7 @@
     <div class="rbar">
       <form class="msearch arcsearch" id="qForm" role="search"><input id="q2" type="search" placeholder="Szukaj karty: nazwa, atak, efekt…" aria-label="Szukaj kart" autocomplete="off"><button class="btn primary" type="submit">Szukaj</button></form>
       <span class="info" id="rInfo"></span>
-      <button class="btn undo-btn" type="button" id="gUndo" hidden title="Cofnij ostatnią zmianę w talii">↶ Cofnij</button>
+      <button class="btn undo-btn" type="button" id="gUndo" hidden title="Cofnij ostatnią zmianę w talii"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6H2.5V3.5"/><path d="M3 6a5.2 5.2 0 1 1 1.2 5.5"/></svg> Cofnij</button>
       <div class="seg adv-only" id="viewSeg" role="group" aria-label="Widok kart"><button type="button" data-v="list">Lista</button><button type="button" data-v="album">Album</button></div>
       <input type="range" id="sizeR" class="adv-only" min="110" max="260" step="10" aria-label="Wielkość kart" title="Wielkość kart">
       <label class="store adv-only" for="sortSel">Sortuj</label>
@@ -93,7 +93,7 @@
     </div>
     <div class="loading" id="loading">Wczytuję karty…</div>
     <div class="grid" id="grid" role="tabpanel" aria-label="Karty"></div>
-    <p class="empty" id="empty" hidden>Żadna karta nie pasuje do filtrów.<br><button class="btn" type="button" id="resetEmpty" style="margin-top:10px">✕ Wyczyść filtry</button></p>
+    <p class="empty" id="empty" hidden>Żadna karta nie pasuje do filtrów.<br><button class="btn" type="button" id="resetEmpty" style="margin-top:10px"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg> Wyczyść filtry</button></p>
     <div class="more" id="more" hidden><button class="btn" type="button" id="moreBtn">Pokaż więcej</button></div>
   </main>
 
@@ -112,7 +112,7 @@
   <div id="flowMain"><p class="hint">Ładuję karty…</p></div>
 </section>
 <section id="lab" hidden aria-label="Deck Lab – ulepszanie talii">
-  <header class="gtop"><span class="labbadge" aria-hidden="true">🧪</span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
+  <header class="gtop"><span class="labbadge" aria-hidden="true"><svg class="ui-ico" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg></span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
     <span class="gset"><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button></span></header>
   <p class="hint labintro">Wybierz talię i zablokuj karty, których nie chcesz zmieniać. Lab sam podmienia pozostałe karty, rozgrywa tysiące partii botów z wybranymi rywalami i zostawia tylko zmiany, które naprawdę pomagają.</p>
   <div id="labMain"></div>
