@@ -1110,11 +1110,12 @@ function gymCampHtml(){
         </div>
       </div>
       <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
+      <div class="camp-deck-row">
+        <label for="campDeckSel">${typeof uiIcon==="function"?uiIcon("hand"):""}<span>Twoja talia</span></label>
+        <select id="campDeckSel" onchange="CAMP.deck=this.value">${dOpts}</select>
+      </div>
       ${campRankBarHtml(stats)}
       ${campBadgeCaseHtml()}
-      <div class="camp-deck-row">
-        <label>Twoja talia: <select onchange="CAMP.deck=this.value">${dOpts}</select></label>
-      </div>
     </div>
     ${campMapHtml()}
     <div class="camp-grid">${gymCards}</div>

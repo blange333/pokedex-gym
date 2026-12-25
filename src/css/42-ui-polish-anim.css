@@ -2841,3 +2841,18 @@ body:not(.adv) .grid .tile .thart {
 :root[data-skin="gb"] .ust-sw i,
 :root[data-skin="gb"] .ust-sw i::after { border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .ust-sw i::after { transition: none; } }
+
+/* Wyróżnienie: zakładka Przygoda w Gym i wybór talii w Przygodzie */
+.gtabs button[data-gtab="camp"] { background: linear-gradient(180deg, #ffd35c, #f2a71b); color: #3a2400; box-shadow: inset 0 0 0 2px #c97f00; }
+.gtabs button[data-gtab="camp"] .ui-ico { width: 18px; height: 18px; }
+.gtabs button[data-gtab="camp"][aria-selected="true"] { background: linear-gradient(180deg, #f2a71b, #d98a00); color: #2a1900; box-shadow: inset 0 0 0 3px var(--fg); }
+:root[data-skin="gb"] .gtabs button[data-gtab="camp"] { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 3px var(--fg); }
+:root[data-skin="gb"] .gtabs button[data-gtab="camp"][aria-selected="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
+.camp .camp-deck-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px; border-radius: 14px; border: 2px solid #f2a71b; background: color-mix(in srgb, #f2a71b 14%, var(--surface)); }
+.camp .camp-deck-row label { display: inline-flex; flex-wrap: nowrap; width: auto; gap: 7px; font: 800 16px/1.2 var(--f-body); color: var(--fg); white-space: nowrap; }
+.camp .camp-deck-row label .ui-ico { width: 20px; height: 20px; }
+.camp .camp-deck-row select { width: 100%; min-height: 48px; border: 2px solid #c97f00; background: var(--surface); font: 700 16px/1.2 var(--f-body); }
+.camp .camp-deck-row select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:root[data-skin="gb"] .camp .camp-deck-row { border: 3px solid var(--fg); border-radius: 3px; background: var(--surface-2); }
+:root[data-skin="gb"] .camp .camp-deck-row select { border: 2px solid var(--fg); border-radius: 2px; }
+@media (max-width: 480px) { .camp .camp-deck-row { grid-template-columns: minmax(0, 1fr); } }
