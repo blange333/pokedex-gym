@@ -160,11 +160,11 @@ if (!opt.tylko && !opt.atrapa) {
   for (let i = 0; i < 40 && !(remote.perKod["KOD-A"].kolekcja[kRc] === 1); i++) await page.waitForTimeout(300);
   const A2 = JSON.stringify(remote.perKod["KOD-A"].kolekcja); ok(JSON.parse(A2)[kRc] === 1, `${tag}: karta dopisana na koncie A dotarła na serwer`);
   await wpiszKod("KOD-B"); await page.waitForTimeout(2500);
-  ok(await licznik() === "6", `${tag}: zmiana A→B: B dostaje tylko karty wpisane bez kodu (6), nie kartę z konta A (licznik „${await licznik()}”)`);
-  const Bdoc = remote.perKod && remote.perKod["KOD-B"]; ok(!Bdoc || !Bdoc.kolekcja[kRc], `${tag}: na koncie B brak karty z A (Rare Candy)`);
+  ok(await licznik() === "", `${tag}: zmiana A→B: kolekcja „bez kodu” należała do pierwszego kodu (A), B zaczyna pusty (licznik „${await licznik()}”)`);
+  const Bdoc = remote.perKod && remote.perKod["KOD-B"]; ok(!Bdoc || Object.keys(Bdoc.kolekcja || {}).length === 0, `${tag}: na koncie B brak kart z A`);
   ok(JSON.stringify(remote.perKod["KOD-A"].kolekcja) === A2, `${tag}: konto A bez zmian`);
   await wpiszKod("KOD-A"); await page.waitForFunction(() => document.querySelector("#kolBtn .kolb-n").textContent.trim() === "7", null, { timeout: 8000 }).then(() => ok(true, `${tag}: powrót B→A: znowu 7 kart`)).catch(async () => ok(false, `${tag}: powrót B→A: licznik „${await licznik()}”`));
-  await wpiszKod(""); await page.waitForTimeout(600); ok(await licznik() === "6", `${tag}: usunięcie kodu: wraca kolekcja „bez kodu” (${await licznik()})`);
+  await wpiszKod(""); await page.waitForTimeout(600); ok(await licznik() === "", `${tag}: usunięcie kodu: kolekcja „bez kodu” jest pusta (karty przeszły na konto A) (${await licznik()})`);
   ok(errs.length === 0, `${tag}: 0 błędów JS${errs.length ? " — " + errs.slice(0, 3).join(" | ") : ""}`); await ctx.close();
   // serwer nie zna /kolekcja (404): działa w przeglądarce, bez błędów
   const n = await nowa([0, 360, 740], SKINS[0][1], { kod: "KOD-X", fail404: true }); await dodajKarty(n.page, "3 Rare Candy"); await bezOkien(n.page); await n.page.waitForTimeout(500);

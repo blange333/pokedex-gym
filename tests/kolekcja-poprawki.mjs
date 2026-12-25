@@ -43,6 +43,7 @@ async function nowa(vp, skin, o = {}) {
   const remote = o.remote || { doc: null, puts: 0, gets: 0, fail404: !!o.fail404 };
   await ctx.route(u => !u.hostname.startsWith("127.0.0.1"), async r => {
     const u = new URL(r.request().url());
+    if (remote.offline) return r.abort("internetdisconnected");
     if (remote.delay) await new Promise(res => setTimeout(res, remote.delay));
     if (remote.drop && remote.drop(r.request().method(), u.pathname)) return r.abort("failed");
     const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
@@ -52,8 +53,9 @@ async function nowa(vp, skin, o = {}) {
       if (m === "GET" && remote.talieDelay) await new Promise(res => setTimeout(res, remote.talieDelay));
       if (m === "GET" && remote.taliFail) return r.fulfill({ status: 500, headers: CORS, body: "{}" });
       if (m === "GET") return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(T) });
-      if (m === "PUT") { const b = JSON.parse(r.request().postData()); T[id] = { ...b, ver: (T[id] ? T[id].ver : 0) + 1 }; (remote.tlog ||= []).push("PUT " + id); return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify({ ok: true, ver: T[id].ver }) }); }
-      if (m === "DELETE") { delete T[id]; (remote.tlog ||= []).push("DEL " + id); return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: "{}" }); }
+      const TB = ((remote.tomb ||= {})[kod] ||= {});
+      if (m === "PUT") { const b = JSON.parse(r.request().postData()); if (TB[id] && !b.przywroc) return r.fulfill({ status: 410, contentType: "application/json", headers: CORS, body: "{}" }); delete TB[id]; delete b.przywroc; T[id] = { ...b, ver: (T[id] ? T[id].ver : 0) + 1 }; (remote.tlog ||= []).push("PUT " + id); return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify({ ok: true, ver: T[id].ver }) }); }
+      if (m === "DELETE") { delete T[id]; TB[id] = 1; (remote.tlog ||= []).push("DEL " + id); return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: "{}" }); }
     }
     if (u.hostname.includes("workers.dev") && u.pathname === "/kolekcja") {
       const m = r.request().method(), kod = r.request().headers()["x-kod"]; const J = (st, b) => r.fulfill({ status: st, contentType: "application/json", headers: CORS, body: JSON.stringify(b) });
@@ -99,9 +101,9 @@ const log = page => page.evaluate(() => window.__atr.log.slice());
 const otworz = async page => { await page.click("#kolBtn"); await page.waitForSelector("#ktMk"); };
 const importuj = async (page, txt, tryb) => { await page.click("#mkMore"); await page.click('[data-io="imp"]'); await page.waitForSelector("#kntTa"); await page.fill("#kntTa", txt); await page.click(`[data-m="${tryb}"]`); };
 const SK = SKINS[0][1];
-const blok = async (nm, fn) => { try { await fn(); } catch (e) { fails++; console.log(`  BŁĄD ${nm}: wyjątek ${String(e).split("\n")[0].slice(0, 110)}`); } };
+const blok = async (nm, fn) => { try { await fn(); } catch (e) { fails++; console.log(`  BŁĄD ${nm}: wyjątek ${String(e).split("\n")[0].slice(0, 110)} @${(String(e.stack).match(/poprawki\.mjs:(\d+)/) || [])[1]}`); } };
 const sumaK = d => Object.values(d.kolekcja || {}).reduce((a, b) => a + b, 0);
-const wpiszKod = async (page, v) => { await page.click("#ustBtn"); await page.click("#ustDlg [data-pgkod]"); await page.fill("#pgKodIn", v); await page.press("#pgKodIn", "Enter"); await page.waitForTimeout(1800); };
+const wpiszKod = async (page, v) => { await page.evaluate(() => document.querySelector("#ustBtn").click()); await page.click("#ustDlg [data-pgkod]"); await page.fill("#pgKodIn", v); await page.press("#pgKodIn", "Enter"); await page.waitForTimeout(1800); };
 // zmiana „z drugiej karty przeglądarki”: ten sam kontekst (wspólny localStorage), prawdziwe wywołanie modułu
 const zTla = async (ctx, k, delta) => { const p2 = await ctx.newPage(); await p2.goto(BASE, { waitUntil: "load" }); await p2.waitForFunction(() => window.KONTA_LOK && KONTA_LOK.stan && KONTA_LOK.stan().gotowe !== false, null, { timeout: 20000 }).catch(() => {}); await p2.waitForTimeout(2500);
   const r = await p2.evaluate(([k, d]) => KONTA_LOK.api("POST", "kolekcja/zmien", { karty: { [k]: d } }), [k, delta]); await p2.close(); return r; };
@@ -181,6 +183,63 @@ await blok("(8)", async () => { console.log("\n== (8) bramka init =="); const { 
 await blok("(8b)", async () => { console.log("\n== (8b) wolny start =="); const remote = { talieDelay: 3500 }; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { kod: "KOD-WOLNY", remote });
   await otworz(page); await importuj(page, "4 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.waitForTimeout(400); const od = await page.evaluate(() => Object.values(KT.col).reduce((x, y) => x + y, 0)); ok(od === 4, `(8b) dane lokalne widać od razu, mimo wolnego /talie (${od})`); await page.waitForTimeout(8000); await page.reload({ waitUntil: "load" }); await page.waitForSelector("#kolBtn"); await page.waitForTimeout(1500);
   const dd = await docOf(page, await klucz(page)); ok(sumaK(dd) === 4, `(8b) import zaraz po starcie (wolne /talie) przetrwał przeładowanie (${sumaK(dd)} kart)`); ok(errs.length === 0, `(8b) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+
+
+// ===== druga recenzja (A–F) — tylko z prawdziwym 19a =====
+if (REAL) {
+const czekaj = (page, fn, arg, t = 15000) => page.waitForFunction(fn, arg, { timeout: t }).then(() => true).catch(() => false);
+const licz = page => page.evaluate(() => Object.values(KT.col).reduce((a, b) => a + b, 0));
+const zalogowany = async (page) => { await page.waitForFunction(() => READY && KONTA_LOK.stan().gotowe, null, { timeout: 30000 }); await page.waitForTimeout(1500); };
+
+// (A) „Cofnij” z dymka po usunięciu talii „z moich kart” nie znika po kilku sekundach (PUT 410)
+await blok("(A)", async () => { console.log("\n== (A) cofnij z dymka, trwale =="); const remote = {}; const KOD = "KOD-A1"; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { kod: KOD, remote });
+  await otworz(page); await importuj(page, "4 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack");
+  const id = await page.evaluate(() => { const d = newDeck("Moja"); deckSwitched(); return d.id; }); await page.evaluate(() => { const p = Object.keys(PRINTS).find(x => BYKEY[PRINTS[x].k].n === "Rare Candy"); addCard(p, 1); addCard(p, 1); });
+  await page.click("#bnDeck"); await page.click('#kntOwn [data-mode="1"]'); await page.waitForFunction(i => KT.ownOf(i), id, { timeout: 8000 }); await page.waitForTimeout(2500);
+  await page.evaluate(i => { removeDeck(i); DECK = null; deckSwitched(); }, id); await page.waitForTimeout(1500); await page.waitForSelector("#ktToast:not([hidden]) .kt-u", { timeout: 6000 }); await page.click("#ktToast .kt-u"); await page.waitForTimeout(500);
+  const t0 = await page.evaluate(i => !!DECKS[i], id); await page.waitForTimeout(5000);
+  const t1 = await page.evaluate(i => !!DECKS[i] && KT.ownOf(i), id); ok(t0 && t1, `(A) po „Cofnij” talia jest po 0,5 s (${t0}) i nadal po 5,5 s z trybem „z moich kart” (${t1})`);
+  ok(!!(remote.talie[KOD] && remote.talie[KOD][id]), "(A) talia jest na koncie (/talie) po kilku sekundach");
+  await page.reload({ waitUntil: "load" }); await zalogowany(page); ok(await page.evaluate(i => !!DECKS[i], id), "(A) talia po F5"); ok(errs.length === 0, `(A) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+
+// (B) kod zmieniony w drugiej karcie przeglądarki: stara karta nie nadpisuje nowego konta starymi kartami
+await blok("(B)", async () => { console.log("\n== (B) zmiana kodu w drugiej karcie =="); const remote = { perKod: { "KOD-D4": { schema: "kolekcja/v1", ver: 1, kolekcja: {}, talie: {}, ustawienia: {} } } };
+  const kU = "x"; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { kod: "KOD-D3", remote }); const kUb = await kOf(page, "Ultra Ball"), kC = await kOf(page, "Rare Candy");
+  remote.perKod["KOD-D4"].kolekcja = { [kUb]: 4 }; await otworz(page); await importuj(page, "4 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.waitForTimeout(3500); await page.click("#mkBack");
+  const p2 = await ctx.newPage(); await p2.goto(BASE, { waitUntil: "load" }); await zalogowany(p2); await wpiszKod(p2, "KOD-D4"); await p2.waitForTimeout(3500);
+  await page.waitForTimeout(2500); await page.waitForFunction(() => READY && KONTA_LOK.stan().gotowe, null, { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(1500);
+  await page.evaluate(() => KT.openKol({ q: "Rare Candy" })).catch(() => {}); const kk = await page.evaluate(() => { const b = document.querySelector('#kntL [data-d="1"]'); return b ? b.dataset.k : null; }); if (kk) await page.click(`#kntL [data-k="${kk}"][data-d="1"]`).catch(() => {}); await page.waitForTimeout(5000);
+  const d4 = remote.perKod["KOD-D4"], d3 = remote.perKod["KOD-D3"];
+  ok((d4.kolekcja[kC] || 0) <= 1 && d4.kolekcja[kUb] === 4, `(B) konto D4 nie dostało 4 kart Candy z D3 (Ultra ${d4.kolekcja[kUb]}, Candy ${d4.kolekcja[kC] || 0}; 1 = „+” już na koncie D4)`);
+  ok(d3.kolekcja[kC] === 4 && !d3.kolekcja[kUb], `(B) konto D3 zostało z własnymi kartami (Candy ${d3.kolekcja[kC]})`);
+  ok(errs.length === 0, `(B) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+
+// (C+D) zły kod / brak sieci / 404: kolekcja „bez kodu” widoczna i zapisywana; po potwierdzeniu kodu dołączona; literówka nie gubi kart
+await blok("(C)", async () => { console.log("\n== (C/D) kolekcja bez kodu pod niepotwierdzonym kodem =="); const remote = { zleKody: ["KOD-LIT"] }; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { remote });
+  await otworz(page); await importuj(page, "4 Pikachu ex", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack"); const kP = await kOf(page, "Pikachu ex"), kR = await kOf(page, "Rare Candy");
+  await wpiszKod(page, "KOD-LIT"); ok((await licz(page)) === 4, `(D) literówka w kodzie: ekran nie jest pusty (${await licz(page)} kart)`);
+  await otworz(page); await importuj(page, "3 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack"); ok((await licz(page)) === 7, "(D) karty wpisane pod literówką zostają (7)");
+  await wpiszKod(page, "KOD-POPRAWNY"); await page.waitForTimeout(4000); const D = (remote.perKod || {})["KOD-POPRAWNY"] || { kolekcja: {} }; ok(D.kolekcja[kP] === 4 && D.kolekcja[kR] === 3, `(D) po poprawnym kodzie wszystko jest na koncie (Pikachu ${D.kolekcja[kP]}, Candy ${D.kolekcja[kR]})`);
+  ok(await page.evaluate(() => localStorage.getItem("ptcg-kolekcja") === null), "(E) po przejęciu kolekcja „bez kodu” skasowana z przeglądarki");
+  await wpiszKod(page, "KOD-DRUGI"); await page.waitForTimeout(3500); ok((await licz(page)) === 0, `(E) drugi kod na tym komputerze zaczyna bez cudzych kart (${await licz(page)})`);
+  ok(errs.length === 0, `(C) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+for (const [nazwa, ustaw] of [["404", r => { r.fail404 = true; }], ["offline", r => { r.offline = true; }]]) await blok("(C) " + nazwa, async () => { console.log(`\n== (C) pierwszy kod przy: ${nazwa} ==`); const remote = {}; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { remote });
+  await otworz(page); await importuj(page, "4 Pikachu ex", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack"); const kR = await kOf(page, "Rare Candy"); ustaw(remote); await wpiszKod(page, "KOD-N3"); await page.waitForTimeout(1500);
+  ok((await licz(page)) === 4, `(C) ${nazwa}: kolekcja „bez kodu” widoczna (${await licz(page)})`); await page.reload({ waitUntil: "load" }); await zalogowany(page); ok((await licz(page)) === 4, `(C) ${nazwa}: po F5 nadal 4`);
+  await otworz(page); await importuj(page, "2 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack"); remote.fail404 = false; remote.offline = false;
+  await page.reload({ waitUntil: "load" }); await zalogowany(page); await page.waitForTimeout(4000); const D = (remote.perKod || {})["KOD-N3"] || { kolekcja: {} };
+  ok(D.kolekcja[kR] === 2 && Object.values(D.kolekcja).reduce((a, b) => a + b, 0) === 6, `(C) ${nazwa}: po powrocie serwera na koncie jest wszystko (${JSON.stringify(Object.values(D.kolekcja))})`); ok(errs.length === 0, `(C) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+await blok("(C) potwierdzone konto offline", async () => { const remote = {}; const { ctx, page } = await nowa([0, 360, 740], SK, { kod: "KOD-POT", remote }); await otworz(page); await importuj(page, "5 Ultra Ball", "add"); await page.waitForSelector("#ktMk"); await page.waitForTimeout(3500);
+  remote.offline = true; await page.reload({ waitUntil: "load" }); await zalogowany(page); ok((await licz(page)) === 5, `(C) potwierdzone konto offline pokazuje swoje dane (${await licz(page)})`); await ctx.close(); });
+
+// (F) pierwsze wpisanie kodu przenosi tryb „z moich kart”
+await blok("(F)", async () => { console.log("\n== (F) tryb „z moich kart” przy pierwszym kodzie =="); const remote = {}; const { ctx, page, errs } = await nowa([0, 360, 740], SK, { remote });
+  await otworz(page); await importuj(page, "4 Rare Candy", "add"); await page.waitForSelector("#ktMk"); await page.click("#mkBack");
+  const id = await page.evaluate(() => { const d = newDeck("Moja"); deckSwitched(); return d.id; }); await page.evaluate(() => { const p = Object.keys(PRINTS).find(x => BYKEY[PRINTS[x].k].n === "Rare Candy"); addCard(p, 1); addCard(p, 1); });
+  await page.click("#bnDeck"); await page.click('#kntOwn [data-mode="1"]'); await page.waitForFunction(i => KT.ownOf(i), id, { timeout: 8000 }); await page.waitForTimeout(1500);
+  await wpiszKod(page, "KOD-F1"); await page.waitForTimeout(4500); const D = ((remote.perKod || {})["KOD-F1"] || { talie: {} }).talie;
+  ok(await page.evaluate(i => KT.ownOf(i), id), "(F) talia nadal „z moich kart” po pierwszym kodzie"); ok(!!(D[id] && D[id].own), "(F) wpis own jest na koncie (serwer)"); ok(errs.length === 0, `(F) 0 błędów JS ${errs.slice(0, 2).join("|")}`); await ctx.close(); });
+}
 
 // (9) komunikaty
 await blok("(9)", async () => { console.log("\n== (9) komunikaty =="); { const { ctx, page, errs } = await nowa([0, 360, 740], SK);

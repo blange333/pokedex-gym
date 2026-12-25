@@ -38,17 +38,19 @@ let lokTaliOk=null;   // kod, dla którego /talie wczytało się udanie ("" = tr
 delRemote=async function(id,was){ const x=await api("DELETE","talie/"+encodeURIComponent(id)); if(!x.ok||!was||!was.own) return x; const z=x.data.zwolnione||[], n=z.reduce((s,q)=>s+q.n,0), u=x.data.usunieta;
   if(n>0&&u) ktToast({lead:"own",icon:"free",ms:9000,html:T_(`Usunięto „${esc2(u.nazwa||was.nazwa)}”. ${n} ${pl3(n,"kopia wróciła","kopie wróciły","kopii wróciło")} do wolnych.`,`Deleted “${esc2(u.nazwa||was.nazwa)}”. ${n} ${n===1?"copy is":"copies are"} free again.`),undo:async()=>{
     const b=await api("PUT","talie/"+encodeURIComponent(id),{nazwa:u.nazwa,karty:u.karty,own:true}); if(!b.ok){ toast(humErr(b.data,T_("Nie udało się przywrócić talii.","Could not restore the deck."))); return; }
-    try{ GONE_LOCAL.delete(id); }catch(e){} delete KT.gone[id]; await loadAll();   // talia wraca w DECKS, na konto (/talie) i do trybu „z moich kart”
-    if(!DECKS[id]){ DECKS[id]={id,name:u.nazwa,cards:{...u.karty},updated:Date.now()}; lsSave(); persist(DECKS[id]); }
+    delete KT.gone[id]; await loadAll();   // GONE_LOCAL zostaje: sam zapis (srvSave) go zdejmuje po udanym PUT z przywroc
+      // talia wraca w DECKS, na konto (/talie) i do trybu „z moich kart”
+    if(!DECKS[id]){ DECKS[id]={id,name:u.nazwa,cards:{...u.karty},updated:Date.now(),_przywroc:true}; lsSave(); persist(DECKS[id]); }
     KT.ix=null; try{ renderDecks(); redraw(); rerenderGrid(); }catch(e){} toast(T_("Przywrócono talię.","Deck restored.")); }});
   return x; };
 async function lokOsierocone(){ if(!READY||lokTaliOk===null||lokTaliOk!==(pgKod()||"")) return; const now=Date.now(); let ch=false;   // wpis „own” bez talii, starszy niż 10 min; updated bywa w s albo ms; talii, która istnieje, nie ruszamy
   for(const [id,d] of Object.entries(KT.decks)){ if(!d.own||DECKS[id]) continue; let u=+d.updated||0; if(!u) continue; if(u<1e12) u*=1000; if(now-u<600000) continue; await api("DELETE","talie/"+encodeURIComponent(id)); ch=true; }
   if(ch){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); } }
 // ---- Cloudflare /kolekcja (wzór: 16-trial-archive-album.js); każdy błąd sieci = praca tylko w przeglądarce ----
-const lokKlucz=()=>"ptcg-kolekcja"+(typeof pgKodSuf==="function"?pgKodSuf():"");
-async function lokPobierz(){ const r=await fetch(pgBase()+"/kolekcja",{cache:"no-store",headers:{"X-Kod":pgKod()}}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; }
-async function lokZapisz(doc){ const r=await fetch(pgBase()+"/kolekcja",{method:"PUT",cache:"no-store",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(doc)}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; }   // błąd sieci = odrzucona obietnica = offline
+const LOK_BASE="ptcg-kolekcja";
+const lokKluczDla=kod=>{ if(!kod) return LOK_BASE; let h=0; for(const ch of kod) h=(h*31+ch.charCodeAt(0))|0; return LOK_BASE+"-"+(h>>>0).toString(36); };   // jak pgKodSuf(), ale dla podanego kodu
+const lokMkPobierz=kod=>async function(){ const r=await fetch(pgBase()+"/kolekcja",{cache:"no-store",headers:{"X-Kod":kod}}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; };   // kod zapamiętany przy wczytaniu danych, nie czytany przy wysyłce
+const lokMkZapisz=kod=>async function(doc){ const r=await fetch(pgBase()+"/kolekcja",{method:"PUT",cache:"no-store",headers:{"Content-Type":"application/json","X-Kod":kod},body:JSON.stringify(doc)}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; };   // błąd sieci = odrzucona obietnica = offline
 const lokStan=()=>{ try{ return LK.stan()||{}; }catch(e){ return {}; } };
 function lokLiczby(){ let tot=0,roz=0; for(const [k,n] of Object.entries(KT.col)){ if(BYKEY[k]&&n>0){ tot+=n; roz++; } } return {tot,roz}; }
 function lokBladTxt(b){ return ({offline:T_("Brak połączenia z internetem, wyślę karty później.","No internet connection; I will send the cards later."),serwer:T_("Serwer nie odpowiada, spróbuję ponownie.","The server is not responding; I will try again."),
@@ -58,24 +60,51 @@ function lokBladTxt(b){ return ({offline:T_("Brak połączenia z internetem, wy�
   "zapis-lokalny":T_("Nie udało się zapisać w tej przeglądarce. Zmiany mogą zniknąć po zamknięciu strony.","Could not save in this browser. Changes may be lost when you close the page.")})[b]||""; }
 function lokStanTxt(){ const T=lokLiczby(), s=lokStan(), kod=!!pgKod();
   const ile=T.tot?`Masz ${T.tot} ${pl3(T.tot,"kartę","karty","kart")} (${T.roz} ${pl3(T.roz,"różna","różne","różnych")}).`:"Nie dodałeś jeszcze żadnych kart.";
-  const gdzie=!kod?"Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.":s.konto===true?(s.niewyslane?`Zapis: w tej przeglądarce, wysyłam na konto (${s.niewyslane}).`:"Zapis: na koncie (kod gracza) i w tej przeglądarce."):s.konto===false?"Kod nie działa. Karty zostają w tej przeglądarce.":s.lokalnie?"Zapis: tylko w tej przeglądarce (serwer jeszcze nie zapisuje kolekcji).":"Zapis: w tej przeglądarce, łączę z kontem…";
+  let gdzie;
+  if(!kod) gdzie="Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.";
+  else if(lokTryb==="bez") gdzie=lokProbeSt==="zly"?"Kod nie działa. Karty zostają w tej przeglądarce.":lokProbeSt==="brak"?"Zapis: tylko w tej przeglądarce (serwer jeszcze nie zapisuje kolekcji).":"Zapis: w tej przeglądarce, łączę z kontem…";
+  else gdzie=s.konto===true?(s.niewyslane?`Zapis: w tej przeglądarce, wysyłam na konto (${s.niewyslane}).`:"Zapis: na koncie (kod gracza) i w tej przeglądarce."):s.konto===false?"Kod nie działa. Karty zostają w tej przeglądarce.":s.lokalnie?"Zapis: tylko w tej przeglądarce (serwer jeszcze nie zapisuje kolekcji).":"Zapis: w tej przeglądarce, łączę z kontem…";
   return {ile,gdzie,blad:s.blad||(lokBrakLS?"zapis-lokalny":null),zKodem:s.konto===true}; }
 KT.ustHtml=()=>{ const t=lokStanTxt(); return `<p class="hint ust-kol">${esc2(t.ile)}<br>${esc2(t.gdzie)}${t.blad&&!(t.blad==="kod"&&/Kod nie działa/.test(t.gdzie))?"<br>"+esc2(lokBladTxt(t.blad)):""}</p><button type="button" class="btn ust-kolb" data-ustkol>Otwórz Moje karty</button>`; };
 // ---- ładowanie / zmiana kodu gracza ----
 let lokSeq=0;
-let lokPrzejete=false, lokKodZly=false, lokOstBlad=null, lokBrakLS=false;
-async function lokStart(){ const my=++lokSeq; lokBramka(); lokPrzejete=false; lokKodZly=false;
-  const kod=!!(pgKod()&&ZBIERACZ_URL);
-  try{ await LK.init({k:{by_k:BYKEY,by_pid:PRINTS},pobierz:kod?lokPobierz:null,zapisz:kod?lokZapisz:null,klucz:lokKlucz()}); }catch(e){ console.warn("kolekcja init",e); }
+let lokPrzejete=false, lokKodZly=false, lokOstBlad=null, lokBrakLS=false, lokTryb="bez", lokProbeSt="", lokProbeT=null, lokCzysc=false, lokKodStart="";
+// Kolekcja „bez kodu” (klucz LOK_BASE) jest pokazywana i zapisywana, dopóki kod nie został POTWIERDZONY przez serwer (flaga :ok przy kluczu kodu).
+// Po potwierdzeniu: tryb „konto”, przejęcie kolekcji „bez kodu” i tryb „z moich kart” talii, a po udanym zapisie na koncie kasujemy ją stąd (należy do pierwszego kodu).
+async function lokStart(){ const my=++lokSeq; lokBramka(); lokPrzejete=false; lokKodZly=false; lokCzysc=false; clearTimeout(lokProbeT); lokProbeSt="";
+  const kod=(ZBIERACZ_URL&&pgKod())||""; lokKodStart=kod; let ok=false; try{ ok=!!kod&&localStorage.getItem(lokKluczDla(kod)+":ok")==="1"; }catch(e){}
+  lokTryb=kod&&ok?"konto":"bez"; const klucz=lokTryb==="konto"?lokKluczDla(kod):LOK_BASE;
+  try{ await LK.init({k:{by_k:BYKEY,by_pid:PRINTS},pobierz:lokTryb==="konto"?lokMkPobierz(kod):null,zapisz:lokTryb==="konto"?lokMkZapisz(kod):null,klucz}); }catch(e){ console.warn("kolekcja init",e); }
   lokBrakLS=!(()=>{ try{ localStorage.setItem("__kt","1"); localStorage.removeItem("__kt"); return true; }catch(e){ return false; } })(); if(lokBrakLS) toast(lokBladTxt("zapis-lokalny"));
   lokRes(); if(my!==lokSeq) return;
   KT.albId=null; KT.albDom=false; await loadAll(); KT.ix=null; lokPrev=lokAct(); document.body.classList.toggle("knt-in",lokPrev); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn();   // dane lokalne od razu
-  lokKonto(); lokOsierocone(); }
-// przejęcie kart wpisanych bez kodu dopiero, gdy serwer potwierdził kod (konto===true); zły kod niczego nie zabiera
-function lokKonto(){ const s=lokStan(); if(!pgKod()) return;
-  if(s.konto===true&&!lokPrzejete&&typeof LK.przejmij==="function"){ lokPrzejete=true; const my=lokSeq; (async()=>{ try{ const n=await LK.przejmij("ptcg-kolekcja"); if(my!==lokSeq) return; if(n>0){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); toast(T_(`Dodano do konta ${n} ${pl3(n,"kartę","karty","kart")} wpisane bez kodu.`,`Added ${n} card(s) entered without a code to the account.`)); } }catch(e){ console.warn("przejmij",e); lokPrzejete=false; } })(); }
+  if(kod&&lokTryb==="bez") lokProbe(kod,my); else lokKonto(); lokOsierocone(); }
+async function lokProbe(kod,my){ clearTimeout(lokProbeT); let st=0; try{ const r=await fetch(pgBase()+"/kolekcja",{cache:"no-store",headers:{"X-Kod":kod}}); st=r.status; }catch(e){ st=0; }
+  if(my!==lokSeq||pgKod()!==kod) return;
+  if(st===200){ try{ localStorage.setItem(lokKluczDla(kod)+":ok","1"); }catch(e){ lokProbeSt="siec"; return; } lokStart(); return; }
+  lokProbeSt=(st===401||st===403)?"zly":(st===404||st===405||st===501)?"brak":"siec";
+  if(lokProbeSt==="zly"){ if(!lokKodZly){ lokKodZly=true; toast(lokBladTxt("kod")); } }
+  else lokProbeT=setTimeout(()=>lokProbe(kod,my),lokProbeSt==="brak"?120000:15000); }
+window.addEventListener("online",()=>{ if(lokTryb==="bez"&&lokKodStart&&lokProbeSt==="siec") lokProbe(lokKodStart,lokSeq); });
+// kod zmieniony w innej karcie przeglądarki: nic nie wysyłamy starym kodem — odświeżamy stronę (kolekcja, talie i album z nowego kodu)
+window.addEventListener("storage",e=>{ if(e.key===PG_KOD&&(e.newValue||"").trim()!==lokKodStart) setTimeout(()=>location.reload(),100); });
+// przeniesienie talii „z moich kart” z kolekcji „bez kodu” (wpisy own) na konto; gdy się nie da: jasny komunikat
+async function lokPrzeniesOwn(){ let doc=null; try{ doc=JSON.parse(localStorage.getItem(LOK_BASE)||"null"); }catch(e){} const T=(doc&&doc.talie)||{}, zle=[]; let ile=0;
+  for(const [id,d] of Object.entries(T)){ if(id==="_sync"||!d||!d.own||KT.decks[id]) continue; const L=DECKS[id]; if(!L) continue;
+    const r=await api("PUT","talie/"+encodeURIComponent(id),{nazwa:L.name||d.nazwa,karty:L.cards,own:true}); if(r.ok) ile++; else zle.push(L.name||d.nazwa); }
+  if(ile){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); }
+  if(zle.length) toast(T_(`Nie udało się przenieść trybu „z moich kart” dla: ${zle.slice(0,3).join(", ")}. Te talie są teraz zwykłe (karty zostały).`,`Could not move the “from my cards” mode for: ${zle.slice(0,3).join(", ")}. These decks are now regular (the cards are kept).`)); }
+// kolejne przejęcia (po pierwszym i skasowaniu kolekcji „bez kodu”): nowo wpisane karty DODAJĄ się do konta (zmiana względna); pierwsze przejęcie bierze „większą liczbę” (przejmij)
+async function lokDolacz(){ let doc=null; try{ doc=JSON.parse(localStorage.getItem(LOK_BASE)||"null"); }catch(e){} const kar={}; let n=0; for(const [k,q] of Object.entries((doc&&doc.kolekcja)||{})) if(BYKEY[k]&&Number.isInteger(q)&&q>0){ kar[k]=q; n+=q; }
+  if(!n) return 0; const r=await api("POST","kolekcja/zmien",{karty:kar,pomin:true}); if(!r||!r.ok) throw new Error("dołączenie kart nie powiodło się"); return n; }
+function lokCzyscBase(){ const s=lokStan(); if(!lokCzysc||lokTryb!=="konto"||s.konto!==true||s.niewyslane||s.blad) return; lokCzysc=false; try{ localStorage.removeItem(LOK_BASE); localStorage.removeItem(LOK_BASE+":sync"); localStorage.setItem(LOK_BASE+":przejete","1"); }catch(e){} }
+// przejęcie dopiero, gdy serwer potwierdził kod (konto===true); zły kod niczego nie zabiera
+function lokKonto(){ const s=lokStan(); if(!pgKod()||lokTryb!=="konto") return;
+  if(s.konto===true&&!lokPrzejete&&typeof LK.przejmij==="function"){ lokPrzejete=true; const my=lokSeq; (async()=>{ try{ const n=localStorage.getItem(LOK_BASE+":przejete")==="1"?await lokDolacz():await LK.przejmij(LOK_BASE); if(my!==lokSeq) return; await loadAll(); await lokPrzeniesOwn(); if(my!==lokSeq) return;
+      if(n>0){ KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); toast(T_(`Dodano do konta ${n} ${pl3(n,"kartę","karty","kart")} wpisane bez kodu.`,`Added ${n} card(s) entered without a code to the account.`)); }
+      lokCzysc=true; try{ await LK.wyslijTeraz(); }catch(e){} lokCzyscBase(); }catch(e){ console.warn("przejmij",e); lokPrzejete=false; } })(); }
   else if(s.konto===false&&!lokKodZly){ lokKodZly=true; toast(lokBladTxt("kod")); } }
-function lokNaZmiane(st,powod){ if(powod==="dane") lokOdswiez(); lokKonto(); const b=(st&&st.blad)||null;
+function lokNaZmiane(st,powod){ if(powod==="dane") lokOdswiez(); lokKonto(); lokCzyscBase(); const b=(st&&st.blad)||null;
   if(b!==lokOstBlad){ lokOstBlad=b; if(b==="zapis-lokalny"||b==="za-duze"||b==="odrzucone"||b==="zdalny"||b==="schemat") toast(lokBladTxt(b)); }
   lokPaintBtn(); }
 { const _la=loadAll; loadAll=async function(){ const r=await _la.apply(this,arguments); lokBase={...KT.col}; lokPaintBtn(); return r; }; KT.loadAll=loadAll; }   // licznik na przycisku „Moje karty” po każdym odczycie
