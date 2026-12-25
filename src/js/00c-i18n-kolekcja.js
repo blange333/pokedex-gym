@@ -3,6 +3,8 @@
   "use strict";
   if (typeof window === "undefined" || typeof window.I18N_ADD !== "function") return;
   const EXACT = {
+    "Zapis: tylko w tej przeglądarce (serwer jeszcze nie zapisuje kolekcji).": "Saved: in this browser only (the server does not store collections yet).",
+    "Zapis: w tej przeglądarce, łączę z kontem…": "Saved: in this browser, connecting to the account…",
     "Jedna karta w wierszu:": "One card per line:",
     "albo": "or",
     "(liczba, nazwa, opcjonalnie dodatek i numer).": "(count, name, optional set and number).",

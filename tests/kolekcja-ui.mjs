@@ -156,11 +156,14 @@ if (!opt.tylko && !opt.atrapa) {
   for (let i = 0; i < 30 && !(remote.perKod && remote.perKod["KOD-A"]); i++) await page.waitForTimeout(300);
   const A = remote.perKod && remote.perKod["KOD-A"]; ok(!!A && A.kolekcja[kP] === 4, `${tag}: pierwszy kod przejął karty bez kodu na konto (Pikachu ex: ${A && A.kolekcja[kP]})`);
   await page.click("#ustBtn"); ok(/na koncie/.test(await page.textContent("#ustDlg .ust-kol")), `${tag}: Ustawienia: zapis na koncie`); await shot(page, "tel-jasny-08-z-kodem"); await page.evaluate(() => document.querySelector("#ustDlg").close());
-  await wpiszKod("KOD-B"); await page.waitForTimeout(800);
-  ok(await licznik() === "", `${tag}: zmiana A→B: kolekcja B pusta, karty z A nie przeszły (licznik „${await licznik()}”)`);
-  const Bdoc = remote.perKod && remote.perKod["KOD-B"]; ok(!Bdoc || !Object.keys(Bdoc.kolekcja || {}).length, `${tag}: na koncie B brak kart z A`);
-  ok(JSON.stringify(remote.perKod["KOD-A"].kolekcja) === JSON.stringify(A.kolekcja), `${tag}: konto A bez zmian`);
-  await wpiszKod("KOD-A"); await page.waitForFunction(() => document.querySelector("#kolBtn .kolb-n").textContent.trim() === "6", null, { timeout: 8000 }).then(() => ok(true, `${tag}: powrót B→A: znowu 6 kart`)).catch(() => ok(false, `${tag}: powrót B→A: licznik „${"?"}”`));
+  const kRc = await kOf(page, "Rare Candy"); await dodajKarty(page, "1 Rare Candy"); await bezOkien(page);   // karta dopisana już „na koncie A”
+  for (let i = 0; i < 40 && !(remote.perKod["KOD-A"].kolekcja[kRc] === 1); i++) await page.waitForTimeout(300);
+  const A2 = JSON.stringify(remote.perKod["KOD-A"].kolekcja); ok(JSON.parse(A2)[kRc] === 1, `${tag}: karta dopisana na koncie A dotarła na serwer`);
+  await wpiszKod("KOD-B"); await page.waitForTimeout(2500);
+  ok(await licznik() === "6", `${tag}: zmiana A→B: B dostaje tylko karty wpisane bez kodu (6), nie kartę z konta A (licznik „${await licznik()}”)`);
+  const Bdoc = remote.perKod && remote.perKod["KOD-B"]; ok(!Bdoc || !Bdoc.kolekcja[kRc], `${tag}: na koncie B brak karty z A (Rare Candy)`);
+  ok(JSON.stringify(remote.perKod["KOD-A"].kolekcja) === A2, `${tag}: konto A bez zmian`);
+  await wpiszKod("KOD-A"); await page.waitForFunction(() => document.querySelector("#kolBtn .kolb-n").textContent.trim() === "7", null, { timeout: 8000 }).then(() => ok(true, `${tag}: powrót B→A: znowu 7 kart`)).catch(async () => ok(false, `${tag}: powrót B→A: licznik „${await licznik()}”`));
   await wpiszKod(""); await page.waitForTimeout(600); ok(await licznik() === "6", `${tag}: usunięcie kodu: wraca kolekcja „bez kodu” (${await licznik()})`);
   ok(errs.length === 0, `${tag}: 0 błędów JS${errs.length ? " — " + errs.slice(0, 3).join(" | ") : ""}`); await ctx.close();
   // serwer nie zna /kolekcja (404): działa w przeglądarce, bez błędów
@@ -216,20 +219,20 @@ if ((!opt.tylko && !opt.atrapa) || /2urz/.test(opt.tylko || "")) {
   for (let i = 0; i < 40; i++) { const d = remote.perKod && remote.perKod[KOD]; if (d && Object.values(d.talie || {}).some(x => x.own) && remote.talie && remote.talie[KOD] && Object.keys(remote.talie[KOD]).length === 2) break; await A.page.waitForTimeout(300); }
   const dk = remote.perKod[KOD], TA = remote.talie[KOD];
   ok(Object.keys(TA).length === 2, `${tag}: /talie na serwerze ma obie talie (${Object.keys(TA).length})`);
-  ok(Object.keys(dk.talie).length === 1 && Object.values(dk.talie)[0].own === true, `${tag}: w dokumencie kolekcji tylko talia „z moich kart” (${Object.keys(dk.talie).length})`);
+  ok(Object.keys(dk.talie).filter(x => x !== "_sync").length === 1 && Object.entries(dk.talie).filter(([i]) => i !== "_sync")[0][1].own === true, `${tag}: w dokumencie kolekcji tylko talia „z moich kart” (poza znacznikiem _sync: ${Object.keys(dk.talie).filter(x => x !== "_sync").length})`);
   const B = await nowa([0, 360, 740], SKINS[0][1], { kod: KOD, remote }); await B.page.waitForTimeout(1500);
   const stB = await B.page.evaluate(() => ({ decki: Object.keys(DECKS).length, own: Object.values(KT.decks).filter(d => d.own).length, reg: Object.keys(KT.decks).length }));
   ok(stB.decki === 2 && stB.own === 1 && stB.reg === 1, `${tag}: urządzenie B widzi 2 talie, 1 „z moich kart” (${JSON.stringify(stB)})`);
   // A zmienia „z moich kart” na zwykłą i usuwa zwykłą
   await A.page.evaluate(i => { removeDeck(i); }, ids[0]); await A.page.waitForTimeout(1200);
-  ok(!(remote.talie[KOD][ids[0]]), `${tag}: usunięcie zwykłej talii na A: znika z /talie`); ok(Object.keys(remote.perKod[KOD].talie).length === 1, `${tag}: usunięcie zwykłej nie zmienia dokumentu kolekcji`);
+  ok(!(remote.talie[KOD][ids[0]]), `${tag}: usunięcie zwykłej talii na A: znika z /talie`); ok(Object.keys(remote.perKod[KOD].talie).filter(x => x !== "_sync").length === 1, `${tag}: usunięcie zwykłej nie zmienia dokumentu kolekcji`);
   await A.page.evaluate(i => { removeDeck(i); }, ids[1]);
-  for (let i = 0; i < 30 && Object.keys(remote.perKod[KOD].talie).length; i++) await A.page.waitForTimeout(300);
-  ok(Object.keys(remote.perKod[KOD].talie).length === 0 && Object.keys(remote.talie[KOD]).length === 0, `${tag}: usunięcie talii „z moich kart” czyści /talie i kolekcję (karty zwolnione)`);
+  for (let i = 0; i < 30 && Object.keys(remote.perKod[KOD].talie).filter(x => x !== "_sync").length; i++) await A.page.waitForTimeout(300);
+  ok(Object.keys(remote.perKod[KOD].talie).filter(x => x !== "_sync").length === 0 && Object.keys(remote.talie[KOD]).length === 0, `${tag}: usunięcie talii „z moich kart” czyści /talie i kolekcję (karty zwolnione)`);
   await B.page.reload({ waitUntil: "load" }); await B.page.waitForSelector("#kolBtn"); await B.page.waitForTimeout(2500);
   const stB2 = await B.page.evaluate(() => ({ decki: Object.keys(DECKS).length, kolekcjaTalie: Object.keys(JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^ptcg-kolekcja-/.test(k) && !/:/.test(k))) || "{}").talie || {}).length }));
   ok(stB2.decki === 0 && stB2.kolekcjaTalie === 0, `${tag}: B po usunięciu: brak wskrzeszonych talii (${JSON.stringify(stB2)})`);
-  ok(Object.keys(remote.talie[KOD]).length === 0 && Object.keys(remote.perKod[KOD].talie).length === 0, `${tag}: serwer nadal bez talii po synchronizacji B`);
+  ok(Object.keys(remote.talie[KOD]).length === 0 && Object.keys(remote.perKod[KOD].talie).filter(x => x !== "_sync").length === 0, `${tag}: serwer nadal bez talii po synchronizacji B`);
   // osierocony wpis „own”: świeży zostaje, starszy niż 10 min zwalnia karty
   const stare = Date.now() - 20 * 60000, swiezy = Date.now();
   const d0 = remote.perKod[KOD]; const wpis = u => ({ nazwa: "Sierota", karty: { [pidR]: 1 }, own: true, c: u, u, v: 1 });

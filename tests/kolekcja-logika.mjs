@@ -304,7 +304,7 @@ async function synchronizacja() {
   { if (process.env.DBG) console.log("blok 1"); const s = new Serwer(); s.tryb404 = true; const d = urzadzenie(s); const st = await d.start();
     rowne([st.zKodem, st.blad], [false, null], "404: tryb lokalny bez błędu"); t((await d.call("PUT", "kolekcja", { karty: { pika: 2 } }))[0] === 200, "404: api działa");
     await d.z.przesun(5000); const g = s.get, p = s.put; await d.z.przesun(600000); await d.L.wyslijTeraz();
-    rowne([s.get, s.put], [g, p], "404: po wykryciu brak kolejnych żądań"); rowne([(await d.L.stan()).blad, (await d.L.stan()).zKodem], [null, false], "404: stan bez błędu");
+    rowne([s.get, s.put], [g, p], "404: po wykryciu brak kolejnych żądań"); rowne([(await d.L.stan()).blad, (await d.L.stan()).zKodem], [null, false], "404: stan bez błędu"); rowne([(await d.L.stan()).lokalnie, (await d.L.stan()).konto], [true, null], "404: stan().lokalnie=true (interfejs pokazuje „tylko w tej przeglądarce”)");
     t(d.storage.getItem("kolekcja/v1").includes('"pika":2'), "404: zapis w localStorage"); }
   // --- debounce 1,5 s i scalanie edycji
   { if (process.env.DBG) console.log("blok 2"); const s = new Serwer(); const d = urzadzenie(s); await d.start(); rowne(s.get, 1, "init: jedno GET");

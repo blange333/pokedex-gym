@@ -3,7 +3,7 @@
    Interfejs:
      window.KONTA_LOK = { api(metoda, sciezka, body) -> Promise<{ok,status,data}>,
                           init({k, pobierz, zapisz, klucz}) -> Promise<stan> (rozwiązuje się OD RAZU po wczytaniu danych lokalnych; sieć w tle),
-                          stan() -> {zKodem,niewyslane,blad,gotowe,konto}, naZmiane(fn(stan,powod)) -> funkcja_wypisania, wyslijTeraz() -> Promise<stan>,
+                          stan() -> {zKodem,niewyslane,blad,gotowe,konto,lokalnie (serwer nie zna /kolekcja: 404)}, naZmiane(fn(stan,powod)) -> funkcja_wypisania, wyslijTeraz() -> Promise<stan>,
                           przejmij(kluczZrodla) -> liczba dodanych sztuk, nowy(opcje) -> osobna instancja (testy) }
    api: ścieżki jak serwer (bez prefiksu api/konta/): status, kolekcja (GET/PUT = „Zastąp”), kolekcja/zmien (zmiana względna), kolekcja/ustaw,
         talie (GET), talie/<id> (PUT/DELETE), gdzie, import, zajete, ustawienia (GET/PUT), albumy (GET -> pusta lista);
@@ -416,7 +416,7 @@ function nowy(opcje){
   function mag(){ if(storage) return storage; try{ if(typeof localStorage!=="undefined") return localStorage; }catch(e){} return null; }
   const getRaw=k=>{ const m=mag(); if(!m){ return pamiec[k]===undefined?null:pamiec[k]; } const v=m.getItem(k); return v===undefined?null:v; };
   const setRaw=(k,v)=>{ const m=mag(); if(!m){ pamiec[k]=v; return; } m.setItem(k,v); };
-  function stan(){ return {zKodem:!!(pobierz&&zapisz&&polaczony&&!lokalny&&konto!==false),niewyslane:liczOps(rec.ops)+(rec.stare?liczOps(rec.stare):0)+(rec.inflight?liczOps(rec.inflight.ops)||1:0),blad:blad_,gotowe:inited,konto}; }
+  function stan(){ return {zKodem:!!(pobierz&&zapisz&&polaczony&&!lokalny&&konto!==false),niewyslane:liczOps(rec.ops)+(rec.stare?liczOps(rec.stare):0)+(rec.inflight?liczOps(rec.inflight.ops)||1:0),blad:blad_,gotowe:inited,konto,lokalnie:!!lokalny}; }
   function powiadom(powod){ const s=stan(); for(const f of [...sluchacze]) try{ f(s,powod||"stan"); }catch(e){} }
   function ustawBlad(b){ if(blad_!==b){ blad_=b; powiadom("stan"); } }
   function kopiaUszkodzona(k,raw,opis){ try{ setRaw(k+".uszkodzony."+czas.teraz()+"."+losId().slice(0,4),JSON.stringify({opis,raw:typeof raw==="string"?raw.slice(0,MAX_DOK):raw})); }catch(e){} }
