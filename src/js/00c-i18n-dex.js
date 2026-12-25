@@ -9,6 +9,16 @@
 
   const EXACT = {
     /* ---------- Page title, top navigation & header ---------- */
+    "Ustawienia": "Settings",
+    "Wygląd": "Appearance",
+    "Kod gracza": "Player code",
+    "Zaproponuj zmianę": "Suggest a change",
+    "Co poprawić albo dodać?": "What should we fix or add?",
+    "Wyślij propozycję": "Send suggestion",
+    "Wpisz kod": "Enter code",
+    "Żeby wysłać propozycję, najpierw wpisz kod gracza.": "To send a suggestion, enter your player code first.",
+    "Z kodem masz swoje talie i albumy na każdym urządzeniu.": "With a code, your decks and albums are on every device.",
+    "Dzięki! Propozycja wysłana.": "Thanks! Suggestion sent.",
     "Pokédex – talie Pokémon TCG": "Pokédex – Pokémon TCG Decks",
     "Tryb pracy": "Workspace mode",
     "Karty": "Cards",
