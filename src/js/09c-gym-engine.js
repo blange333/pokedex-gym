@@ -3921,7 +3921,7 @@ function healN(p,H0,c){ if(H0.ty&&!(p.act&&(p.act.c.t||[]).includes(H0.ty))) ret
   function ruffV(d){ return (d.tool?1:0)+(d.att.some(x=>x&&x.c==="E"&&!x.basicE)?1:0); }
   function ruffDo(o,d){ if(d.tool){ o.discard.push(d.tool); lg&&lg(`… ${nm(d.tool)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); d.tool=null; } const se=d.att.find(x=>x&&x.c==="E"&&!x.basicE); if(se) discE(o,d,se); } // seria 23: Ruffian
   function trimDo(p,o,n,then){ const one=(q,nx)=>{ const k=q.hand.filter(Boolean).length-n; if(k<=0) return nx(); // seria 27: Hand Trimmer
-      if(q.i===H) pick(`Hand Trimmer: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki`,q.hand.filter(Boolean).map(x=>({c:x})),k,k,sel=>{ for(const s1 of sel){ q.hand.splice(q.hand.indexOf(s1.c),1); q.discard.push(s1.c); } lg&&lg(`… odrzucasz ${k}: ${sel.map(s1=>nm(s1.c)).join(", ")}.`); nx(); });
+      if(q.i===H) pick(`Hand Trimmer: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki`,q.hand.filter(Boolean).map(x=>({c:x})),k,k,sel=>{ const od=[]; for(const s1 of sel){ const j=q.hand.indexOf(s1.c); if(j<0) continue; /* bot zdążył wtasować rękę (np. Judge): tej karty już tu nie ma */ q.hand.splice(j,1); q.discard.push(s1.c); od.push(s1.c); } lg&&od.length&&lg(`… odrzucasz ${od.length}: ${od.map(nm).join(", ")}.`); nx(); });
       else { q.hand=q.hand.filter(Boolean); discardHandCost(q,k,null); lg&&lg(`… ${esc(q.name)} odrzuca ${k} ${k===1?"kartę":"karty"} z ręki.`); nx(); } };
     one(o,()=>one(p,()=>{ then&&then(); })); }
 /* @if !cf11 */

@@ -1861,6 +1861,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Lab: zielony pasek (Pokédex czerwony, Gym fioletowy); w Retro wszystkie trzy jednakowe */
 :root:not([data-skin="gb"]):not(#hs) #lab .gtop{background:linear-gradient(180deg,#2f7d4a,#1e5a34);border-bottom:4px solid #0c2e18;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 :root:not([data-skin="gb"]):not(#hs) #lab .gtop>#modeNav a[aria-current="page"]{background:#fff;color:#1e5a34;box-shadow:none}
+/* Karty: bursztynowy pasek – każda zakładka ma własny kolor */
+:root:not([data-skin="gb"]):not(#hs) #flow .gtop{background:linear-gradient(180deg,#a85a0c,#7c3f05);border-bottom:4px solid #3f1f02;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+:root:not([data-skin="gb"]):not(#hs) #flow .gtop>#modeNav a[aria-current="page"]{background:#fff;color:#7c3f05;box-shadow:none}
 /* Gym: ciemny dolny brzeg zamiast żółtego – jak w Pokédexie i Labie */
 :root:not([data-skin="gb"]):not(#hs) #gym .gtop{border-bottom:4px solid #0e0b2a;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 /* Retro: Gym i Lab w tych samych kolorach paska co Pokédex */
@@ -2165,8 +2168,7 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 </div>
 
 <section id="gym" hidden aria-label="Gym – pojedynki talii">
-  <header class="gtop"><span class="gbadge" aria-hidden="true"></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span>
-    <span class="gset"><button class="btn" type="button" data-gymsfx aria-pressed="false" title="Dźwięki Gym" aria-label="Dźwięki Gym"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/></svg></button><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn" type="button" data-gymskin aria-pressed="false" title="Wygląd Retro" aria-label="Wygląd Retro"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="12" height="7" rx="2"/><path d="M5.5 6.5v3M4 8h3"/><circle cx="10.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="12" cy="8.8" r=".7" fill="currentColor"/></svg></button></span></header>
+  <header class="gtop"><span class="gbadge" aria-hidden="true"></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span></header>
   <nav class="gtabs" id="gymTabs" role="tablist" aria-label="Gym"><button type="button" role="tab" data-gtab="play"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l7.5 4.5L5 12.5z" fill="currentColor" stroke="none"/></svg> Graj</button><button type="button" role="tab" data-gtab="ba"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H13v12H5.5A2.5 2.5 0 0 1 3 11.5z"/><path d="M6 5h4.5M6 8h4.5"/></svg> Battle Academy</button><button type="button" role="tab" data-gtab="mp"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/></svg> Multiplayer</button><button type="button" role="tab" data-gtab="camp"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5v11M4 3.5h8l-1.8 2.5L12 8.5H4"/></svg> Przygoda</button></nav>
   <div id="gymMain"></div>
 </section>
@@ -2342,8 +2344,6 @@ const UI_SVG = {
   stadium:  '<path d="M2.5 12.5h11M4 12.5V6l4-3 4 3v6.5M6.5 12.5V9h3v3.5"/>',
   supporter:'<circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/>',
   speed:    '<path d="M9 2L4 9h4l-1 5 5-7H8z"/>',
-  volOn:    '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 5.6a3.5 3.5 0 0 1 0 4.8M13 3.8a6 6 0 0 1 0 8.4"/>',
-  volOff:   '<path d="M2.5 6.2h2.8L8.8 3.2v9.6L5.3 9.8H2.5z"/><path d="M11.2 6l3.3 4M14.5 6l-3.3 4"/>',
   eye:      '<path d="M1.8 8s2.3-4.2 6.2-4.2S14.2 8 14.2 8s-2.3 4.2-6.2 4.2S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="2"/>',
   trophy:   '<path d="M5 2.5h6v3.8a3 3 0 0 1-6 0z"/><path d="M5 4H2.8v1.2A2.2 2.2 0 0 0 5 7.4M11 4h2.2v1.2A2.2 2.2 0 0 1 11 7.4M8 9.3V12M5.5 13.5h5M6.5 12h3"/>',
   book:     '<path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8.2a1.3 1.3 0 0 0-1.3-1H2.5zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8.2a1.3 1.3 0 0 1 1.3-1h4.2z"/>',
@@ -2596,7 +2596,6 @@ function uiIcon(name, cls = "") {
     "Dzień / Noc": "Light / Dark",
     "Wygląd Retro": "Retro theme",
     "Wygląd retro – jak stare gry Pokémon na konsolę przenośną": "Retro look – inspired by classic handheld Pokémon games",
-    "Dźwięki Gym": "Gym sounds",
     "Gym – pojedynki talii": "Gym – deck battles",
     "pojedynki talii · bot kontra bot": "deck battles · bot vs. bot",
     "Graj": "Play",
@@ -3355,6 +3354,8 @@ function uiIcon(name, cls = "") {
     "🏆 Wygrywasz!": "🏆 You Win!",
     "Wygrywa rywal": "Opponent Wins",
     "Remis": "Tie",
+    "Wygrana!": "Victory!",
+    "Przegrana": "Defeat",
     "Nowa partia": "New Match",
     "Cały przebieg": "Full Log",
     "🗺️ Powrót do mapy": "🗺️ Back to Map",
@@ -9410,7 +9411,7 @@ function healN(p,H0,c){ if(H0.ty&&!(p.act&&(p.act.c.t||[]).includes(H0.ty))) ret
   function ruffV(d){ return (d.tool?1:0)+(d.att.some(x=>x&&x.c==="E"&&!x.basicE)?1:0); }
   function ruffDo(o,d){ if(d.tool){ o.discard.push(d.tool); lg&&lg(`… ${nm(d.tool)} z ${nm(d.c)} trafia na kupkę odrzuconych.`); d.tool=null; } const se=d.att.find(x=>x&&x.c==="E"&&!x.basicE); if(se) discE(o,d,se); } // seria 23: Ruffian
   function trimDo(p,o,n,then){ const one=(q,nx)=>{ const k=q.hand.filter(Boolean).length-n; if(k<=0) return nx(); // seria 27: Hand Trimmer
-      if(q.i===H) pick(`Hand Trimmer: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki`,q.hand.filter(Boolean).map(x=>({c:x})),k,k,sel=>{ for(const s1 of sel){ q.hand.splice(q.hand.indexOf(s1.c),1); q.discard.push(s1.c); } lg&&lg(`… odrzucasz ${k}: ${sel.map(s1=>nm(s1.c)).join(", ")}.`); nx(); });
+      if(q.i===H) pick(`Hand Trimmer: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki`,q.hand.filter(Boolean).map(x=>({c:x})),k,k,sel=>{ const od=[]; for(const s1 of sel){ const j=q.hand.indexOf(s1.c); if(j<0) continue; /* bot zdążył wtasować rękę (np. Judge): tej karty już tu nie ma */ q.hand.splice(j,1); q.discard.push(s1.c); od.push(s1.c); } lg&&od.length&&lg(`… odrzucasz ${od.length}: ${od.map(nm).join(", ")}.`); nx(); });
       else { q.hand=q.hand.filter(Boolean); discardHandCost(q,k,null); lg&&lg(`… ${esc(q.name)} odrzuca ${k} ${k===1?"kartę":"karty"} z ręki.`); nx(); } };
     one(o,()=>one(p,()=>{ then&&then(); })); }
   function spotDo(p,g,S,pickE){ const h=hLock(p,g)?0:Math.min(g.dmg,hx(S.n)); g.dmg-=h; lg&&lg(`… ${nm(g.c)} leczy ${h} obrażeń.`); if(!h||!S.discE) return; const E=g.att.filter(x=>x&&x.c==="E"); if(!E.length) return; // seria 33: Super Potion
@@ -15237,10 +15238,19 @@ function gbPool(G){ const op=G.P[1], M=new Map(), add=c=>{ if(c&&c.n&&c.c&&!M.ha
   const walk=v=>{ if(!v) return; if(Array.isArray(v)) v.forEach(walk); else if(v.c&&typeof v.c==="object"){ add(v.c); (v.att||[]).forEach(add); (v.e||[]).forEach(add); if(v.tool) add(v.tool); } else add(v); };
   for(const k of Object.keys(op)){ const v=op[k]; if(k!=="owner"&&v&&typeof v==="object") walk(v); } return [...M.values()]; }
 const GB_PRI={T:0,E:1,P:2};
-function gbNamed(pool,cap){ if(!cap||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.test(cap)) return []; let best=null;
+/* zmiana Aktywnego (wycofanie, Switch, Boss's Orders): bez dużej karty na środku, bo Pokémony przesuwają się na stole (gbSwapFx) */
+const GB_SWCAP=/zamiana –|Aktywny teraz|nowy Aktywny|wyciąga .* na Aktywn|^Wyciągasz /;
+function gbNamed(pool,cap){ if(!cap||GB_SWCAP.test(cap)||/atakuje|obrażeń|PŻ|nokaut|KO|rzut/i.test(cap)) return []; let best=null;
   for(const x of pool){ const i=cap.lastIndexOf(x.n); if(i<0) continue; const k=[GB_PRI[x.c]??3,-i,-x.n.length]; if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2])))) best={x,k}; }
   return best?[best.x]:[]; }
-function gbMark(ch){ const els=[document.querySelector("#gymMain .gb-side.op .gb-act [data-gbz]"),...document.querySelectorAll("#gymMain .gb-side.op .gb-bench [data-gbz]")]; ch.forEach(i=>els[i]&&els[i].classList.add("gb-new")); }
+/* zamiana Aktywnego z Ławką: oba Pokémony jadą ze starego miejsca na nowe (zamiast powiększania) */
+function gbSwapFx(a,b,lag,red){ if(red) return; let n=0; const d=GP.speed===2?520:390, px=document.documentElement.dataset.skin==="gb";
+  b.mons.forEach((m,k)=>{ if(!m.r||!m.u) return; let ok=null; a.mons.forEach((o,j)=>{ if(j!==k&&o.u===m.u&&j[0]===k[0]&&o.r) ok={o,j}; }); if(!ok||!(k.endsWith(":-1")||ok.j.endsWith(":-1"))) return;
+    const e=document.querySelector(`#gymMain .gb-board:not(.gb-curtain) .gb-mon[data-gbm="${k}"]`); if(!e||!e.animate) return; const o=ok.o.r, r=m.r, up=k.endsWith(":-1"), s=o.width/r.width, dx=o.left-r.left, dy=o.top-r.top, side=(up?-1:1)*Math.min(34,r.width*.45), z=e.style.zIndex;
+    e.style.zIndex=up?"31":"30"; e.style.transformOrigin="0 0"; const an=e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:`translate(${dx/2+side}px,${dy/2}px) scale(${(1+s)/2}) rotate(${up?-5:5}deg)`},{transform:"none"}],{duration:d,delay:lag,easing:px?"steps(6)":"cubic-bezier(.4,0,.2,1)",fill:"backwards"});
+    an.onfinish=an.oncancel=()=>{ e.style.zIndex=z; e.style.transformOrigin=""; }; n++; });
+  if(n){ GB_FX.sw=Date.now(); (GB_FX.swl||(GB_FX.swl=[])).push(n); GB_FX.swl=GB_FX.swl.slice(-20); gbHold(lag+d+60); } }
+function gbMark(ch){ if(Date.now()-(GB_FX.sw||0)<250) return; const els=[document.querySelector("#gymMain .gb-side.op .gb-act [data-gbz]"),...document.querySelectorAll("#gymMain .gb-side.op .gb-bench [data-gbz]")]; ch.forEach(i=>els[i]&&els[i].classList.add("gb-new")); }
 /* jeden krok rywala-Claude: pokaż zagraną kartę i podświetl zmienione miejsce */
 async function gbClaudeStep(G,s0){ if(!s0) return; const d=gbDiff(G,s0), ln=GP.log[GP.log.length-1], cap=ln?plain(ln):""; await gbFly(gbNamed(gbPool(G),cap),cap,{ch:d.ch}); if(/ atakuje „| używa „/.test(cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.G!==G) return; } GB_FX.atk=/ atakuje „| używa „/.test(cap)?1:null; renderGym(); gbMark(d.ch); await gbWait(Math.max(900,GB_FX.until-Date.now())); }
 /* podgląd tury rywala: bot gra od razu, a my zapisujemy stół po każdym jego ruchu i odtwarzamy klatki */
@@ -15356,10 +15366,16 @@ const GBE_SEL=".gb-fly.in,.gb-fly.fl2,.gb-fly.out,.gb-trfly,.gb-kobanner,.gb-kor
 const GBE={g:null,t0:0,ok:null,tm:null};
 function gbEndBusy(){ const n=Date.now(); return !!(GP.G&&!GP.skip&&(GB_FX.w||GBQ.q.length||n<GBQ.endAt||n<GBQ.spot||n<GBQ.hold||n<GB_FX.until||n<(GBQ.koDone||0)||GB_COIN.run||GB_COIN.q.length||document.querySelector(GBE_SEL))); }
 function gbEndPoll(G,ms){ clearTimeout(GBE.tm); GBE.tm=setTimeout(()=>{ if(GP.G!==G||!G.over||GBE.ok===G||GP.ovHide||GYM.tab!=="play") return; if(gbEndReady(G)) renderGym(); else gbEndPoll(G,80); },ms); }
+/* krótka scena przed oknem wyniku: wygrana = puchar i konfetti, przegrana = opadający napis; dotknięcie pomija. Zwraca czas [ms], 0 = bez animacji */
+function gbEndFx(G){ try{ if(GP.skip||GP.replay||GYM.tab!=="play"||!document.querySelector("#gymMain .gb-wrap")||matchMedia("(prefers-reduced-motion:reduce)").matches) return 0; const w=G.over.w, k=w===0?"win":w<0?"tie":"lose", ms=k==="win"?1500:1200;
+  const e=document.createElement("div"); e.className="gb-endfx "+k; e.setAttribute("aria-hidden","true"); const C=["#f2c94c","#2f7de1","#d6453a","#2f9e5b","#fff"];
+  e.innerHTML=`<div>${k==="win"?Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--r:${90+(i*37)%70}px;--c:${C[i%5]};--d:${(i%4)*40}ms"></i>`).join(""):""}<em>${uiIcon(k==="win"?"trophy":"flag")}</em><b>${k==="win"?"Wygrana!":k==="tie"?"Remis":"Przegrana"}</b></div>`;
+  document.body.appendChild(e); const off=()=>{ e.remove(); if(GBE.fx===G&&GBE.ok!==G){ GBE.fxT=0; if(GP.G===G) renderGym(); } }; e.addEventListener("pointerdown",ev=>{ ev.preventDefault(); }); e.addEventListener("click",off); setTimeout(()=>e.remove(),ms); return ms; }catch(x){ return 0; } }
 /* true, gdy wolno już pokazać popup/pasek wyniku; zapis wyniku i postępu NIE czeka (dzieje się w renderze jak dotąd) */
 function gbEndReady(G){ if(GBE.g!==G){ GBE.g=G; GBE.t0=Date.now(); GBE.ok=null; clearTimeout(GBE.tm); }
   if(GBE.ok===G) return true; const n=Date.now(), cap=GBE.t0+(GP.speed===1?GBE_MAX*.6:GBE_MAX);
-  if(n>=GBE.t0+GBE_MIN&&(!gbEndBusy()||n>=cap)){ GBE.ok=G; try{ document.querySelectorAll(".gb-dmgpop,.gb-dmgtok").forEach(e=>e.remove()); }catch(e){} GBE.log={dt:n-GBE.t0,cap:n>=cap,skip:!!GP.skip,w:!!GB_FX.w,coin:!!GB_COIN.run,el:((document.querySelector(GBE_SEL)||{}).className||""),q:GBQ.q.length,endAt:GBQ.endAt-n,hold:GBQ.hold-n,spot:GBQ.spot-n,until:GB_FX.until-n}; return true; }
+  if(GBE.fx===G&&n<GBE.fxT){ gbEndPoll(G,GBE.fxT-n+20); return false; }
+  if(n>=GBE.t0+GBE_MIN&&(!gbEndBusy()||n>=cap)){ if(GBE.fx!==G){ GBE.fx=G; const ms=gbEndFx(G); if(ms){ GBE.fxT=n+ms; gbEndPoll(G,ms+20); return false; } } GBE.ok=G; try{ document.querySelectorAll(".gb-dmgpop,.gb-dmgtok").forEach(e=>e.remove()); }catch(e){} GBE.log={dt:n-GBE.t0,cap:n>=cap,skip:!!GP.skip,w:!!GB_FX.w,coin:!!GB_COIN.run,el:((document.querySelector(GBE_SEL)||{}).className||""),q:GBQ.q.length,endAt:GBQ.endAt-n,hold:GBQ.hold-n,spot:GBQ.spot-n,until:GB_FX.until-n}; return true; }
   try{ (GBE.hist=GBE.hist||[]).push([n-GBE.t0,(GB_FX.w?"w ":"")+(GBQ.q.length?"q ":"")+(n<GBQ.endAt?"endAt ":"")+(n<GBQ.spot?"spot ":"")+(n<GBQ.hold?"hold ":"")+(n<GB_FX.until?"until ":"")+(GB_COIN.run||GB_COIN.q.length?"coin ":"")+((document.querySelector(GBE_SEL)||{}).className||"")]); if(GBE.hist.length>40) GBE.hist.shift(); }catch(e){}
   gbEndPoll(G,GBE_MIN);
   return false; }
@@ -15472,7 +15488,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
   const neg=dm.filter(x=>x.dd<0), pos=dm.filter(x=>x.dd>0);
   if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red));
-  evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); let hasKo=false;
+  evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); try{ gbSwapFx(a,b,lag,red); }catch(e){} let hasKo=false;
   try{
     const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
     if(GB_FX.pzG===G && GB_FX.pz){
@@ -15552,7 +15568,7 @@ function gbKoDmg(a,b,AK,dMe,dOp,red){ if(AK!==0&&AK!==1) return; const key=AK===
 function gbKoDead(a,b,forMe){ const sd=forMe?"1":"0", alive=new Set(); b.mons.forEach((m,k)=>{ if(k[0]===sd) alive.add(m.u); }); let best=null;
   a.mons.forEach((o,k)=>{ if(k[0]!==sd||alive.has(o.u)||!o.r) return; if(!best||k===sd+":-1") best={r:o.r,id:o.id,n:o.n,k}; }); return best; }
 /* spadanie do discardu + lot nagród (pozycje z DOM w chwili startu elementu pasa) */
-function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; try{ if(typeof gbSfx==="function") gbSfx("ko"); }catch(e){} const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
+function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; const s=d/nom, sd=forMe?"op":"me", W0=document.querySelector("#gymMain"); if(!W0) return;
   const disc=W0.querySelector(`.gb-side.${sd} .gb-pile.disc`), dr=disc&&disc.getBoundingClientRect(), cen=r=>[r.left+r.width/2,r.top+r.height/2], bump=e=>{ if(e){ e.classList.remove("gb-bump"); void e.offsetWidth; e.classList.add("gb-bump"); } };
   if(red){ setTimeout(()=>bump(disc),Math.round(d*.5)); return; }
   try{ if(dead) gbCurHide(dead.k); }catch(e){}
@@ -15568,7 +15584,7 @@ function gbKoSeq(forMe,delta,red,d,dead,nom){ if(GP.skip) return; try{ if(typeof
     const el=gbFxEl("gb-koprz",{left:qx-W/2,top:qy-H/2,width:W,height:H}), op=forMe?1:.6;
     el.animate([{opacity:0,transform:"scale(.6)"},{opacity:op,transform:"scale(1)",offset:.08},
       {opacity:op,transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-(forMe?34:12))}px) rotate(${forMe?sg*10:0}deg) scale(${forMe?1.15:.9})`,offset:.5},
-      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1){ bump(hand); try{ if(typeof gbSfx==="function") gbSfx("prize"); }catch(e){} } }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
+      {opacity:forMe?.9:0,transform:`translate(${dx}px,${dy}px) rotate(${forMe?sg*4:0}deg) scale(${forMe?.8:.6})`}],{duration:Math.round(600*s),delay:Math.round((1350+j*150)*s),easing:"ease-in-out",fill:"both"}).onfinish=()=>{ el.remove(); GBQ.koDone=Date.now()+900; if(j===n-1){ bump(hand); } }; try{ gbCurPrz(forMe,slots.indexOf(e),el); }catch(_){} }); }
 function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const tgt=document.querySelector(forMe?"#gymMain .gb-side.op .gb-act":"#gymMain .gb-side.me .gb-act")||document.querySelector("#gymMain .gb-board");
   const brd=document.querySelector("#gymMain .gb-board");
@@ -16038,64 +16054,6 @@ function gbStadSync(G) {
   } catch (e) {}
 }
 
-/* 4) Proceduralne Mikro-SFX (Web Audio API, 0 plików zewnętrznych) */
-const GB_SFX_KEY = "ptcg-gym-sfx";
-const GB_SFX = {
-  ctx: null,
-  on: (function () { try { return localStorage.getItem(GB_SFX_KEY) === "1"; } catch (e) { return false; } })()
-};
-
-function gbSfxSyncBtn() {
-  try {
-    document.querySelectorAll("[data-gymsfx]").forEach(b => {
-      b.setAttribute("aria-pressed", GB_SFX.on ? "true" : "false");
-      b.title = GB_SFX.on ? "Dźwięki Gym: włączone" : "Dźwięki Gym: wyłączone";
-      b.innerHTML = (typeof uiIcon === "function") ? uiIcon(GB_SFX.on ? "volOn" : "volOff") : (GB_SFX.on ? "SFX ON" : "SFX OFF");
-    });
-  } catch (e) {}
-}
-
-function gbSfx(kind) {
-  try {
-    if (!GB_SFX.on || gbAnimOff()) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!GB_SFX.ctx) GB_SFX.ctx = new AC();
-    const ctx = GB_SFX.ctx;
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const retro = document.documentElement.dataset.skin === "gb";
-    const t0 = ctx.currentTime;
-    const tone = (f0, f1, dur, vol, delay = 0, type = null) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type || (retro ? "square" : "triangle");
-      o.frequency.setValueAtTime(f0, t0 + delay);
-      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + delay + dur);
-      g.gain.setValueAtTime(0.0001, t0 + delay);
-      g.gain.linearRampToValueAtTime(vol, t0 + delay + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t0 + delay); o.stop(t0 + delay + dur + 0.02);
-    };
-    if (kind === "hit") { tone(190, 82, 0.11, 0.09); }
-    else if (kind === "weak") { tone(320, 620, 0.09, 0.08); tone(540, 210, 0.14, 0.09, 0.06); }
-    else if (kind === "ko") { tone(240, 60, 0.28, 0.12); tone(140, 48, 0.34, 0.09, 0.08); }
-    else if (kind === "prize") { tone(523, 523, 0.09, 0.07, 0); tone(659, 659, 0.09, 0.07, 0.07); tone(784, 784, 0.16, 0.08, 0.14); }
-    else if (kind === "card") { tone(420, 280, 0.05, 0.04, 0, retro ? "square" : "sine"); }
-  } catch (e) {}
-}
-
-if (typeof document !== "undefined") {
-  document.addEventListener("click", e => {
-    const b = e.target && e.target.closest && e.target.closest("[data-gymsfx]");
-    if (!b) return;
-    GB_SFX.on = !GB_SFX.on;
-    try { localStorage.setItem(GB_SFX_KEY, GB_SFX.on ? "1" : "0"); } catch (_) {}
-    gbSfxSyncBtn();
-    if (GB_SFX.on) gbSfx("card");
-  });
-  setTimeout(gbSfxSyncBtn, 0);
-}
-
 /* ===== 5) VFX: błysk ewolucji, żywiołowe trafienia, holo (tylko widok, nieblokujące, bez dźwięku) ===== */
 const gbRetro = () => document.documentElement.dataset.skin === "gb";
 const gbLiveBoard = () => document.querySelector("#gymMain .gb-board:not(.gb-curtain)");
@@ -16306,7 +16264,6 @@ function gbHandSync(G) {
       deck.classList.add("gb-deck-draw");
       setTimeout(() => { try { deck.classList.remove("gb-deck-draw"); } catch (e) {} }, 320);
     }
-    try { gbSfx("card"); } catch (e) {}
   } catch (e) {}
 }
 
@@ -16324,8 +16281,7 @@ function gbAnimDirPost(G, AK, hit, ctx) {
   try { gbHandSync(G); } catch (e) {}
   if (hit && (AK === 0 || AK === 1)) {
     const key = AK === 0 ? "1:-1" : "0:-1";
-    const isWeak = gbWeakBurst(key);
-    try { gbSfx(isWeak ? "weak" : "hit"); } catch (e) {}
+    gbWeakBurst(key);
   }
 }
 /* ---------- trial game (playmat) ---------- */
@@ -19441,6 +19397,25 @@ body:not(.adv) .grid .tile .thart {
     padding: 2px 6px;
   }
 }
+
+/* Koniec partii: krótka scena przed oknem wyniku */
+.gb-endfx { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(8, 12, 24, 0.66); animation: gbEndBg 0.25s ease-out; }
+.gb-endfx > div { position: relative; display: grid; justify-items: center; gap: 10px; }
+.gb-endfx em { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); }
+.gb-endfx em svg { width: 52px; height: 52px; }
+.gb-endfx b { font: 800 34px/1.1 var(--f-display); color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+.gb-endfx.win em { color: #b07a00; background: #ffe9a6; animation: gbEndPop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.gb-endfx.win b { animation: gbEndPop 0.5s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.gb-endfx.lose em, .gb-endfx.tie em { color: #4a5568; background: #dfe4ec; }
+.gb-endfx.lose > div, .gb-endfx.tie > div { animation: gbEndDrop 0.7s cubic-bezier(0.3, 0.1, 0.3, 1) both; }
+.gb-endfx i { position: absolute; left: 50%; top: 46px; width: 9px; height: 13px; margin: -6px -4px; background: var(--c); border-radius: 2px; opacity: 0; animation: gbEndConf 1.1s var(--d) cubic-bezier(0.1, 0.7, 0.4, 1) both; }
+:root[data-skin="gb"] .gb-endfx em { border-radius: 4px; border: 3px solid var(--fg); background: var(--bg); color: var(--fg); box-shadow: none; }
+:root[data-skin="gb"] .gb-endfx i { background: var(--bg); border: 2px solid var(--fg); border-radius: 0; animation-timing-function: steps(6); }
+@keyframes gbEndBg { from { opacity: 0; } }
+@keyframes gbEndPop { from { transform: scale(0.2); opacity: 0; } }
+@keyframes gbEndDrop { from { transform: translateY(-70px) rotate(-4deg); opacity: 0; } 70% { transform: translateY(6px); opacity: 1; } }
+@keyframes gbEndConf { 0% { transform: rotate(var(--a)) translateY(0) scale(0.4); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(200deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gb-endfx { display: none; } }
 </style>
 
 <script>
