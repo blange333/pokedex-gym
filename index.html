@@ -5758,6 +5758,37 @@ function uiIcon(name, cls = "") {
     "Zapisano język.": "Language saved."
   }, []);
 })();
+/* src/js/00c-i18n-kolekcja.js — English strings for "My cards" on the public site (flag kolekcja_lokalna). Active only when S.lang === "en". */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof window.I18N_ADD !== "function") return;
+  const EXACT = {
+    "Otwórz Moje karty": "Open My cards",
+    "Ustawienia kart": "Card settings",
+    "z kodem gracza": "with player code",
+    "tylko ta przeglądarka": "this browser only",
+    "Kopiuj listę": "Copy list",
+    "Brakujące karty": "Missing cards",
+    "Masz wszystkie karty do tej talii.": "You have all the cards for this deck.",
+    "Nie dodałeś jeszcze żadnych kart.": "You haven't added any cards yet.",
+    "Zapis: na koncie (kod gracza) i w tej przeglądarce.": "Saved: on the account (player code) and in this browser.",
+    "Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.": "Saved: in this browser only. With a player code your cards will be on every device.",
+    "Kod gracza nie działa, karty zostają w tej przeglądarce.": "The player code does not work; your cards stay in this browser.",
+    "Nie udało się wysłać na konto, spróbuję ponownie.": "Could not send to the account; I will try again.",
+    "Skopiowano listę braków.": "Missing-cards list copied.",
+    "Nie udało się skopiować listy.": "Could not copy the list.",
+    "Nie udało się zapisać kart.": "Could not save the cards.",
+    "Więcej: import, eksport, ustawienia": "More: import, export, settings"
+  };
+  const PATTERNS = [
+    [/^Masz (\d+) (?:kartę|karty|kart) \((\d+) (?:różna|różne|różnych)\)\.$/, "You have $1 card(s) ($2 different)."],
+    [/^Brakuje (\d+) (?:karty|kart) — pokaż listę$/, "Missing $1 card(s) — show list"],
+    [/^Zapis: w tej przeglądarce, wysyłam na konto \((\d+)\)\.$/, "Saved: in this browser, sending to the account ($1)."],
+    [/^Moje karty: (\d+)$/, "My cards: $1"],
+    [/^Talia „(.*)”: tych kopii nie masz albo są zajęte w innych taliach „z moich kart”\.$/, "Deck “$1”: you don’t have these copies, or they are used in other “from my cards” decks."]
+  ];
+  window.I18N_ADD(EXACT, PATTERNS);
+})();
 /* src/js/00c-i18n-flow.js — English UI dictionary for CardFlow (#flow & cf11/ui.js) */
 (function (root) {
   "use strict";
@@ -23650,10 +23681,12 @@ function ustOpen(){ let dl=document.getElementById("ustDlg"); if(dl) dl.remove()
    <section class="ust-s"><h3>Wygląd</h3><button type="button" class="ust-sw" role="switch" data-ustretro aria-checked="${SKIN==="gb"}"><span>Retro</span><i aria-hidden="true"></i></button></section>
    <section class="ust-s"><h3><label for="ustLang">Język aplikacji</label></h3><select id="ustLang" class="langsel" aria-label="Język aplikacji"><option value="pl">PL</option><option value="en">EN</option><option value="both">PL + EN</option><option value="learn">Nauka EN</option></select></section>
    <section class="ust-s"><h3>Kod gracza</h3>${ustKodHtml()}</section>
+   ${window.KT&&KT.ustHtml?`<section class="ust-s"><h3>Moje karty</h3>${KT.ustHtml()}</section>`:""}
    <section class="ust-s"><h3><label for="ustTx">Zaproponuj zmianę</label></h3>${m?`<textarea id="ustTx" maxlength="${UST_MAX}" placeholder="Co poprawić albo dodać?"></textarea><p class="hint ust-st" role="status"></p><button type="submit" class="btn primary">Wyślij propozycję</button>`:`<p class="hint">Żeby wysłać propozycję, najpierw wpisz kod gracza.</p>`}</section>
    <div class="gprepb"><button type="button" class="btn" data-ustzam>Zamknij</button></div></form>`;
   document.body.append(dl); const st=dl.querySelector(".ust-st"), tx=dl.querySelector("#ustTx"), ok=dl.querySelector('[type="submit"]');
   dl.addEventListener("click",e=>{ if(e.target===dl||(e.target.closest&&e.target.closest("[data-ustzam]"))) dl.close(); }); dl.addEventListener("close",()=>dl.remove());
+  { const kb=dl.querySelector("[data-ustkol]"); if(kb) kb.onclick=()=>{ dl.close(); if(KT.openKol) KT.openKol({}); }; }
   dl.querySelector("[data-ustretro]").onclick=e=>{ $("#skinBtn").click(); e.currentTarget.setAttribute("aria-checked",String(SKIN==="gb")); };
   const ul=dl.querySelector("#ustLang"); if(ul){ try{ if(typeof S!=="undefined"&&S.lang) ul.value=S.lang; }catch(e){} ul.onchange=()=>{ const b=document.querySelector(`#langSeg button[data-l="${ul.value}"]`); if(b) b.click(); }; }
   dl.querySelector("form").onsubmit=async e=>{ e.preventDefault(); if(!tx||ok.disabled) return; const t=tx.value.trim(); if(t.length<3){ st.textContent="Napisz, co zmienić."; tx.focus(); return; }
@@ -23795,9 +23828,9 @@ document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[d
 #kntBtn{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px}
 @media (max-width:760px){#kntBtn{max-width:84px;padding-left:8px;padding-right:8px}}
 /* R3 — tokeny */
-:root{--own:#1e7a4b;--own-bg:#e3f3ea;--alb:#c2185b;--alb-bg:#fbe4ee;--warn-bg:#fbeee6;--bad-bg:#fbe7e6;--warn-tx:#9c4a24;--accent-tx:#b02323;--own-strong:#1e7a4b;--alb-strong:#c2185b;--busy:#7a808c;--busy-bg:#e3e6eb;--shadow-up:0 -2px 6px rgba(20,40,30,.06),0 -12px 32px rgba(20,40,30,.14);--r-s:8px;--r-m:12px;--r-l:16px;--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--hit:44px;--kt-scrim:rgba(8,12,10,.55)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--own:#5fd39a;--own-bg:#173d2d;--alb:#f48fb1;--alb-bg:#3d1a29;--warn-bg:#3a2418;--bad-bg:#3d1c1b;--warn-tx:#e0804f;--accent-tx:#ff6b61;--own-strong:#1e7a4b;--alb-strong:#c2185b;--busy:#8b909c;--busy-bg:#26282f;--shadow-up:0 -12px 32px rgba(0,0,0,.5);--kt-scrim:rgba(0,0,0,.6)}}
-:root[data-theme="dark"]{--own:#5fd39a;--own-bg:#173d2d;--alb:#f48fb1;--alb-bg:#3d1a29;--warn-bg:#3a2418;--bad-bg:#3d1c1b;--warn-tx:#e0804f;--accent-tx:#ff6b61;--own-strong:#1e7a4b;--alb-strong:#c2185b;--busy:#8b909c;--busy-bg:#26282f;--shadow-up:0 -12px 32px rgba(0,0,0,.5);--kt-scrim:rgba(0,0,0,.6)}
+:root{--own:#1e7a4b;--own-bg:#e3f3ea;--alb:#c2185b;--alb-bg:#fbe4ee;--warn-bg:#fbeee6;--bad-bg:#fbe7e6;--warn-tx:#9c4a24;--bad-tx:#9e1f18;--accent-tx:#b02323;--own-strong:#1e7a4b;--alb-strong:#c2185b;--busy:#7a808c;--busy-bg:#e3e6eb;--shadow-up:0 -2px 6px rgba(20,40,30,.06),0 -12px 32px rgba(20,40,30,.14);--r-s:8px;--r-m:12px;--r-l:16px;--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--hit:44px;--kt-scrim:rgba(8,12,10,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--own:#5fd39a;--own-bg:#173d2d;--alb:#f48fb1;--alb-bg:#3d1a29;--warn-bg:#3a2418;--bad-bg:#3d1c1b;--warn-tx:#e0804f;--bad-tx:#ff8a80;--accent-tx:#ff6b61;--own-strong:#1e7a4b;--alb-strong:#c2185b;--busy:#8b909c;--busy-bg:#26282f;--shadow-up:0 -12px 32px rgba(0,0,0,.5);--kt-scrim:rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--own:#5fd39a;--own-bg:#173d2d;--alb:#f48fb1;--alb-bg:#3d1a29;--warn-bg:#3a2418;--bad-bg:#3d1c1b;--warn-tx:#e0804f;--bad-tx:#ff8a80;--accent-tx:#ff6b61;--own-strong:#1e7a4b;--alb-strong:#c2185b;--busy:#8b909c;--busy-bg:#26282f;--shadow-up:0 -12px 32px rgba(0,0,0,.5);--kt-scrim:rgba(0,0,0,.6)}
 .kt-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .kt-ic.s{width:16px;height:16px}.kt-ic.l{width:24px;height:24px}.kt-ic.xs{width:12px;height:12px;stroke-width:2.2}
 .kt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -23904,6 +23937,265 @@ body .tile.kt .tq button{width:48px;height:48px}
 .kt-dt.k{background:var(--busy)}.kt-stat.w{color:var(--muted)}
 .kt-sheet .kt-sum{display:none}
 body.knt-own-deck .tile.kt .incount{background:var(--accent);color:var(--accent-fg)}
+/* ETAP 2A: pełnoekranowe „Moje karty” i „Konto”, arkusz „Skąd zabrać” */
+.kt-scr{position:fixed;inset:0;z-index:55;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg);font:14px/1.4 var(--f-body,Inter,sans-serif);padding-bottom:max(var(--sp5),env(safe-area-inset-bottom,0px))}
+.kt-scr *{box-sizing:border-box}
+.mk-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--sp1);height:60px;padding:0 var(--sp2);background:var(--own-strong);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.mk-bar.neutral{background:var(--surface-2);color:var(--fg);box-shadow:inset 0 -3px 0 var(--line)}
+.mk-bar .mk-bb{all:unset;box-sizing:border-box;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:inherit;cursor:pointer;flex:none}
+.mk-bar .mk-bb:focus-visible{outline:2px solid #fff;outline-offset:-4px}.mk-bar.neutral .mk-bb:focus-visible{outline-color:var(--accent)}
+.mk-bar .mk-bb:hover{background:rgba(255,255,255,.14)}
+.mk-t{flex:1;min-width:0;font:700 20px/1.05 var(--f-display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}.mk-t:focus{outline:none}
+.mk-t small{display:block;font:500 12px var(--f-body,Inter,sans-serif);letter-spacing:0;margin-top:2px}
+.mk-wrap{max-width:900px;margin:0 auto;padding:var(--sp3)}
+.mk-sum{display:flex;gap:var(--sp2)}.mk-sum div{flex:1;border-radius:var(--r-s);padding:var(--sp2);text-align:center;font:700 20px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.mk-sum small{display:block;font:600 11px var(--f-body,Inter,sans-serif);margin-top:4px;letter-spacing:.02em}
+.mk-sum .f{background:var(--own-bg);color:var(--own)}.mk-sum .a{background:var(--alb-bg);color:var(--alb)}.mk-sum .k{background:var(--busy-bg);color:var(--fg)}
+.mk-search{display:flex;align-items:center;gap:var(--sp2);min-height:var(--hit);margin-top:var(--sp3);padding:0 var(--sp3);border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--muted)}
+.mk-search input{all:unset;flex:1;min-width:0;min-height:var(--hit);font:500 16px var(--f-body,Inter,sans-serif);color:var(--fg)}.mk-search input::placeholder{color:var(--muted);opacity:1}
+.mk-search:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.mk-chips{display:flex;gap:var(--sp2);margin-top:var(--sp2);overflow-x:auto;padding:2px 0;scrollbar-width:none}.mk-chips::-webkit-scrollbar{display:none}
+.mk-chips .kt-chip{flex:none}
+.mk-warn{margin-top:var(--sp3);display:flex;gap:var(--sp2);align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn);border-radius:var(--r-m);padding:var(--sp2) var(--sp3);font-size:13px;color:var(--fg)}.mk-warn .kt-ic{color:var(--warn-tx);margin-top:1px}
+.mk-list{background:var(--surface);border-radius:var(--r-m);box-shadow:var(--shadow-up);overflow:hidden;margin-top:var(--sp3)}
+.mk-grp{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--sp2);width:100%;min-height:var(--hit);padding:0 var(--sp3);background:var(--surface-2);font:700 14px var(--f-body,Inter,sans-serif);color:var(--fg);border-top:1px solid var(--line)}
+.mk-grp:first-child{border-top:0}.mk-grp .mk-gn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-grp .mk-gm{font-weight:500;font-size:12.5px;color:var(--muted);flex:none}
+button.mk-grp{cursor:pointer}button.mk-grp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button.mk-grp .kt-ic{transition:transform .15s;color:var(--muted)}button.mk-grp[aria-expanded="false"] .kt-ic{transform:rotate(-90deg)}
+.mk-li{display:flex;align-items:center;gap:var(--sp3);min-height:64px;padding:var(--sp2) var(--sp3);border-top:1px solid var(--line)}
+.mk-li .mk-th{width:36px;height:50px;border-radius:4px;background-color:var(--surface-2);background-size:cover;flex:none}
+.mk-li.z .mk-th{opacity:.5}
+.mk-li .mk-tx{flex:1;min-width:0}.mk-li .mk-tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-li .mk-st{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-st .mk-f{color:var(--own)}.mk-st .mk-a{color:var(--alb)}.mk-st .mk-r{color:var(--bad-tx,var(--bad));font-weight:600}
+.mk-cells{display:none}
+.mk-ifo{all:unset;box-sizing:border-box;width:var(--hit);height:var(--hit);display:grid;place-items:center;color:var(--muted);border-radius:50%;cursor:pointer;flex:none}.mk-ifo:hover,.mk-ifo:focus-visible{color:var(--accent-tx)}.mk-ifo:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.mk-q{display:flex;align-items:center;gap:var(--sp1);flex:none}
+.mk-qb{all:unset;box-sizing:border-box;width:48px;height:48px;border-radius:var(--r-m);display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--own) 55%,var(--line));color:var(--own);cursor:pointer;background:var(--surface)}
+.mk-qb:hover{background:var(--own-bg)}.mk-qb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.mk-qb[disabled]{opacity:.35;cursor:default}
+.mk-qn{font:700 18px var(--f-display);font-variant-numeric:tabular-nums;min-width:28px;text-align:center}.mk-li.z .mk-qn{color:var(--muted);font-weight:500}
+.mk-more{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:var(--sp2);width:100%;min-height:var(--hit);margin-top:var(--sp3);border:1px solid var(--line);border-radius:var(--r-m);cursor:pointer;font:600 14px var(--f-body,Inter,sans-serif)}
+.mk-empty{text-align:center;padding:var(--sp5) var(--sp4)}.mk-empty .ill{width:72px;height:72px;margin:0 auto var(--sp3);border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}.mk-empty .ill .kt-ic{width:34px;height:34px;stroke-width:1.5}
+.mk-empty h2{font:700 20px var(--f-display);margin:0}.mk-empty p{margin:var(--sp2) 0 var(--sp3);color:var(--muted)}
+.mk-menu{position:absolute;right:var(--sp2);top:56px;z-index:8;min-width:230px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:0 12px 32px rgba(0,0,0,.3);padding:var(--sp1) 0}
+.mk-menu[hidden]{display:none}.mk-menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--sp3);width:100%;min-height:48px;padding:0 var(--sp4);cursor:pointer;font:600 14px var(--f-body,Inter,sans-serif)}
+.mk-menu button:hover,.mk-menu button:focus-visible{background:var(--surface-2)}.mk-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ks-sec{background:var(--surface);border-radius:var(--r-m);box-shadow:var(--shadow-up);overflow:hidden;margin-top:var(--sp3)}
+.ks-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--sp3);width:100%;min-height:60px;padding:var(--sp2) var(--sp3);border-top:1px solid var(--line);color:var(--fg);cursor:pointer;font:14px/1.3 var(--f-body,Inter,sans-serif)}
+.ks-sec>:first-child{border-top:0}.ks-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ks-row .kt-ic{color:var(--muted)}.ks-row .ks-tx{flex:1;min-width:0}.ks-row .ks-tx b{display:block;font-size:15px}.ks-row .ks-tx small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.ks-row.sw input{position:absolute;opacity:0;width:48px;height:28px;margin:0;right:var(--sp3)}
+.ks-row.sw .ks-track{width:48px;height:28px;border-radius:14px;background:var(--busy);flex:none;position:relative;transition:background .15s}.ks-row.sw .ks-track::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.ks-row.sw input:checked+.ks-track{background:var(--own-strong)}.ks-row.sw input:checked+.ks-track::after{transform:translateX(20px)}
+.ks-row.sw input:focus-visible+.ks-track{outline:2px solid var(--accent);outline-offset:2px}
+.ks-row.sw{position:relative}.ks-st{min-height:20px;margin:var(--sp2) var(--sp1) 0;font-size:13px;color:var(--muted)}.ks-st.bad{color:var(--bad-tx,var(--bad))}
+.ks-pin{padding:var(--sp3);border-top:1px solid var(--line)}.ks-pin[hidden]{display:none}
+.ks-pin label{display:block;font-weight:600;font-size:13px;margin:var(--sp2) 0 4px}
+.ks-pin input{width:100%;min-height:var(--hit);font-size:16px;padding:0 var(--sp3);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--fg)}
+.ks-pin .kt-row2{margin-top:var(--sp3)}
+.ks-out{margin-top:var(--sp4)}
+@media (min-width:761px){
+ .mk-wrap{padding:var(--sp5)}
+ .mk-li{display:grid;grid-template-columns:36px minmax(0,2.2fr) 150px 70px 90px minmax(0,1.5fr) 44px;gap:var(--sp3)}
+ .mk-li .mk-st{display:none}.mk-cells{display:contents}
+ .mk-pill{display:inline-flex;align-items:center;gap:4px;justify-content:center;border-radius:999px;padding:2px 10px;font:600 13px var(--f-body,Inter,sans-serif);min-height:24px;font-variant-numeric:tabular-nums}
+ .mk-pill.f{background:var(--own-bg);color:var(--own)}.mk-pill.a{background:var(--alb-bg);color:var(--alb)}.mk-pill.k{background:var(--busy-bg);color:var(--fg)}.mk-pill.r{background:var(--bad-bg);color:var(--bad-tx,var(--bad))}
+ .mk-pills{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.mk-hd{display:grid;grid-template-columns:36px minmax(0,2.2fr) 150px 70px 90px minmax(0,1.5fr) 44px;gap:var(--sp3);padding:var(--sp2) var(--sp3);font:600 12px var(--f-body,Inter,sans-serif);color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line)}
+ .mk-sum{max-width:520px}
+}
+@media (max-width:760px){.mk-hd{display:none}}
+@media (prefers-reduced-motion:reduce){button.mk-grp .kt-ic,.ks-row.sw .ks-track,.ks-row.sw .ks-track::after{transition:none}}
+.kt-sheet .kt-wh .kt-btn.sm{min-height:44px}
+body.kt-scr-open{overflow:hidden}
+.mk-bar h1.mk-t{display:block;font-size:20px;text-transform:uppercase}.mk-bar h1.mk-t small{display:block;text-transform:none}
+.kt-wh .kt-tx small .kt-ic{display:inline-block;vertical-align:-3px}
+.mk-list,.ks-sec{box-shadow:0 1px 4px rgba(20,40,30,.14)}
+/* ETAP 2B: widok listy .trow, migracja albumu domowego, albumy per konto */
+.tile.trow.kt.kt-dim .pic{opacity:.45;filter:grayscale(.6)}
+.tile.trow.kt.kt-in{outline:2px solid var(--accent);outline-offset:-2px}
+.tile.trow.kt.kt-def{outline:2px solid var(--bad);outline-offset:-2px}
+.tile.trow.kt{grid-template-columns:34px minmax(0,1.7fr) 100px 62px 58px 64px 74px minmax(110px,auto) 100px}
+.tile.trow.kt .kt-stat{height:34px;min-height:34px;padding:0 4px;border-radius:var(--r-s);font-size:11.5px;width:auto}
+.tile.trow.kt .kt-stat .kt-ifo{width:22px;height:34px;margin-left:2px}
+.tile.trow.kt .kt-ab-row{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 5px 0 4px;margin-left:6px;border-radius:999px;background:var(--alb-strong);color:#fff;font:700 10.5px/1 var(--f-body,Inter,sans-serif);vertical-align:middle}
+.tile.trow.kt .kt-ab-row .kt-ic{width:11px;height:11px}
+.tile.trow.kt .tq{display:flex;align-items:center;gap:2px;justify-content:flex-end}
+.tile.trow.kt .tq button{width:30px;height:30px;display:grid;place-items:center;padding:0}
+.tile.trow.kt .tq button .kt-ic{width:16px;height:16px}
+.tile.trow.kt .tq button.kt-lock .kt-ic,.tile.trow.kt .tq button.kt-take .kt-ic{width:14px;height:14px}
+.tile.trow.kt .tq button.kt-take .kt-mini{width:14px;height:14px;right:-3px;bottom:-3px}
+.tile.trow.kt .tq button.kt-take .kt-mini .kt-ic{width:9px!important;height:9px!important}
+@media (max-width:760px){
+ .tile.trow.kt{grid-template-columns:34px minmax(0,1fr) 92px;gap:6px 8px}
+ .tile.trow.kt .thp{display:none}
+ .tile.trow.kt .kt-stat{grid-column:1 / -1;width:100%;height:32px;min-height:32px;padding:0 6px;background:var(--surface-2)}
+ .tile.trow.kt .kt-stat.r{background:var(--bad-bg);margin:0}
+}
+.kt-alb-qty{display:inline-flex;align-items:center;gap:6px;margin-left:4px;vertical-align:middle}
+.kt-alb-qty .kt-qb{all:unset;box-sizing:border-box;width:36px;height:36px;border-radius:var(--r-s);display:inline-grid;place-items:center;border:1px solid var(--alb);color:var(--alb);background:var(--surface);cursor:pointer;font-weight:700}
+.kt-alb-qty .kt-qb:hover{background:var(--alb-bg)}
+.kt-alb-qty .kt-qb:disabled{opacity:.4;cursor:default}
+.kt-alb-qty b{min-width:22px;text-align:center;font:700 16px var(--f-display);font-variant-numeric:tabular-nums}
+.kt-dom-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--busy-bg);color:var(--fg);font:600 12.5px var(--f-body,Inter,sans-serif)}
+.kt-migr-all{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px}
+.kt-migr-list{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-s);padding:0;margin:4px 0 0;list-style:none}
+.kt-migr-it{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line);font-size:13.5px}
+.kt-migr-it:first-child{border-top:0}
+.kt-migr-it input{width:20px;height:20px;flex:0 0 auto}
+.kt-migr-it .kt-th{width:28px;height:39px;border-radius:3px;background-size:cover;background-color:var(--surface-2);flex:0 0 28px}
+.kt-migr-it .kt-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt-migr-it small{color:var(--muted);font-size:11.5px;margin-left:4px}
+.kt-alb-row2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.kt-alb-warn{color:var(--bad-tx,var(--bad));font-size:12.5px;font-weight:600;margin-top:6px}
+
+/* R2 Audit: Konta 2B — Retro GB (light + dark), kontrast błędów/PIN, mobilka 360x740 */
+:root[data-skin="gb"]{
+  --own:#235723;--own-bg:#d8ecca;--alb:#6b244b;--alb-bg:#f0dce6;
+  --warn-bg:#efe6c8;--bad-bg:#f0d4cf;--warn-tx:#6e3f00;--bad-tx:#8f1f16;
+  --accent-tx:#22402b;--own-strong:#2f5a3a;--alb-strong:#6b244b;
+  --busy:#4a6a45;--busy-bg:#e1efc6;--shadow-up:none;--kt-scrim:rgba(15,31,22,.65);
+}
+:root[data-skin="gb"][data-theme="dark"]{
+  --own:#8ee08e;--own-bg:#1e3f27;--alb:#f09ac2;--alb-bg:#3c1f30;
+  --warn-bg:#3a3218;--bad-bg:#42201d;--warn-tx:#f0bc65;--bad-tx:#ff9487;
+  --accent-tx:#d9edb8;--own-strong:#3c7048;--alb-strong:#8a3560;
+  --busy:#a2c48a;--busy-bg:#24432e;--shadow-up:none;--kt-scrim:rgba(5,12,8,.78);
+}
+:root[data-skin="gb"] .knt-box,
+:root[data-skin="gb"] .kt-sheet,
+:root[data-skin="gb"] .kt-dlg,
+:root[data-skin="gb"] .mk-list,
+:root[data-skin="gb"] .ks-sec,
+:root[data-skin="gb"] .knt-b,
+:root[data-skin="gb"] .kt-btn,
+:root[data-skin="gb"] .ks-pin input{
+  border-radius:3px;
+  border:2px solid var(--fg);
+  box-shadow:none;
+}
+:root[data-skin="gb"] .kt-chip{
+  border-radius:3px;
+  border:2px solid var(--fg);
+  background:var(--surface);
+  color:var(--fg);
+}
+:root[data-skin="gb"] .kt-chip[aria-pressed="true"],
+:root[data-skin="gb"] .kt-chip.alb[aria-pressed="true"]{
+  background:var(--fg);
+  border-color:var(--fg);
+  color:var(--bg);
+}
+:root[data-skin="gb"] .knt-b.pri,
+:root[data-skin="gb"] .kt-btn.pri{
+  background:var(--fg);
+  border-color:var(--fg);
+  color:var(--bg);
+}
+
+/* Kontrast komunikatów błędów i pól/przycisków PIN */
+.knt-err{
+  color:var(--bad-tx,var(--bad));
+  font-weight:600;
+}
+.knt-err:not(:empty){
+  padding:8px 10px;
+  border-radius:var(--r-s,8px);
+  border:1px solid var(--bad-tx,var(--bad));
+  background:var(--bad-bg,#fbe7e6);
+}
+.ks-st.bad{
+  font-weight:600;
+  color:var(--bad-tx,var(--bad));
+}
+.ks-pin input{
+  box-sizing:border-box;
+  max-width:100%;
+}
+.ks-pin input:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+}
+.knt-b:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+.knt-b:disabled{
+  opacity:.65;
+  cursor:not-allowed;
+}
+:root[data-theme="dark"] .knt-b:disabled,
+:root[data-skin="gb"] .knt-b:disabled{
+  color:var(--muted);
+  border-color:var(--line);
+}
+
+/* Mobilka 360x740: cele dotykowe >= 44px i brak overflow X */
+@media (max-width:620px){
+  .kt-row2{flex-wrap:wrap}
+  .kt-row2>.kt-btn{min-width:120px}
+  .knt-box,.kt-sheet,.kt-dlg{overflow-x:hidden;box-sizing:border-box}
+  .kt-stat.r{min-height:44px;height:auto;padding:4px 6px}
+  .tile.trow.kt{grid-template-columns:34px minmax(0,1fr) minmax(112px,auto)}
+  .tile.trow.kt .kt-stat{min-height:44px;height:auto}
+  .tile.trow.kt .kt-stat .kt-ifo{min-width:44px;min-height:44px}
+  .tile.trow.kt .tq button{width:44px;height:44px;min-width:44px;min-height:44px}
+  .kt-alb-qty .kt-qb{width:44px;height:44px;min-width:44px;min-height:44px}
+  .kt-migr-it{min-height:44px;cursor:pointer}
+}
+
+.kt-alb-warn{color:var(--bad);font-size:12.5px;font-weight:600;margin-top:6px}
+/* Talie meta: pokrycie i lista braków */
+.kt-mc-wrap{display:flex;flex-direction:column;gap:var(--sp3);max-width:100%;overflow-x:hidden}
+.kt-mc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--sp3);box-shadow:0 1px 4px rgba(20,40,30,.1);min-width:0;overflow:hidden}
+.kt-mc-card.is-full{border-color:color-mix(in srgb,var(--own) 55%,var(--line))}
+.kt-mc-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp2);min-width:0}
+.kt-mc-tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.kt-mc-tx b{display:block;font-size:15px;line-height:1.25}
+.kt-mc-tx small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.kt-mc-pct{flex:none;font:700 18px/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--fg)}
+.kt-mc-card.is-full .kt-mc-pct{color:var(--own)}
+.kt-mc-bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:var(--sp2);border:1px solid var(--line)}
+.kt-mc-fill{display:block;height:100%;border-radius:999px;background:var(--warn);transition:width .2s ease}
+.kt-mc-fill.is-full{background:var(--own-strong)}
+.kt-mc-ok{display:flex;align-items:center;gap:6px;margin-top:var(--sp2);font-size:13px;font-weight:600;color:var(--own)}
+.kt-mc-det{margin-top:var(--sp2)}
+.kt-mc-det>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);min-height:var(--hit);padding:0 var(--sp3);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);color:var(--fg);font:600 13.5px var(--f-body,Inter,sans-serif);cursor:pointer;user-select:none}
+.kt-mc-det>summary::-webkit-details-marker{display:none}
+.kt-mc-det>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kt-mc-det>summary .kt-ic{color:var(--muted);transition:transform .15s}
+.kt-mc-det[open]>summary .kt-ic{transform:rotate(180deg)}
+.kt-mc-list{list-style:none;margin:var(--sp2) 0 0;padding:0;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;background:var(--bg)}
+.kt-mc-mi{display:flex;align-items:center;gap:var(--sp2);padding:8px var(--sp3);border-top:1px solid var(--line);font-size:13.5px;min-width:0}
+.kt-mc-mi:first-child{border-top:0}
+.kt-mc-mq{flex:none;font:700 13.5px var(--f-body,Inter,sans-serif);font-variant-numeric:tabular-nums;color:var(--bad);min-width:26px}
+.kt-mc-mn{flex:1;min-width:0;overflow-wrap:anywhere}
+.kt-mc-mn small{color:var(--muted);font-size:11.5px}
+.kt-mc-copy{width:100%;min-height:var(--hit);margin-top:var(--sp2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kt-mc-card{box-shadow:0 2px 8px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .kt-mc-card{box-shadow:0 2px 8px rgba(0,0,0,.35)}
+:root[data-skin="gb"] .kt-mc-card{border:2px solid var(--fg);border-radius:4px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+:root[data-skin="gb"] .kt-mc-bar{border:2px solid var(--fg);border-radius:2px;background:var(--bg)}
+:root[data-skin="gb"] .kt-mc-fill{border-radius:0;background:var(--fg)}
+:root[data-skin="gb"] .kt-mc-det>summary,:root[data-skin="gb"] .kt-mc-list,:root[data-skin="gb"] .kt-mc-copy{border:2px solid var(--fg);border-radius:2px}
+@media (prefers-reduced-motion:reduce){.kt-mc-fill,.kt-mc-det>summary .kt-ic{transition:none}}
+/* Moje karty na stronie publicznej (flaga kolekcja_lokalna): wejścia, brakujące karty, bez albumów */
+.kolbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;box-sizing:border-box;padding:0 14px;font-weight:600}
+.kolbtn .kt-ic{flex:none}
+.kolb-n{background:var(--dex);color:var(--dex-fg);border-radius:10px;padding:1px 7px;font-size:12px;line-height:18px;min-width:18px;text-align:center}
+.kolb-n:empty{display:none}
+body.knt-lok .kt-chip[data-kf="alb"],body.knt-lok .kt-leg:has(.kt-dt.a),body.knt-lok .kt-leg:has(use[href="#kt-i-heart"]){display:none}
+.ust-kolb{min-height:44px;margin-top:6px}
+.ust-kol{margin:0}
+.kt-miss{flex:1 1 100%;margin-top:6px}
+.kt-miss-b{min-height:44px;width:100%;justify-content:center}
+.kt-miss-ok{display:flex;align-items:center;gap:6px;margin:0}
+.ks-zapis{margin:10px 4px 0}
+body.knt-lok .mk-sum .a{display:none}
+@media (min-width:761px){
+ body.knt-lok .mk-li,body.knt-lok .mk-hd{grid-template-columns:36px minmax(0,2.2fr) 150px 70px minmax(0,1.5fr) 44px}
+ body.knt-lok .mk-cells>span:nth-child(2),body.knt-lok .mk-hd span:nth-child(5){display:none}
+}
+.rbar .kolbtn{margin-left:auto}
 /* ==========================================================================
    42-ui-polish-anim.css
    Ujednolicone z-index, poprawki S23/Desktop/Dark/Retro GB, #flow, MP i AnimDirector
@@ -26750,10 +27042,485 @@ body:not(.adv) .grid .tile .thart {
 </style>
 
 <script>
+/* kolekcja-lokalna: backend kolekcji i talii działający w przeglądarce (port logiki ~/docker/karty/gym_konta.py bez kont i albumów).
+   Plan: ~/homelab/PLAN-KOLEKCJA-PUBLICZNA.md. Bez DOM-u i bez zależności (DOM tylko opcjonalnie: visibilitychange/pagehide/online, gdy istnieją).
+   Interfejs:
+     window.KONTA_LOK = { api(metoda, sciezka, body) -> Promise<{ok,status,data}>,
+                          init({k, pobierz, zapisz, klucz}) -> Promise, stan() -> {zKodem,niewyslane,blad},
+                          naZmiane(fn) -> funkcja_wypisania, wyslijTeraz() -> Promise<stan>, nowy(opcje) -> osobna instancja (testy) }
+   api: ścieżki jak serwer (bez prefiksu api/konta/): status, kolekcja (GET/PUT), kolekcja/ustaw, talie (GET), talie/<id> (PUT/DELETE),
+        gdzie, import, zajete, ustawienia (GET/PUT), albumy (GET -> pusta lista); reszta (albumy POST/PUT/DELETE, przenies, migracja,
+        logowanie, rejestracja, wylogowanie, zmiana-pin) -> 404 {"error":"nie ma"}.
+   init:
+     k        karty: {cards:[...]} albo tablica kart z cards.json (k,n,c,stage,basicE,ace,prints:[{id}]) albo {BYKEY,PRINTS}; brak = globalne CARDS/BYKEY/PRINTS strony.
+     klucz    klucz localStorage dokumentu (domyślnie "kolekcja/v1"); dziennik niewysłanych zmian leży pod klucz+":ops".
+     pobierz  () -> Promise<{status,data}>   (GET /kolekcja: 200 + dokument kolekcja/v1 z polem ver; 404 = serwer nie zna funkcji)
+     zapisz   (dokument) -> Promise<{status,data}> (PUT /kolekcja: 200 {ok,ver}; 409 {kolekcja:<zdalny dokument>}). Odrzucenie obietnicy albo status 0 = offline.
+     opcje dodatkowe (testy): storage, czas {teraz(): ms, setTimeout, clearTimeout}.
+   Dokument: {"schema":"kolekcja/v1","ver":N,"kolekcja":{"<k>":n},"talie":{"<id>":{"nazwa","karty":{"<print>":n},"own":bool,"c","u","v"}},"ustawienia":{"energia_bez_limitu":bool}}
+   (c,u,v = utworzona/zmieniona/wersja talii; pola dodatkowe, serwer je tylko przechowuje). */
+(function(){
+"use strict";
+const GL=(typeof window!=="undefined")?window:globalThis;
+
+const MAX_KART_TALII=200, MAX_TALII=100, MAX_DOK=200*1024, SCHEMA="kolekcja/v1", OPOZNIENIE_MS=1500, MAX_CZEKANIA_MS=10000;
+const ID_RE=/^[A-Za-z0-9_-]{1,64}$/, KLUCZ_RE=/^[A-Za-z0-9_.:\-]{1,80}$/;
+const BACKOFF=[5000,15000,60000,300000];
+
+class Blad extends Error{ constructor(kod,obj){ super("blad"); this.kod=kod; this.obj=obj; } }
+function blad(kod,tekst,extra){ const o={error:tekst}; if(extra) Object.assign(o,extra); throw new Blad(kod,o); }
+
+// ---- pomocniki zgodne z Pythonem ----
+const jestObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const jestInt=x=>typeof x==="number"&&Number.isInteger(x);
+function pyBool(x){ if(x===null||x===undefined||x===false||x===0||x==="") return false; if(Array.isArray(x)) return x.length>0; if(jestObj(x)) return Object.keys(x).length>0; return true; }
+// str.strip() Pythona zdejmuje m.in. \x1c-\x1f i \x85, nie zdejmuje
+const PY_SPACE="\t\n\v\f\r\x1c\x1d\x1e\x1f \x85\xa0                　";
+function pyStrip(s){ let a=0,b=s.length; while(a<b&&PY_SPACE.includes(s[a])) a++; while(b>a&&PY_SPACE.includes(s[b-1])) b--; return s.slice(a,b); }
+function pyStr(x){ if(!pyBool(x)) return ""; if(typeof x==="string") return x; if(x===true) return "True"; if(typeof x==="number") return String(x); return JSON.stringify(x); }
+const dlugosc=s=>{ let n=0; for(const _ of s) n++; return n; };
+const obetnij=(s,n)=>Array.from(String(s)).slice(0,n).join("");
+function wlasc(o,k,v){ Object.defineProperty(o,k,{value:v,enumerable:true,writable:true,configurable:true}); return o; }   // bezpieczne dla klucza "__proto__"
+function obj(mapa){ const o={}; for(const [k,v] of mapa) wlasc(o,k,v); return o; }
+function posortuj(m){ return new Map([...m].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)); }
+const kopiaJson=x=>JSON.parse(JSON.stringify(x));
+function plaski(o){ const m=new Map(); for(const k of Object.keys(o)) m.set(k,o[k]); return m; }
+
+// ---- indeks kart (jak Karty w Pythonie) ----
+function indeksKart(k){
+  let lista=null, bykey=null, prints=null;
+  if(Array.isArray(k)) lista=k;
+  else if(k&&Array.isArray(k.cards)) lista=k.cards;
+  else if(k&&k.BYKEY){ bykey=k.BYKEY; prints=k.PRINTS||null; }
+  else if(typeof BYKEY!=="undefined"&&BYKEY&&Object.keys(BYKEY).length){ bykey=BYKEY; prints=(typeof PRINTS!=="undefined")?PRINTS:null; }
+  if(!lista&&bykey) lista=Object.keys(bykey).map(x=>bykey[x]);
+  if(!lista) lista=[];
+  const by_k=new Map(), by_pid=new Map(), by_name=new Map();
+  for(const c of lista){
+    if(!c||typeof c.k!=="string") continue;
+    const info={k:c.k,n:c.n,c:c.c||null,basicE:!!c.basicE,ace:!!c.ace,basic:c.c==="P"&&c.stage==="Basic"};
+    by_k.set(c.k,info);
+    if(!by_name.has(c.n)) by_name.set(c.n,[]);
+    by_name.get(c.n).push(info);
+    let ids=[];
+    if(Array.isArray(c.prints)) ids=c.prints.map(p=>p&&p.id).filter(x=>typeof x==="string");
+    else if(Array.isArray(c.p)) ids=c.p.filter(x=>typeof x==="string");
+    for(const id of ids) by_pid.set(id,info);
+  }
+  if(prints&&typeof prints==="object") for(const id of Object.keys(prints)){ const p=prints[id]; if(p&&by_k.has(p.k)&&!by_pid.has(id)) by_pid.set(id,by_k.get(p.k)); }
+  return {by_k,by_pid,by_name};
+}
+
+// ---- rdzeń: stan w pamięci + operacje jak KontaStore ----
+function nowyStan(){ return {kol:new Map(),ust:{energia_bez_limitu:true,auto_z_albumu:true,migr_album:false},decks:[]}; }
+function klon(S){ return {kol:new Map(S.kol),ust:Object.assign({},S.ust),decks:S.decks.map(d=>Object.assign({},d,{karty:new Map(d.karty)}))}; }
+function porzadek(S){   // jak zapis do bazy: talie wg (created,id), karty talii wg klucza
+  S.decks.sort((a,b)=>a.created!==b.created?a.created-b.created:(a.id<b.id?-1:a.id>b.id?1:0));
+  for(const d of S.decks) d.karty=posortuj(d.karty);
+  S.kol=posortuj(S.kol);
+  return S;
+}
+
+function rdzen(K,teraz){
+  let S=nowyStan();
+  const liczy=(st,k)=>!(st.ust.energia_bez_limitu&&(K.by_k.get(k)||{}).basicE);
+  const nazwaK=k=>(K.by_k.get(k)||{}).n;
+
+  function taliaK(karty){ const out=new Map(); for(const [pid,n] of karty){ const i=K.by_pid.get(pid); if(!i) continue; out.set(i.k,(out.get(i.k)||0)+n); } return out; }
+  function uzycie(st){ const u=new Map(); for(const d of st.decks){ if(!d.own) continue; for(const [pid,n] of d.karty){ const i=K.by_pid.get(pid); if(i&&liczy(st,i.k)) u.set(i.k,(u.get(i.k)||0)+n); } } return u; }
+  function listaKopii(st,karty){ const out=new Map(); for(const [pid,n] of karty){ const i=K.by_pid.get(pid); if(i&&liczy(st,i.k)) out.set(i.k,(out.get(i.k)||0)+n); }
+    return [...out.keys()].sort().map(k=>({k,nazwa:nazwaK(k),n:out.get(k)})); }
+  function ocena(karty){ let n=0; for(const v of karty.values()) n+=v; let bez=true; for(const p of karty.keys()){ const i=K.by_pid.get(p); if(i&&i.basic){ bez=false; break; } }
+    const pr=[]; if(n!==60) pr.push("Talia ma "+n+" kart (wymagane 60)."); if(bez) pr.push("Brak Podstawowego Pokémona."); return {n,legalna:!pr.length,problemy:pr}; }
+  function przydzial(st){ const wolne=new Map(st.kol), braki=new Map();
+    for(const d of st.decks){ if(!d.own) continue;
+      for(const [k,n] of taliaK(d.karty)){ if(!liczy(st,k)) continue; const dost=Math.min(n,wolne.get(k)||0); wolne.set(k,(wolne.get(k)||0)-dost);
+        if(dost<n){ if(!braki.has(d.id)) braki.set(d.id,new Map()); braki.get(d.id).set(k,n-dost); } } }
+    return braki; }
+  function opis(st,d,braki){ const o=ocena(d.karty); const b=braki.get(d.id)||new Map();
+    Object.assign(o,{id:d.id,nazwa:d.nazwa,karty:obj(d.karty),own:d.own,ver:d.ver,updated:d.updated,niepelna:b.size>0,
+      braki:[...b].map(([k,n])=>({k,nazwa:nazwaK(k),brakuje:n}))}); return o; }
+  function talie(st){ const br=przydzial(st); const out={}; for(const d of st.decks) wlasc(out,d.id,opis(st,d,br)); return out; }
+
+  function gdzieSt(st,k,tu){
+    const info=K.by_k.get(k), mam=st.kol.get(k)||0, bez=!liczy(st,k), talieL=[], dowolne=[];
+    for(const d of st.decks){ let dn=0;
+      for(const [pid,n] of [...d.karty].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)){ const i=K.by_pid.get(pid); if(!i||i.k!==k) continue; dn+=n;
+        if(d.own) talieL.push({id:d.id,nazwa:d.nazwa,print:pid,n,tu:d.id===(tu===undefined?null:tu)}); }
+      if(dn&&!d.own) dowolne.push({id:d.id,nazwa:d.nazwa,n:dn}); }
+    const wt=talieL.reduce((s,x)=>s+x.n,0);
+    return {k,nazwa:info.n,mam,wolne:bez?null:Math.max(0,mam-wt),alb:0,w_taliach:wt,brakuje:bez?0:Math.max(0,wt-mam),bez_limitu:bez,albumy:[],talie:talieL,dowolne};
+  }
+  function zrodlaK(st,k){ const out=[]; for(const d of st.decks){ if(!d.own) continue;
+    for(const [pid,n] of [...d.karty].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)){ const i=K.by_pid.get(pid); if(i&&i.k===k){ let s=0; for(const v of d.karty.values()) s+=v;
+      out.push({typ:"talia",id:d.id,nazwa:d.nazwa,print:pid,n,po:s-1}); } } } return out; }
+  function zdejmij(st,k,z,ile,log){
+    if(!jestObj(z)||!(z.typ==="album"||z.typ==="talia")||!ID_RE.test(String(z.id===undefined?"None":(z.id===null?"None":z.id)))) blad(422,"Zły format źródła (typ, id, print).");
+    const pid=z.print, i=(typeof pid==="string")?K.by_pid.get(pid):undefined;
+    if(!i||i.k!==k) blad(422,"Wydruk nie należy do tej karty.");
+    let t;
+    if(z.typ==="album") return 0;   // albumów w tym backendzie nie ma
+    const d=st.decks.find(x=>x.id===z.id&&x.own);
+    if(!d||(d.karty.get(pid)||0)<=0) return 0;
+    t=Math.min(d.karty.get(pid),ile); d.karty.set(pid,d.karty.get(pid)-t); if(d.karty.get(pid)<=0) d.karty.delete(pid);
+    st.zd.add(d.id);
+    log.push({typ:z.typ,id:z.id,print:pid,n:t}); return t;
+  }
+  function domknij(st,przed,deckId,deckK){
+    const po=uzycie(st), braki=new Map();
+    for(const [k,a] of po){ const b=przed.get(k)||0; if(a<=b) continue; const potrz=a-Math.max(st.kol.get(k)||0,b); if(potrz<=0) continue;
+      braki.set(k,(deckK&&deckK.has(k))?deckK.get(k):a-b); }
+    if(braki.size){ const fresh=S, lista=[];
+      for(const [k,potrzeba] of braki){ const mam=fresh.kol.get(k)||0, g=gdzieSt(fresh,k,deckId);
+        const inne=(przed.get(k)||0)-g.talie.filter(x=>x.tu).reduce((s,x)=>s+x.n,0), dost=Math.max(0,mam-inne), w=new Map();
+        for(const x of g.talie) if(!x.tu) w.set(x.id,(w.get(x.id)||0)+x.n);
+        lista.push({k,nazwa:nazwaK(k),potrzeba,masz:mam,zajete_w_innych:obj(w),dostepne:dost,brakuje:potrzeba-dost,w_albumach:g.alb,gdzie:g}); }
+      throw new Blad(409,{error:"brak_kart",komunikat:"Nie masz tylu kart (część jest zajęta w albumie lub w innych taliach).",braki:lista,gdzie:lista[0].gdzie}); }
+  }
+
+  function walKolekcja(karty){
+    if(!jestObj(karty)||Object.keys(karty).length>5000) blad(422,"Zły format kolekcji.");
+    const out=new Map();
+    for(const k of Object.keys(karty)){ const q=karty[k];
+      if(!K.by_k.has(k)) blad(422,"Nieznana karta: "+obetnij(k,40));
+      if(!jestInt(q)||q<0||q>999) blad(422,"Liczba kart 0–999.");
+      if(q) out.set(k,q); }
+    return out;
+  }
+  function walTalia(nazwa,cards){
+    nazwa=pyStrip(pyStr(nazwa).normalize("NFC"));
+    const dl=dlugosc(nazwa); if(dl<1||dl>60) blad(422,"Nazwa talii: 1–60 znaków.");
+    if(!jestObj(cards)||Object.keys(cards).length>400) blad(422,"Zły format kart talii.");
+    const czyste=new Map(); let razem=0;
+    for(const pid of Object.keys(cards)){ const n=cards[pid];
+      if(!K.by_pid.has(pid)) blad(422,"Nieznana karta w talii: "+obetnij(pid,40));
+      if(!jestInt(n)||n<1||n>99) blad(422,"Liczba kopii karty: 1–99.");
+      czyste.set(pid,n); razem+=n; }
+    if(razem>MAX_KART_TALII) blad(422,"Za dużo kart w talii (maks. "+MAX_KART_TALII+").");
+    const nazwy=new Map(); let ace=0;
+    for(const [pid,n] of czyste){ const i=K.by_pid.get(pid); nazwy.set(i.n,(nazwy.get(i.n)||0)+n); if(i.ace) ace+=n; }
+    for(const [nm,n] of nazwy){ const inf=K.by_name.get(nm)[0]; if(n>4&&!inf.basicE) blad(422,"Za dużo kopii karty "+nm+" (maks. 4)."); }
+    if(ace>1) blad(422,"W talii może być tylko 1 karta ACE SPEC.");
+    return [nazwa,czyste];
+  }
+
+  // ---- operacje (każda na kopii; zatwierdzenie dopiero po sukcesie = rollback przy błędzie) ----
+  function ustawKolekcje(karty){ const nowa=walKolekcja(karty); const st=klon(S); st.kol=nowa; S=porzadek(st); return nowa; }
+  function ustawKarte(k,n,zabierzZ,wymus){
+    if(typeof k!=="string"||!K.by_k.has(k)) blad(422,"Nieznana karta.");
+    if(!jestInt(n)||n<0||n>999) blad(422,"Liczba kart 0–999.");
+    const zabrano=[], st=klon(S); st.zd=new Set(); const uzyte=uzycie(st).get(k)||0;
+    if(n<uzyte&&!wymus){
+      let potrz=uzyte-n, lista=null; const brak=(zabierzZ===undefined||zabierzZ===null);
+      if(brak) lista=zrodlaK(st,k);
+      else { const zz=jestObj(zabierzZ)?[zabierzZ]:zabierzZ;
+        if(!Array.isArray(zz)||zz.length>20) blad(422,"Zły format zabierz_z.");
+        for(const z of zz){ if(potrz<=0) break; potrz-=zdejmij(st,k,z,potrz,zabrano); }
+        if(potrz>0) lista=zrodlaK(st,k); }
+      if(lista!==null) throw new Blad(409,{error:"skad_zabrac",k,nazwa:nazwaK(k),wolne:0,potrzeba:potrz,zrodla:lista});
+    }
+    if(n) st.kol.set(k,n); else st.kol.delete(k);
+    for(const d of st.decks) if(st.zd.has(d.id)){ d.ver+=1; d.updated=teraz(); }
+    delete st.zd; S=porzadek(st); return zabrano;
+  }
+  function zapiszTalie(id,nazwa,cards,own){
+    if(!ID_RE.test(String(id))) blad(400,"Zły identyfikator talii.");
+    const w=walTalia(nazwa,cards); nazwa=w[0]; cards=w[1]; own=pyBool(own);
+    const extra={}, st=klon(S), przed=uzycie(st), t=teraz();
+    const old=st.decks.find(d=>d.id===id);
+    if(old){ if(old.own&&!own) extra.zwolnione=listaKopii(st,old.karty);
+      old.nazwa=nazwa; old.karty=cards; old.own=own; old.ver+=1; old.updated=t; }
+    else { if(st.decks.length>=MAX_TALII) blad(409,"Za dużo talii na koncie (maks. "+MAX_TALII+").");
+      st.decks.push({id,nazwa,karty:cards,own,created:t,updated:t,ver:1}); }
+    if(own) domknij(st,przed,id,taliaK(cards));
+    S=porzadek(st);
+    const o=talie(S)[id]; return Object.assign(o,extra);
+  }
+  function usunTalie(id){
+    const st=klon(S), d=st.decks.find(x=>x.id===id), wynik={ok:true,zwolnione:[],usunieta:null};
+    if(d){ if(d.own) wynik.zwolnione=listaKopii(st,d.karty);
+      wynik.usunieta={id:d.id,nazwa:d.nazwa,karty:obj(d.karty),own:d.own};
+      st.decks=st.decks.filter(x=>x!==d); S=porzadek(st); }
+    return wynik;
+  }
+  function importuj(tal){
+    if(!jestObj(tal)||Object.keys(tal).length>300) blad(422,"Zły format importu.");
+    const ok=[], pominiete=[], odrzucone=[];
+    for(const id of Object.keys(tal)){ const d=tal[id];
+      if(!ID_RE.test(id)||!jestObj(d)){ odrzucone.push({id:obetnij(id,64),powod:"zły format"}); continue; }
+      if(S.decks.some(x=>x.id===id)){ pominiete.push(id); continue; }
+      try{ zapiszTalie(id,pyBool(d.name)?d.name:d.nazwa,pyBool(d.cards)?d.cards:(pyBool(d.karty)?d.karty:{}),false); ok.push(id); }
+      catch(e){ if(e instanceof Blad) odrzucone.push({id,powod:e.obj.error}); else throw e; } }
+    return {zaimportowane:ok,pominiete,odrzucone};
+  }
+  function ustawienia(){ return {energia_bez_limitu:!!S.ust.energia_bez_limitu,auto_z_albumu:!!S.ust.auto_z_albumu,migr_album:!!S.ust.migr_album}; }
+  function ustawUstawienia(d){ const st=klon(S); for(const k of ["energia_bez_limitu","auto_z_albumu"]) if(Object.prototype.hasOwnProperty.call(d,k)) st.ust[k]=pyBool(d[k]); S=st; return ustawienia(); }
+  function zajetePelne(){ const st=S, out=new Map(); const wpis=k=>{ if(!out.has(k)) out.set(k,{mam:st.kol.get(k)||0,zajete:0,talie:{}}); return out.get(k); };
+    for(const d of st.decks){ if(!d.own) continue; for(const [k,n] of taliaK(d.karty)){ const e=wpis(k); e.zajete+=n; wlasc(e.talie,d.id,n); } }
+    for(const k of st.kol.keys()) wpis(k);
+    const wolne=new Map(); for(const [k,e] of out) wolne.set(k,Math.max(0,e.mam-e.zajete));
+    return {zajete:obj(out),alb:{},wolne:obj(wolne),ustawienia:ustawienia()}; }
+  function poZmianie(kol){
+    const br=przydzial(S), niepelne=[]; for(const d of S.decks){ const o=opis(S,d,br); if(o.niepelna) niepelne.push({id:d.id,nazwa:d.nazwa,braki:o.braki}); }
+    const o={karty:obj(kol),niepelne_talie:niepelne,niepelne_albumy:[]};
+    if(niepelne.length) o.ostrzezenia=niepelne.map(x=>"Talia „"+x.nazwa+"” ma braki w kolekcji.");
+    return o; }
+  function gdzie(k,print,tu){
+    if(!k&&print){ const i=K.by_pid.get(print); k=i?i.k:null; }
+    if(!k) blad(400,"Podaj k albo print.");
+    if(!K.by_k.has(k)) blad(422,"Nieznana karta.");
+    return gdzieSt(S,k,tu); }
+
+  function parseQs(qs){ const q={}; if(!qs) return q;
+    const dek=s=>{ s=s.replace(/\+/g," "); return s.replace(/(%[0-9a-fA-F]{2})+/g,m=>{ try{ return decodeURIComponent(m); }catch(e){ return m; } }); };
+    for(const part of qs.split("&")){ if(!part) continue; const i=part.indexOf("="); const k=dek(i<0?part:part.slice(0,i)), v=i<0?"":dek(part.slice(i+1)); wlasc(q,k,v); }
+    return q; }
+  function jsonBody(body){
+    if(body===undefined) return {};
+    let d=body;
+    if(typeof body==="string"){ if(body==="") return {}; try{ d=JSON.parse(body); }catch(e){ blad(400,"Zły JSON."); } }
+    else { try{ d=JSON.parse(JSON.stringify(body)); }catch(e){ blad(400,"Zły JSON."); } }
+    if(!jestObj(d)) blad(400,"Oczekiwano obiektu JSON.");
+    return d; }
+
+  function obsluz(metoda,sciezka,body){
+    metoda=String(metoda||"GET").toUpperCase();
+    let path=String(sciezka===undefined||sciezka===null?"":sciezka); const qi=path.indexOf("?"); let qs="";
+    if(qi>=0){ qs=path.slice(qi+1); path=path.slice(0,qi); }
+    path=path.replace(/^\/?api\/konta\//,"").replace(/^\/+|\/+$/g,"");
+    const r=path, q=parseQs(qs);
+    if(r==="status"&&metoda==="GET") return [200,{konta:true,rejestracja:false,zalogowany:true,nazwa:"Ta przeglądarka"}];
+    if(r==="ustawienia"){ if(metoda==="GET") return [200,ustawienia()]; if(metoda==="PUT") return [200,ustawUstawienia(jsonBody(body))]; }
+    if(r==="kolekcja"){ if(metoda==="GET") return [200,{karty:obj(S.kol),ustawienia:ustawienia()}];
+      if(metoda==="PUT"){ const nowa=ustawKolekcje(jsonBody(body).karty); return [200,poZmianie(nowa)]; } }
+    if(r==="kolekcja/ustaw"&&metoda==="POST"){ const d=jsonBody(body); const zab=ustawKarte(d.k,d.n,d.zabierz_z,pyBool(d.wymus));
+      const o=poZmianie(S.kol); if(zab.length) o.zabrano=zab; return [200,o]; }
+    if(r==="talie"&&metoda==="GET") return [200,{talie:talie(S)}];
+    let m=/^talie\/([^/]+)$/.exec(r);
+    if(m){ if(metoda==="PUT"){ const d=jsonBody(body); return [200,zapiszTalie(m[1],d.nazwa,d.karty,d.own)]; } if(metoda==="DELETE") return [200,usunTalie(m[1])]; }
+    if(r==="import"&&metoda==="POST") return [200,importuj(jsonBody(body).talie)];
+    if(r==="gdzie"&&metoda==="GET") return [200,gdzie(q.k,q.print,q.talia)];
+    if(r==="albumy"&&metoda==="GET") return [200,{albumy:[]}];
+    if(r==="zajete"&&metoda==="GET") return [200,zajetePelne()];
+    return blad(404,"nie ma");
+  }
+  return {
+    obsluz, pobierz:()=>S, ustaw:s=>{ S=porzadek(s); },
+    mutuje:(metoda,sciezka)=>{ metoda=String(metoda||"GET").toUpperCase(); return metoda!=="GET"; }
+  };
+}
+
+// ---- dokument <-> stan ----
+function czysteLiczby(m,maxKluczy){ // m: obiekt -> {Map poprawnych (>0), naprawiono}
+  const out=new Map(); let nap=false;
+  if(!jestObj(m)) return {mapa:out,nap:m!==undefined};
+  for(const k of Object.keys(m)){ const v=m[k]; if(!KLUCZ_RE.test(k)||!jestInt(v)||v<0||v>999){ nap=true; continue; } if(v>0) out.set(k,v); if(out.size>maxKluczy) break; }
+  return {mapa:out,nap};
+}
+// sanityzacja dokumentu (z localStorage albo z sieci): -> {ok,doc,nap} ; doc znormalizowany, nic poprawnego nie jest gubione
+function doDokumentu(raw){
+  if(!jestObj(raw)||raw.schema!==SCHEMA) return {ok:false};
+  let nap=false;
+  const ver=(jestInt(raw.ver)&&raw.ver>=0)?raw.ver:0; if(ver!==raw.ver&&raw.ver!==undefined) nap=true;
+  const kl=czysteLiczby(raw.kolekcja,5000); if(kl.nap) nap=true;
+  const talie=[];
+  if(raw.talie!==undefined&&!jestObj(raw.talie)) nap=true;
+  if(jestObj(raw.talie)) for(const id of Object.keys(raw.talie)){ const t=raw.talie[id];
+    if(!ID_RE.test(id)||!jestObj(t)){ nap=true; continue; }
+    const k=czysteLiczby(t.karty,500); if(k.nap) nap=true;
+    const kk=new Map(); for(const [p,n] of k.mapa) if(n<=99) kk.set(p,n); else { nap=true; kk.set(p,99); }
+    let nazwa=typeof t.nazwa==="string"?t.nazwa:"Talia"; if(!nazwa.length||dlugosc(nazwa)>60){ nap=true; nazwa=obetnij(nazwa||"Talia",60); }
+    const c=(typeof t.c==="number"&&isFinite(t.c))?t.c:0, u=(typeof t.u==="number"&&isFinite(t.u))?t.u:c, v=(jestInt(t.v)&&t.v>=1)?t.v:1;
+    talie.push({id,nazwa,karty:kk,own:t.own===true,created:c,updated:u,ver:v}); }
+  const ust=jestObj(raw.ustawienia)?raw.ustawienia:{};
+  return {ok:true,nap,doc:{ver,kol:kl.mapa,decks:talie,energia:typeof ust.energia_bez_limitu==="boolean"?ust.energia_bez_limitu:true}};
+}
+function zDokumentu(d){ const S=nowyStan(); S.kol=new Map(d.kol); S.ust.energia_bez_limitu=d.energia; S.decks=d.decks.map(x=>Object.assign({},x,{karty:new Map(x.karty)})); return porzadek(S); }
+function naDokument(S,ver){
+  const talie={}; for(const d of S.decks) wlasc(talie,d.id,{nazwa:d.nazwa,karty:obj(posortuj(d.karty)),own:!!d.own,c:d.created,u:d.updated,v:d.ver});
+  return {schema:SCHEMA,ver,kolekcja:obj(posortuj(S.kol)),talie,ustawienia:{energia_bez_limitu:!!S.ust.energia_bez_limitu}};
+}
+
+// ---- dziennik niewysłanych zmian: {d:{k:delta}, t:[["put",id,talia]|["del",id]], u:bool|null} ----
+const pusteOps=()=>({d:{},t:[],u:null});
+const liczOps=o=>Object.keys(o.d).length+o.t.length+(o.u===null?0:1);
+function dodajOps(a,b){ // a potem b (kopie)
+  const o={d:Object.assign({},a.d),t:a.t.slice(),u:a.u};
+  for(const k of Object.keys(b.d)){ const s=(o.d[k]||0)+b.d[k]; if(s) o.d[k]=s; else delete o.d[k]; }
+  for(const e of b.t){ o.t=o.t.filter(x=>x[1]!==e[1]); o.t.push(e); }
+  if(b.u!==null) o.u=b.u;
+  return o; }
+function roznica(przed,po){ // dokumenty (naDokument) -> ops
+  const o=pusteOps();
+  const ks=new Set([...Object.keys(przed.kolekcja),...Object.keys(po.kolekcja)]);
+  for(const k of ks){ const x=(po.kolekcja[k]||0)-(przed.kolekcja[k]||0); if(x) o.d[k]=x; }
+  for(const id of Object.keys(po.talie)) if(!Object.prototype.hasOwnProperty.call(przed.talie,id)||JSON.stringify(przed.talie[id])!==JSON.stringify(po.talie[id])) o.t.push(["put",id,kopiaJson(po.talie[id])]);
+  for(const id of Object.keys(przed.talie)) if(!Object.prototype.hasOwnProperty.call(po.talie,id)) o.t.push(["del",id]);
+  if(przed.ustawienia.energia_bez_limitu!==po.ustawienia.energia_bez_limitu) o.u=po.ustawienia.energia_bez_limitu;
+  return o; }
+function opsOk(o){ return jestObj(o)&&jestObj(o.d)&&Array.isArray(o.t)&&(o.u===null||typeof o.u==="boolean")&&Object.keys(o.d).every(k=>KLUCZ_RE.test(k)&&jestInt(o.d[k]))
+  &&o.t.every(e=>Array.isArray(e)&&((e[0]==="put"&&ID_RE.test(String(e[1]))&&jestObj(e[2]))||(e[0]==="del"&&ID_RE.test(String(e[1]))))); }
+// nałożenie dziennika na zdalny dokument (sanityzowany) -> nowy dokument; liczby tylko się sumują, karty nie znikają same
+function nalozOps(zdalny,ops,teraz){
+  const d={ver:zdalny.ver,kol:new Map(zdalny.kol),decks:zdalny.decks.map(x=>Object.assign({},x,{karty:new Map(x.karty)})),energia:zdalny.energia};
+  for(const k of Object.keys(ops.d)){ const n=Math.max(0,Math.min(999,(d.kol.get(k)||0)+ops.d[k])); if(n) d.kol.set(k,n); else d.kol.delete(k); }
+  for(const e of ops.t){
+    const i=d.decks.findIndex(x=>x.id===e[1]);
+    if(e[0]==="del"){ if(i>=0) d.decks.splice(i,1); continue; }
+    const w=doDokumentu({schema:SCHEMA,talie:{[e[1]]:e[2]}}).doc.decks[0]; if(!w) continue;
+    if(i>=0){ const s=d.decks[i]; d.decks[i]=Object.assign({},w,{created:s.created,updated:teraz(),ver:s.ver+1}); } else d.decks.push(w); }
+  if(ops.u!==null) d.energia=ops.u;
+  return d; }
+function rowne(a,b){ return a.nazwa===b.nazwa&&a.own===b.own&&JSON.stringify([...posortuj(a.karty)])===JSON.stringify([...posortuj(b.karty)]); }
+// pierwsze wpisanie kodu: większa liczba sztuk każdej karty, talie z obu stron, nic nie jest usuwane
+function scalMax(lokal,zdalny){
+  const d={ver:zdalny.ver,kol:new Map(zdalny.kol),decks:zdalny.decks.map(x=>Object.assign({},x,{karty:new Map(x.karty)})),energia:zdalny.energia};
+  for(const [k,n] of lokal.kol) if(n>(d.kol.get(k)||0)) d.kol.set(k,n);
+  for(const x of lokal.decks){ const z=d.decks.find(y=>y.id===x.id);
+    if(!z){ d.decks.push(Object.assign({},x,{karty:new Map(x.karty)})); continue; }
+    if(rowne(x,z)) continue;
+    let id=(x.id.length>60?x.id.slice(0,60):x.id)+"-lok", i=2; while(d.decks.some(y=>y.id===id)) id=(x.id.length>56?x.id.slice(0,56):x.id)+"-lok"+(i++);
+    d.decks.push(Object.assign({},x,{id,karty:new Map(x.karty)})); }
+  return d; }
+
+// ---- instancja ----
+function nowy(opcje){
+  opcje=opcje||{};
+  const czas=Object.assign({teraz:()=>Date.now(),setTimeout:(f,ms)=>setTimeout(f,ms),clearTimeout:t=>clearTimeout(t)},opcje.czas||{});
+  const sek=()=>czas.teraz()/1000;
+  let K=indeksKart(opcje.k), R=rdzen(K,sek), klucz=opcje.klucz||SCHEMA, storage=opcje.storage||null;
+  let pobierz=opcje.pobierz||null, zapisz=opcje.zapisz||null;
+  let dokVer=0, ops=pusteOps(), wLocie=null, polaczony=false, lokalny=false, blad_=null, timer=null, timerStart=0, retry=null, proby=0, lot=Promise.resolve(), ostatniRaw=null, ostatniOps=null;
+  const sluchacze=new Set();
+  let gotowy=null;
+
+  const pamiec=()=>{ if(storage) return storage; try{ if(typeof localStorage!=="undefined") return localStorage; }catch(e){} return null; };
+  function stan(){ return {zKodem:!!(pobierz&&zapisz&&polaczony&&!lokalny),niewyslane:liczOps(ops)+(wLocie?liczOps(wLocie):0),blad:blad_}; }
+  function powiadom(powod){ const s=stan(); for(const f of [...sluchacze]) try{ f(s,powod||"stan"); }catch(e){} }
+  function ustawBlad(b){ if(blad_!==b){ blad_=b; powiadom("stan"); } }
+  function zapamietaj(){ const m=pamiec(); if(!m) return;
+    try{ const raw=JSON.stringify(naDokument(R.pobierz(),dokVer)); const o=JSON.stringify(wLocie?dodajOps(wLocie,ops):ops);
+      m.setItem(klucz,raw); m.setItem(klucz+":ops",o); ostatniRaw=raw; ostatniOps=o; if(blad_==="zapis-lokalny") ustawBlad(null); }
+    catch(e){ try{ ostatniRaw=m.getItem(klucz); ostatniOps=m.getItem(klucz+":ops"); }catch(e2){} ustawBlad("zapis-lokalny"); } }
+  function kopiaUszkodzona(m,raw,opis){ try{ m.setItem(klucz+".uszkodzony."+czas.teraz(),JSON.stringify({opis,raw:typeof raw==="string"?raw.slice(0,MAX_DOK):raw})); }catch(e){} }
+  function wczytaj(){ // z magazynu do pamięci; -> true gdy coś zmieniono
+    const m=pamiec(); dokVer=0; ops=pusteOps(); wLocie=null; R.ustaw(nowyStan()); if(!m) return false;
+    let raw=null, rawOps=null; try{ raw=m.getItem(klucz); rawOps=m.getItem(klucz+":ops"); }catch(e){ return false; }
+    ostatniRaw=raw; ostatniOps=rawOps;
+    if(raw===null||raw===undefined) return false;
+    let w={ok:false}, j=null;
+    try{ j=JSON.parse(raw); w=doDokumentu(j); }catch(e){}
+    if(!w.ok){ kopiaUszkodzona(m,raw,"dokument"); m.removeItem&&m.removeItem(klucz); m.removeItem&&m.removeItem(klucz+":ops"); ostatniRaw=ostatniOps=null; return true; }
+    if(w.nap) kopiaUszkodzona(m,raw,"naprawiony");
+    R.ustaw(zDokumentu(w.doc)); dokVer=w.doc.ver;
+    if(rawOps!==null&&rawOps!==undefined){ let o=null; try{ o=JSON.parse(rawOps); }catch(e){} if(opsOk(o)) ops=o; else { kopiaUszkodzona(m,rawOps,"dziennik"); dokVer=0; } }   // brak dziennika = scal jak pierwszy raz (nic nie ginie)
+    if(w.nap) zapamietaj();
+    return true; }
+  function odswiezZMagazynu(){ const m=pamiec(); if(!m||wLocie) return; let raw,rawOps; try{ raw=m.getItem(klucz); rawOps=m.getItem(klucz+":ops"); }catch(e){ return; }
+    if(raw===ostatniRaw&&rawOps===ostatniOps) return;
+    if(raw===null&&ostatniRaw===null) return;
+    const s0=JSON.stringify(naDokument(R.pobierz(),dokVer)); wczytaj(); if(JSON.stringify(naDokument(R.pobierz(),dokVer))!==s0) powiadom("dane"); }
+
+  function zaplanuj(){
+    if(!pobierz||!zapisz||lokalny||timer!==null) return;
+    timerStart=czas.teraz(); timer=czas.setTimeout(()=>{ timer=null; wyslij(); },OPOZNIENIE_MS); }
+  function anulujTimer(){ if(timer!==null){ czas.clearTimeout(timer); timer=null; } }
+
+  async function wywolaj(f,arg){ try{ const r=await (arg===undefined?f():f(arg)); if(r&&typeof r==="object"&&r.status===undefined&&r.schema) return {status:200,data:r}; if(!r||typeof r!=="object"||!jestInt(r.status)||r.status===0) return {status:0,data:null}; return r; }
+    catch(e){ return {status:0,data:null}; } }
+  const odlozPonowienie=()=>{ if(retry!==null) return; const ms=BACKOFF[Math.min(proby,BACKOFF.length-1)]; proby++; retry=czas.setTimeout(()=>{ retry=null; wyslij(); },ms); };
+
+  function przyjmijZdalny(zdalny){ // zdalny: sanityzowany {ver,kol,decks,energia}; łączy z lokalnym
+    const lok=R.pobierz(), lokD=zDokumentuDoSan(lok);
+    let wynik, nowe=null;
+    if(dokVer===0||zdalny.ver<dokVer){ wynik=scalMax(lokD,zdalny); wynik.ver=zdalny.ver;
+      nowe=roznica(naDokument(zDokumentu(zdalny),zdalny.ver),naDokument(zDokumentu(wynik),zdalny.ver)); }
+    else if(zdalny.ver===dokVer) return false;
+    else wynik=nalozOps(zdalny,wLocie?dodajOps(wLocie,ops):ops,sek);
+    const przed=JSON.stringify(naDokument(lok,dokVer));
+    R.ustaw(zDokumentu(wynik)); dokVer=zdalny.ver; if(nowe){ ops=nowe; wLocie=null; } else if(wLocie){ ops=dodajOps(wLocie,ops); wLocie=null; }
+    return JSON.stringify(naDokument(R.pobierz(),dokVer))!==przed; }
+  function zDokumentuDoSan(S){ return {ver:dokVer,kol:new Map(S.kol),decks:S.decks.map(x=>Object.assign({},x,{karty:new Map(x.karty)})),energia:S.ust.energia_bez_limitu}; }
+  function zdalnyZOdpowiedzi(data){ const w=doDokumentu(data); return w.ok?w.doc:null; }
+
+  async function cykl(){
+    if(!pobierz||!zapisz||lokalny) return;
+    for(let obrot=0;obrot<8;obrot++){
+      if(!polaczony){
+        const r=await wywolaj(pobierz);
+        if(r.status===404||r.status===405||r.status===501){ lokalny=true; ustawBlad(null); powiadom("stan"); return; }
+        if(r.status===0||r.status>=500||r.status===429){ ustawBlad(r.status===0?"offline":"serwer"); odlozPonowienie(); return; }
+        if(r.status===401||r.status===403){ ustawBlad("kod"); return; }
+        if(r.status!==200){ ustawBlad("serwer"); return; }
+        const z=zdalnyZOdpowiedzi(r.data); if(!z){ ustawBlad("zdalny"); return; }
+        const zmiana=przyjmijZdalny(z); polaczony=true; proby=0; zapamietaj(); ustawBlad(null); powiadom(zmiana?"dane":"stan"); }
+      if(!liczOps(ops)){ return; }
+      wLocie=ops; ops=pusteOps();
+      const dok=naDokument(R.pobierz(),dokVer); const baza=dokVer;
+      if(JSON.stringify(dok).length>MAX_DOK){ ops=dodajOps(wLocie,ops); wLocie=null; ustawBlad("za-duze"); return; }
+      powiadom("stan");
+      const r=await wywolaj(zapisz,dok);
+      if(r.status===200&&r.data&&jestInt(r.data.ver)){ dokVer=r.data.ver; wLocie=null; proby=0; zapamietaj(); ustawBlad(null); powiadom("stan"); if(liczOps(ops)) continue; return; }
+      if(r.status===409){ const z=r.data&&zdalnyZOdpowiedzi(r.data.kolekcja);
+        if(!z){ ops=dodajOps(wLocie,ops); wLocie=null; zapamietaj(); ustawBlad("zdalny"); return; }
+        const calosc=dodajOps(wLocie,ops);
+        if(z.ver<baza){ dokVer=0; ops=calosc; wLocie=null; przyjmijZdalny(z); } else { R.ustaw(zDokumentu(nalozOps(z,calosc,sek))); dokVer=z.ver; ops=calosc; wLocie=null; }
+        zapamietaj(); powiadom("dane"); continue; }
+      ops=dodajOps(wLocie,ops); wLocie=null; zapamietaj();
+      if(r.status===404||r.status===405||r.status===501){ lokalny=true; ustawBlad(null); powiadom("stan"); return; }
+      if(r.status===0||r.status>=500||r.status===429){ ustawBlad(r.status===0?"offline":"serwer"); odlozPonowienie(); return; }
+      if(r.status===401||r.status===403){ ustawBlad("kod"); return; }
+      ustawBlad(r.status===413?"za-duze":"odrzucone"); return;
+    }
+    odlozPonowienie();
+  }
+  function wyslij(){ anulujTimer(); if(retry!==null){ czas.clearTimeout(retry); retry=null; }
+    lot=lot.then(()=>cykl()).catch(()=>{ ustawBlad("serwer"); }).then(()=>stan()); return lot; }
+
+  const OK_KOD=new Set([200]);
+  async function api(metoda,sciezka,body){
+    if(!gotowy) await init({});
+    else await gotowy;
+    odswiezZMagazynu();
+    let kod,data;
+    const przed=R.mutuje(metoda,sciezka)?JSON.stringify(naDokument(R.pobierz(),dokVer)):null;
+    try{ [kod,data]=R.obsluz(metoda,sciezka,body); }
+    catch(e){ if(e instanceof Blad){ kod=e.kod; data=e.obj; } else { kod=500; data={error:"błąd serwera"}; } }
+    if(kod===200&&przed!==null){ const po=naDokument(R.pobierz(),dokVer);
+      if(JSON.stringify(po)!==przed){ ops=dodajOps(ops,roznica(JSON.parse(przed),po)); zapamietaj(); zaplanuj(); powiadom("stan"); } }
+    return {ok:OK_KOD.has(kod),status:kod,data:kopiaJson(data)};
+  }
+  function init(o){
+    o=o||{};
+    anulujTimer(); if(retry!==null){ czas.clearTimeout(retry); retry=null; }
+    if(o.storage) storage=o.storage;
+    if(o.klucz) klucz=o.klucz;
+    if(o.k!==undefined) K=indeksKart(o.k); else if(!K.by_k.size) K=indeksKart(undefined);
+    R=rdzen(K,sek);
+    if("pobierz" in o) pobierz=typeof o.pobierz==="function"?o.pobierz:null; if("zapisz" in o) zapisz=typeof o.zapisz==="function"?o.zapisz:null;
+    polaczony=false; lokalny=false; blad_=null; proby=0;
+    const p=(async()=>{ wczytaj(); if(pobierz&&zapisz){ await wyslijPoInit(); } powiadom("dane"); return stan(); })();
+    gotowy=p; return p; }
+  async function wyslijPoInit(){ lot=lot.then(()=>cykl()).catch(()=>{ ustawBlad("serwer"); }); await lot; }
+  function naZmiane(f){ if(typeof f==="function") sluchacze.add(f); return ()=>sluchacze.delete(f); }
+  function wyslijTeraz(){ if(!gotowy) return Promise.resolve(stan()); return gotowy.then(()=>wyslij()); }
+
+  // zdarzenia strony (opcjonalne)
+  try{
+    if(opcje.zdarzenia!==false&&typeof document!=="undefined"&&document&&document.addEventListener) document.addEventListener("visibilitychange",()=>{ if(document.hidden) wyslijTeraz(); else if(polaczony&&pobierz&&!lokalny&&!liczOps(ops)){ polaczony=false; wyslijTeraz(); } });
+    if(opcje.zdarzenia!==false&&typeof window!=="undefined"&&window&&window.addEventListener){ window.addEventListener("pagehide",()=>{ wyslijTeraz(); }); window.addEventListener("online",()=>{ proby=0; wyslijTeraz(); }); }
+  }catch(e){}
+  return {api,init,stan,naZmiane,wyslijTeraz,nowy};
+}
+
+const glowna=nowy();
+GL.KONTA_LOK=glowna;
+if(typeof module!=="undefined"&&module&&module.exports) module.exports=glowna;
+})();
 /* gym-konta */
 (function(){
 "use strict";
-if((typeof PAGES!=="undefined"&&PAGES)||location.protocol==="file:") return;   // GitHub Pages / plik lokalny: bez kont, bez żądań
+if(!window.KONTA_LOK||location.protocol==="file:") return;   // strona publiczna: kolekcja w przeglądarce (19a), bez kont
 const KT=window.KT={on:false,reg:false,user:null,col:{},set:{energia_bez_limitu:true},decks:{},view:null,_sig:""};
 const $$=(s,r)=>(r||document).querySelector(s), esc2=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(m,path,body){
@@ -26761,7 +27528,7 @@ async function api(m,path,body){
     let d=null; try{ d=await r.json(); }catch(e){} return {ok:r.ok,status:r.status,data:d||{}}; }catch(e){ return {ok:false,status:0,data:{error:"Brak połączenia z serwerem."}}; }
 }
 KT.api=api;
-const HE={skad_zabrac:"Nie masz wolnej kopii tej karty — leży w albumie lub talii.",brak_kart:"Nie masz tylu kart.",za_malo_w_zrodle:"W tym miejscu nie ma już tylu kopii.",wymagane_potwierdzenie:"Wymagane potwierdzenie.",talia_nie_z_moich_kart:"Ta talia nie jest z Moich kart.",wymaga_logowania:"Zaloguj się ponownie.",zly_pin:"Zła nazwa lub PIN."};
+const HE={skad_zabrac:"Nie masz wolnej kopii tej karty — leży w albumie lub talii.",brak_kart:"Nie masz tylu kart.",za_malo_w_zrodle:"W tym miejscu nie ma już tylu kopii.",wymagane_potwierdzenie:"Wymagane potwierdzenie.",talia_nie_z_moich_kart:"Ta talia nie jest z Moich kart.",wymaga_logowania:"Zaloguj się ponownie.",zly_pin:"Zła nazwa lub PIN.",nieznana_karta:"Nie znam tej karty."};
 function humErr(d,fb){ d=d||{}; const e=d.error; if(!e) return fb; if(e==="skad_zabrac"&&Array.isArray(d.zrodla)&&d.zrodla.length){ const w=d.zrodla.slice(0,3).map(z=>(z.typ==="album"?"album":"talia")+" „"+(z.nazwa||"")+"”").join(", "); return "Ta karta leży w: "+w+". Wyjmij ją stamtąd (ⓘ Gdzie są), potem zmniejsz."; } if(HE[e]) return HE[e]; return /^[a-z0-9_]+$/.test(e)?fb:e; }
 const redraw=()=>{ try{ KT._sig=""; renderDeck(); }catch(e){ console.warn(e); } };
 // ---- dostępność kart ----
@@ -26773,7 +27540,7 @@ function ov(){ let o=$$("#kntOv"); if(o) return o; o=document.createElement("div
   o.innerHTML='<div class="knt-box"><button class="knt-x" type="button" aria-label="Zamknij" id="kntX">✕</button><div id="kntBody"></div></div>'; document.body.appendChild(o);
   o.addEventListener("click",e=>{ if(e.target===o) close(); }); $$("#kntX").onclick=close; document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!o.hidden) close(); }); return o; }
 let lastF=null;
-function open(view,arg){ const o=ov(); if(o.hidden) lastF=document.activeElement; o.hidden=false; KT.view=view; document.body.classList.add("modal-open"); VIEWS[view](arg||{}); const f=$$("#kntBody input:not([type=checkbox]),#kntBody button.pri"); if(f&&innerWidth>760) f.focus(); }
+function open(view,arg){ if(view==="kol"){ close(); return openKol(arg); } if(view==="menu"||view==="ustaw"){ close(); return openSet(arg); } const o=ov(); if(o.hidden) lastF=document.activeElement; o.hidden=false; KT.view=view; document.body.classList.add("modal-open"); VIEWS[view](arg||{}); const f=$$("#kntBody input:not([type=checkbox]),#kntBody button.pri"); if(f&&innerWidth>760) f.focus(); }
 function close(){ const o=$$("#kntOv"); if(!o||o.hidden) return; o.hidden=true; KT.view=null; document.body.classList.remove("modal-open"); if(lastF&&lastF.focus) try{lastF.focus()}catch(e){} }
 const body=h=>{ $$("#kntBody").innerHTML=h; };
 const err=m=>{ const e=$$("#kntErr"); if(e) e.textContent=m||""; };
@@ -26792,53 +27559,24 @@ const VIEWS={
     const r=reg?await api("POST","rejestracja",{nazwa:$$("#kntN").value,pin:$$("#kntP").value,kod:$$("#kntK").value}):await api("POST","logowanie",{nazwa:$$("#kntN").value,pin:$$("#kntP").value});
     bt.disabled=false; if(!r.ok){ err(humErr(r.data,"Błąd (")+r.status+")"); $$("#kntP").value=""; return; }
     await afterLogin(r.data.nazwa); }; },
- menu(){ body(`<h2 id="kntT">Konto: ${esc2(KT.user)}</h2><div class="knt-row" style="flex-direction:column;align-items:stretch">
-  <button class="knt-b pri" type="button" data-go="kol">Moje karty</button><button class="knt-b" type="button" data-go="imp">Przenieś lokalne talie na konto</button>
-  <button class="knt-b" type="button" data-go="pin">Zmień PIN</button><button class="knt-b" type="button" data-go="out">Wyloguj</button></div>
-  <p class="knt-hint">Talie na koncie: ${Object.keys(KT.decks).length}. W edytorze wybierz „Z moich kart” przy talii, żeby karty były rozdzielane między talie.</p>`);
-  $$("#kntBody").querySelectorAll("[data-go]").forEach(b=>b.onclick=async()=>{ const g=b.dataset.go; if(g==="out"){ await api("POST","wylogowanie",{}); KT.user=null; KT.col={}; KT.decks={}; paintBtn(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); close(); toast("Wylogowano."); } else open(g); }); },
- pin(){ body(`<h2 id="kntT">Zmień PIN</h2><form id="kntF"><label for="kntP">Obecny PIN</label><input id="kntP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
-  <label for="kntP2">Nowy PIN (4–6 cyfr)</label><input id="kntP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required><div class="knt-err" id="kntErr" role="alert"></div>
-  <div class="knt-row"><button class="knt-b pri grow" type="submit">Zapisz</button><button class="knt-b" type="button" data-b>Wróć</button></div></form>`);
-  $$("[data-b]").onclick=()=>open("menu"); $$("#kntF").onsubmit=async e=>{ e.preventDefault(); const r=await api("POST","zmiana-pin",{pin:$$("#kntP").value,nowy:$$("#kntP2").value}); if(!r.ok) return err(r.data.error); toast("PIN zmieniony."); open("menu"); }; },
  imp(){ const ids=Object.keys(DECKS).filter(i=>!KT.decks[i]); body(`<h2 id="kntT">Przenieść lokalne talie na konto?</h2><p style="font-size:14px">Talii w tej przeglądarce, których nie ma na koncie: <b>${ids.length}</b>. Kopie lokalne zostają jako kopia zapasowa.</p>
   ${ids.slice(0,12).map(i=>`<div class="knt-hint">• ${esc2(DECKS[i].name)}</div>`).join("")}${ids.length>12?`<div class="knt-hint">… i ${ids.length-12} więcej</div>`:""}<div class="knt-err" id="kntErr" role="alert"></div>
   <div class="knt-row"><button class="knt-b pri grow" type="button" data-y ${ids.length?"":"disabled"}>Przenieś</button><button class="knt-b grow" type="button" data-n>Nie teraz</button></div>`);
-  $$("[data-n]").onclick=()=>{ markImp(); close(); }; const y=$$("[data-y]"); y.onclick=async()=>{ y.disabled=true; const t={}; for(const i of ids) t[i]={name:DECKS[i].name,cards:DECKS[i].cards};
-    const r=await api("POST","import",{talie:t}); if(!r.ok){ y.disabled=false; return err(r.data.error); } markImp(); await loadAll(); redraw(); const o=r.data; toast(`Przeniesiono ${o.zaimportowane.length} talii${o.odrzucone.length?`, odrzucono ${o.odrzucone.length}`:""}.`); close(); }; },
- kol(a){ const q=(a.q||"").trim(), ql=q.toLowerCase(); let cs;
-  if(ql.length>=2) cs=Object.values(BYKEY).filter(c=>c.n.toLowerCase().includes(ql)||((typeof plName==="function"&&plName(c))||"").toLowerCase().includes(ql)).sort((x,y)=>x.n.localeCompare(y.n)).slice(0,40);
-  else cs=Object.keys(KT.col).map(k=>BYKEY[k]).filter(Boolean).sort((x,y)=>x.n.localeCompare(y.n));
-  const tot=Object.values(KT.col).reduce((x,y)=>x+y,0), shown=cs.slice(0,200);
-  body(`<h2 id="kntT">Moja kolekcja</h2><p class="knt-hint" style="margin:0 0 6px">Masz ${tot} kart (${Object.keys(KT.col).length} różnych).</p>${a.warn?`<div class="knt-warn" role="status">${esc2(a.warn)}</div>`:""}
-  <label for="kntS" style="margin-top:4px">Szukaj karty (min. 2 litery)</label><input id="kntS" type="search" value="${esc2(q)}" autocomplete="off" placeholder="np. Pikachu">
-  <ul class="knt-list" id="kntL">${shown.map(c=>{ const p=PRINTS[bestPrint(c)]; const n=KT.col[c.k]||0; return `<li class="knt-it"><span class="knt-th" style="${p?bg(p,"t"):""}"></span><span class="knt-nm">${esc2(c.n)}<small>${p?esc2((SETS[p.s]&&SETS[p.s].c)+" "+p.n):""}${c.basicE&&KT.set.energia_bez_limitu?" · bez limitu":""}</small></span>
-   <span class="knt-q"><button class="knt-b" type="button" data-d="-1" data-k="${c.k}" aria-label="Mniej: ${esc2(c.n)}"${n?"":" disabled"}>−</button><b aria-label="Masz ${n}">${n}</b><button class="knt-b" type="button" data-d="1" data-k="${c.k}" aria-label="Więcej: ${esc2(c.n)}">+</button></span></li>`; }).join("")||`<li class="knt-hint">${ql.length>=2?"Brak wyników.":"Kolekcja jest pusta — wyszukaj kartę powyżej albo użyj importu."}</li>`}</ul>
-  ${cs.length>shown.length?`<p class="knt-hint">Pokazano ${shown.length} z ${cs.length}. Zawęź wyszukiwanie.</p>`:""}
-  <label class="knt-sw" style="margin-top:12px"><input type="checkbox" id="kntEn" ${KT.set.energia_bez_limitu?"checked":""}> Energie podstawowe bez limitu</label>
-  <div class="knt-row"><button class="knt-b grow" type="button" data-io="exp">Eksport (tekst)</button><button class="knt-b grow" type="button" data-io="imp">Import (tekst)</button><button class="knt-b" type="button" data-b>Wróć</button></div>`);
-  const S=$$("#kntS"); let tm=null; S.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const v=S.value; VIEWS.kol({q:v}); const s2=$$("#kntS"); s2.focus(); s2.setSelectionRange(v.length,v.length); },250); };
-  $$("#kntL").onclick=e=>{ const b=e.target.closest("[data-d]"); if(!b) return; const k=b.dataset.k, n=Math.max(0,Math.min(999,(KT.col[k]||0)+Number(b.dataset.d)));
-    if(n) KT.col[k]=n; else delete KT.col[k]; const li=b.closest("li"); li.querySelector("b").textContent=n; li.querySelector('[data-d="-1"]').disabled=!n;   // natychmiast; zapisy idą po kolei (kolejka)
-    qPend++; qChain=qChain.then(async()=>{ const r=await api("POST","kolekcja/ustaw",{k,n}); qPend--; if(!r.ok){ await loadAll(); if(KT.view==="kol") VIEWS.kol({q,warn:humErr(r.data,"Nie udało się zmienić liczby kart.")}); return; }
-      if(qPend>0) return; await loadAll(); const w=(r.data.ostrzezenia||[]).join(" "); if(KT.view==="kol"){ const y=$$("#kntBody").scrollTop; VIEWS.kol({q,warn:w}); $$("#kntBody").scrollTop=y; } redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); }).catch(()=>{ qPend=0; }); };
-  $$("#kntEn").onchange=async e=>{ const r=await api("PUT","ustawienia",{energia_bez_limitu:e.target.checked}); if(r.ok){ KT.set=r.data; await loadAll(); redraw(); VIEWS.kol({q,warn:(KT.set.energia_bez_limitu?"":"Energie podstawowe liczą się teraz jak inne karty — uzupełnij ich liczbę w kolekcji.")}); } };
-  $$("[data-b]").onclick=()=>open("menu"); $$("#kntBody").querySelectorAll("[data-io]").forEach(b=>b.onclick=()=>open(b.dataset.io==="exp"?"eksport":"import",{})); },
+  $$("[data-n]").onclick=()=>{ markImp(); close(); if(KT._postImp){ const f=KT._postImp; KT._postImp=null; f(); } }; const y=$$("[data-y]"); y.onclick=async()=>{ y.disabled=true; const t={}; for(const i of ids) t[i]={name:DECKS[i].name,cards:DECKS[i].cards};
+    const r=await api("POST","import",{talie:t}); if(!r.ok){ y.disabled=false; return err(r.data.error); } markImp(); await loadAll(); redraw(); const o=r.data; toast(`Przeniesiono ${o.zaimportowane.length} talii${o.odrzucone.length?`, odrzucono ${o.odrzucone.length}`:""}.`); close(); if(KT._postImp){ const f=KT._postImp; KT._postImp=null; f(); } }; },
  eksport(){ body(`<h2 id="kntT">Eksport kolekcji</h2><textarea id="kntTa" readonly aria-label="Lista kart"></textarea><div class="knt-row"><button class="knt-b pri grow" type="button" data-c>Kopiuj</button><button class="knt-b" type="button" data-b>Wróć</button></div>`);
   const L=Object.entries(KT.col).map(([k,n])=>{ const c=BYKEY[k]; if(!c) return null; const p=PRINTS[bestPrint(c)]; return `${n} ${c.n}${p?" "+((SETS[p.s]&&SETS[p.s].c)||p.s)+" "+p.n:""}`; }).filter(Boolean).sort((a,b)=>a.replace(/^\d+ /,"").localeCompare(b.replace(/^\d+ /,"")));
-  $$("#kntTa").value=L.join("\n"); $$("[data-b]").onclick=()=>open("kol"); $$("[data-c]").onclick=async()=>{ try{ await navigator.clipboard.writeText($$("#kntTa").value); toast("Skopiowano."); }catch(e){ $$("#kntTa").select(); toast("Zaznaczono — skopiuj ręcznie."); } }; },
+  $$("#kntTa").value=L.join("\n"); $$("[data-b]").onclick=backKol; $$("[data-c]").onclick=async()=>{ try{ await navigator.clipboard.writeText($$("#kntTa").value); toast("Skopiowano."); }catch(e){ $$("#kntTa").select(); toast("Zaznaczono — skopiuj ręcznie."); } }; },
  import(a){ body(`<h2 id="kntT">Import do kolekcji</h2><p class="knt-hint" style="margin:0">Jedna karta w wierszu: <code>3 Pikachu ex</code> albo <code>3 Pikachu ex SVI 057</code> (liczba, nazwa, opcjonalnie dodatek i numer).</p>
   <textarea id="kntTa" aria-label="Lista kart do importu" placeholder="4 Boss's Orders&#10;2 Pikachu ex SVI 057"></textarea>${a.msg?`<div class="knt-warn" role="status">${esc2(a.msg)}</div>`:""}<div class="knt-err" id="kntErr" role="alert"></div>
   <div class="knt-row"><button class="knt-b pri grow" type="button" data-m="add">Dodaj do kolekcji</button><button class="knt-b grow" type="button" data-m="rep">Zastąp kolekcję</button><button class="knt-b" type="button" data-b>Wróć</button></div>`);
-  $$("[data-b]").onclick=()=>open("kol"); $$("#kntBody").querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const R=parseList($$("#kntTa").value); if(!Object.keys(R.col).length) return err("Nie rozpoznano żadnej karty.");
+  $$("[data-b]").onclick=backKol; $$("#kntBody").querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const R=parseList($$("#kntTa").value); if(!Object.keys(R.col).length) return err("Nie rozpoznano żadnej karty.");
     const nowa=b.dataset.m==="rep"?{}:{...KT.col}; for(const [k,n] of Object.entries(R.col)) nowa[k]=Math.min(999,(nowa[k]||0)+n);
     const r=await api("PUT","kolekcja",{karty:nowa}); if(!r.ok) return err(r.data.error); await loadAll(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid();
     const msg=`Zaimportowano ${Object.keys(R.col).length} kart.`+(R.nie.length?` Nierozpoznane (${R.nie.length}): ${R.nie.slice(0,5).join("; ")}${R.nie.length>5?"…":""}.`:"")+(R.amb.length?` Kilka wersji tej nazwy — wybrano pierwszą: ${R.amb.slice(0,4).join(", ")}.`:"")+((r.data.ostrzezenia||[]).length?" "+r.data.ostrzezenia.join(" "):"");
-    VIEWS.kol({warn:msg}); }); },
+    close(); openKol({warn:msg}); }); },
  braki(a){ body(`<h2 id="kntT">${esc2(a.tytul||"Brakuje kart")}</h2><p style="font-size:14px;margin:0 0 6px">${esc2(a.opis||"Część kart jest zajęta w innych taliach lub nie ma ich w kolekcji.")}</p><ul class="knt-list">${(a.braki||[]).map(b=>`<li class="knt-it"><span class="knt-nm"><b>${esc2(b.nazwa)}</b><small>potrzeba ${b.potrzeba}, masz ${b.masz}${Object.keys(b.zajete_w_innych||{}).length?", zajęte w: "+Object.entries(b.zajete_w_innych).map(([i,n])=>esc2((KT.decks[i]&&KT.decks[i].nazwa)||i)+" ×"+n).join(", "):""} → dostępne ${b.dostepne}</small></span><b style="color:var(--bad)">−${b.brakuje}</b></li>`).join("")}</ul>
-  <div class="knt-row"><button class="knt-b pri grow" type="button" data-b>OK</button><button class="knt-b grow" type="button" data-kol>Moja kolekcja</button></div>`); $$("[data-b]").onclick=close; $$("[data-kol]").onclick=()=>open("kol"); },
- zajete(){ const d=DECK; const rows=[]; for(const [k,mam] of Object.entries(KT.col)){ const inne={}; for(const x of Object.values(KT.decks)){ if(!x.own||(d&&x.id===d.id)) continue; let n=0; for(const [pid,q] of Object.entries(x.karty)){ const p=PRINTS[pid]; if(p&&p.k===k) n+=q; } if(n) inne[x.nazwa]=n; } if(Object.keys(inne).length) rows.push({c:BYKEY[k],mam,inne,tu:deckQtyByKey(k)}); }
-  rows.sort((a,b)=>a.c.n.localeCompare(b.c.n)); body(`<h2 id="kntT">Zajęte w innych taliach</h2><p class="knt-hint" style="margin:0">Karty z kolekcji użyte w innych taliach w trybie „Tylko posiadane”.</p><ul class="knt-list">${rows.map(r=>{ const z=Object.values(r.inne).reduce((a,b)=>a+b,0); return `<li class="knt-it"><span class="knt-nm"><b>${esc2(r.c.n)}</b><small>masz ${r.mam} · zajęte ${z} (${Object.entries(r.inne).map(([n,q])=>esc2(n)+" ×"+q).join(", ")}) → dostępne ${Math.max(0,r.mam-z-r.tu)}</small></span></li>`; }).join("")||`<li class="knt-hint">Żadne karty nie są zajęte w innych taliach.</li>`}</ul><div class="knt-row"><button class="knt-b pri grow" type="button" data-b>OK</button></div>`); $$("[data-b]").onclick=close; }
+  <div class="knt-row"><button class="knt-b pri grow" type="button" data-b>OK</button><button class="knt-b grow" type="button" data-kol>Moje karty</button></div>`); $$("[data-b]").onclick=close; $$("[data-kol]").onclick=()=>open("kol"); }
 };
 function parseList(txt){ const col={},nie=[],amb=[]; const bySet={};
   for(const line of String(txt).split(/\r?\n/)){ const t=line.trim(); if(!t||t.startsWith("#")||t.startsWith("//")) continue; const m=t.match(/^(\d{1,3})\s*x?\s+(.+)$/i); if(!m){ nie.push(t.slice(0,30)); continue; } const n=+m[1]; let rest=m[2].trim(), k=null;
@@ -26848,24 +27586,27 @@ function parseList(txt){ const col={},nie=[],amb=[]; const bySet={};
     if(k) col[k]=Math.min(999,(col[k]||0)+n); else nie.push(t.slice(0,40)); }
   return {col,nie,amb}; }
 const markImp=()=>{ try{ localStorage.setItem("knt-imp-"+KT.user,"1"); }catch(e){} };
-async function afterLogin(nazwa){ KT.user=nazwa; paintBtn(); await loadAll(); await pullDecks();
+async function afterLogin(nazwa){ KT.user=nazwa; KT.albId=null; KT.albDom=false; paintBtn(); await loadAll(); await pullDecks(); syncCampFromRemote();
   let done=false; try{ done=localStorage.getItem("knt-imp-"+nazwa)==="1"; }catch(e){}
-  const local=Object.keys(DECKS||{}).filter(i=>!KT.decks[i]); if(!done&&local.length) open("imp"); else { close(); toast("Zalogowano jako "+nazwa+"."); } redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); }
+  const local=Object.keys(DECKS||{}).filter(i=>!KT.decks[i]);
+  if(!done&&local.length){ open("imp"); KT._postImp=()=>maybeMigrAlbum(); }
+  else { close(); toast("Zalogowano jako "+nazwa+"."); await maybeMigrAlbum(); }
+  redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); }
 async function pullDecks(){ let ch=false; for(const [id,d] of Object.entries(KT.decks)){ if(!DECKS[id]){ DECKS[id]={id,name:d.nazwa,cards:{...d.karty},updated:Date.now()}; ch=true; } }
   if(ch){ lsSave(); for(const id of Object.keys(KT.decks)) if(DECKS[id]&&!DECKS[id].ver) _persist(DECKS[id]); } }
 // ---- lustro talii na konto (serwer waliduje; 409 = cofnij lokalną zmianę) ----
 const timers={}, _persist=persist, _remove=removeDeck;
 let dChain=Promise.resolve(); const dq=f=>{ const p=dChain.then(f); dChain=p.catch(()=>{}); return p; };   // zapisy talii na konto po kolei (own liczone w chwili wysyłki)
-async function mirror(id){ const d=DECKS[id]; if(!KT.user||!d) return; const own=KT.ownOf(id);
+async function mirror(id){ const d=DECKS[id]; if(!KT.user||!d) return; const own=KT.ownOf(id)||!!(!KT.decks[id]&&KT.gone[id]&&KT.gone[id].own);
   const r=await api("PUT","talie/"+encodeURIComponent(id),{nazwa:d.name||"Talia",karty:d.cards,own});
-  if(r.ok){ KT.decks[id]=r.data; KT.ix=null; paintOwn(); const za=r.data.z_albumu||[]; if(za.length){ const cf=r.data.cofnij||[]; await loadAlbums(); try{ updateTiles(za.map(z=>z.k)); renderDeck(); }catch(e){}
+  if(r.ok){ KT.decks[id]=r.data; delete KT.gone[id]; KT.ix=null; paintOwn(); const za=r.data.z_albumu||[]; if(za.length){ const cf=r.data.cofnij||[]; await loadAlbums(); try{ updateTiles(za.map(z=>z.k)); renderDeck(); }catch(e){}
       const z=za[0], n=za.reduce((s,x)=>s+x.n,0); ktToast({lead:"alb",icon:"album",html:n>1?`Wzięto ${n} kopie z albumu „${esc2(z.album_nazwa)}”.`:`Wzięto 1 <b>${esc2(z.nazwa)}</b> z albumu „${esc2(z.album_nazwa)}”.`,undo:cf.length?async()=>{ for(const body of cf){ const u=await api("POST","przenies",body); if(!u.ok){ toast(humErr(u.data,"Nie udało się cofnąć.")); break; } } await settle(za.map(x=>x.k)); }:null}); } return; }
   if(r.status===409&&r.data.error==="brak_kart"){ const prev=KT.decks[id]; if(prev) d.cards={...prev.karty}; else d.cards={}; lsSave(); _persist(d); redraw(); rerenderGrid(); const b=r.data.braki||[]; if(b.length===1&&BYKEY[b[0].k]){ const c=BYKEY[b[0].k]; blockToast(c,KT.avail(c.k)); } else { toast("Nie masz tylu kart — zmiana cofnięta."); open("braki",{braki:b}); } return; }
   if(r.status===401){ KT.user=null; paintBtn(); toast("Sesja wygasła — zaloguj się ponownie."); return; }
   console.warn("konta: lustro talii",r.status,r.data.error);
 }
 persist=function(d){ _persist.apply(this,arguments); if(KT.user&&d&&d.id){ clearTimeout(timers[d.id]); const fast=KT._fast; KT._fast=false; timers[d.id]=setTimeout(()=>dq(()=>mirror(d.id)),fast?120:600); } };
-removeDeck=function(id){ const r=_remove.apply(this,arguments); if(KT.user){ clearTimeout(timers[id]); delete KT.decks[id]; dq(()=>api("DELETE","talie/"+encodeURIComponent(id))); } return r; };
+removeDeck=function(id){ const was=KT.user&&KT.decks[id]?{own:!!KT.decks[id].own,nazwa:KT.decks[id].nazwa}:null; const r=_remove.apply(this,arguments); if(KT.user){ clearTimeout(timers[id]); delete KT.decks[id]; if(was) KT.gone[id]=was; dq(()=>delRemote(id,was)); } return r; };
 // ---- R3: ikony SVG, stan kopii, ⓘ „Gdzie są”, tryb talii, toasty, chipy ----
 const SPR='<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'+[
  ["info",'<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.6" stroke-width="2.1"/><circle cx="12" cy="7.7" r="1.25" fill="currentColor" stroke="none"/>'],
@@ -26888,7 +27629,9 @@ const SPR='<svg width="0" height="0" style="position:absolute" aria-hidden="true
  ["save",'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'],
  ["folder",'<path d="M3.5 6.5h6l2 2h9v10h-17z"/>'],
  ["move",'<path d="M4 12h13M13 7l5 5-5 5"/>'],
- ["undo",'<path d="M8 8H4V4"/><path d="M4.5 8A8 8 0 1 1 6 17"/>']
+ ["undo",'<path d="M8 8H4V4"/><path d="M4.5 8A8 8 0 1 1 6 17"/>'],
+ ["chev",'<path d="M6 9l6 6 6-6"/>'],
+ ["chevr",'<path d="M9 6l6 6-6 6"/>']
 ].map(([n,d])=>`<symbol id="kt-i-${n}" viewBox="0 0 24 24">${d}</symbol>`).join("")+'</svg>';
 const ic=(n,c)=>`<svg class="kt-ic${c?" "+c:""}" aria-hidden="true" focusable="false"><use href="#kt-i-${n}"/></svg>`;
 KT.ic=ic;
@@ -26939,7 +27682,7 @@ KT.toast=ktToast;
 // ---- warstwy: arkusz / popover / dialog (pułapka fokusu, Esc) ----
 let layer=null, lastOpener=null;
 const FOC='a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
-function layerClose(ret=true){ if(!layer) return; const l=layer; layer=null; l.root.remove(); window.removeEventListener("keydown",l.kd,true); if(l.opener) l.opener.setAttribute&&l.opener.setAttribute("aria-expanded","false"); document.body.classList.toggle("modal-open",!!document.querySelector(".modal:not([hidden]),.knt-ov:not([hidden])"));
+function layerClose(ret=true){ if(!layer) return; const l=layer; layer=null; l.root.remove(); window.removeEventListener("keydown",l.kd,true); if(l.opener) l.opener.setAttribute&&l.opener.setAttribute("aria-expanded","false"); document.body.classList.toggle("modal-open",!!document.querySelector(".modal:not([hidden]),.knt-ov:not([hidden]),.kt-scr"));
   if(ret&&l.opener){ let t=l.opener; if(!t.isConnected&&l.k) t=document.querySelector(`[data-kd="${l.k}"]`); if(t&&t.focus) try{t.focus()}catch(e){} } if(l.onclose) l.onclose(); }
 function layerOpen({html,opener,k,pop,label,alert,onclose}){ layerClose(false); hidePrev();
   const root=document.createElement("div"); const el=document.createElement("div");
@@ -27045,7 +27788,7 @@ function decorateRows(){ if(!KT.user) return; document.querySelectorAll("#deck .
     qty.insertAdjacentHTML("beforebegin",`${def}<button class="kt-ifo2" type="button" data-kd="${c.k}" aria-haspopup="dialog" aria-expanded="false" aria-label="Gdzie są kopie: ${esc2(c.n)}">${ic("info")}</button>`);
     if(own&&!a.unl&&a.wolne<1){ const inc=qty.querySelector("[data-inc]"); if(inc&&!inc.disabled){ inc.classList.add(a.take?"kt-take":"kt-lock"); inc.innerHTML=a.take?ic("plus")+`<span class="kt-mini">${ic("album","xs")}</span>`:ic("lock","s"); inc.setAttribute("aria-label",a.take?"Weź 1 z albumu: "+c.n:"Brak wolnych kopii: "+c.n+". Stuknij, by zobaczyć dlaczego."); } } }); }
 function albTab(){ const t=document.querySelector("[data-albtab]"); if(!t) return; const fix=()=>{ if(t.querySelector(".kt-ic")) return; const tx=t.textContent.replace(/^[\u2665\u2661\s]+/,""); t.innerHTML=ic("album","s")+" "+esc2(tx); }; fix(); new MutationObserver(fix).observe(t,{childList:true,characterData:true,subtree:true}); }
-function decorateDecks(){ if(!KT.user) return; document.querySelectorAll("#dkBox .dk").forEach(el=>{ const id=(el.querySelector("[data-dkopen]")||{dataset:{}}).dataset.dkopen; const n=el.querySelector(".dkn"); if(!n||n.querySelector(".kt-modeic")) return; if(KT.ownOf(id)){ n.insertAdjacentHTML("afterbegin",`<span class="kt-modeic" title="Talia z moich kart">${ic("box","s")}<span class="kt-sr">Z moich kart: </span></span>`); } }); }
+function decorateDecks(){ if(!KT.user) return; document.querySelectorAll("#dkBox .dk").forEach(el=>{ const id=(el.querySelector("[data-dkopen]")||{dataset:{}}).dataset.dkopen; const dd=el.querySelector(".dkdel span"); if(dd&&!dd.dataset.kt&&KT.ownOf(id)){ const cn=ownDeckCopies(id); if(cn){ dd.dataset.kt="1"; dd.textContent="Usunąć tę talię? "+cn+" "+pl3(cn,"kopia wróci","kopie wrócą","kopii wróci")+" do wolnych."; } } const n=el.querySelector(".dkn"); if(!n||n.querySelector(".kt-modeic")) return; if(KT.ownOf(id)){ n.insertAdjacentHTML("afterbegin",`<span class="kt-modeic" title="Talia z moich kart">${ic("box","s")}<span class="kt-sr">Z moich kart: </span></span>`); } }); }
 const _renderDecks=typeof renderDecks==="function"?renderDecks:null;
 if(_renderDecks) renderDecks=function(){ const r=_renderDecks.apply(this,arguments); try{ decorateDecks(); }catch(e){ console.warn(e); } return r; };
 const _renderDeck=renderDeck; let busy=false;
@@ -27055,9 +27798,18 @@ const room=a=>a.wolne+(autoOn()?a.alb:0);
 addCard=function(pid,delta=1){ if(delta>0&&DECK&&KT.ownOf(DECK.id)){ const p=PRINTS[pid]; if(p){ const c=BYKEY[p.k], a=KT.avail(c.k); if(!a.unl&&a.wolne<1){ if(a.take&&!(a.mam===0)){ KT._fast=true; } else { blockToast(c,a); return; } } } } return _addCard.apply(this,arguments); };
 setQty=function(pid,n){ if(DECK&&KT.ownOf(DECK.id)){ const p=PRINTS[pid]; if(p){ const c=BYKEY[p.k], a=KT.avail(c.k), cur=deckQtyByKey(c.k); if(!a.unl&&n>cur+room(a)){ n=cur+room(a); if(n<=cur){ blockToast(c,a); return; } toast(`${c.n}: dostępnych kopii tylko ${room(a)}.`); } if(n>cur+a.wolne) KT._fast=true; } } return _setQty.call(this,pid,n); };
 addQty=function(c,q,quiet){ if(DECK&&KT.ownOf(DECK.id)){ const a=KT.avail(c.k); if(!a.unl){ q=Math.min(q,room(a)); if(q<=0){ if(!quiet) blockToast(c,a); return 0; } if(q>a.wolne) KT._fast=true; } } return _addQty.call(this,c,q,quiet); };
-tileHtml=function(o){ const h=_tile.apply(this,arguments); if(!KT.user||!o||o.x||!o.c||typeof h!=="string"||!h.startsWith('<div class="tile')||h.startsWith('<div class="tile trow')) return h; const c=o.c, p=o.p, a=KT.avail(c.k), own=a.dlaDeck;
+tileHtml=function(o){ const h=_tile.apply(this,arguments); if(!KT.user||!o||o.x||!o.c||typeof h!=="string"||!h.startsWith('<div class="tile')) return h; const c=o.c, p=o.p, a=KT.avail(c.k), own=a.dlaDeck, isRow=h.startsWith('<div class="tile trow');
   const cls=" kt"+(a.mam?"":" kt-dim")+(own&&a.tu>0?" kt-in":"")+(own&&a.brak>0&&a.tu>0?" kt-def":"");
-  let r=h.replace('<div class="tile','<div class="tile'+cls).replace(/(<button class="thart[^>]*>)<span aria-hidden="true">([♥♡])<\/span>/,(m,b,g)=>`${b}<span aria-hidden="true">${ic(g==="♥"?"heart":"heart-o")}</span>`);
+  let r=h.replace('<div class="tile','<div class="tile'+cls);
+  if(isRow){
+    const ab=KT.albP[p.id];
+    if(ab>0&&!own) r=r.replace('</div><span class="tk">',`<span class="kt-ab-row" title="${ab} w albumie">${ic("album","xs")}${ab}<span class="kt-sr"> w albumie</span></span></div><span class="tk">`);
+    r=r.replace('<div class="tq',statHtml(c,a)+'<div class="tq').replace(/(data-tsub="[^"]*"[^>]*)>−<\/button>/,(m,b)=>`${b}>${ic("minus")}</button>`);
+    if(own&&!a.unl&&a.wolne<1) r=r.replace(/(<button[^>]*class="tqadd)("[^>]*)>\+<\/button>/,(m,b,rest)=>{ const t=a.take&&a.mam>0; return `${b} ${t?"kt-take":"kt-lock"}${rest.replace(/aria-label="[^"]*"/,"")} aria-label="${t?"Weź 1 z albumu: ":"Brak wolnych kopii: "}${esc2(c.n)}">${t?ic("plus")+`<span class="kt-mini">${ic("album","xs")}</span>`:ic("lock","s")}</button>`; });
+    else r=r.replace(/(<button[^>]*class="tqadd"[^>]*)>\+<\/button>/,(m,b)=>`${b}>${ic("plus")}</button>`);
+    return r;
+  }
+  r=r.replace(/(<button class="thart[^>]*>)<span aria-hidden="true">([♥♡])<\/span>/,(m,b,g)=>`${b}<span aria-hidden="true">${ic(g==="♥"?"heart":"heart-o")}</span>`);
   const ab=KT.albP[p.id]; if(ab>0&&!own) r=r.replace('<div class="tmeta">',`<span class="kt-ab" title="${ab} w albumie">${ic("album","xs")}${ab}<span class="kt-sr"> w albumie</span></span><div class="tmeta">`);
   r=r.replace('<div class="tq',statHtml(c,a)+'<div class="tq').replace(/(data-tsub="[^"]*"[^>]*)>−<\/button>/,(m,b)=>`${b}>${ic("minus")}</button>`);
   if(own&&!a.unl&&a.wolne<1) r=r.replace(/(<button[^>]*class="tqadd)("[^>]*)>\+<\/button>/,(m,b,rest)=>{ const t=a.take&&a.mam>0; return `${b} ${t?"kt-take":"kt-lock"}${rest.replace(/aria-label="[^"]*"/,"")} aria-label="${t?"Weź 1 z albumu: ":"Brak wolnych kopii: "}${esc2(c.n)}">${t?ic("plus")+`<span class="kt-mini">${ic("album","xs")}</span>`:ic("lock","s")}</button>`; });
@@ -27065,16 +27817,516 @@ tileHtml=function(o){ const h=_tile.apply(this,arguments); if(!KT.user||!o||o.x|
   return r; };
 // klik w ⓘ / pasek stanu (delegacja)
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-kd]"); if(!b||b.closest("#ktToast")) return; e.preventDefault(); e.stopPropagation(); hidePrev(); gdzieOpen(b.dataset.kd,b); },true);
-// ---- start: przycisk tylko gdy backend kont odpowiada ----
-(async function init(){
-  const st=await api("GET","status"); if(!st.ok||!st.data||st.data.konta!==true) return;   // brak backendu = nic nie pokazujemy
-  KT.on=true; KT.reg=!!st.data.rejestracja; document.body.insertAdjacentHTML('beforeend',SPR); albTab(); const top=$$("header.top"); if(!top) return;
-  const b=document.createElement("button"); b.className="btn"; b.id="kntBtn"; b.type="button"; b.onclick=()=>open(KT.user?"menu":"login",{}); const th=$$("#themeBtn"); if(th) th.before(b); else top.appendChild(b);
-  const dbar=$$("#dkfBar"); if(dbar){ const b2=document.createElement("button"); b2.type="button"; b2.id="kntBtn2"; b2.className="dkfb"; b2.innerHTML='<span aria-hidden="true">'+KT.ic("user")+'</span>'; b2.onclick=()=>open(KT.user?"menu":"login",{}); const fs=$$("#dkfFs"); if(fs) dbar.insertBefore(b2,fs); else dbar.appendChild(b2); }   // edytor pelnoekranowy (gym-talie-full) ukrywa naglowek: osobny przycisk konta w jego pasku
-  { const nm=$$("#dkfBar .dkfnm"); if(nm&&!$$("#kntDkIc")){ const i=document.createElement("span"); i.id="kntDkIc"; i.className="kt-dkic"; i.hidden=true; i.title="Talia z moich kart"; i.innerHTML=ic("box","s")+'<span class="kt-sr">Talia z moich kart</span>'; nm.before(i); } }
-  if(st.data.zalogowany){ KT.user=st.data.nazwa; await loadAll(); await pullDecks(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); } paintBtn();
-  window.addEventListener("hashchange",()=>{ if(KT.view) close(); });
-})();
+// ===== ETAP 2A: pełnoekranowe „Moje karty”, „Konto”, arkusz „Skąd zabrać”, usuwanie z Cofnij =====
+let scr=null;
+function scrOpen(id,html,opener){ scrClose(false); const el=document.createElement("div"); el.id=id; el.className="kt-scr"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby",id+"T");
+  el.innerHTML=html; document.body.appendChild(el); document.body.classList.add("modal-open","kt-scr-open"); scr={id,el,opener:opener||document.activeElement}; el.scrollTop=0;
+  const h=el.querySelector(".mk-t"); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } return el; }
+function scrClose(ret=true){ if(!scr) return; const s=scr; scr=null; s.el.remove(); document.body.classList.remove("kt-scr-open"); document.body.classList.toggle("modal-open",!!document.querySelector(".modal:not([hidden]),.knt-ov:not([hidden]),.kt-scr"));
+  if(KT.dirty){ KT.dirty=false; try{ redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); }catch(e){ console.warn(e); } }
+  if(ret&&s.opener&&s.opener.isConnected&&s.opener.focus) try{ s.opener.focus(); }catch(e){} }
+window.addEventListener("keydown",e=>{ if(e.key!=="Escape"||!scr||layer) return; const o=$$("#kntOv"); if(o&&!o.hidden) return; const m=$$("#mkMenu"); if(m&&!m.hidden){ m.hidden=true; const mb=$$("#mkMore"); if(mb){ mb.setAttribute("aria-expanded","false"); mb.focus(); } e.stopImmediatePropagation(); e.stopPropagation(); return; } e.stopImmediatePropagation(); e.stopPropagation(); scrClose(); },true);
+function backKol(){ close(); if(!scr||scr.id!=="ktMk") openKol(); else mkPaint(); }
+const MK={q:"",scope:null,typ:"",open:{},lim:120,warn:""};
+const firstAtk=c=>{ const a=c.at&&c.at[0]; return a&&a.n?a.n:""; };
+function varTitle(c){ if(c.c==="P") return [c.hp?c.hp+" HP":"",firstAtk(c)].filter(Boolean).join(" · ")||(c.stage||"Pokémon"); if(c.c==="T") return c.sub||"Trener"; return c.sub==="Basic"?"Energia podstawowa":"Energia specjalna"; }
+function mkInfo(k){ const mam=KT.col[k]||0, alb=KT.albK[k]||0, ix=KT.index()[k]||{}, tal=Object.values(ix).reduce((a,b)=>a+b,0), unl=!!KT.unl(k); return {mam,alb,tal,ix,unl,wolne:unl?null:Math.max(0,mam-alb-tal),brak:unl?0:Math.max(0,alb+tal-mam)}; }
+function mkTotals(){ let tot=0,roz=0,w=0,a=0,t=0; for(const [k,n] of Object.entries(KT.col)){ if(!BYKEY[k]||KT.unl(k)||!(n>0)) continue; const i=mkInfo(k); tot+=n; roz++; w+=i.wolne; a+=Math.min(i.alb,n); t+=Math.min(i.tal,Math.max(0,n-Math.min(i.alb,n))); } return {tot,roz,w,a,t}; }
+function mkMatch(c,ql){ if(!ql) return true; if(c.n.toLowerCase().includes(ql)) return true; const pn=(typeof plName==="function"&&plName(c))||""; if(pn.toLowerCase().includes(ql)) return true; return (c.at||[]).some(x=>x.n&&x.n.toLowerCase().includes(ql)); }
+function mkRows(){ const ql=MK.q.trim().toLowerCase(), s=ql.length>=2?ql:"", scope=MK.scope||(s?"all":"mam"); let cs=Object.values(BYKEY).filter(c=>(scope==="all"||(KT.col[c.k]||0)>0)&&(!MK.typ||c.c===MK.typ)&&mkMatch(c,s));
+  const g={}; for(const c of cs) (g[c.n]=g[c.n]||[]).push(c); const names=Object.keys(g).sort((a,b)=>a.localeCompare(b,"pl")); for(const n of names) g[n].sort((x,y)=>(KT.col[y.k]||0)-(KT.col[x.k]||0)||(y.hp||0)-(x.hp||0)||varTitle(x).localeCompare(varTitle(y),"pl")); return {names,g,scope,count:cs.length}; }
+function mkRow(c){ const i=mkInfo(c.k), p=PRINTS[bestPrint(c)], code=p?((SETS[p.s]&&SETS[p.s].c)||p.s)+" "+p.n:"", t=varTitle(c);
+  const parts=[]; if(i.unl) parts.push(`<span class="mk-f">bez limitu</span>`); else { if(i.mam&&i.wolne>0) parts.push(`<span class="mk-f">${i.wolne} ${wolneW(i.wolne)}</span>`); if(i.alb) parts.push(`<span class="mk-a">album ${i.alb}</span>`);
+    const dn=Object.entries(i.ix).map(([id,q])=>((KT.decks[id]&&KT.decks[id].nazwa)||"talia")+" "+q); if(dn.length) parts.push(esc2(dn.slice(0,2).join(", ")+(dn.length>2?" +"+(dn.length-2):""))); if(i.brak) parts.push(`<span class="mk-r">brakuje ${i.brak}</span>`); }
+  const st=[esc2(code)].concat(parts).join(" · ");
+  const cells=`<span class="mk-cells"><span class="mk-pill f">${i.unl?"∞":i.wolne}</span><span>${i.alb?`<span class="mk-pill a">${ic("album","xs")}${i.alb}</span>`:`<span style="color:var(--muted)">—</span>`}</span><span class="mk-pills">${Object.entries(i.ix).map(([id,q])=>`<span class="mk-pill k">${esc2((KT.decks[id]&&KT.decks[id].nazwa)||"talia")} ${q}</span>`).join("")||`<span style="color:var(--muted)">—</span>`}${i.brak?`<span class="mk-pill r">${ic("warn","xs")}brakuje ${i.brak}</span>`:""}</span></span>`;
+  return `<div class="mk-li${i.mam?"":" z"}" data-k="${c.k}"><span class="mk-th" style="${p?bg(p,"t"):""}"></span><div class="mk-tx"><b>${esc2(t)}</b><span class="mk-st">${st}</span></div>
+   <span class="mk-q"><button class="mk-qb" type="button" data-d="-1" data-k="${c.k}" aria-label="Mniej: ${esc2(c.n)}, ${esc2(t)}"${i.mam?"":" disabled"}>${ic("minus")}</button><b class="mk-qn" aria-label="Masz ${i.mam}">${i.mam}</b><button class="mk-qb" type="button" data-d="1" data-k="${c.k}" aria-label="Więcej: ${esc2(c.n)}, ${esc2(t)}">${ic("plus")}</button></span>${cells}
+   <button class="mk-ifo" type="button" data-kd="${c.k}" aria-haspopup="dialog" aria-expanded="false" aria-label="Gdzie są kopie: ${esc2(c.n)}, ${esc2(t)}">${ic("info")}</button></div>`; }
+function mkListHtml(){ const R=mkRows(); if(!R.names.length){ const q=MK.q.trim().length>=2; const none=!Object.keys(KT.col).length;
+    return `<div class="mk-empty"><div class="ill">${ic(q?"search":"box")}</div><h2>${q?"Brak wyników":none?"Nie masz jeszcze kart":"Nic tu nie pasuje"}</h2><p>${q?"Spróbuj innej nazwy albo wybierz „Wszystkie”.":none?"Wpisz nazwę karty powyżej i dodaj ją plusem albo użyj importu w menu ⋯.":"Zmień filtr albo wybierz „Wszystkie”."}</p></div>`; }
+  let h=`<div class="mk-hd" aria-hidden="true"><span></span><span>Karta</span><span>Mam</span><span>Wolne</span><span>W albumie</span><span>W taliach</span><span></span></div>`, shown=0, more=false;
+  for(const n of R.names){ if(shown>=MK.lim){ more=true; break; } const L=R.g[n], tot=L.reduce((s,c)=>s+(KT.col[c.k]||0),0), multi=L.length>1, exp=MK.open[n]!==undefined?MK.open[n]:L.length<=3||(MK.q.trim().length>=2&&L.length<=6);
+    const meta=multi?`${L.length} ${pl3(L.length,"różna","różne","różnych")} · masz ${tot}`:`masz ${tot}`;
+    h+=multi?`<button class="mk-grp" type="button" data-g="${esc2(n)}" aria-expanded="${exp}"><span class="mk-gn">${esc2(n)}</span><span class="mk-gm">${meta}</span>${ic("chev","s")}</button>`:`<div class="mk-grp"><span class="mk-gn">${esc2(n)}</span><span class="mk-gm">${meta}</span></div>`;
+    if(exp||!multi){ for(const c of L){ h+=mkRow(c); shown++; } } }
+  if(more) h+=`<button class="mk-more" type="button" data-more>Pokaż więcej</button>`; return h; }
+function mkPaint(){ if(!scr||scr.id!=="ktMk") return; const T=mkTotals(), el=scr.el; const sub=$$(".mk-t small",el); if(sub) sub.textContent=`${T.tot} ${pl3(T.tot,"karta","karty","kart")} · ${T.roz} ${pl3(T.roz,"różna","różne","różnych")}`;
+  const sm=$$("#mkSum",el); if(sm) sm.innerHTML=`<div class="f">${T.w}<small>wolne</small></div><div class="a">${T.a}<small>w albumach</small></div><div class="k">${T.t}<small>w taliach</small></div>`; if(sm) sm.setAttribute("aria-label",`Masz ${T.tot}: ${T.w} wolnych, ${T.a} w albumach, ${T.t} w taliach`);
+  const R=mkRows(), sc=R.scope; const ch=[["all","Wszystkie",sc==="all"&&!false],["mam","Mam",sc==="mam"]]; const tp=[["P","Pokémon"],["T","Trener"],["E","Energia"]];
+  $$("#mkChips",el).innerHTML=ch.map(([k,l,on])=>`<button class="kt-chip" type="button" data-sc="${k}" aria-pressed="${on}">${l}</button>`).join("")+tp.map(([k,l])=>`<button class="kt-chip" type="button" data-ty="${k}" aria-pressed="${MK.typ===k}">${l}</button>`).join("");
+  $$("#mkWarn",el).innerHTML=MK.warn?`<div class="mk-warn" role="status">${ic("warn","s")}<span>${esc2(MK.warn)}</span></div>`:"";
+  const y=el.scrollTop, lf=document.activeElement&&document.activeElement.dataset&&(document.activeElement.dataset.d?document.activeElement.dataset.d+"|"+document.activeElement.dataset.k:null);
+  $$("#kntL",el).innerHTML=mkListHtml(); el.scrollTop=y; if(lf){ const [d,k]=lf.split("|"); const b=el.querySelector(`[data-d="${d}"][data-k="${k}"]:not([disabled])`)||el.querySelector(`[data-d="1"][data-k="${k}"]`); if(b) b.focus({preventScroll:true}); } }
+function mkRowRepaint(k){ if(!scr||scr.id!=="ktMk") return; const row=scr.el.querySelector(`.mk-li[data-k="${k}"]`); if(!row){ mkPaint(); return; } const c=BYKEY[k]; const t=document.createElement("div"); t.innerHTML=mkRow(c); const n=t.firstElementChild; const f=document.activeElement&&row.contains(document.activeElement)?document.activeElement.dataset.d:null; row.replaceWith(n); if(f){ const b=n.querySelector(`[data-d="${f}"]:not([disabled])`)||n.querySelector('[data-d="1"]'); if(b) b.focus({preventScroll:true}); }
+  const T=mkTotals(); const sm=$$("#mkSum",scr.el); if(sm) sm.innerHTML=`<div class="f">${T.w}<small>wolne</small></div><div class="a">${T.a}<small>w albumach</small></div><div class="k">${T.t}<small>w taliach</small></div>`; }
+function openKol(a){ a=a||{}; if(!KT.user) return open("login",{}); if(a.q!==undefined){ MK.q=a.q; MK.scope=null; MK.typ=""; } else if(!scr||scr.id!=="ktMk"){ MK.q=""; MK.scope=null; MK.typ=""; } if(a.warn!==undefined) MK.warn=a.warn; else if(!scr||scr.id!=="ktMk") MK.warn=""; MK.lim=120;
+  if(scr&&scr.id==="ktMk"){ const si=$$("#kntS",scr.el); if(si&&a.q!==undefined) si.value=MK.q; mkPaint(); return; }
+  const el=scrOpen("ktMk",`<div class="mk-bar"><button class="mk-bb" type="button" id="mkBack" aria-label="Wróć">${ic("back")}</button><h1 class="mk-t" id="ktMkT">Moje karty<small></small></h1><button class="mk-bb" type="button" id="mkMore" aria-haspopup="menu" aria-expanded="false" aria-controls="mkMenu" aria-label="Więcej: import, eksport, ustawienia konta">${ic("more")}</button>
+   <div class="mk-menu" id="mkMenu" role="menu" hidden><button type="button" role="menuitem" data-io="imp">${ic("save","s")}Import (tekst)</button><button type="button" role="menuitem" data-io="exp">${ic("folder","s")}Eksport (tekst)</button><button type="button" role="menuitem" data-go="set">${ic("user","s")}Ustawienia konta</button></div></div>
+   <div class="mk-wrap"><div class="mk-sum" id="mkSum" role="group"></div><label class="mk-search" for="kntS">${ic("search")}<input id="kntS" type="search" autocomplete="off" placeholder="Szukaj: nazwa, atak…" value="${esc2(MK.q)}" aria-label="Szukaj karty: nazwa lub atak"></label><div class="mk-chips" id="mkChips" role="group" aria-label="Filtry listy"></div><div id="mkWarn"></div><div class="mk-list" id="kntL"></div></div>`,a.opener);
+  el.querySelector("h1").id="ktMkT"; el.setAttribute("aria-labelledby","ktMkT");
+  $$("#mkBack",el).onclick=()=>scrClose(); const mb=$$("#mkMore",el), mm=$$("#mkMenu",el);
+  mb.onclick=e=>{ e.stopPropagation(); const o=mm.hidden; mm.hidden=!o; mb.setAttribute("aria-expanded",String(o)); if(o){ const f=mm.querySelector("button"); if(f) f.focus(); } };
+  el.addEventListener("click",e=>{ if(!mm.hidden&&!e.target.closest("#mkMenu")&&!e.target.closest("#mkMore")){ mm.hidden=true; mb.setAttribute("aria-expanded","false"); } });
+  mm.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; mm.hidden=true; mb.setAttribute("aria-expanded","false"); if(b.dataset.go==="set") return openSet({opener:mb}); open(b.dataset.io==="exp"?"eksport":"import",{}); };
+  mm.onkeydown=e=>{ const bs=[...mm.querySelectorAll("button")], i=bs.indexOf(document.activeElement); if(e.key==="ArrowDown"){ e.preventDefault(); bs[(i+1)%bs.length].focus(); } else if(e.key==="ArrowUp"){ e.preventDefault(); bs[(i-1+bs.length)%bs.length].focus(); } };
+  const S=$$("#kntS",el); let tm=null; S.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ MK.q=S.value; MK.lim=120; mkPaint(); },200); };
+  $$("#mkChips",el).onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.sc){ MK.scope=b.dataset.sc; } else if(b.dataset.ty){ MK.typ=MK.typ===b.dataset.ty?"":b.dataset.ty; } MK.lim=120; mkPaint(); };
+  $$("#kntL",el).onclick=e=>{ const g=e.target.closest("[data-g]"); if(g){ const n=g.dataset.g, ex=g.getAttribute("aria-expanded")==="true"; MK.open[n]=!ex; mkPaint(); const nb=el.querySelector(`[data-g="${CSS.escape(n)}"]`); if(nb) nb.focus({preventScroll:true}); return; }
+    if(e.target.closest("[data-more]")){ MK.lim+=120; mkPaint(); return; } const b=e.target.closest("[data-d]"); if(b) mkTap(b.dataset.k,Number(b.dataset.d)); };
+  mkPaint(); return el; }
+// „+” / „−” w Moich kartach zmienia KOLEKCJĘ (nie talię); zapisy po kolei, optymistyczny licznik
+let mkPend=0, mkChain=Promise.resolve();
+function mkTap(k,d){ const old=KT.col[k]||0, n=Math.max(0,Math.min(999,old+d)); if(n===old) return; if(n) KT.col[k]=n; else delete KT.col[k]; KT.dirty=true; mkRowRepaint(k); mkPend++;
+  mkChain=mkChain.then(async()=>{ const r=await api("POST","kolekcja/ustaw",{k,n}); mkPend--;
+    if(r.ok){ MK.warn=(r.data.ostrzezenia||[]).join(" "); if(mkPend>0) return; await loadAll(); mkPaint(); if(d<0) minusToast(k,n); return; }
+    if(r.status===409&&r.data.error==="skad_zabrac"){ await loadAll(); mkPaint(); skadOpen(r.data,k,n,old); return; }
+    await loadAll(); MK.warn=humErr(r.data,"Nie udało się zmienić liczby kart."); mkPaint(); }).catch(()=>{ mkPend=0; }); }
+const albPos=(k)=>{ const c=BYKEY[k], pid=bestPrint(c); let al=KT.albums[0]; for(const a of KT.albums){ if((a.pozycje||[]).some(x=>x.k===k&&x.n>0)){ al=a; break; } } const it=al&&(al.pozycje||[]).find(x=>x.print===pid); return {al,pid,n:it?it.n:0}; };
+function minusToast(k,n){ const acts=[]; if(KT.albums.length){ acts.push({l:"Odłóż do albumu",i:"album",cls:"alb",f:async()=>{ const u=await api("POST","kolekcja/ustaw",{k,n:n+1}); if(!u.ok){ toast(humErr(u.data,"Nie udało się.")); await loadAll(); mkPaint(); return; } await loadAlbums(); const P=albPos(k); const r=await api("PUT",`albumy/${P.al.id}/pozycje/${P.pid}`,{n:P.n+1}); await loadAll(); KT.dirty=true; mkPaint();
+      if(!r.ok){ toast(humErr(r.data,"Nie udało się odłożyć do albumu.")); return; } ktToast({lead:"alb",icon:"album",html:`Odłożono 1 <b>${esc2(cname(k))}</b> do albumu „${esc2(P.al.nazwa)}”.`,undo:async()=>{ await api("PUT",`albumy/${P.al.id}/pozycje/${P.pid}`,{n:P.n}); await loadAll(); mkPaint(); }}); }}); }
+  ktToast({lead:"own",icon:"box",html:`Zmniejszono: <b>${esc2(cname(k))}</b> — masz ${n}.`,acts,ms:6000,undo:async()=>{ const u=await api("POST","kolekcja/ustaw",{k,n:n+1}); if(!u.ok) toast(humErr(u.data,"Nie udało się cofnąć.")); await loadAll(); KT.dirty=true; mkPaint(); }}); }
+// ---- arkusz „Skąd zabrać” (409 skad_zabrac) ----
+function skadOpen(d,k,n,old){ const c=BYKEY[k]||{n:d.nazwa||k}, z=d.zrodla||[]; KT.skad={k,n,d};
+  const rows=z.map((s,i)=>{ if(s.typ==="album") return `<div class="kt-wh"><span class="kt-k" style="color:var(--alb)">${ic("album")}</span><div class="kt-tx">Z albumu „${esc2(s.nazwa)}”<small>leży tam ${s.n} — gra się nie zmieni</small></div><button class="kt-btn${i===0?" pri":""} sm" type="button" data-z="${i}">Zabierz</button></div>`;
+    const po=s.po!=null?s.po:null; return `<div class="kt-wh"><span class="kt-k" style="color:var(--busy)">${ic("deck")}</span><div class="kt-tx">Z talii „${esc2(s.nazwa)}”<small>${po!==null?`będzie ${po}/60 i `:"będzie "}${ic("warn","s")} niepełna</small></div><button class="kt-btn sm" type="button" data-z="${i}">Zabierz</button></div>`; }).join("");
+  const el=layerOpen({alert:true,html:`<div class="kt-grab"></div><div class="kt-sh"><div class="kt-tx"><h2 class="kt-h2 q" id="ktGt">Skąd zabrać 1 ${esc2(c.n)}?</h2><p>Nie ma wolnej kopii. Wybierz miejsce.</p></div><button class="kt-x" type="button" data-kx aria-label="Anuluj">${ic("x")}</button></div>${rows||`<p class="kt-info">Nie znaleziono miejsc, z których można zabrać.</p>`}<button class="kt-btn blk" type="button" data-kx style="border-color:transparent">Anuluj</button>`});
+  el.dataset.skad=k;
+  el.addEventListener("click",async e=>{ const b=e.target.closest("[data-z]"); if(!b) return; const s=z[+b.dataset.z]; b.disabled=true; layerClose(false);
+    const r=await api("POST","kolekcja/ustaw",{k,n,zabierz_z:{typ:s.typ,id:s.id,print:s.print}});
+    if(!r.ok){ await settle([k]); MK.warn=humErr(r.data,"Nie udało się zabrać."); mkPaint(); toast(humErr(r.data,"Nie udało się zabrać.")); return; }
+    await settle([k]); KT.dirty=true; MK.warn=""; mkPaint(); const wh=s.typ==="album"?`z albumu „${esc2(s.nazwa)}”`:`z talii „${esc2(s.nazwa)}”`;
+    ktToast({lead:"own",icon:"box",html:`Zabrano 1 <b>${esc2(c.n)}</b> ${wh}. Masz ${n}.`,undo:async()=>{ const u=await api("POST","kolekcja/ustaw",{k,n:n+1}); if(u.ok){ const m=await api("POST","przenies",{print:s.print,n:1,z:{typ:"wolne"},do:{typ:s.typ,id:s.id}}); if(!m.ok) toast(humErr(m.data,"Nie udało się przywrócić.")); } else toast(humErr(u.data,"Nie udało się cofnąć.")); await settle([k]); KT.dirty=true; mkPaint(); }}); }); }
+KT.skadOpen=skadOpen;
+// ---- ustawienia konta (osobny ekran) ----
+function openSet(a){ a=a||{}; if(!KT.user) return open("login",{}); const T=mkTotals(), lok=Object.keys(DECKS||{}).filter(i=>!KT.decks[i]).length;
+  const el=scrOpen("ktSet",`<div class="mk-bar neutral"><button class="mk-bb" type="button" id="ksBack" aria-label="Wróć">${ic("back")}</button><h1 class="mk-t" id="ktSetT">Konto<small>${esc2(KT.user)}</small></h1></div>
+  <div class="mk-wrap"><div class="ks-sec"><button class="ks-row" type="button" data-go="kol">${ic("box","l")}<span class="ks-tx"><b>Moje karty</b><small>${T.tot} ${pl3(T.tot,"karta","karty","kart")} · ${T.roz} ${pl3(T.roz,"różna","różne","różnych")}</small></span>${ic("chevr","s")}</button>
+   <button class="ks-row" type="button" data-go="meta">${ic("deck","l")}<span class="ks-tx"><b>Talie meta (ile mam?)</b><small>Porównaj Moje karty z taliami turniejowymi</small></span>${ic("chevr","s")}</button>
+   <button class="ks-row" type="button" data-go="imp">${ic("deck","l")}<span class="ks-tx"><b>Przenieś lokalne talie na konto</b><small>${lok?`W tej przeglądarce: ${lok} ${pl3(lok,"talia","talie","talii")}`:"Wszystkie talie są już na koncie"}</small></span>${ic("chevr","s")}</button>${KT.set.migr_album===false?`<button class="ks-row" type="button" data-go="migr">${ic("album","l")}<span class="ks-tx"><b>Skopiuj album domowy</b><small>Jednorazowy wybór kart z albumu domowego</small></span>${ic("chevr","s")}</button>`:""}</div>
+   <div class="ks-sec"><label class="ks-row" for="kntLang"><span class="ks-tx"><b>Język aplikacji</b><small>Polski, pełny angielski (EN) lub nauka słówek</small></span><select id="kntLang" class="langsel" aria-label="Język aplikacji"><option value="pl">PL</option><option value="en">EN</option><option value="both">PL + EN</option><option value="learn">Nauka EN</option></select></label>
+   <label class="ks-row sw" for="kntAuto"><span class="ks-tx"><b>Brać z albumu automatycznie</b><small>Gdy w talii „z moich kart” nie ma wolnej kopii, „+” weźmie ją z albumu (można cofnąć). Wyłączone: zapyta.</small></span><input type="checkbox" role="switch" id="kntAuto" ${autoOn()?"checked":""}><span class="ks-track" aria-hidden="true"></span></label>
+   <label class="ks-row sw" for="kntEn"><span class="ks-tx"><b>Energie podstawowe bez limitu</b><small>Energie podstawowe nie zajmują Moich kart i nie trzeba ich liczyć.</small></span><input type="checkbox" role="switch" id="kntEn" ${KT.set.energia_bez_limitu?"checked":""}><span class="ks-track" aria-hidden="true"></span></label></div>
+   <div class="ks-st" id="ksSt" role="status"></div>
+   <div class="ks-sec"><button class="ks-row" type="button" id="ksPinB" aria-expanded="false" aria-controls="ksPinF">${ic("lock","l")}<span class="ks-tx"><b>Zmień PIN</b><small>4–6 cyfr</small></span>${ic("chev","s")}</button>
+    <form class="ks-pin" id="ksPinF" hidden autocomplete="off"><label for="kntP">Obecny PIN</label><input id="kntP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required><label for="kntP2">Nowy PIN (4–6 cyfr)</label><input id="kntP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required>
+     <div class="knt-err" id="kntErr" role="alert"></div><div class="kt-row2"><button class="kt-btn pri" type="submit">Zapisz PIN</button><button class="kt-btn" type="button" id="ksPinX">Anuluj</button></div></form></div>
+   <button class="kt-btn blk ks-out" type="button" data-go="out">Wyloguj</button></div>`,a.opener);
+  el.setAttribute("aria-labelledby","ktSetT"); const st=t=>{ $$("#ksSt",el).textContent=t||""; $$("#ksSt",el).classList.remove("bad"); };
+  $$("#ksBack",el).onclick=()=>scrClose();
+  el.addEventListener("click",async e=>{ const b=e.target.closest("[data-go]"); if(!b) return; const g=b.dataset.go;
+    if(g==="kol") openKol({opener:b}); else if(g==="meta") openMeta({opener:b}); else if(g==="imp") open("imp"); else if(g==="migr"){ scrClose(false); maybeMigrAlbum(true); } else if(g==="out"){ await api("POST","wylogowanie",{}); KT.user=null; KT.col={}; KT.decks={}; KT.albums=[]; KT.albId=null; KT.albDom=false; indexAlbums(); scrClose(false); paintBtn(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){} toast("Wylogowano."); } });
+  const sv=async(key,inp,msg)=>{ const want=inp.checked; inp.disabled=true; const r=await api("PUT","ustawienia",{[key]:want}); inp.disabled=false;
+    if(!r.ok){ inp.checked=!want; const s=$$("#ksSt",el); s.textContent=humErr(r.data,"Nie udało się zapisać ustawienia."); s.classList.add("bad"); return; } KT.set={...KT.set,...r.data}; inp.checked=!!KT.set[key]; KT.dirty=true; await loadAll(); KT.dirty=true; st(msg(inp.checked)); };
+  { const kl=$$("#kntLang",el); if(kl){ try{ if(typeof S!=="undefined"&&S.lang) kl.value=S.lang; }catch(e){} kl.onchange=()=>{ const b=document.querySelector(`#langSeg button[data-l="${kl.value}"]`); if(b) b.click(); st("Zapisano język."); }; } }
+  $$("#kntAuto",el).onchange=e=>sv("auto_z_albumu",e.target,on=>on?"Zapisano: „+” w talii weźmie wolną kopię z albumu.":"Zapisano: przy braku wolnych kopii zapytam, skąd wziąć.");
+  $$("#kntEn",el).onchange=e=>sv("energia_bez_limitu",e.target,on=>on?"Zapisano: energie podstawowe są bez limitu.":"Zapisano: energie podstawowe liczą się jak inne karty — uzupełnij ich liczbę w Moich kartach.");
+  const pb=$$("#ksPinB",el), pf=$$("#ksPinF",el); pb.onclick=()=>{ const o=pf.hidden; pf.hidden=!o; pb.setAttribute("aria-expanded",String(o)); if(o) $$("#kntP",el).focus(); }; $$("#ksPinX",el).onclick=()=>{ pf.hidden=true; pb.setAttribute("aria-expanded","false"); pf.reset(); err(""); pb.focus(); };
+  pf.onsubmit=async e=>{ e.preventDefault(); err(""); const r=await api("POST","zmiana-pin",{pin:$$("#kntP",el).value,nowy:$$("#kntP2",el).value}); if(!r.ok){ err(humErr(r.data,"Nie udało się zmienić PIN-u.")); return; } pf.reset(); pf.hidden=true; pb.setAttribute("aria-expanded","false"); st("PIN zmieniony."); toast("PIN zmieniony."); };
+  return el; }
+KT.openKol=openKol; KT.openSet=openSet;
+// ---- Pokrycie talii meta + kopiuj listę braków ----
+function metaResolveKey(name,code,num){
+  try{
+    if(typeof findPid==="function"){ const pid=findPid(name,code,num); if(pid&&PRINTS[pid]) return PRINTS[pid].k; }
+  }catch(e){}
+  const nm=String(name||"").toLowerCase().replace(/’/g,"'");
+  if(nm&&typeof BYKEY!=="undefined"){
+    for(const c of Object.values(BYKEY)){ if(c&&c.n&&c.n.toLowerCase().replace(/’/g,"'")===nm) return c.k; }
+  }
+  return null;
+}
+function metaCoverageOf(d){
+  const needMap=new Map(); let tot=0;
+  for(const row of (d&&Array.isArray(d.list)?d.list:[])){
+    const q=Number(row[0])||0, name=String(row[1]||""), code=row[2], num=row[3];
+    if(!(q>0)) continue; tot+=q;
+    const k=metaResolveKey(name,code,num);
+    const id=k?"k:"+k:"u:"+name.toLowerCase();
+    const cur=needMap.get(id)||{k,name:(k&&BYKEY[k]&&BYKEY[k].n)||name,q:0,unknown:!k};
+    cur.q+=q; needMap.set(id,cur);
+  }
+  let have=0; const missing=[];
+  for(const it of needMap.values()){
+    if(it.k&&KT.unl(it.k)){ have+=it.q; continue; }
+    if(it.k){
+      const owned=KT.col[it.k]||0;
+      const got=Math.min(it.q,owned);
+      have+=got;
+      if(it.q>owned) missing.push({name:it.name,miss:it.q-owned,need:it.q,owned,unknown:false});
+    } else {
+      missing.push({name:it.name,miss:it.q,need:it.q,owned:0,unknown:true});
+    }
+  }
+  missing.sort((a,b)=>b.miss-a.miss||a.name.localeCompare(b.name,"pl"));
+  const miss=Math.max(0,tot-have);
+  const pct=tot?Math.round(have/tot*100):0;
+  return {name:String((d&&d.name)||"Talia"),placing:d&&d.placing,tot,have,miss,pct,missing};
+}
+async function copyTextFallback(txt){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(txt); return true; }
+  }catch(e){}
+  try{
+    const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.left="-9999px"; ta.style.top="0";
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand&&document.execCommand("copy");
+    ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+function openMeta(a){
+  a=a||{}; if(!KT.user) return open("login",{});
+  const list=(typeof TDECKS!=="undefined"&&Array.isArray(TDECKS)?TDECKS:[]).map(metaCoverageOf)
+    .sort((x,y)=>(y.have/(y.tot||1))-(x.have/(x.tot||1))||x.miss-y.miss||(x.placing||999)-(y.placing||999));
+  const enNote=KT.set.energia_bez_limitu?"Energie podstawowe: bez limitu":"Energie podstawowe: liczone z Moich kart";
+  const bodyHtml=list.length?list.map((d,i)=>{
+    const full=d.miss===0;
+    const missHtml=d.missing.map(m=>`<li class="kt-mc-mi"><span class="kt-mc-mq">${m.miss}×</span><span class="kt-mc-mn">${esc2(m.name)}${m.unknown?` <small>(nie w bazie)</small>`:""}</span></li>`).join("");
+    return `<article class="kt-mc-card${full?" is-full":""}">
+      <div class="kt-mc-hd">
+        <div class="kt-mc-tx"><b>${esc2(d.name)}</b><small>${d.placing?`${d.placing}. miejsce · `:""}Masz ${d.have} / ${d.tot} kart · ${full?"Komplet!":"brakuje "+d.miss}</small></div>
+        <span class="kt-mc-pct">${d.pct}%</span>
+      </div>
+      <div class="kt-mc-bar" role="progressbar" aria-valuenow="${d.have}" aria-valuemin="0" aria-valuemax="${d.tot}" aria-label="Pokrycie talii ${esc2(d.name)}: ${d.have} z ${d.tot}"><i class="kt-mc-fill${full?" is-full":""}" style="width:${d.pct}%"></i></div>
+      ${full?`<div class="kt-mc-ok">${ic("free","s")}<span>Masz wszystkie karty do tej talii.</span></div>`:`<details class="kt-mc-det"><summary><span>Brakujące karty (${d.miss})</span>${ic("chev","s")}</summary>
+        <ul class="kt-mc-list">${missHtml}</ul>
+        <button class="kt-btn sm kt-mc-copy" type="button" data-copy-meta="${i}">Kopiuj braki</button></details>`}
+    </article>`;
+  }).join(""):`<div class="mk-empty"><div class="ill">${ic("deck")}</div><h2>Brak talii meta</h2><p>Lista talii turniejowych nie została jeszcze wczytana.</p></div>`;
+  const el=scrOpen("ktMeta",`<div class="mk-bar neutral"><button class="mk-bb" type="button" id="kmBack" aria-label="Wróć">${ic("back")}</button><h1 class="mk-t" id="ktMetaT">Talie meta<small>${esc2(enNote)}</small></h1></div>
+    <div class="mk-wrap"><div class="kt-mc-wrap">${bodyHtml}</div></div>`,a.opener);
+  el.setAttribute("aria-labelledby","ktMetaT");
+  $$("#kmBack",el).onclick=()=>openSet({opener:a.opener});
+  el.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-copy-meta]"); if(!b) return;
+    const d=list[Number(b.dataset.copyMeta)]; if(!d||!d.missing.length) return;
+    const txt=`Braki do talii: ${d.name} (${d.miss} kart)\n`+d.missing.map(m=>`${m.miss}× ${m.name}`).join("\n");
+    const ok=await copyTextFallback(txt);
+    toast(ok?"Skopiowano listę braków.":"Nie udało się skopiować listy.");
+  });
+  return el;
+}
+KT.openMeta=openMeta;
+// ---- Synchronizacja postępu Przygody (ptcg-camp-v1) z ustawieniami konta ----
+const CAMP_LS="ptcg-camp-v1", CAMP_DIFF_LS="ptcg-camp-diff";
+function cleanCampDone(obj){
+  const out={};
+  if(obj&&typeof obj==="object"&&!Array.isArray(obj)){
+    for(const [k,v] of Object.entries(obj)) if(v) out[String(k)]=true;
+  }
+  return out;
+}
+function readLocalCamp(){
+  try{ const raw=localStorage.getItem(CAMP_LS); const p=raw?JSON.parse(raw):{}; return (p&&typeof p==="object"&&!Array.isArray(p))?p:{}; }catch(e){ return {}; }
+}
+function readLocalCampDiff(){
+  try{ return localStorage.getItem(CAMP_DIFF_LS)||""; }catch(e){ return ""; }
+}
+function campSig(done,diff){
+  return JSON.stringify({d:Object.keys(done||{}).sort(),f:diff||""});
+}
+async function pushCamp(done,diff){
+  if(!KT.user) return;
+  const sig=campSig(done,diff);
+  if(sig===KT._campSig) return;
+  KT._campSig=sig;
+  try{
+    const r=await api("PUT","ustawienia",{camp:{done,diff}});
+    if(r.ok&&r.data) KT.set={...KT.set,...r.data};
+    else KT._campSig="";
+  }catch(e){ KT._campSig=""; }
+}
+function syncCampFromRemote(){
+  if(!KT.user) return;
+  try{
+    const remote=(KT.set&&KT.set.camp&&typeof KT.set.camp==="object"&&!Array.isArray(KT.set.camp))?KT.set.camp:{};
+    const rDone=cleanCampDone(remote.done);
+    const local=readLocalCamp();
+    const lDone=cleanCampDone(local.done);
+    const merged=Object.assign({},rDone,lDone);
+    const lDiff=readLocalCampDiff();
+    const rDiff=typeof remote.diff==="string"?remote.diff:"";
+    const diff=lDiff||rDiff||(typeof CAMP!=="undefined"&&CAMP&&CAMP.diff)||"junior";
+    const remoteMissing=Object.keys(merged).some(k=>!rDone[k])||(diff&&diff!==rDiff);
+    const localMissing=Object.keys(merged).some(k=>!lDone[k]);
+    const nextLocal=Object.assign({},local,{done:merged});
+    if(localMissing||(!lDiff&&rDiff)){
+      try{
+        localStorage.setItem(CAMP_LS,JSON.stringify(nextLocal));
+        if(!lDiff&&rDiff) localStorage.setItem(CAMP_DIFF_LS,rDiff);
+      }catch(e){}
+    }
+    if(typeof CAMP!=="undefined"&&CAMP){
+      CAMP.save=nextLocal;
+      if(!lDiff&&rDiff) CAMP.diff=rDiff;
+    }
+    KT._campSig=campSig(rDone,rDiff);
+    if(remoteMissing) pushCamp(merged,diff);
+  }catch(e){}
+}
+function maybePushLocalCamp(){
+  if(!KT.user) return;
+  try{
+    const local=readLocalCamp();
+    const lDone=cleanCampDone(local.done);
+    const remote=(KT.set&&KT.set.camp&&typeof KT.set.camp==="object"&&!Array.isArray(KT.set.camp))?KT.set.camp:{};
+    const rDone=cleanCampDone(remote.done);
+    const merged=Object.assign({},rDone,lDone);
+    const diff=readLocalCampDiff()||(typeof CAMP!=="undefined"&&CAMP&&CAMP.diff)||(typeof remote.diff==="string"?remote.diff:"junior");
+    const rDiff=typeof remote.diff==="string"?remote.diff:"";
+    if(Object.keys(merged).some(k=>!rDone[k])||(diff&&diff!==rDiff)){
+      pushCamp(merged,diff);
+    }
+  }catch(e){}
+}
+if(typeof campPersist==="function"){
+  const _campPersist=campPersist;
+  campPersist=function(){
+    const r=_campPersist.apply(this,arguments);
+    if(KT.user) maybePushLocalCamp();
+    return r;
+  };
+}
+// ---- usuwanie talii „z moich kart”: kopie wracają do wolnych, toast Cofnij; potwierdzenie z liczbą kopii ----
+KT.gone={};
+async function delRemote(id,was){ const x=await api("DELETE","talie/"+encodeURIComponent(id)); if(!x.ok||!was||!was.own) return x; const z=x.data.zwolnione||[], n=z.reduce((s,q)=>s+q.n,0), u=x.data.usunieta;
+  if(n>0&&u){ await loadAlbums(); try{ updateTiles(z.map(q=>q.k)); }catch(e){} ktToast({lead:"own",icon:"free",ms:9000,html:`Usunięto „${esc2(u.nazwa||was.nazwa)}”. ${n} ${pl3(n,"kopia wróciła","kopie wróciły","kopii wróciło")} do wolnych.`,undo:async()=>{ const b=await api("PUT","talie/"+encodeURIComponent(id),{nazwa:u.nazwa,karty:u.karty,own:u.own}); if(!b.ok){ toast(humErr(b.data,"Nie udało się przywrócić talii.")); return; } try{ if(typeof GONE_LOCAL!=="undefined") GONE_LOCAL.delete(id); }catch(e){} delete KT.gone[id]; await loadAll(); await pullDecks(); try{ renderDecks(); redraw(); rerenderGrid(); }catch(e){} toast("Przywrócono talię."); }}); }
+  return x; }
+function ownDeckCopies(id){ const d=KT.decks[id]; if(!KT.user||!d||!d.own) return 0; return Object.entries(d.karty||{}).reduce((s,[pid,q])=>{ const p=PRINTS[pid]; return s+((p&&BYKEY[p.k]&&!KT.unl(p.k))?q:0); },0); }
+const _cd=typeof confirmDel==="function"?confirmDel:null;
+if(_cd) confirmDel=function(){ const r=_cd.apply(this,arguments); try{ const n=DECK?ownDeckCopies(DECK.id):0; const p=$$("#ioBox p"); if(n&&p) p.textContent=`Talia „z moich kart”: ${n} ${pl3(n,"kopia wróci","kopie wrócą","kopii wróci")} do wolnych w Moich kartach. Jeśli się rozmyślisz, użyj przycisku Cofnij.`; }catch(e){} return r; };
+// ---- ETAP 2B: migracja albumu domowego + albumy per konto ----
+KT.albId=null; KT.albDom=false;
+const ktAlbCur=()=>{ if(!KT.albums.length) return null; return KT.albums.find(a=>a.id===KT.albId)||KT.albums[0]; };
+const ktAlbPos=(al,pid)=>al&&(al.pozycje||[]).find(x=>x.print===pid)||null;
+const ktAlbReplace=(al)=>{ if(!al||!al.id) return; const i=KT.albums.findIndex(x=>x.id===al.id); if(i>=0) KT.albums[i]=al; else KT.albums.push(al); KT.albId=al.id; indexAlbums(); KT.ix=null; };
+const ktAlbAfter=async(ks)=>{ try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){} try{ renderDeck(); if(ks&&ks.length&&typeof updateTiles==="function") updateTiles(ks); else if(typeof rerenderGrid==="function") rerenderGrid(); }catch(e){} };
+const ktPromptName=(q,v)=>{ const n=(prompt(q,v)||"").trim().slice(0,40); return n||null; };
+async function ensureAccountAlbum(){ let al=ktAlbCur(); if(al) return al;
+  const r=await api("POST","albumy",{nazwa:"Mój album"}); if(!r.ok){ toast(humErr(r.data,"Nie udało się utworzyć albumu.")); return null; }
+  ktAlbReplace(r.data); return r.data; }
+async function ktAlbPutPos(alId,pid,body){ const r=await api("PUT",`albumy/${encodeURIComponent(alId)}/pozycje/${encodeURIComponent(pid)}`,body);
+  if(r.status===409&&r.data.error==="wymagane_potwierdzenie"&&r.data.powod==="ulubiony_z_kopiami"){
+    const n=r.data.kopie||0;
+    const ok=await ktConfirm({title:"Usunąć z albumu?",html:`W tym albumie leży <b>${n}</b> ${pl3(n,"kopia","kopie","kopii")} tej karty. Wrócą do wolnych w Moich kartach.`,ok:"Usuń",okIcon:"x"});
+    if(!ok) return null;
+    return await ktAlbPutPos(alId,pid,{...body,potwierdzone:true});
+  }
+  if(!r.ok){
+    if(r.status===409&&r.data.error==="brak_kart"){ const p=PRINTS[pid]; const c=p&&BYKEY[p.k]; if(c) blockToast(c,KT.avail(c.k)); else toast(humErr(r.data,"Brak wolnych kopii.")); }
+    else toast(humErr(r.data,"Nie udało się zapisać albumu."));
+    return null;
+  }
+  if(r.data&&r.data.album) ktAlbReplace(r.data.album);
+  const p=PRINTS[pid]; await settle(p?[p.k]:[]); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){}
+  return r; }
+async function ktAlbToggleFav(pid){ if(KT.albDom){ toast("Album domowy jest tylko do odczytu."); return; }
+  if(!pid||String(pid).startsWith("x:")||!PRINTS[pid]){ toast("Album konta obsługuje tylko karty z Pokédexu."); return; }
+  const al=await ensureAccountAlbum(); if(!al) return;
+  const it=ktAlbPos(al,pid), on=!(it&&(it.fav||it.n>0));
+  const r=await ktAlbPutPos(al.id,pid,{fav:on});
+  if(r) toast(on?`♥ Dodano do albumu „${al.nazwa}”.`:`Zabrano z albumu „${al.nazwa}”.`); }
+async function ktAlbStepN(pid,delta){ if(KT.albDom){ toast("Album domowy jest tylko do odczytu."); return; }
+  if(!pid||String(pid).startsWith("x:")||!PRINTS[pid]) return;
+  const al=await ensureAccountAlbum(); if(!al) return;
+  const it=ktAlbPos(al,pid), cur=it?it.n||0:0, next=Math.max(0,Math.min(99,cur+delta));
+  if(next===cur) return;
+  const r=await ktAlbPutPos(al.id,pid,{n:next});
+  if(r) toast(delta>0?`Odłożono do albumu „${al.nazwa}” (${next}).`:`Wyjęto z albumu „${al.nazwa}” (${next}).`); }
+// integracja hosta: albSet / albHave / albMam / albIn / albBlk / albHearts / albPaint
+const _albSet=typeof albSet==="function"?albSet:null;
+const _albHave=typeof albHave==="function"?albHave:null;
+const _albMam=typeof albMam==="function"?albMam:null;
+const _albIn=typeof albIn==="function"?albIn:null;
+const _albBlk=typeof albBlk==="function"?albBlk:null;
+const _albHearts=typeof albHearts==="function"?albHearts:null;
+const _albPaint=typeof albPaint==="function"?albPaint:null;
+const ktAlbOpts=()=>{ const cur=ktAlbCur(); return KT.albums.map(x=>`<option value="${esc2(x.id)}"${cur&&x.id===cur.id&&!KT.albDom?" selected":""}>${esc2(x.nazwa)} (${(x.pozycje||[]).filter(p=>p.fav||p.n>0).length})</option>`).join("")+`<option value="__dom__"${KT.albDom?" selected":""}>Album domowy (tylko odczyt)</option>`; };
+if(_albSet) albSet=function(){ if(!KT.user||KT.albDom) return _albSet.apply(this,arguments); const al=ktAlbCur(); return new Set(((al&&al.pozycje)||[]).filter(x=>x.fav||x.n>0).map(x=>x.print)); };
+if(_albHave) albHave=function(){ if(!KT.user||KT.albDom) return _albHave.apply(this,arguments); const al=ktAlbCur(); return new Set(((al&&al.pozycje)||[]).filter(x=>x.n>0).map(x=>x.print)); };
+if(_albMam) albMam=function(id,on){ if(!KT.user) return _albMam.apply(this,arguments); return ()=>{}; };
+if(_albIn) albIn=function(id,on){ if(!KT.user) return _albIn.apply(this,arguments); return ()=>{}; };
+if(_albHearts) albHearts=function(){ const r=_albHearts.apply(this,arguments); if(!KT.user||KT.albDom) return r;
+  const s=albSet(); document.querySelectorAll("#grid .thart").forEach(b=>{ const on=s.has(b.dataset.albtog); b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); const sp=b.querySelector("span"); if(sp) sp.innerHTML=ic(on?"heart":"heart-o"); }); return r; };
+if(_albBlk) albBlk=function(pid){ if(!KT.user) return _albBlk.apply(this,arguments);
+  if(KT.albDom){ const on=_albSet&&_albSet().has(pid), m=_albHave&&_albHave().has(pid);
+    return `<div class="blk albblk"><div class="hd">${ic("album","s")} Album domowy <span class="kt-dom-badge">tylko odczyt</span></div>
+    <div class="kt-alb-row2"><select data-albsel aria-label="Wybierz album">${ktAlbOpts()}</select><small class="hint">${on?(m?"W albumie domowym (zaznaczone: mam).":"W albumie domowym."):"Zmień album, aby edytować."}</small></div></div>`; }
+  if(String(pid).startsWith("x:")||!PRINTS[pid]) return `<div class="blk albblk"><div class="hd">${ic("album","s")} Album konta</div><small class="hint">Album konta obsługuje tylko karty z Pokédexu.</small></div>`;
+  const al=ktAlbCur(); if(!al) return `<div class="blk albblk"><div class="hd">${ic("album","s")} Albumy konta</div><button class="btn" type="button" data-albnew>＋ Utwórz pierwszy album</button></div>`;
+  const it=ktAlbPos(al,pid), on=!!(it&&(it.fav||it.n>0)), n=it?it.n||0:0, brak=it?it.brakuje||0:0, p=PRINTS[pid], av=p?KT.avail(p.k):null;
+  const canAdd=av&&(av.unl||av.wolne>0)&&n<99;
+  return `<div class="blk albblk"><div class="hd">${ic("album","s")} <select data-albsel aria-label="Wybierz album">${ktAlbOpts()}</select></div>
+  <div class="kt-alb-row2"><button class="btn${on?" albon":""}" type="button" data-albtog="${esc2(pid)}" aria-pressed="${on}">${on?"♥ W albumie":"♡ Do albumu"}</button>
+  <span class="kt-alb-qty" aria-label="Liczba kopii w albumie"><button class="kt-qb" type="button" data-albn="-1" data-albp="${esc2(pid)}" aria-label="Wyjmij 1 kopię z albumu"${n>0?"":" disabled"}>${ic("minus","s")}</button><b title="w albumie">${n}</b><button class="kt-qb" type="button" data-albn="1" data-albp="${esc2(pid)}" aria-label="Odłóż 1 kopię do albumu"${canAdd?"":" disabled"}>${ic("plus","s")}</button></span>
+  <small class="hint">${av?(av.unl?"bez limitu":`wolne: ${av.wolne}`):""}</small></div>
+  ${brak>0?`<div class="kt-alb-warn" role="status">${ic("warn","s")} Brakuje ${brak} ${pl3(brak,"kopii","kopii","kopii")} w kolekcji.</div>`:""}</div>`; };
+if(_albPaint) albPaint=function(){ if(!KT.user) return _albPaint.apply(this,arguments);
+  try{ if(typeof arcPaint==="function") arcPaint(); }catch(e){}
+  const t=document.querySelector("#ctabs [data-albtab]"), bar=$$("#albBar"); if(!t||!bar) return;
+  t.setAttribute("aria-selected",!!S.alb); t.tabIndex=S.alb?0:-1; t.setAttribute("aria-controls","grid"); document.body.classList.toggle("albtab",!!S.alb);
+  if(S.alb) $$("#ctabs").style.setProperty("--tcur","#c2185b");
+  bar.hidden=!S.alb; const em=$$("#empty"); if(em&&em.dataset.t0==null) em.dataset.t0=em.textContent;
+  if(!S.alb){ if(em) em.textContent=em.dataset.t0; return; }
+  const al=ktAlbCur();
+  if(KT.albDom){
+    bar.innerHTML=`<label for="albSel">Album:</label><select id="albSel" data-albsel>${ktAlbOpts()}</select>
+    <span class="kt-dom-badge">${ic("lock","xs")} Album domowy (tylko odczyt)</span>
+    <button class="btn" type="button" data-albdom="0">Wróć do moich albumów</button>
+    <div class="seg" role="group" aria-label="Pokaż w albumie">${[["","Wszystkie"],["n","Standard"],["x","Poza Standardem"]].map(([v,l])=>`<button type="button" data-albf="${v}" aria-pressed="${(S.albF||"")===v}">${l}</button>`).join("")}</div>`;
+    const rinfo=$$("#rInfo"); if(rinfo) rinfo.innerHTML=`${LIST.length} w widoku · <span class="albcnt">tylko odczyt</span>`;
+    if(em) em.textContent="Album domowy jest pusty lub nic nie pasuje do filtrów.";
+    return;
+  }
+  const kopie=al?(al.pozycje||[]).reduce((s,x)=>s+(x.n||0),0):0, ulub=al?(al.pozycje||[]).filter(x=>x.fav||x.n>0).length:0, def=al?(al.pozycje||[]).reduce((s,x)=>s+(x.brakuje||0),0):0;
+  bar.innerHTML=`<label for="albSel">Album:</label><select id="albSel" data-albsel>${ktAlbOpts()}</select>
+   <button class="btn" type="button" data-albnew>＋ Nowy album</button>${al?`<button class="btn" type="button" data-albren>✎ Zmień nazwę</button><button class="btn" type="button" data-albdel>🗑 Usuń album</button>`:""}
+   <div class="seg" role="group" aria-label="Pokaż w albumie">${[["","Wszystkie"],["n","Standard"],["x","Poza Standardem"]].map(([v,l])=>`<button type="button" data-albf="${v}" aria-pressed="${(S.albF||"")===v}">${l}</button>`).join("")}</div>
+   <div class="seg" role="group" aria-label="Które karty masz">${[["","Wszystkie"],["h","Kopie w albumie"],["b","Tylko ♥"]].map(([v,l])=>`<button type="button" data-albh="${v}" aria-pressed="${(S.albH||"")===v}">${l}</button>`).join("")}</div>`;
+  const rinfo=$$("#rInfo"); if(rinfo) rinfo.innerHTML=`${LIST.length} w widoku · <span class="albcnt">${kopie} ${pl3(kopie,"kopia","kopie","kopii")} · ♥ ${ulub}${def>0?` · ⚠ brakuje ${def}`:""}</span>`;
+  if(em) em.textContent=!al?"Nie masz jeszcze albumu. Kliknij „＋ Nowy album” albo serduszko przy karcie.":ulub?"Żadna karta z albumu nie pasuje do filtrów.":`Album „${al.nazwa}” jest pusty. Otwórz dowolną kartę i naciśnij „♡ Do albumu”.`; };
+// przechwycenie zdarzeń albumu dla zalogowanego użytkownika (capture)
+document.addEventListener("click",async e=>{
+  if(!KT.user) return;
+  const t=e.target.closest&&e.target.closest("[data-albtog],[data-albmam],[data-albnew],[data-albren],[data-albdel],[data-albn],[data-albdom]");
+  if(!t) return;
+  if(t.dataset.albdom!=null){ e.preventDefault(); e.stopPropagation(); KT.albDom=t.dataset.albdom==="1"; if(typeof refresh==="function") refresh(); else ktAlbAfter(); return; }
+  if(t.dataset.albn!=null){ e.preventDefault(); e.stopPropagation(); await ktAlbStepN(t.dataset.albp,Number(t.dataset.albn)); return; }
+  if(t.dataset.albtog){ e.preventDefault(); e.stopPropagation(); await ktAlbToggleFav(t.dataset.albtog); return; }
+  if(t.dataset.albmam){ e.preventDefault(); e.stopPropagation(); if(KT.albDom){ toast("Album domowy jest tylko do odczytu."); return; } await ktAlbStepN(t.dataset.albmam,albHave().has(t.dataset.albmam)?-1:1); return; }
+  if(t.dataset.albnew!=null){ e.preventDefault(); e.stopPropagation();
+    const n=ktPromptName("Nazwa nowego albumu:","Album "+(KT.albums.length+1)); if(!n) return;
+    const r=await api("POST","albumy",{nazwa:n}); if(!r.ok){ toast(humErr(r.data,"Nie udało się utworzyć albumu.")); return; }
+    KT.albDom=false; ktAlbReplace(r.data); if(typeof refresh==="function") refresh(); else ktAlbAfter(); toast(`Utworzono album „${r.data.nazwa}”.`); return; }
+  if(t.dataset.albren!=null){ e.preventDefault(); e.stopPropagation(); const al=ktAlbCur(); if(!al) return;
+    const n=ktPromptName("Nowa nazwa albumu:",al.nazwa); if(!n||n===al.nazwa) return;
+    const r=await api("PUT","albumy/"+encodeURIComponent(al.id),{nazwa:n}); if(!r.ok){ toast(humErr(r.data,"Nie udało się zmienić nazwy.")); return; }
+    ktAlbReplace(r.data); ktAlbAfter(); toast(`Zmieniono nazwę na „${r.data.nazwa}”.`); return; }
+  if(t.dataset.albdel!=null){ e.preventDefault(); e.stopPropagation(); const al=ktAlbCur(); if(!al) return;
+    const ok=await KT.albumDelete(al.id); if(ok){ KT.albId=KT.albums[0]?KT.albums[0].id:null; if(typeof refresh==="function") refresh(); else ktAlbAfter(); } return; }
+},true);
+document.addEventListener("change",e=>{
+  if(!KT.user) return; const t=e.target; if(!t||!t.matches||!t.matches("[data-albsel]")) return;
+  e.preventDefault(); e.stopPropagation();
+  if(t.value==="__dom__"){ KT.albDom=true; } else { KT.albDom=false; KT.albId=t.value; }
+  if(typeof refresh==="function") refresh(); else ktAlbAfter();
+  if(typeof MODAL!=="undefined"&&MODAL&&!$$("#cardModal").hidden&&typeof openCard==="function") openCard(MODAL,true);
+},true);
+// migracja albumu domowego (jednorazowy arkusz gdy KT.set.migr_album === false)
+async function maybeMigrAlbum(force){
+  if(!KT.user||KT.set.migr_album!==false) return;
+  const sk="knt-migr-skip-"+KT.user; if(!force) try{ if(sessionStorage.getItem(sk)==="1") return; }catch(e){}
+  let dom=null; try{ const r=await fetch("api/album",{cache:"no-store"}); if(r.ok) dom=await r.json(); }catch(e){}
+  const albums=dom&&Array.isArray(dom.albums)?dom.albums:[];
+  const favSet=new Set(), mamSet=new Set();
+  for(const al of albums){ for(const id of al.p||[]) if(!String(id).startsWith("x:")&&PRINTS[id]) favSet.add(id); for(const id of al.h||[]) if(!String(id).startsWith("x:")&&PRINTS[id]) mamSet.add(id); }
+  const favIds=[...favSet], mamIds=[...mamSet].filter(id=>favSet.has(id));
+  if(!favIds.length){ if(force){ toast("Album domowy jest pusty — nie ma czego kopiować."); } return; }
+  const defName=KT.albums.length?KT.albums[0].nazwa:"Mój album";
+  const rows=mamIds.slice(0,200).map(pid=>{ const p=PRINTS[pid], c=p&&BYKEY[p.k], st=p?bg(p,"t"):"";
+    return `<li class="kt-migr-it"><input type="checkbox" data-mp="${esc2(pid)}"><span class="kt-th" style="${st}"></span><span class="kt-tx">${esc2(c?c.n:pid)}<small>${p?esc2(((SETS[p.s]&&SETS[p.s].c)||p.s)+" "+p.n):""}</small></span></li>`; }).join("");
+  const el=layerOpen({onclose:()=>{ try{ sessionStorage.setItem(sk,"1"); }catch(e){} },html:`<div class="kt-grab"></div><div class="kt-sh"><div class="kt-tx"><h2 class="kt-h2" id="ktGt">Skopiować album domowy?</h2><p>Album domowy zostaje bez zmian.</p></div><button class="kt-x" type="button" data-kx aria-label="Zamknij">${ic("x")}</button></div>
+    <label class="knt-sw" style="margin:6px 0"><input type="checkbox" id="ktMigrFav" checked><span>Skopiuj ♥ (${favIds.length}) do mojego albumu „${esc2(defName)}”</span></label>
+    ${mamIds.length?`<div class="kt-migr-all"><span style="font-size:13px;font-weight:600">Zaznaczone jako posiadane (${mamIds.length})</span><button class="kt-btn sm" type="button" id="ktMigrAll">Zaznacz wszystkie</button></div>
+      <p class="knt-hint" style="margin:0 0 4px">Domyślnie odznaczone. Wybrane karty dodadzą 1 kopię do Twojego albumu (i do Moich kart, jeśli nie masz wolnej).</p>
+      <ul class="kt-migr-list" id="ktMigrL">${rows}</ul>${mamIds.length>200?`<p class="knt-hint">Pokazano 200 z ${mamIds.length} kart.</p>`:""}`:""}
+    <div class="knt-err" id="ktMigrErr" role="alert"></div>
+    <div class="kt-row2" style="margin-top:12px"><button class="kt-btn" type="button" id="ktMigrSkip">Pomiń</button><button class="kt-btn pri" type="button" id="ktMigrOk">Skopiuj wybór</button></div>`});
+  const send=async(fav,mam)=>{ const b1=$$("#ktMigrOk",el), b2=$$("#ktMigrSkip",el); if(b1) b1.disabled=true; if(b2) b2.disabled=true;
+    const body={fav,mam}; if(KT.albums.length) body.album=KT.albums[0].id; else body.nazwa="Mój album";
+    const r=await api("POST","migracja/album-domowy",body);
+    if(!r.ok){ if(b1) b1.disabled=false; if(b2) b2.disabled=false; const er=$$("#ktMigrErr",el); if(er) er.textContent=humErr(r.data,"Nie udało się skopiować albumu."); return; }
+    KT.set.migr_album=true; layerClose(false);
+    await loadAll(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); try{ if(typeof albRedraw==="function") albRedraw(); }catch(e){}
+    if(!fav.length&&!mam.length) toast("Pominięto kopiowanie albumu domowego.");
+    else { const dod=(r.data.dodano_do_kolekcji||[]).reduce((s,x)=>s+(x.n||0),0); toast(`Skopiowano do „${(r.data.album&&r.data.album.nazwa)||defName}” (♥ ${fav.length}, kopii: ${mam.length}${dod?`, dodano do Moich kart: ${dod}`:""}).`); } };
+  const allB=$$("#ktMigrAll",el); if(allB) allB.onclick=()=>{ const cbs=[...el.querySelectorAll("[data-mp]")]; const want=cbs.some(x=>!x.checked); cbs.forEach(x=>x.checked=want); allB.textContent=want?"Odznacz wszystkie":"Zaznacz wszystkie"; };
+  $$("#ktMigrSkip",el).onclick=()=>send([],[]);
+  $$("#ktMigrOk",el).onclick=()=>{ const fav=$$("#ktMigrFav",el).checked?favIds:[]; const mam=[...el.querySelectorAll("[data-mp]:checked")].map(x=>x.dataset.mp); send(fav,mam); };
+}
+KT.maybeMigrAlbum=maybeMigrAlbum;
+// ---- usuwanie albumu konta ----
+KT.albumDelete=async function(id){ const al=KT.albums.find(a=>a.id===id); if(!al) return false; const kopie=(al.pozycje||[]).reduce((s,x)=>s+(x.n||0),0);
+  if(kopie>0){ const ok=await ktConfirm({title:`Usunąć album „${esc2(al.nazwa)}”?`,html:`Leży w nim <b>${kopie}</b> ${pl3(kopie,"kopia","kopie","kopii")}. Wrócą do wolnych w Moich kartach.`,ok:"Usuń album",okIcon:"x"}); if(!ok) return false; }
+  const r=await api("DELETE","albumy/"+encodeURIComponent(id)+(kopie>0?"?potwierdzone=1":"")); if(!r.ok){ toast(humErr(r.data,"Nie udało się usunąć albumu.")); return false; }
+  const snap=JSON.parse(JSON.stringify(al)); await settle((r.data.zwolnione||[]).map(z=>z.k)); KT.dirty=true;
+  ktToast({lead:"alb",icon:"album",ms:9000,html:kopie>0?`Usunięto album „${esc2(snap.nazwa)}”. ${kopie} ${pl3(kopie,"kopia wróciła","kopie wróciły","kopii wróciło")} do wolnych.`:`Usunięto album „${esc2(snap.nazwa)}”.`,undo:async()=>{ const c=await api("POST","albumy",{nazwa:snap.nazwa,id:snap.id}); if(!c.ok){ toast(humErr(c.data,"Nie udało się cofnąć.")); return; } for(const it of snap.pozycje||[]){ await api("PUT",`albumy/${snap.id}/pozycje/${it.print}`,{fav:!!it.fav,n:it.n||0}); } await settle([]); KT.dirty=true; toast("Przywrócono album."); }}); return true; };
+/* ===== Moje karty na stronie publicznej (flaga kolekcja_lokalna) =====
+   Dołączane (@include) na końcu IIFE w 19-konta-2b.js. Cały ruch idzie przez api() -> window.KONTA_LOK.api
+   (moduł 19a-konta-lokalne.js: kolekcja w localStorage, z kodem gracza także na Cloudflare /kolekcja).
+   Bez logowania, PIN-u, rejestracji i albumów. Zapis talii (/talie) i „Mój album” (/album) działają jak dotąd. */
+const LK=window.KONTA_LOK;
+api=async function(m,path,body){ try{ return await LK.api(m,path,body); }catch(e){ console.warn("kolekcja",e); return {ok:false,status:0,data:{error:"Nie udało się zapisać kart."}}; } };
+KT.api=api; KT.lok=true; KT.user="ta przeglądarka";
+// ---- Cloudflare /kolekcja (wzór: 16-trial-archive-album.js); każdy błąd sieci = praca tylko w przeglądarce ----
+const lokKlucz=()=>"ptcg-kolekcja"+(typeof pgKodSuf==="function"?pgKodSuf():"");
+async function lokPobierz(){ const r=await fetch(pgBase()+"/kolekcja",{cache:"no-store",headers:{"X-Kod":pgKod()}}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; }
+async function lokZapisz(doc){ const r=await fetch(pgBase()+"/kolekcja",{method:"PUT",cache:"no-store",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(doc)}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; }   // błąd sieci = odrzucona obietnica = offline
+const lokStan=()=>{ try{ return LK.stan()||{}; }catch(e){ return {}; } };
+function lokLiczby(){ let tot=0,roz=0; for(const [k,n] of Object.entries(KT.col)){ if(BYKEY[k]&&n>0){ tot+=n; roz++; } } return {tot,roz}; }
+function lokStanTxt(){ const T=lokLiczby(), s=lokStan();
+  const ile=T.tot?`Masz ${T.tot} ${pl3(T.tot,"kartę","karty","kart")} (${T.roz} ${pl3(T.roz,"różna","różne","różnych")}).`:"Nie dodałeś jeszcze żadnych kart.";
+  const gdzie=s.zKodem?(s.niewyslane?`Zapis: w tej przeglądarce, wysyłam na konto (${s.niewyslane}).`:"Zapis: na koncie (kod gracza) i w tej przeglądarce."):"Zapis: tylko w tej przeglądarce. Z kodem gracza karty będą na każdym urządzeniu.";
+  return {ile,gdzie,blad:s.blad||null,zKodem:!!s.zKodem}; }
+KT.ustHtml=()=>{ const t=lokStanTxt(); return `<p class="hint ust-kol">${esc2(t.ile)}<br>${esc2(t.gdzie)}${t.blad?"<br>"+esc2(t.blad==="kod"?"Kod gracza nie działa, karty zostają w tej przeglądarce.":"Nie udało się wysłać na konto, spróbuję ponownie."):""}</p><button type="button" class="btn ust-kolb" data-ustkol>Otwórz Moje karty</button>`; };
+// ---- ładowanie / zmiana kodu gracza ----
+let lokSeq=0;
+async function lokStart(opt){ const my=++lokSeq;
+  const kod=!!(pgKod()&&ZBIERACZ_URL);
+  if(kod){ try{ const base="ptcg-kolekcja", kl=lokKlucz();   // pierwszy kod gracza przejmuje karty wpisane bez kodu (raz; kolejny kod ich już nie dostaje)
+    if(kl!==base&&localStorage.getItem(kl)===null&&localStorage.getItem(base)&&!localStorage.getItem(base+":przejete")){ localStorage.setItem(kl,localStorage.getItem(base)); const o=localStorage.getItem(base+":ops"); if(o!==null) localStorage.setItem(kl+":ops",o); localStorage.setItem(base+":przejete",kl); } }catch(e){} }
+  try{ await LK.init({k:{by_k:BYKEY,by_pid:PRINTS},pobierz:kod?lokPobierz:null,zapisz:kod?lokZapisz:null,klucz:lokKlucz()}); }catch(e){ console.warn("kolekcja init",e); }
+  if(my!==lokSeq) return; KT.albId=null; KT.albDom=false; await loadAll(); if(!(opt&&opt.bezTalii)) await pullDecks();
+  KT.ix=null; document.body.classList.add("knt-in"); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); }
+{ const _la=loadAll; loadAll=async function(){ const r=await _la.apply(this,arguments); lokPaintBtn(); return r; }; KT.loadAll=loadAll; }   // licznik na przycisku „Moje karty” po każdym odczycie
+let lokT=null;
+function lokOdswiez(){ clearTimeout(lokT); lokT=setTimeout(async()=>{ if(mkPend>0) return; await loadAll(); KT.ix=null; if(scr&&scr.id==="ktMk") mkPaint(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); },150); }
+if(typeof pgAskKod==="function"){ const _ask=pgAskKod; pgAskKod=function(){ const old=pgKod(); return Promise.resolve(_ask.apply(this,arguments)).then(v=>{ if(pgKod()!==old) lokStart({bezTalii:true}); return v; }); }; }   // zmiana lub usunięcie kodu: właściwa kolekcja
+// ---- wejście: „Moje karty” w Pokédexie ----
+function lokPaintBtn(){ const b=$$("#kolBtn"); if(!b) return; const n=lokLiczby().tot; b.querySelector(".kolb-n").textContent=n?String(n):""; b.setAttribute("aria-label",n?`Moje karty: ${n}`:"Moje karty"); }
+function lokBtn(){ if($$("#kolBtn")) return; const b=document.createElement("button"); b.type="button"; b.id="kolBtn"; b.className="btn kolbtn";
+  b.innerHTML=`${ic("box","s")}<span class="kolb-t">Moje karty</span><span class="kolb-n"></span>`; b.onclick=()=>KT.openKol({opener:b});
+  const host=$$("#rInfo"); if(host) host.insertAdjacentElement("afterend",b); else document.body.prepend(b); }
+// ---- ustawienia „Moje karty” zamiast „Konto” (bez PIN-u, albumów, wylogowania) ----
+openSet=function(a){ a=a||{}; const t=lokStanTxt();
+  const el=scrOpen("ktSet",`<div class="mk-bar neutral"><button class="mk-bb" type="button" id="ksBack" aria-label="Wróć">${ic("back")}</button><h1 class="mk-t" id="ktSetT">Ustawienia kart<small>${esc2(t.zKodem?"z kodem gracza":"tylko ta przeglądarka")}</small></h1></div>
+  <div class="mk-wrap"><div class="ks-sec"><button class="ks-row" type="button" data-go="kol">${ic("box","l")}<span class="ks-tx"><b>Moje karty</b><small>${esc2(t.ile)}</small></span>${ic("chevr","s")}</button>
+   <button class="ks-row" type="button" data-go="meta">${ic("deck","l")}<span class="ks-tx"><b>Talie meta (ile mam?)</b><small>Porównaj Moje karty z taliami turniejowymi</small></span>${ic("chevr","s")}</button></div>
+   <div class="ks-sec"><label class="ks-row sw" for="kntEn"><span class="ks-tx"><b>Energie podstawowe bez limitu</b><small>Energie podstawowe nie zajmują Moich kart i nie trzeba ich liczyć.</small></span><input type="checkbox" role="switch" id="kntEn" ${KT.set.energia_bez_limitu?"checked":""}><span class="ks-track" aria-hidden="true"></span></label></div>
+   <div class="ks-st" id="ksSt" role="status"></div><p class="knt-hint ks-zapis">${esc2(t.gdzie)}</p></div>`,a.opener);
+  el.setAttribute("aria-labelledby","ktSetT"); $$("#ksBack",el).onclick=()=>scrClose();
+  el.addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(!b) return; if(b.dataset.go==="kol") openKol({opener:b}); else openMeta({opener:b}); });
+  $$("#kntEn",el).onchange=async e=>{ const inp=e.target, want=inp.checked, s=$$("#ksSt",el); inp.disabled=true; const r=await api("PUT","ustawienia",{energia_bez_limitu:want}); inp.disabled=false;
+    if(!r.ok){ inp.checked=!want; s.textContent=humErr(r.data,"Nie udało się zapisać ustawienia."); s.classList.add("bad"); return; }
+    KT.set={...KT.set,...r.data}; inp.checked=!!KT.set.energia_bez_limitu; KT.dirty=true; await loadAll(); KT.dirty=true; s.classList.remove("bad");
+    s.textContent=inp.checked?"Zapisano: energie podstawowe są bez limitu.":"Zapisano: energie podstawowe liczą się jak inne karty — uzupełnij ich liczbę w Moich kartach."; };
+  return el; };
+KT.openSet=openSet;
+{ const _openKol=openKol; openKol=function(a){ const el=_openKol.apply(this,arguments); if(el&&el.querySelector){ const b=el.querySelector('[data-go="set"]'); if(b){ b.lastChild.textContent="Ustawienia kart"; } const mb=el.querySelector("#mkMore"); if(mb) mb.setAttribute("aria-label","Więcej: import, eksport, ustawienia"); } return el; }; KT.openKol=openKol; }
+// ---- brakujące karty w bieżącej talii (z kopiowaniem), niezależnie od trybu talii ----
+function lokBraki(){ if(!DECK) return []; const need={}; for(const [pid,q] of Object.entries(DECK.cards||{})){ const p=PRINTS[pid]; if(p) need[p.k]=(need[p.k]||0)+q; }
+  const out=[]; for(const [k,q] of Object.entries(need)){ if(KT.unl(k)) continue; const mam=KT.col[k]||0, inne=KT.usedOthers(k,DECK.id), dost=Math.max(0,mam-inne), br=Math.max(0,q-dost);
+    if(br>0){ const zaj={}; const m=KT.index()[k]||{}; for(const [id,n] of Object.entries(m)) if(id!==DECK.id) zaj[id]=n; out.push({k,nazwa:cname(k),potrzeba:q,masz:mam,zajete_w_innych:zaj,dostepne:dost,brakuje:br}); } }
+  return out.sort((a,b)=>a.nazwa.localeCompare(b.nazwa)); }
+{ const _ob=ownBlock; ownBlock=function(){ let h=_ob.apply(this,arguments); if(!h||!DECK) return h; const nc=Object.values(DECK.cards||{}).reduce((s,x)=>s+x,0); if(!nc) return h; const br=lokBraki(), n=br.reduce((s,b)=>s+b.brakuje,0);
+  const row=n?`<button class="kt-btn sm kt-miss-b" type="button" data-lokbr>${ic("warn","s")}Brakuje ${n} ${pl3(n,"karty","kart","kart")} — pokaż listę</button>`:`<p class="kt-segp kt-miss-ok">${ic("free","s")}Masz wszystkie karty do tej talii.</p>`;
+  return h.replace(/<\/div>$/,`<div class="kt-miss">${row}</div></div>`); }; }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-lokbr]")){ const br=lokBraki(); open("braki",{tytul:"Brakujące karty",opis:`Talia „${DECK?DECK.name:""}”: tych kopii nie masz albo są zajęte w innych taliach „z moich kart”.`,braki:br}); } });
+{ const _vb=VIEWS.braki; VIEWS.braki=function(a){ _vb.apply(this,arguments); const row=$$("#kntBody .knt-row"); if(!row||!(a.braki||[]).length) return; const c=document.createElement("button"); c.type="button"; c.className="knt-b grow"; c.setAttribute("data-bcopy",""); c.textContent="Kopiuj listę";
+    c.onclick=async()=>{ const txt=(a.tytul||"Brakujące karty")+"\n"+a.braki.map(b=>`${b.brakuje}× ${b.nazwa}`).join("\n"); const ok=await copyTextFallback(txt); toast(ok?"Skopiowano listę braków.":"Nie udało się skopiować listy."); }; row.prepend(c); }; }
+// ---- bez albumów i kont ----
+syncCampFromRemote=function(){}; maybePushLocalCamp=function(){}; maybeMigrAlbum=async function(){};
+document.body.classList.add("knt-lok");
+// ---- start ----
+(async function initLok(){ document.body.insertAdjacentHTML("beforeend",SPR); KT.on=true; lokBtn();
+  window.addEventListener("hashchange",()=>{ if(KT.view) close(); if(scr) scrClose(false); });
+  try{ LK.naZmiane((st,powod)=>{ if(powod==='dane') lokOdswiez(); else lokPaintBtn(); }); }catch(e){}
+  for(let i=0;i<600&&!(typeof READY!=="undefined"&&READY);i++) await new Promise(r=>setTimeout(r,100));   // karty i talie wczytują się po starcie strony
+  try{ await window.STORE_P; }catch(e){}
+  await lokStart();
+  { const nm=$$("#dkfBar .dkfnm"); if(nm&&!$$("#kntDkIc")){ const i=document.createElement("span"); i.id="kntDkIc"; i.className="kt-dkic"; i.hidden=true; i.title="Talia z moich kart"; i.innerHTML=ic("box","s")+'<span class="kt-sr">Talia z moich kart</span>'; nm.before(i); } } })();
 })();
 </script>
 

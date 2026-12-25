@@ -68,11 +68,11 @@ const shot = (page, n) => page.screenshot({ path: path.join(ZRZUTY, n + ".png") 
 const kOf = (page, nazwa) => page.evaluate(n => (Object.values(BYKEY).find(c => c.n === n) || {}).k, nazwa);
 const doc = page => page.evaluate(() => { const d = JSON.parse(localStorage.getItem("ptcg-kolekcja") || "{}"); d.kolekcja ||= {}; d.talie ||= {}; return d; });
 const wTalii = (page, k) => page.evaluate(k => deckQtyByKey(k), k);
-async function wyszukaj(page, tel, nazwa) { if (tel) await page.click("[data-dkft=cards]"); await page.fill("#q2", nazwa); await page.press("#q2", "Enter"); await page.waitForSelector("#grid .tile"); }
+async function wyszukaj(page, tel, nazwa) { if (tel) await page.click("[data-dkft=cards]"); const q = tel ? "#q2" : "#q"; await page.fill(q, nazwa); await page.press(q, "Enter"); await page.waitForSelector("#grid .tile"); }
 async function plus(page, tel, nazwa, ile = 1) { const k = await kOf(page, nazwa); await wyszukaj(page, tel, nazwa); for (let i = 0; i < ile; i++) { await page.locator(`#grid .tile[data-k="${k}"] .tqadd`).first().click(); await page.waitForTimeout(120); } return k; }
-async function otworzEdytor(page, tel) { await page.evaluate(() => { newDeck("Moja talia"); }); if (tel) { await page.click("#bnDeck"); await page.waitForSelector("#kntOwn"); } else await page.waitForSelector("#kntOwn"); }
+async function otworzEdytor(page, tel) { await page.evaluate(() => { newDeck("Moja talia"); deckSwitched(); }); if (tel) { await page.click("#bnDeck"); await page.waitForSelector("#kntOwn"); } else await page.waitForSelector("#kntOwn", { timeout: 8000 }).catch(async e => { await shot(page, "debug-edytor"); console.log("  stan:", await page.evaluate(() => [typeof DECK !== "undefined" && DECK && DECK.name, Object.keys(DECKS).length, document.body.className, !!document.querySelector("#kntOwn"), document.querySelector("#deck")?.className, innerWidth])); throw e; }); }
 async function dodajKarty(page, lista) { await page.click("#ustBtn"); await page.click("#ustDlg [data-ustkol]"); await page.waitForSelector("#ktMk"); await page.click("#mkMore"); await page.click('[data-io="imp"]'); await page.waitForSelector("#kntTa"); await page.fill("#kntTa", lista); await page.click('[data-m="add"]'); await page.waitForSelector("#ktMk"); }
-const bezOkien = page => page.evaluate(() => { document.querySelectorAll("#ktMk .mk-bb").forEach(b => b.click()); });
+const bezOkien = page => page.click("#mkBack");
 
 for (const [vn, w, h] of VIEWPORTS) for (const [sn, skin] of SKINS) {
   if (opt.szybki && !(sn === "jasny")) continue;
@@ -110,6 +110,7 @@ for (const [vn, w, h] of VIEWPORTS) for (const [sn, skin] of SKINS) {
   ok(await page.evaluate(() => /nie ma wolnych kopii|Nie masz karty/.test((document.querySelector("#ktToast") || {}).textContent || "")), `${tag}: komunikat o braku wolnych kopii`); await shot(page, `${tag}-06-blokada`);
   await plus(page, tel, "Boss's Orders", 3); q = await wTalii(page, kB); ok(q === 2, `${tag}: Boss's Orders 3. raz zablokowane (w talii ${q}, mam 2)`);
   const kE = await plus(page, tel, "Basic Grass Energy", 7); q = await wTalii(page, kE); ok(q === 7, `${tag}: energia podstawowa bez limitu (w talii ${q}, mam 0)`);
+  await page.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem("ptcg-kolekcja") || "{}").talie || {}).some(x => x.own && Object.keys(x.karty).length >= 3), null, { timeout: 8000 }).catch(() => {});
   d = await doc(page); const zap = Object.values(d.talie).find(x => x.own); ok(!!zap && Object.keys(zap.karty).length >= 3, `${tag}: talia „z moich kart” zapisana w dokumencie`);
   // brakujące karty w trybie Dowolne
   if (tel) await page.click("[data-dkft=deck]"); await page.click('#kntOwn [data-mode="0"]'); await page.waitForSelector('#kntOwn [data-mode="0"][aria-checked="true"]');
@@ -126,6 +127,32 @@ for (const [vn, w, h] of VIEWPORTS) for (const [sn, skin] of SKINS) {
   await bokiOk(page, "po przeładowaniu");
   ok(errs.length === 0, `${tag}: 0 błędów JS${errs.length ? " — " + errs.slice(0, 3).join(" | ") : ""}`);
   await ctx.close();
+}
+
+// ---- kod gracza: zapis na Cloudflare, pierwszy kod przejmuje karty, zmiana kodu nie miesza kolekcji, 404 serwera ----
+{
+  const tag = "kod"; console.log(`\n== ${tag} (360x740) ==`);
+  const { ctx, page, errs, remote } = await nowa([0, 360, 740], SKINS[0][1]);
+  const licznik = async () => (await page.textContent("#kolBtn .kolb-n")).trim();
+  const wpiszKod = async v => { await page.click("#ustBtn"); await page.click("#ustDlg [data-pgkod]"); await page.fill("#pgKodIn", v); await page.press("#pgKodIn", "Enter"); await page.waitForTimeout(1500); };
+  await dodajKarty(page, "4 Pikachu ex\n2 Boss's Orders"); await bezOkien(page); await page.waitForTimeout(800);
+  ok(await licznik() === "6", `${tag}: bez kodu 6 kart`);
+  await wpiszKod("KOD-A"); console.log("  licznik po kodzie A:", await licznik(), JSON.stringify(await page.evaluate(() => Object.keys(localStorage).filter(k => /kolekcja/.test(k)))));
+  const kP = await kOf(page, "Pikachu ex"); await page.waitForFunction(() => true);
+  for (let i = 0; i < 30 && !(remote.perKod && remote.perKod["KOD-A"]); i++) await page.waitForTimeout(300);
+  const A = remote.perKod && remote.perKod["KOD-A"]; ok(!!A && A.kolekcja[kP] === 4, `${tag}: pierwszy kod przejął karty bez kodu na konto (Pikachu ex: ${A && A.kolekcja[kP]})`);
+  await page.click("#ustBtn"); ok(/na koncie/.test(await page.textContent("#ustDlg .ust-kol")), `${tag}: Ustawienia: zapis na koncie`); await shot(page, "tel-jasny-08-z-kodem"); await page.evaluate(() => document.querySelector("#ustDlg").close());
+  await wpiszKod("KOD-B"); await page.waitForTimeout(800);
+  ok(await licznik() === "", `${tag}: zmiana A→B: kolekcja B pusta, karty z A nie przeszły (licznik „${await licznik()}”)`);
+  const Bdoc = remote.perKod && remote.perKod["KOD-B"]; ok(!Bdoc || !Object.keys(Bdoc.kolekcja || {}).length, `${tag}: na koncie B brak kart z A`);
+  ok(JSON.stringify(remote.perKod["KOD-A"].kolekcja) === JSON.stringify(A.kolekcja), `${tag}: konto A bez zmian`);
+  await wpiszKod("KOD-A"); await page.waitForFunction(() => document.querySelector("#kolBtn .kolb-n").textContent.trim() === "6", null, { timeout: 8000 }).then(() => ok(true, `${tag}: powrót B→A: znowu 6 kart`)).catch(() => ok(false, `${tag}: powrót B→A: licznik „${"?"}”`));
+  await wpiszKod(""); await page.waitForTimeout(600); ok(await licznik() === "6", `${tag}: usunięcie kodu: wraca kolekcja „bez kodu” (${await licznik()})`);
+  ok(errs.length === 0, `${tag}: 0 błędów JS${errs.length ? " — " + errs.slice(0, 3).join(" | ") : ""}`); await ctx.close();
+  // serwer nie zna /kolekcja (404): działa w przeglądarce, bez błędów
+  const n = await nowa([0, 360, 740], SKINS[0][1], { kod: "KOD-X", fail404: true }); await dodajKarty(n.page, "3 Rare Candy"); await bezOkien(n.page); await n.page.waitForTimeout(500);
+  await n.page.click("#ustBtn"); const t404 = await n.page.textContent("#ustDlg .ust-kol"); ok(/tylko w tej przeglądarce/.test(t404) && (await n.page.textContent("#kolBtn .kolb-n")).trim() === "3", `${tag}: serwer bez /kolekcja (404): karty zostają w przeglądarce („${t404.slice(0, 70)}…”)`);
+  ok(n.errs.length === 0, `${tag}: 404: 0 błędów JS${n.errs.length ? " — " + n.errs.slice(0, 3).join(" | ") : ""}`); await n.ctx.close();
 }
 await browser.close(); srv.close();
 console.log(fails ? `\nBŁĘDY: ${fails}` : "\nWSZYSTKO OK"); process.exit(fails ? 1 : 0);

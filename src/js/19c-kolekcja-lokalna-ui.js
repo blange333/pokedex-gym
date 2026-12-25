@@ -20,9 +20,12 @@ KT.ustHtml=()=>{ const t=lokStanTxt(); return `<p class="hint ust-kol">${esc2(t.
 let lokSeq=0;
 async function lokStart(opt){ const my=++lokSeq;
   const kod=!!(pgKod()&&ZBIERACZ_URL);
+  if(kod){ try{ const base="ptcg-kolekcja", kl=lokKlucz();   // pierwszy kod gracza przejmuje karty wpisane bez kodu (raz; kolejny kod ich już nie dostaje)
+    if(kl!==base&&localStorage.getItem(kl)===null&&localStorage.getItem(base)&&!localStorage.getItem(base+":przejete")){ localStorage.setItem(kl,localStorage.getItem(base)); const o=localStorage.getItem(base+":ops"); if(o!==null) localStorage.setItem(kl+":ops",o); localStorage.setItem(base+":przejete",kl); } }catch(e){} }
   try{ await LK.init({k:{by_k:BYKEY,by_pid:PRINTS},pobierz:kod?lokPobierz:null,zapisz:kod?lokZapisz:null,klucz:lokKlucz()}); }catch(e){ console.warn("kolekcja init",e); }
   if(my!==lokSeq) return; KT.albId=null; KT.albDom=false; await loadAll(); if(!(opt&&opt.bezTalii)) await pullDecks();
   KT.ix=null; document.body.classList.add("knt-in"); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); }
+{ const _la=loadAll; loadAll=async function(){ const r=await _la.apply(this,arguments); lokPaintBtn(); return r; }; KT.loadAll=loadAll; }   // licznik na przycisku „Moje karty” po każdym odczycie
 let lokT=null;
 function lokOdswiez(){ clearTimeout(lokT); lokT=setTimeout(async()=>{ if(mkPend>0) return; await loadAll(); KT.ix=null; if(scr&&scr.id==="ktMk") mkPaint(); redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); lokPaintBtn(); },150); }
 if(typeof pgAskKod==="function"){ const _ask=pgAskKod; pgAskKod=function(){ const old=pgKod(); return Promise.resolve(_ask.apply(this,arguments)).then(v=>{ if(pgKod()!==old) lokStart({bezTalii:true}); return v; }); }; }   // zmiana lub usunięcie kodu: właściwa kolekcja
