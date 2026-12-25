@@ -1000,6 +1000,28 @@ async function campSideFor(id){
   }
   return gpSide(id);
 }
+/* Karty bossów (data/boss-cards.json): tylko w talii rywala w Przygodzie, nigdy w Pokédexie, taliach gracza ani Multiplayer */
+const BOSSK = {dane:null};
+async function campBossKarta(stepId, diff){
+  if(!BOSSK.dane){ try{ const r = await fetch("data/boss-cards.json", {cache:"no-cache"}); if(!r.ok) return null; BOSSK.dane = await r.json(); }catch(e){ return null; } }
+  const w = (BOSSK.dane.cards||[]).find(x=>x.step===stepId); if(!w) return null;
+  const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
+  for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
+  c.boss = 1; PRINTS[c.k].art = w.art; const karty = [c];
+  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; karty.push(d); }
+  return karty;
+}
+/* karta bossa wchodzi za jedną kopię najliczniejszej karty Trenera, więc talia dalej ma 60 kart */
+function campBossDoTalii(side, c){
+  const ile = new Map(); for(const x of side.list) if(x && x.c==="T" && !x.boss) ile.set(x.n,(ile.get(x.n)||0)+1);
+  let i = -1; side.list.forEach((x,k)=>{ if(x && x.c==="T" && !x.boss && (i<0 || ile.get(x.n)>ile.get(side.list[i].n))) i = k; });
+  if(i<0) return; side.list = side.list.slice(); side.list[i] = c;
+}
+/* boss zawsze zaczyna ze swoją kartą na ręce (bez losowania, więc przebieg partii zostaje odtwarzalny) */
+function campBossNaReke(p, c){
+  if(p.hand.some(x=>x && x.k===c.k)) return; const k = p.deck.findIndex(x=>x && x.k===c.k); if(k<0) return; /* po kluczu: silnik trzyma kopie kart */
+  let h = p.hand.findIndex(x=>x && !x.boss && !(x.c==="P" && x.stage==="Basic")); if(h<0) h = 0; [p.hand[h], p.deck[k]] = [p.deck[k], p.hand[h]];
+}
 async function campStartStep(groupId, stepIdx){
   if(!flowGotowe(()=>campStartStep(groupId, stepIdx))) return;
   if(!CAMP.data) await campEnsure();
@@ -1011,13 +1033,14 @@ async function campStartStep(groupId, stepIdx){
   const A = await campSideFor(myDeckId);
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
+  const bossK = await campBossKarta(st.id, CAMP.diff); if(bossK) for(const x of bossK) campBossDoTalii(B, x);
   const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
   GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null; GP.rec=null; /* bez nagrania poprzedniej partii (robotnik bota liczyłby tamtą) */
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
   GP.camp = {groupId, stepIdx, step:st, grp, diff:CAMP.diff, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
-  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G;
+  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G; if(bossK) for(const x of bossK) campBossNaReke(G.P[1], x);
   GYM.tab = "play";
   const me = G.P[0], bs = me.hand.filter(G.isSetA);
   GP.setup = true; GP.su = null; G.setupSide(G.P[1]);

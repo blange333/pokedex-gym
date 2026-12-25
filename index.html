@@ -7053,7 +7053,7 @@ function uiIcon(name, cls = "") {
   root.I18N_ADD(EXACT, PATTERNS);
 })(typeof window !== "undefined" ? window : globalThis);
 /* ---------- images (sprite sheets) ---------- */
-function bg(p,kind){ if(!p||!p.im) return ""; return `background-image:url(${pgImg(p,kind)});background-size:cover;background-position:center`; }
+function bg(p,kind){ if(p&&p.art) return `background-image:url(${p.art});background-size:cover;background-position:center`; if(!p||!p.im) return ""; return `background-image:url(${pgImg(p,kind)});background-size:cover;background-position:center`; }
 
 /* ---------- filters ---------- */
 const CATS=[["P","Pokémon"],["T","Trener"],["E","Energia"]];
@@ -13504,7 +13504,8 @@ const cindExp=c=>!!(c&&c.c==="P"&&(c.ab||[]).some(a=>/^If this Pokémon is in yo
   const gutsy=f=>{ const z=(f.c._sup||"").match(/^If this Pokémon has any Special Energy attached, it gets \+(\d+) HP/i); return z&&!wtOff(f)&&f.att.some(x=>x&&x.c==="E"&&!x.basicE)?+z[1]:0; }; /* seria 120: Tyrannically Gutsy */
   const hpOf0=f=>(f.c.hp||0)+gutsy(f)+(f.c.stage==="Basic"&&STAD&&STAD.c.n==="Lively Stadium"?30:0)+adrena(f)-(f.c.stage==="Stage 2"&&STAD&&STAD.c.n==="Gravity Mountain"?30:0)+(f.tool?(toolFx(f.tool).hp||0)+(toolFx(f.tool).hpN&&f.c.n.startsWith(toolFx(f.tool).hpN.name+" ")?toolFx(f.tool).hpN.n:0):0)+f.att.reduce((n,x)=>n+eHp(x,f.c),0)+((f.c.ab||[]).some(z=>/^If this Pokémon has 6 or more Grass Energy attached, it gets \+250 HP/i.test(z.e||""))&&(f.e||[]).filter(x=>x==="Grass").length>=6&&!wtOff(f)?250:0)+hpAb(f)+vibr(f); /* seria 81: Scale Up; seria 85: hpAb; seria 110: Vibrant Dance */
   const sfpRc=f=>{ const q=P.find(q=>q.act===f); if(!q) return 0; let n=0; for(const g of q.bench){ if(wtOff(g)) continue; const m=(g.c.ab||[]).map(z=>z.e||"").join(" ").match(/As long as this Pokémon is on your Bench, your Active Pokémon's Retreat Cost is ((?:\{[A-Z]\})+) less/i); if(m) n+=m[1].length/3; } return n; }; /* seria 96: Secret Forest Path */
-  const rcOf0=f=>noRc(f)?0:!f.att.some(x=>x&&x.c==="E")&&!wtOff(f)&&(f.c.ab||[]).some(x=>/^If this Pokémon has no Energy attached, it has no Retreat Cost/i.test(x.e||""))?0:STAD&&STAD.c.n==="N's Castle"&&/^N's /.test(f.c.n)?0:f.tool&&/If that Pokémon's remaining HP is (?:30|\d+) or less, it has no Retreat Cost/i.test(f.tool.e||"")&&hpOf(f)-f.dmg<=+((f.tool.e||"").match(/remaining HP is (\d+) or less/i)||[0,0])[1]?0:f.e.includes("Metal")&&P.some(q=>{ const L=all(q); return L.includes(f)&&L.some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^All of your Pokémon that have \{M\} Energy attached have no Retreat Cost/i.test(x.e||""))); })?0:f.c.stage==="Basic"&&P.some(q=>{ const L=all(q); return L.includes(f)&&L.some(g=>g.c._S&&g.c._S.skyline&&!wtOff(g)); })?0:Math.max(0,(f.c.rc||0)-(f.tool?toolFx(f.tool).rc||0:0)-sfpRc(f))+gemRc(f)+bindRc(f)+(f.drum===T?1:0); /* seria 46, 51 */
+  const rcOf0=f=>{ const n=rcOfBez(f), sb=stadB(); if(!sb||!sb.wycofanie) return n; const ma=(f.c.t||[]).includes(sb.t); return sb.wycofanie<0?(ma?Math.max(0,n+sb.wycofanie):n):(ma?n:n+sb.wycofanie); };
+  const rcOfBez=f=>noRc(f)?0:!f.att.some(x=>x&&x.c==="E")&&!wtOff(f)&&(f.c.ab||[]).some(x=>/^If this Pokémon has no Energy attached, it has no Retreat Cost/i.test(x.e||""))?0:STAD&&STAD.c.n==="N's Castle"&&/^N's /.test(f.c.n)?0:f.tool&&/If that Pokémon's remaining HP is (?:30|\d+) or less, it has no Retreat Cost/i.test(f.tool.e||"")&&hpOf(f)-f.dmg<=+((f.tool.e||"").match(/remaining HP is (\d+) or less/i)||[0,0])[1]?0:f.e.includes("Metal")&&P.some(q=>{ const L=all(q); return L.includes(f)&&L.some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^All of your Pokémon that have \{M\} Energy attached have no Retreat Cost/i.test(x.e||""))); })?0:f.c.stage==="Basic"&&P.some(q=>{ const L=all(q); return L.includes(f)&&L.some(g=>g.c._S&&g.c._S.skyline&&!wtOff(g)); })?0:Math.max(0,(f.c.rc||0)-(f.tool?toolFx(f.tool).rc||0:0)-sfpRc(f))+gemRc(f)+bindRc(f)+(f.drum===T?1:0); /* seria 46, 51 */
   const gemRc=f=>P.some(q=>q.act===f)&&P.some(q=>q.act&&q.act.tool&&/the Retreat Cost of both Active Pokémon is \{C\} more/i.test(q.act.tool.e||""))?1:0; // seria 28: Gravity Gemstone
   const digPT=d=>{ const u={}; return x=>{ if(!d.pt||!x) return true; const k=x.c; return !u[k]&&(u[k]=1); }; }; /* seria 44: Drayton */
 const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).includes(d.poke.type))&&(!d.poke.basic||x.stage==="Basic"))||(d.energy&&x.c==="E"&&(!d.energy.basic||x.basicE)&&(!d.energy.type||(x.t||[]).includes(d.energy.type)))||(d.sup&&x.sub==="Supporter")||(d.trainer&&x.c==="T"));
@@ -13700,7 +13701,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     x+=f.att.reduce((n,e)=>n+eAtk(e,f.c),0); x+=RUL35.dmg(f,a,d,p,o); /* 35c */
     if(o&&d===o.act&&f.dmg>=20&&!wtOff(f)&&(mm0=(f.c._sup||"").match(/If this Pokémon has 2 or more damage counters on it, attacks used by this Pokémon do (\d+) more damage to your opponent's Active/i))) x+=+mm0[1]; // seria 19: Lose Cool
     if(o&&d===o.act&&f.c.n.startsWith("Cynthia's ")) for(const g of all(p)) if(!wtOff(g)&&(mm0=(g.c._sup||"").match(/Attacks used by your Cynthia's Pokémon do (\d+) more damage to your opponent's Active/i))) x+=+mm0[1]; // seria 22: Cheer On to Glory
-    if(o&&d===o.act&&f.c.n.startsWith("Hop's ")){ if(all(p).some(g=>!wtOff(g)&&/^Attacks used by your Hop's Pokémon do 30 more damage/i.test(g.c._sup||""))) x+=30; if(stadIs("Postwick")) x+=30; } // seria 23: Extra Helpings, Postwick
+    if(o&&d===o.act&&f.c.n.startsWith("Hop's ")){ if(all(p).some(g=>!wtOff(g)&&/^Attacks used by your Hop's Pokémon do 30 more damage/i.test(g.c._sup||""))) x+=30; if(stadIs("Postwick")) x+=30; } { const sb=stadB(); if(sb&&sb.wiecej&&o&&d===o.act&&(f.c.t||[]).includes(sb.t)) x+=sb.wiecej; } // seria 23: Extra Helpings, Postwick
     if(o&&d===o.act&&adrena(f)) x+=100; // seria 23: Adrena-Power
     if(o&&d===o.act&&f.c.stage&&f.c.stage!=="Basic") for(const g of all(p)) if(!wtOff(g)&&(mm0=(g.c._sup||"").match(/Attacks used by your Evolution \{([GRWLPFDMN])\} Pokémon do (\d+) more damage to your opponent's Active/i))&&(f.c.t||[]).includes(SYMT[mm0[1]])) x+=+mm0[2]; // seria 24: Victory Cheer
     if(o&&d===o.act&&d.c._sup&&!wtOff(f)&&(mm0=(f.c._sup||"").match(/Attacks used by this Pokémon do (\d+) more damage to your opponent's Active Pokémon that has an Ability/i))) x+=+mm0[1]; /* seria 45: Compound Eyes */
@@ -13744,7 +13745,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(!fx.pierce&&/^Steven's /.test(d.c.n)&&o&&all(o).includes(d)&&o.bench.some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^As long as this Pokémon is on your Bench, all of your Steven's Pokémon take (\d+) less damage from attacks/i.test(x.e||"")))) x=Math.max(0,x-30); /* seria 76: Stone Palace */
     if(!fx.pierce&&d.guard&&p&&p.sr&&d.guard.T===p.sr.T) x=Math.max(0,x-d.guard.n); // Guard Claw
     if(o&&all(o).includes(d)) for(const g of all(o)) if(!wtOff(g)&&(mm=(g.c._sup||"").match(/All of your Pokémon take (\d+) less damage from attacks from your opponent's Pokémon/i))) x=Math.max(0,x-+mm[1]); // seria 22: Protective Bell
-    if(stadIs("Full Metal Lab")&&(d.c.t||[]).includes("Metal")) x=Math.max(0,x-30); // seria 24: Full Metal Lab
+    if(stadIs("Full Metal Lab")&&(d.c.t||[]).includes("Metal")) x=Math.max(0,x-30); { const sb=stadB(); if(sb&&sb.mniej&&(d.c.t||[]).includes(sb.t)) x=Math.max(0,x-sb.mniej); } // seria 24: Full Metal Lab
     if(o&&o.ironD&&o.ironD.T===T&&all(o).includes(d)&&(!o.ironD.ty||(d.c.t||[]).includes(o.ironD.ty))) x=Math.max(0,x-o.ironD.n); /* seria 41: Iron Defender */
     if(d.tool&&(f.c.ab||[]).length&&!wtOff(f)&&(mm=(d.tool.e||"").match(/^The Pokémon this card is attached to takes (\d+) less damage from attacks from your opponent's Pokémon that have an Ability/i))) x=Math.max(0,x-+mm[1]); /* seria 68: Sacred Charm */
     if(d.tool&&(f.c.mega||/^Mega /.test(f.c.n))&&!(d.c.mega||/^Mega /.test(d.c.n))&&(mm=(d.tool.e||"").match(/^If the Pokémon this card is attached to isn't a Mega Evolution Pokémon ex, it takes (\d+) less damage from attacks from your opponent's Mega Evolution Pokémon ex/i))) x=Math.max(0,x-+mm[1]); /* seria 41: Custom Vest */
@@ -16349,6 +16350,8 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   function janineDo(p,L){ let act=false; for(const g of L){ const e=p.deck.find(x=>x&&x.basicE&&x._etype==="Darkness"); if(!e) break; p.deck.splice(p.deck.indexOf(e),1); g.att.push(e); g.e=g.att.flatMap(x=>provOn(x,g.c)); if(g===p.act) act=true; lg&&lg(`… ${nm(e)} do ${nm(g.c)}.`); }
     shuffleArr(p.deck,r); if(act&&p.act){ applyCond(p.act,["poison"]); lg&&lg(`… ${nm(p.act.c)} jest zatruty.`); } }
   function stadIs(n){ return !!(STAD&&STAD.c.n===n); }
+  /* Stadiony bossów (data/boss-cards.json): bs={t:typ, wiecej|mniej|wycofanie:n}. Działają na obu graczy */
+  function stadB(){ return STAD&&STAD.c.bs||null; }
   /* Legendary Stadiums: dwie RÓŻNE połówki (lewa+prawa) z ręki naraz = 1 Stadion; _h = 0/1 (który druk), brak _h = nieznana (pasuje do każdej) */
   function lgIs(c){ return lgHalfCard(c); }
   function lgPair(x,c){ return !!x&&x!==c&&x.n===c.n&&(x._h==null||c._h==null||x._h!==c._h); }
@@ -21791,6 +21794,28 @@ async function campSideFor(id){
   }
   return gpSide(id);
 }
+/* Karty bossów (data/boss-cards.json): tylko w talii rywala w Przygodzie, nigdy w Pokédexie, taliach gracza ani Multiplayer */
+const BOSSK = {dane:null};
+async function campBossKarta(stepId, diff){
+  if(!BOSSK.dane){ try{ const r = await fetch("data/boss-cards.json", {cache:"no-cache"}); if(!r.ok) return null; BOSSK.dane = await r.json(); }catch(e){ return null; } }
+  const w = (BOSSK.dane.cards||[]).find(x=>x.step===stepId); if(!w) return null;
+  const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
+  for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
+  c.boss = 1; PRINTS[c.k].art = w.art; const karty = [c];
+  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; karty.push(d); }
+  return karty;
+}
+/* karta bossa wchodzi za jedną kopię najliczniejszej karty Trenera, więc talia dalej ma 60 kart */
+function campBossDoTalii(side, c){
+  const ile = new Map(); for(const x of side.list) if(x && x.c==="T" && !x.boss) ile.set(x.n,(ile.get(x.n)||0)+1);
+  let i = -1; side.list.forEach((x,k)=>{ if(x && x.c==="T" && !x.boss && (i<0 || ile.get(x.n)>ile.get(side.list[i].n))) i = k; });
+  if(i<0) return; side.list = side.list.slice(); side.list[i] = c;
+}
+/* boss zawsze zaczyna ze swoją kartą na ręce (bez losowania, więc przebieg partii zostaje odtwarzalny) */
+function campBossNaReke(p, c){
+  if(p.hand.some(x=>x && x.k===c.k)) return; const k = p.deck.findIndex(x=>x && x.k===c.k); if(k<0) return; /* po kluczu: silnik trzyma kopie kart */
+  let h = p.hand.findIndex(x=>x && !x.boss && !(x.c==="P" && x.stage==="Basic")); if(h<0) h = 0; [p.hand[h], p.deck[k]] = [p.deck[k], p.hand[h]];
+}
 async function campStartStep(groupId, stepIdx){
   if(!flowGotowe(()=>campStartStep(groupId, stepIdx))) return;
   if(!CAMP.data) await campEnsure();
@@ -21802,13 +21827,14 @@ async function campStartStep(groupId, stepIdx){
   const A = await campSideFor(myDeckId);
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
+  const bossK = await campBossKarta(st.id, CAMP.diff); if(bossK) for(const x of bossK) campBossDoTalii(B, x);
   const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
   GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null; GP.rec=null; /* bez nagrania poprzedniej partii (robotnik bota liczyłby tamtą) */
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
   GP.camp = {groupId, stepIdx, step:st, grp, diff:CAMP.diff, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
-  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G;
+  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G; if(bossK) for(const x of bossK) campBossNaReke(G.P[1], x);
   GYM.tab = "play";
   const me = G.P[0], bs = me.hand.filter(G.isSetA);
   GP.setup = true; GP.su = null; G.setupSide(G.P[1]);
