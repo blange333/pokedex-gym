@@ -79,14 +79,16 @@ class TestUiPolish(unittest.TestCase):
         self.assertEqual(zle, [])
 
     def test_naglowki_maja_przyciski_wygladu(self):
-        """Dzień/noc i Retro muszą być w nagłówku każdej zakładki (w Gym zniknęły razem z przyciskiem dźwięku)."""
+        """Dzień/noc i ustawienia muszą być w nagłówku każdej zakładki; Retro jest w oknie ustawień."""
         html = (Path(__file__).resolve().parents[1] / "src/template.html").read_text(encoding="utf-8")
         for sekcja in ("gym", "lab", "flow"):
             with self.subTest(sekcja=sekcja):
                 m = re.search(rf'<section id="{sekcja}".*?</header>', html, re.S)
                 self.assertIsNotNone(m)
                 self.assertIn("data-gymtheme", m[0])
-                self.assertIn("data-gymskin", m[0])
+                self.assertIn("data-ust", m[0])
+        self.assertIn('id="ustBtn"', html)
+        self.assertIn("data-ustretro", (Path(__file__).resolve().parents[1] / "src/js/17b-ustawienia.js").read_text(encoding="utf-8"))
 
     def test_css_braces_balanced(self):
         for path in (CSS_POLISH, CSS_KONTA):
