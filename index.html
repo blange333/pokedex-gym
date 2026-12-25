@@ -2200,7 +2200,7 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 </style>
 <nav class="mnav" id="modeNav" aria-label="Tryb pracy"><a href="#" data-mn="dex"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H13v12H5.5A2.5 2.5 0 0 1 3 11.5z"/><path d="M6 5h4.5M6 8h4.5"/></svg><span>Pokédex</span></a><a href="#gym" data-mn="gym"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l5.5 3.2v5.6L8 14l-5.5-3.2V5.2z"/><circle cx="8" cy="8" r="2.2"/></svg><span>Gym</span></a><a href="#lab" data-mn="lab"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg><span>Deck Lab</span></a><a href="#flow" data-mn="flow"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg><span>Karty</span></a></nav>
 <header class="top">
-  <span class="lens" aria-hidden="true"><i></i></span><span class="leds" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
+  <span class="lens hb hb-dex" aria-hidden="true"><i></i><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H13v12H5.5A2.5 2.5 0 0 1 3 11.5z"/><path d="M6 5h4.5M6 8h4.5"/></svg></span><span class="leds" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
   <h1>Pokédex <small class="h1sub">talie Pokémon TCG · Standard <span id="hdrMarks"><span class="reg H">H</span><span class="reg I">I</span><span class="reg J">J</span></span></small></h1>
   <span class="count adv-only" id="totalInfo"></span>
   <span class="sp"></span>
@@ -2269,18 +2269,18 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 </div>
 
 <section id="gym" hidden aria-label="Gym – pojedynki talii">
-  <header class="gtop"><span class="gbadge" aria-hidden="true"></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span>
+  <header class="gtop"><span class="gbadge hb hb-gym" aria-hidden="true"><i></i><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l5.5 3.2v5.6L8 14l-5.5-3.2V5.2z"/><circle cx="8" cy="8" r="2.2"/></svg></span><h1>Gym <small>pojedynki talii · bot kontra bot</small></h1><span class="sp"></span>
     <span class="gset"><button class="btn" type="button" data-gymlang aria-pressed="false" title="Język: PL / EN" aria-label="Język: PL / EN" data-no-i18n>PL</button><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
   <nav class="gtabs" id="gymTabs" role="tablist" aria-label="Gym"><button type="button" role="tab" data-gtab="play"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l7.5 4.5L5 12.5z" fill="currentColor" stroke="none"/></svg> Graj</button><button type="button" role="tab" data-gtab="ba"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H13v12H5.5A2.5 2.5 0 0 1 3 11.5z"/><path d="M6 5h4.5M6 8h4.5"/></svg> Battle Academy</button><button type="button" role="tab" data-gtab="mp"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 13.5a4.5 4.5 0 0 1 9 0"/></svg> Multiplayer</button><button type="button" role="tab" data-gtab="camp"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5v11M4 3.5h8l-1.8 2.5L12 8.5H4"/></svg> Przygoda</button></nav>
   <div id="gymMain"></div>
 </section>
 <section id="flow" hidden aria-label="Karty – podgląd działania (CardFlow)">
-  <header class="gtop"><span class="labbadge" aria-hidden="true"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg></span><h1>Karty <small>podgląd działania (CardFlow)</small></h1><span class="sp"></span>
+  <header class="gtop"><span class="labbadge hb hb-flow" aria-hidden="true"><i></i><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg></span><h1>Karty <small>podgląd działania (CardFlow)</small></h1><span class="sp"></span>
     <span class="gset"><button class="btn" type="button" data-gymlang aria-pressed="false" title="Język: PL / EN" aria-label="Język: PL / EN" data-no-i18n>PL</button><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
   <div id="flowMain"><p class="hint">Ładuję karty…</p></div>
 </section>
 <section id="lab" hidden aria-label="Deck Lab – ulepszanie talii">
-  <header class="gtop"><span class="labbadge" aria-hidden="true"><svg class="ui-ico" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg></span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
+  <header class="gtop"><span class="labbadge hb hb-lab" aria-hidden="true"><i></i><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg></span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
     <span class="gset"><button class="btn" type="button" data-gymlang aria-pressed="false" title="Język: PL / EN" aria-label="Język: PL / EN" data-no-i18n>PL</button><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
   <p class="hint labintro">Wybierz talię i zablokuj karty, których nie chcesz zmieniać. Lab sam podmienia pozostałe karty, rozgrywa tysiące partii botów z wybranymi rywalami i zostawia tylko zmiany, które naprawdę pomagają.</p>
   <div id="labMain"></div>
@@ -2856,7 +2856,7 @@ function uiIcon(name, cls = "") {
     "Twoje konto (kod)": "Your account (code)",
     "ten komputer": "this computer",
     "ta przeglądarka": "this browser",
-    "Działa tylko na serwerze domowym (langesrv).": "Available only on the home server (langesrv).",
+    "Działa tylko na serwerze domowym.": "Available only on the home server.",
     "Zapisano w tej przeglądarce": "Saved in this browser",
     "Zapisano na Twoim koncie claude.ai": "Saved to your claude.ai account",
     "Talie zapisują się na Twoim koncie (kod), więc są takie same na każdym urządzeniu, na którym wpiszesz ten kod.": "Decks are saved to your account (code), so they stay in sync on every device where you enter this code.",
@@ -5199,7 +5199,7 @@ function uiIcon(name, cls = "") {
     "Siła pomyłek bota": "Bot mistake strength",
     "To znaczy, że obecne wagi są już blisko najlepszych dla tych talii; więcej da poprawa heurystyk bota w kodzie niż dalsze strojenie wag.": "This means current weights are already near-optimal for these decks; improving the bot's heuristics in code will help more than further weight tuning.",
     ", na nowych partiach, których Lab nie widział przy wybieraniu zmian": ", on fresh games Lab didn't see while selecting changes",
-    "Zadania w tle, nocny trening bota i taktyki ludzi działają tylko na serwerze domowym (langesrv). Tutaj użyj „Licz tutaj” – liczy się w tej przeglądarce, dopóki strona jest otwarta.": "Background jobs, nightly bot training, and human tactics only run on the home server (langesrv). Here, use “Run here” — it runs in this browser while the page stays open.",
+    "Zadania w tle, nocny trening bota i taktyki ludzi działają tylko na serwerze domowym. Tutaj użyj „Licz tutaj” – liczy się w tej przeglądarce, dopóki strona jest otwarta.": "Background jobs, nightly bot training, and human tactics only run on the home server. Here, use “Run here” — it runs in this browser while the page stays open.",
     "Zadania liczą się na serwerze domowym, nawet gdy telefon jest wyłączony. Co noc o 1:30 serwer sam trenuje bota, a potem ustawia poziomy trudności.": "Jobs run on the home server even when your phone is off. Every night at 1:30 AM the server trains the bot and recalibrates difficulty levels.",
     "Zapisano talię „": "Saved deck “",
     "Kreator dobierze linię ewolucji, Trenerów i Energię": "The builder picks evolution lines, Trainers, and Energy",
@@ -6820,7 +6820,7 @@ function gymSave(d){ if(!ZBIERACZ_URL||!d||GP.replay) return Promise.resolve(fal
   }catch(e){ return Promise.resolve(false); } }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-pgkod]")) { const old=pgKod(); pgAskKod(false).then(async()=>{ if(pgKod()!==old){ DECKS={}; DECK=null; try{ lsSave(); }catch(x){} if(old){ ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}; ALBSRV=false; try{ albLocal(); }catch(x){} } await initStore(); await albLoad(); } try{ renderGym(); }catch(x){} }); } });
 const FILE_MODE=location.protocol==="file:";
-let SRV={lab:false,zapis:false}; const SRVT="Działa tylko na serwerze domowym (langesrv).", SRVD=` disabled title="${SRVT}"`;
+let SRV={lab:false,zapis:false}; const SRVT="Działa tylko na serwerze domowym.", SRVD=` disabled title="${SRVT}"`;
 const SRVOFF=(h,t,b="")=>`<div class="gres srvoff"><h3>${h}</h3><p class="hint" style="font-size:12px">${t}</p>${b}</div>`;
 const loadData=n=>FILE_MODE?new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src=`data/${n}.js`; sc.onload=()=>{ const v=(window.__PKD||{})[n]; v?ok(v):no(new Error(n)); }; sc.onerror=()=>no(new Error(n)); document.head.appendChild(sc); }):fetch(`data/${n}.json`).then(r=>{ if(!r.ok) throw new Error(n); return r.json(); });
 let DECKS={}, DECK=null, store="local", dbUser=null, dbCol=null, saveTimers={};
@@ -18044,7 +18044,7 @@ function flowDetail(){ const c=CARDS.find(x=>x.k===FLOW.sel); const el=document.
   <details class="fl-ir"><summary>CardFlow IR v1 (JSON)</summary><pre>${esc2(JSON.stringify({schema:F.schema,cardKey:F.cardKey,cardName:F.cardName,source:F.source,effects:F.effects.map(e=>({id:e.id,kind:e.kind,name:e.name,srcText:e.srcText,nodes:e.nodes.map(n=>({id:n.id,cat:n.cat,op:n.op,params:n.params,x:n.x,y:n.y})),edges:e.edges}))},null,1).slice(0,6000))}</pre></details></div></div>`; }
 function flowListPaint(more){ const el=document.getElementById("flowList"); if(!el) return; LIST=flowList(); const n=FLOW.shown; el.innerHTML=LIST.slice(0,n).map(rowHtml).join("")+(LIST.length>n?`<button type="button" class="fl-more" data-flmore="1">Pokaż więcej (${LIST.length-n})</button>`:"")||`<p class="fl-muted">Brak wyników.</p>`; const cnt=document.getElementById("flowCnt"); if(cnt) cnt.textContent=LIST.length+" kart"; }
 function flowShell(){ const m=document.getElementById("flowMain"); if(!m||m.dataset.ready) return; m.dataset.ready="1";
-  m.innerHTML=`<details class="fl-help-det"><summary>? Jak działa CardFlow</summary><p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Na GitHub Pages podgląd jest tylko do odczytu: zapis, zatwierdzanie i uwagi do kart działają tylko na serwerze domowym.</p></details>
+  m.innerHTML=`<details class="fl-help-det"><summary>? Jak działa CardFlow</summary><p class="hint labintro">Podgląd działania kart: jak silnik Gym rozumie tekst karty (CardFlow). Czerwone bloki to zdania, których parser nie rozumie. Karta z zapisanym flow (a na stronie testowej – karta z listy testowej, po dodaniu ?flowOn=1 do adresu) jest wykonywana przez interpreter 4C; pozostałe działają starym parserem. Na stronie publicznej karty można tylko oglądać.</p></details>
   <details id="flowCover" class="fl-cover"><summary>Pokrycie flow: liczę…</summary></details>
   <div class="fl-layout"><div class="fl-left"><details id="flowReviewBar" class="fl-revbar" hidden></details><input id="flowQ" type="search" placeholder="Szukaj karty…" autocomplete="off" aria-label="Szukaj karty"><div class="fl-chips" id="flowCats">${CATS.map(([k,l])=>`<button type="button" data-flcat="${k}" aria-pressed="${k===FLOW.cat}">${l}</button>`).join("")}</div>
   <div class="fl-chips" id="flowSts">${[["all","Każdy status"],["full","Pełny"],["partial","Częściowy"],["raw","Raw"]].map(([k,l])=>`<button type="button" data-flst="${k}" aria-pressed="${k===FLOW.st}">${l}</button>`).join("")}</div><div class="fl-cnt" id="flowCnt"></div><div id="flowList" class="fl-list"></div></div>
@@ -18699,7 +18699,7 @@ const LAB_ST={czeka:"⏸ czeka",liczy:"⏳ liczy",gotowe:"✅ gotowe",anulowane:
 let LAB_TAKT=null; function labTaktLoad(){ if(LAB_TAKT!==null||!SRV.lab) return; LAB_TAKT=false; fetch("data/bot-taktyki.json?"+Date.now()).then(r=>r.ok?r.json():null).then(j=>{ if(j){ LAB_TAKT=j; labSrvPaint(); } }).catch(()=>{}); }
 function labViewHtml(){ const d=LAB.view&&LAB.view.data; if(!d) return `<div id="labView"><p class="hint">Wczytuję…</p></div>`; const S=d.wynik||d.postep;
   return `<div id="labView">${S?labRunHtml(S,{stop:d.status==="liczy"||d.status==="czeka"?`data-labcancel="${esc(d.id)}"`:"",save:`data-labsrvsave="${esc(d.id)}"`}):`<p class="hint">${esc(LAB_ST[d.status]||d.status)} – jeszcze nie ma wyników.</p>`}</div>`; }
-function labSrvHtml(){ if(!SRV.lab) return SRVOFF("🖥 Na serwerze","Zadania w tle, nocny trening bota i taktyki ludzi działają tylko na serwerze domowym (langesrv). Tutaj użyj „Licz tutaj” – liczy się w tej przeglądarce, dopóki strona jest otwarta.",`<div class="labbtns"><button class="btn" type="button"${SRVD}>🤖 Trenuj bota teraz (30 min)</button></div>`); labTaktLoad(); const ZA=(LAB.srv&&LAB.srv.zadania)||[], Z=ZA.slice(0,10), bi=BOTW_INFO; /* lista: 10 ostatnich */
+function labSrvHtml(){ if(!SRV.lab) return SRVOFF("🖥 Na serwerze","Zadania w tle, nocny trening bota i taktyki ludzi działają tylko na serwerze domowym. Tutaj użyj „Licz tutaj” – liczy się w tej przeglądarce, dopóki strona jest otwarta.",`<div class="labbtns"><button class="btn" type="button"${SRVD}>🤖 Trenuj bota teraz (30 min)</button></div>`); labTaktLoad(); const ZA=(LAB.srv&&LAB.srv.zadania)||[], Z=ZA.slice(0,10), bi=BOTW_INFO; /* lista: 10 ostatnich */
   let h=`<div class="gres"><h3>🖥 Na serwerze</h3><p class="hint" style="font-size:12px">Zadania liczą się na serwerze domowym, nawet gdy telefon jest wyłączony. Co noc o 1:30 serwer sam trenuje bota, a potem ustawia poziomy trudności.</p>`;
   h+=Z.length?Z.map(z=>{ const s=z.postep||{}, pc=s.deadline?null:s.budget?Math.min(100,Math.round(s.games/s.budget*100)):null;
     return `<div class="labjob"><span class="lj">${z.typ==="bot"?"🤖 Trening bota":z.typ==="poziomy"?"🎚 Kalibracja poziomów":z.typ==="karta"?"🔬 "+esc(z.nazwa||"Test karty"):z.typ==="taktyki"?"📊 Taktyki ludzi":"🧪 "+esc(z.nazwa||"Talia")}<small>${esc(LAB_ST[z.status]||z.status)}${z.status==="liczy"&&pc!=null?` · ${pc}%`:""} · ${esc((z.utworzono||"").replace("T"," ").slice(5,16))}${s.acc&&s.acc.length?` · zmian: ${s.acc.length}`:z.typ==="bot"&&z.status==="gotowe"?" · bez poprawy":""}</small></span>
@@ -18857,7 +18857,7 @@ function renderLab(){ const el=$("#labMain"); if(!el) return; if(!READY){ el.inn
    ${LAB.noMarks.size?`<p class="hint" style="font-size:12px">Karty tylko z serii ${[...LAB.noMarks].join(", ")} nie będą dokładane. Te, które już są w talii, mogą zostać albo wylecieć.${(()=>{ const n=Object.keys(LAB.base).filter(k=>BYKEY[k]&&!labMarkOk(BYKEY[k])).reduce((a,k)=>a+LAB.base[k],0); return n?` W talii jest ich teraz <b>${n}</b>.`:""; })()}</p>`:""}
    <label class="labchk"><input type="checkbox" id="labOk"${LAB.onlyOk?" checked":""}${dis}> Dokładaj tylko karty, które działają w Gym</label>
    <div class="labbtns labgo"><button class="btn${SRV.lab?" primary gbig":""}" type="button" data-labsrvgo${SRV.lab?dis:SRVD}>🖥 Licz na serwerze</button><button class="btn${SRV.lab?"":" primary gbig"}" type="button" data-labgo${dis}>🧪 Licz tutaj</button></div>
-   ${!SRV.lab?`<p class="hint" style="font-size:12px">🖥 ${SRVT}</p>`:`<p class="hint" style="font-size:12px">„Na serwerze” – liczy się dalej po zamknięciu telefonu, wynik zobaczysz niżej. „Tutaj” – ekran musi być włączony, a karta otwarta.</p>`}</div>
+   ${!SRV.lab?(typeof PAGES!=="undefined"&&PAGES?"":`<p class="hint" style="font-size:12px">🖥 ${SRVT}</p>`):`<p class="hint" style="font-size:12px">„Na serwerze” – liczy się dalej po zamknięciu telefonu, wynik zobaczysz niżej. „Tutaj” – ekran musi być włączony, a karta otwarta.</p>`}</div>
    ${labTcBoxHtml(dis)}
    <div id="labRun"></div><div id="labSrv">${labSrvHtml()}</div>`;
   el.innerHTML=h; labRunPaint(); labPoll(); }
@@ -20019,6 +20019,13 @@ function labDeadCardStats(records){
     `;
   }
 
+  /* miniatura karty w wierszach list */
+  function abPic(c){
+    let st = "";
+    try { st = typeof gpPic === "function" ? gpPic(c) : ""; } catch (e) {}
+    return `<i class="lab-ab-pic" aria-hidden="true" style="${st}"></i>`;
+  }
+
   function abDeckListHtml(){
     const busy = !!(S.run && !S.run.done);
     const dis = busy ? " disabled" : "";
@@ -20030,11 +20037,18 @@ function labDeadCardStats(records){
       .sort((a, b) => (ord[a.c.c] - ord[b.c.c]) || (b.q - a.q) || a.c.n.localeCompare(b.c.n));
 
     if (!items.length) return `<p class="hint">Brak kart w wybranej talii.</p>`;
+    const GRP = { P: "Pokémony", T: "Trenerzy", E: "Energia" };
+    let grp = "";
     return `<div class="lab-ab-list">${items.map(it => {
+      const nowa = it.c.c !== grp;
+      grp = it.c.c;
+      const ile = nowa ? items.reduce((n, x) => n + (x.c.c === grp ? x.q : 0), 0) : 0;
+      const hd = nowa ? `<div class="lab-ab-grp">${GRP[grp] || "Inne"} <b>${ile}</b></div>` : "";
       const diff = it.q - it.qA;
       const dCls = diff > 0 ? " is-add" : (diff < 0 ? " is-rem" : "");
       const dTag = diff > 0 ? ` <small class="lab-ab-dtag">+${diff}</small>` : (diff < 0 ? ` <small class="lab-ab-dtag">\u2212${-diff}</small>` : "");
-      return `<div class="lab-ab-item${dCls}">
+      return `${hd}<div class="lab-ab-item${dCls}">
+        ${abPic(it.c)}
         <span class="lab-ab-item-name">${abEsc(it.c.n)}${dTag}</span>
         <span class="lab-ab-qty">
           <button type="button" class="lab-ab-step" data-abdec="${abEsc(it.k)}" aria-label="Odejmij ${abEsc(it.c.n)}"${dis || it.q <= 0 ? " disabled" : ""}>\u2212</button>
@@ -20080,10 +20094,12 @@ function labDeadCardStats(records){
       const cur = Number(S.bKeys[c.k]) || 0;
       const own = hasCol ? abOwned(c.k) : 0;
       const meta = [c.c === "P" ? (c.stage || "Pokémon") : (c.sub || c.c)];
+      if (cur) meta.push(`w talii: ${cur}`);
       if (hasCol) meta.push(`mam: ${own >= 99 ? "∞" : own}`);
       return `<div class="lab-ab-rrow">
-        <span class="lab-ab-rname">${abEsc(c.n)} <small>${abEsc(meta.join(" · "))}</small></span>
-        <button type="button" class="btn lab-ab-addbtn" data-abinc="${abEsc(c.k)}"${dis}>+ Dodaj${cur ? ` (${cur})` : ""}</button>
+        ${abPic(c)}
+        <span class="lab-ab-rname">${abEsc(c.n)}<small>${abEsc(meta.join(" · "))}</small></span>
+        <button type="button" class="btn lab-ab-addbtn" data-abinc="${abEsc(c.k)}"${dis} aria-label="Dodaj ${abEsc(c.n)}">+ Dodaj</button>
       </div>`;
     }).join("")}</div>`;
   }
@@ -22227,11 +22243,12 @@ function gymCampHtml(){
         </div>
       </div>
       <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
+      <div class="camp-deck-row">
+        <label for="campDeckSel">${typeof uiIcon==="function"?uiIcon("hand"):""}<span>Twoja talia</span></label>
+        <select id="campDeckSel" onchange="CAMP.deck=this.value">${dOpts}</select>
+      </div>
       ${campRankBarHtml(stats)}
       ${campBadgeCaseHtml()}
-      <div class="camp-deck-row">
-        <label>Twoja talia: <select onchange="CAMP.deck=this.value">${dOpts}</select></label>
-      </div>
     </div>
     ${campMapHtml()}
     <div class="camp-grid">${gymCards}</div>
@@ -26747,6 +26764,94 @@ body:not(.adv) .grid .tile .thart {
 :root[data-skin="gb"] .ust-sw i,
 :root[data-skin="gb"] .ust-sw i::after { border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .ust-sw i::after { transition: none; } }
+
+/* Wyróżnienie: zakładka Przygoda w Gym i wybór talii w Przygodzie */
+.gtabs button[data-gtab="camp"] { background: linear-gradient(180deg, #ffd35c, #f2a71b); color: #3a2400; box-shadow: inset 0 0 0 2px #c97f00; }
+.gtabs button[data-gtab="camp"] .ui-ico { width: 18px; height: 18px; }
+.gtabs button[data-gtab="camp"][aria-selected="true"] { background: linear-gradient(180deg, #f2a71b, #d98a00); color: #2a1900; box-shadow: inset 0 0 0 3px var(--fg); }
+:root[data-skin="gb"] .gtabs button[data-gtab="camp"] { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 3px var(--fg); }
+:root[data-skin="gb"] .gtabs button[data-gtab="camp"][aria-selected="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
+.camp .camp-deck-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px; border-radius: 14px; border: 2px solid #f2a71b; background: color-mix(in srgb, #f2a71b 14%, var(--surface)); }
+.camp .camp-deck-row label { display: inline-flex; flex-wrap: nowrap; width: auto; gap: 7px; font: 800 16px/1.2 var(--f-body); color: var(--fg); white-space: nowrap; }
+.camp .camp-deck-row label .ui-ico { width: 20px; height: 20px; }
+.camp .camp-deck-row select { width: 100%; min-height: 48px; border: 2px solid #c97f00; background: var(--surface); font: 700 16px/1.2 var(--f-body); }
+.camp .camp-deck-row select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:root[data-skin="gb"] .camp .camp-deck-row { border: 3px solid var(--fg); border-radius: 3px; background: var(--surface-2); }
+:root[data-skin="gb"] .camp .camp-deck-row select { border: 2px solid var(--fg); border-radius: 2px; }
+@media (max-width: 480px) { .camp .camp-deck-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* Deck Lab, test A/B: wiersze kart, licznik − n +, wyszukiwarka i raport (klasy bez stylów po dodaniu panelu) */
+.lab-ab-body { display: flex; flex-direction: column; gap: 12px; }
+.lab-ab-subhead { margin-top: 4px; font: 700 13px/1.3 var(--f-body); letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; }
+.lab-ab-subhead small { text-transform: none; font-weight: 600; }
+.lab-ab-card div.lab-ab-row { padding: 0; border: 0; background: none; align-items: flex-end; flex-wrap: wrap; }
+.lab-ab-field { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; font: 600 13px/1.3 var(--f-body); }
+.lab-ab-row .lab-ab-field { flex: 1 1 180px; }
+.lab-ab-field select { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 500 15px/1.2 var(--f-body); }
+.lab-ab-card div.lab-ab-search { min-height: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 8px; }
+.lab-ab-search input[type="search"] { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 500 16px/1.2 var(--f-body); }
+.lab-ab-chk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 600 14px/1.2 var(--f-body); cursor: pointer; }
+.lab-ab-chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+.lab-ab-res { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.lab-ab-list { max-height: 460px; }
+.lab-ab-grp { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 8px 4px 5px; background: var(--bg); color: var(--muted); font: 700 12.5px/1.2 var(--f-body); border-bottom: 1px solid var(--line); }
+.lab-ab-item,
+.lab-ab-rrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; flex: none; min-height: 50px; padding: 3px 6px; box-sizing: border-box; border-radius: 9px; border: 1px solid transparent; border-left-width: 4px; }
+.lab-ab-item:nth-of-type(odd),
+.lab-ab-rrow:nth-of-type(odd) { background: var(--surface-2); }
+.lab-ab-item.is-add { border-left-color: var(--ok, #16a34a); background: color-mix(in srgb, var(--ok, #16a34a) 12%, var(--surface)); }
+.lab-ab-item.is-rem { border-left-color: var(--bad, #dc2626); background: color-mix(in srgb, var(--bad, #dc2626) 11%, var(--surface)); }
+.lab-ab-pic { display: block; width: 30px; aspect-ratio: 63 / 88; border-radius: 3px; background-color: var(--surface-2); background-repeat: no-repeat; }
+.lab-ab-item-name,
+.lab-ab-rname { min-width: 0; font: 600 14.5px/1.25 var(--f-body); overflow-wrap: anywhere; }
+.lab-ab-rname small { display: block; margin-top: 2px; font: 500 12.5px/1.2 var(--f-body); color: var(--muted); }
+.lab-ab-dtag { margin-left: 5px; font: 800 12.5px/1 var(--f-body); font-variant-numeric: tabular-nums; }
+.lab-ab-item.is-add .lab-ab-dtag { color: var(--ok, #15803d); }
+.lab-ab-item.is-rem .lab-ab-dtag { color: var(--bad, #b91c1c); }
+.lab-ab-qty { display: inline-grid; grid-template-columns: 44px 26px 44px; align-items: center; justify-items: center; }
+.lab-ab-qnum { font: 800 17px/1 var(--f-body); font-variant-numeric: tabular-nums; }
+.lab-ab-step { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 700 20px/1 var(--f-body); cursor: pointer; }
+.lab-ab-step:hover { border-color: var(--accent); }
+.lab-ab-step:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.lab-ab-step:disabled { opacity: 0.35; cursor: default; }
+.lab-ab-card .lab-ab-addbtn { min-height: 44px; padding: 0 14px; white-space: nowrap; }
+.lab-ab-status { padding: 8px 11px; border-radius: 9px; font: 700 14px/1.35 var(--f-body); border: 1px solid var(--line); }
+.lab-ab-status.is-ok { color: var(--ok, #15803d); border-color: currentColor; }
+.lab-ab-status.is-bad { color: var(--bad, #b91c1c); border-color: currentColor; }
+.lab-ab-muted,
+.lab-ab-meta,
+.lab-ab-desc,
+.lab-ab-ci,
+.lab-ab-pval,
+.lab-ab-split-sub { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.lab-ab-split-card { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.lab-ab-split-title { font: 700 13px/1.3 var(--f-body); }
+.lab-ab-split-val { font: 800 20px/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.lab-ab-prog-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font: 600 14px/1.3 var(--f-body); }
+.lab-ab-table-wrap { overflow-x: auto; max-width: 100%; }
+@media (max-width: 760px) { .lab-ab-grid { grid-template-columns: minmax(0, 1fr); } }
+:root[data-skin="gb"] :is(.lab-ab-item, .lab-ab-rrow, .lab-ab-step, .lab-ab-pic, .lab-ab-status, .lab-ab-split-card, .lab-ab-field select, .lab-ab-search input) { border-radius: 2px; }
+:root[data-skin="gb"] .lab-ab-step { border: 2px solid var(--fg); }
+.lab-cred-box .lab-ab-muted { margin-left: 8px; }
+.lab-cred-box > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+@media (max-width: 480px) { .lab-ab-card .lab-ab-addbtn { padding: 0 11px; font-size: 14px; } }
+
+/* Znaczek po lewej w nagłówku: ten sam wzór na 4 zakładkach (soczewka w białej oprawie + ikona), inny tylko kolor */
+@media (min-width: 761px) {
+  :root:not(#hs) header > .hb { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0; border-radius: 50%; clip-path: none; background: #f4f6f8; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 2px 0 rgba(0, 0, 0, 0.25); font-size: 0; }
+  :root:not(#hs) header > .hb::after { content: none; }
+  :root:not(#hs) header > .hb > i { position: absolute; inset: 5px; width: auto !important; height: auto !important; transform: none; border-radius: 50%; border: 2px solid var(--hb3); background: radial-gradient(circle at 34% 28%, var(--hb1) 0 14%, var(--hb2) 52%, var(--hb3) 100%); box-shadow: none; }
+  :root:not(#hs) header > .hb > svg { position: relative; width: 20px; height: 20px; color: #fff; stroke-width: 1.8; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)); }
+  :root:not(#hs) .hb-dex { --hb1: #8fd0ff; --hb2: #2f8fe0; --hb3: #0b3f7d; }
+  :root:not(#hs) .hb-gym { --hb1: #a99bf5; --hb2: #6350cf; --hb3: #2a1f78; }
+  :root:not(#hs) .hb-lab { --hb1: #8fe0ab; --hb2: #2f9a58; --hb3: #12502c; }
+  :root:not(#hs) .hb-flow { --hb1: #ffc778; --hb2: #d9831f; --hb3: #7a3d05; }
+  :root[data-skin="gb"]:not(#hs) header > .hb { border-radius: 4px; background: var(--gb0, #f0f8df); box-shadow: none; }
+  :root[data-skin="gb"]:not(#hs) header > .hb > i { display: none; }
+  :root[data-skin="gb"]:not(#hs) header > .hb > svg { width: 26px; height: 26px; color: var(--gb3, #22402b); filter: none; }
+}
+/* Retro: aktywna zakładka jest odwrócona kolorem, strzałka wypychała napis poza ramkę */
+:root[data-skin="gb"] #modeNav a[aria-current="page"]::before { content: none; }
 </style>
 
 <script>
