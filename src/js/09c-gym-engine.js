@@ -112,14 +112,22 @@ function fxCompile0(c,eff,src){
       const f=FX_OPS[n.op]; if(!f||(V2_ONLY_OPS.has(n.op)&&!Number.isInteger((n.params||{}).i))){ why="blok "+n.op+" niezaimplementowany"; return; } /* cf11 P2: prize_mod/shuffle_into_deck tylko z i (v2) – stare flow bez zmian */
 /* @endif */
       if(!f(n,kind)){ why="parametry bloku "+n.op+" poza zakresem 4C"; return; }
+/* @if cf11 */
+      if(n.op==="damage"&&!(n.params&&n.params.b49)) nDmg++; if(n.op==="damage_per") nPer++; /* 49: baza z karty (b49) + nadpisanie w bramce */ if(n.op==="choose_cards") nCh++; } };
+/* @else */
       if(n.op==="damage") nDmg++; if(n.op==="damage_per") nPer++; if(n.op==="choose_cards") nCh++; } };
+/* @endif */
   walk(tree,0); if(why) return bad(why);
   if(nDmg>1||nPer>1) return bad("wiele bloków obrażeń"); if(nCh>1) return bad("wiele wyszukiwań");
   /* kolejność faz ataku: bloki „obrażeniowe” (D) przed efektami (E); if mieszany niedozwolony */
 /* @if !cf11 */
   const FXDS=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok"]);
 /* @else */
+/* @if cf11 */
+  const FXDS=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails","x51d"]); /* cf11 ignore-fx */
+/* @else */
   const FXDS=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails"]); /* cf11 ignore-fx */
+/* @endif */
 /* @endif */
   const isD=it=>it.n.cat==="if"?[...(it.then||[]),...(it.else||[])].every(isD):FXDS.has(it.n.op);
   const hasDmg=it=>it.n.cat==="if"?[...(it.then||[]),...(it.else||[])].some(hasDmg):["damage","damage_plus","damage_per"].includes(it.n.op);
@@ -257,6 +265,7 @@ for(const k of ["2f630f4668"]) FLOWX.test.add(k);
 /* @include js/cf11/f32b.js */
 /* @include js/cf11/f33.js */
 /* @include js/cf11/f35c.js */
+/* @include js/cf11/f45.js */
 /* @include js/cf11/f34.js */
 /* @include js/cf11/f35b.js */
 /* @include js/cf11/f35.js */
@@ -264,6 +273,15 @@ for(const k of ["2f630f4668"]) FLOWX.test.add(k);
 /* @include js/cf11/f37.js */
 /* @include js/cf11/f38a.js */
 /* @include js/cf11/f40.js */
+/* @include js/cf11/f49.js */
+/* @include js/cf11/f44.js */
+/* @include js/cf11/f44b.js */
+/* @include js/cf11/f48.js */
+/* @include js/cf11/f43.js */
+/* @include js/cf11/f43b.js */
+/* @include js/cf11/f51.js */
+/* @include js/cf11/f42.js */
+/* @include js/cf11/f41.js */
 /* @include js/cf11/f39.js */
 /* @include js/cf11/evolve.js */
 /* @endif */
@@ -578,7 +596,11 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
   const atkL=f=>{ if(pwrSave(f)||handLk(f)||slack(f)||frig(f)||RUL.cantAtk(f)) return []; let b=(f.c._atks||[]).filter(a=>T===2||!/only if you go second, and only during your first turn/i.test(a.e||a.t||"")); /* seria 127 */ if(f.tool&&f.tool._tmAt&&!toolOff(f.tool)&&(f.tool.n!=="Core Memory"||f.c.n==="Mega Zygarde ex")) b=b.concat(f.tool._tmAt.map(a=>Object.assign({},a,{_from:f.tool.n}))); /* boty 07 */ if((f.under||[]).length){ const q0=P.find(x=>x.act===f||x.bench.includes(f)); if(q0&&all(q0).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^Each of your evolved Pokémon can use any attack from its previous Evolutions/i.test(x.e||"")))) b=b.concat(f.under.filter(c=>c&&c.c==="P").flatMap(c=>(c._atks||[]).map(a=>Object.assign({},a,{_from:c.n})))); } /* seria 62: Memory Dive */ if(!(f.c.ab||[]).some(a=>/can use the attacks of any of your Benched Pokémon/i.test(a.e||""))) return b; const q=P.find(x=>x.act===f); if(!q) return b; // seria 10: Mew ex
 /* @endif */
     return b.concat(q.bench.flatMap(g=>(g.c._atks||[]).map(a=>Object.assign({},a,{_from:g.c.n})))); };
+/* @if cf11 */
+  const atks=f=>atkL(f).filter(a=>{ const fx=atkFx(a); return a.base>0||a.bonus>0||fx.corrode||fx.drag||fx.perHand||fx.perOH||fx.perEAll||fx.copy||fx.seek||fx.salvo||fx.tt||fx.koCond||fx.koSix||fx.hack||fx.memLock||fx.hydra||(CF41.matcha()&&fx.matcha); }); /* 41: S120 Matcha Spin */
+/* @else */
   const atks=f=>atkL(f).filter(a=>{ const fx=atkFx(a); return a.base>0||a.bonus>0||fx.corrode||fx.drag||fx.perHand||fx.perOH||fx.perEAll||fx.copy||fx.seek||fx.salvo||fx.tt||fx.koCond||fx.koSix||fx.hack||fx.memLock||fx.hydra; });
+/* @endif */
   function discXL(p,f,X){ if(X.self) return eCards(f).map(c=>({g:f,c})); return all(p).sort((x,y)=>(x===f)-(y===f)||potential(x)-potential(y)).flatMap(g=>eCards(g).filter(c=>provOn(c,g.c).some(u=>unitFits(u,X.ty))).map(c=>({g,c}))); } /* seria 48: Inferno X, Garland Ray */
   function discXk(f,X,dd,p,per){ const n=Math.min(discXL(p,f,X).length,X.max); if(!dd||!per) return n; return Math.min(n,Math.max(1,Math.ceil((hpOf(dd)-dd.dmg)/per))); }
   function healTyL(p,H){ return (H.act?[p.act]:all(p)).filter(g=>g&&g.dmg>0&&(!H.ty||(g.c.t||[]).includes(H.ty))); } /* seria 70 */
@@ -598,7 +620,11 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
 /* @if !cf11 */
   function bestAtk(f,p,o,d){ let b=null,bv=-1; if(!f) return null; for(const a of atks(f)){ if(!payable(f,a)) continue; if(T===1&&!ft1(a)&&!debut(f)) continue; if((f.rest===T-2&&(f.restA==="all"||f.restA===a.n)||p.restP===T-2)) continue; if(atkFx(a).noRep&&p.lastA&&p.lastA.T===T-2&&p.lastA.n===a.n) continue; const x=dmgOf(f,a,d||o.act,p,o), ko=(d||o.act)&&x>=hpOf(d||o.act)-(d||o.act).dmg; const v=x+(ko?1000+((d||o.act).c._prizes||1)*100:0)+(atkFx(a).spread||0)/2; if(v>bv){bv=v;b={a,x,ko};} } return b; }
 /* @else */
+/* @if cf11 */
+  function bestAtk(f,p,o,d){ let b=null,bv=-1; if(!f) return null; for(const a of atks(f)){ if(!payable(f,a)) continue; if(T===1&&!ft1(a)&&!fxFirstOk(p,f.c,"attack",a.n)&&!debut(f)) continue; if(!fxReq(p,f.c,"attack",a.n,f)) continue; if((f.rest===T-2&&(f.restA==="all"||f.restA===a.n)||p.restP===T-2)) continue; if(atkFx(a).noRep&&p.lastA&&p.lastA.T===T-2&&p.lastA.n===a.n) continue; const x=dmgOf(f,a,d||o.act,p,o), ko=(d||o.act)&&x>=hpOf(d||o.act)-(d||o.act).dmg; let v=x+(ko?1000+((d||o.act).c._prizes||1)*100:0)+(atkFx(a).spread||0)/2; if(CF41.matcha()&&atkFx(a).matcha){ const M=atkFx(a).matcha; if(p.discard.filter(c=>c&&c.c==="P"&&(c.ab||[]).some(y=>y.n===M.ab)).length<M.n) continue; v+=M.c*10*(o?all(o).length:0)/2; } /* 41: S120 – próg z tekstu karty, wartość jak rozrzut */ if(v>bv){bv=v;b={a,x,ko};} } return b; }
+/* @else */
   function bestAtk(f,p,o,d){ let b=null,bv=-1; if(!f) return null; for(const a of atks(f)){ if(!payable(f,a)) continue; if(T===1&&!ft1(a)&&!fxFirstOk(p,f.c,"attack",a.n)&&!debut(f)) continue; if(!fxReq(p,f.c,"attack",a.n,f)) continue; if((f.rest===T-2&&(f.restA==="all"||f.restA===a.n)||p.restP===T-2)) continue; if(atkFx(a).noRep&&p.lastA&&p.lastA.T===T-2&&p.lastA.n===a.n) continue; const x=dmgOf(f,a,d||o.act,p,o), ko=(d||o.act)&&x>=hpOf(d||o.act)-(d||o.act).dmg; const v=x+(ko?1000+((d||o.act).c._prizes||1)*100:0)+(atkFx(a).spread||0)/2; if(v>bv){bv=v;b={a,x,ko};} } return b; }
+/* @endif */
 /* @endif */
   const potential=f=>Math.max(0,...atks(f).map(a=>{ const fx=atkFx(a); return fx.perHand?fx.perHand*6:fx.perOH?fx.perOH*5:fx.perEAll?fx.perEAll*4:fx.copy?150:fx.salvo?fx.salvo.n*fx.salvo.d:fx.tt?50:fx.koCond?150:fx.koSix?100:fx.hack?15:fx.memLock?20:a.eff; }));
   function eNeed(f,a){ const m=missing(f,a); return Math.max(m.miss.length,m.tot); } /* boty 08 */
@@ -750,7 +776,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
   function supTutL(p,Tu){ const nt=x=>p.W.tpV?!(x._S&&x._S.tutor&&x.sub==="Supporter"&&!(Tu.kinds||[]).includes("Supporter")):!x._sup; /* E6: !x._sup odrzucał wszystkich Trenerów (to tekst karty) */ const L=p.deck.filter(x=>x&&tutOk(Tu,x)&&nt(x)).sort((x,y)=>cVal(p,y)-cVal(p,x)).filter(x=>cVal(p,x)>0).slice(0,Tu.n); if(L.length||!p.W.tpV) return L; /* E6 tpV: zapasowy cel tutora */
     const o=P[1-p.i], gv=x=>{ const S=x._S||{}; if(x.c!=="T") return 0; let v=0; if(S.candy&&candyAny(p)) v=6; if(x._roles&&x._roles.includes("gust")&&o&&o.bench.length) v=Math.max(v,4); if(S.search) v=Math.max(v,3); if(S.draw) v=Math.max(v,2+(S.draw.n||0)/3); if(S.tutor&&x.sub==="Item") v=Math.max(v,1); if(x.sub==="Supporter"&&(Tu.kinds||[]).includes("Supporter")&&p.sup!==T) v=Math.max(v,S.tutor?2.5:S.search?3:S.draw?2:0.5); /* Transceiver → Petrel */ if(x.sub==="Tool"&&all(p).some(g=>!g.tool)) v=Math.max(v,1.5); if(x.sub==="Stadium"&&(!STAD||STAD.p!==p)&&STAD?.c?.n!==x.n) v=Math.max(v,1.5); if(switchCard(x)&&wantSwitch(p,o)) v=Math.max(v,3); if(x.sub==="Supporter"&&gustCard(x)&&o&&o.bench.length) v=Math.max(v,2); if(S.heal&&all(p).some(g=>g.dmg>=60)) v=Math.max(v,1.5); if(needE(p)&&(S.esearch||(S.recover&&S.recover.e)||(S.accel&&!S.accel.self))) v=Math.max(v,3.5); if(p.act&&wantSwitch(p,o)&&x.sub==="Tool"&&/Retreat Cost/i.test(x.e||"")&&!p.act.tool) v=Math.max(v,3); return v; }; /* uwaga użytkownika: Energia (Energy Search, Wondrous Patch, Energy Retrieval), wycofanie (Air Balloon, Switch) */ /* uwaga użytkownika: Item/Stadion/Tool na tę turę albo Supporter na następną */
     return p.deck.filter(x=>x&&tutOk(Tu,x)&&nt(x)).sort((x,y)=>gv(y)-gv(x)).filter(x=>gv(x)>0).slice(0,Tu.n); } /* boty 03 */
+/* @if cf11 */
+  function supRecL(p,R){ const w=wanted(p), ne=needE(p); return p.discard.filter(x=>x&&((R.p&&x.c==="P"&&!(R.noRB&&(x.ex||x.mega||x._prizes>1))&&w.includes(x.n)&&(!R.t41||!R.type||(x.t||[]).includes(R.type)))||(R.e&&x.basicE&&ne&&(!R.t41||!R.type||x._etype===R.type))||(R.s&&x.sub==="Supporter"))).slice(0,R.n); } /* 41: R.t41 = filtr typu z tekstu (Tarragon) */ /* boty 03 */
+/* @else */
   function supRecL(p,R){ const w=wanted(p), ne=needE(p); return p.discard.filter(x=>x&&((R.p&&x.c==="P"&&!(R.noRB&&(x.ex||x.mega||x._prizes>1))&&w.includes(x.n))||(R.e&&x.basicE&&ne)||(R.s&&x.sub==="Supporter"))).slice(0,R.n); } /* boty 03 */
+/* @endif */
   function bestFromDeck(p,Tu){ let b=null,bv=0; for(const c of p.deck){ if(!c) continue; const ok=tutOk(Tu,c); if(!ok) continue; const v=cVal(p,c); if(v>bv){bv=v;b=c;} } if(b){ p.deck.splice(p.deck.indexOf(b),1); shuffleArr(p.deck,r); } return b; }
   function evolveAll(p,firstTurn){ if(firstTurn||p.noEvo===T) return;
 /* @if !cf11 */
@@ -861,7 +891,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @if !fix_fossil */
       const hkI=hk(p); for(const c of p.hand.slice()){ if(!c||c.c!=="T"||c.sub!=="Item"||!fxReq(p,c,"trainer")) continue; try{ const S=c._S; if(hkI&&!(S.draw||S.search||S.tutor||S.recover||S.dig||S.candy||S.esearch)) continue; /* boty E5 */
 /* @endif */
+/* @if cf11 */
+        const go=()=>{ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); used=true; lg&&lg(`${esc(p.name)}: zagrywa ${nm(c)}.`); if(fxTrainerPlan(p,c)){ fxTrainer(p,o,c,(S.search&&S.search.cost&&!S.search.coin)||(S.tutor&&S.tutor.cost)?1:0); throw FLOW_DONE; } /* 4C */ if(CF41.id(c)){ cf41Run({p,o,c,hum:false,costSkip:!!((S.search&&S.search.cost&&!S.search.coin)||(S.tutor&&S.tutor.cost)),kind:"trainer",name:nm(c)},{k:CF41.id(c),i:0},()=>{}); throw FLOW_DONE; } /* 41 */ };
+/* @else */
         const go=()=>{ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); used=true; lg&&lg(`${esc(p.name)}: zagrywa ${nm(c)}.`); if(fxTrainerPlan(p,c)){ fxTrainer(p,o,c,(S.search&&S.search.cost&&!S.search.coin)||(S.tutor&&S.tutor.cost)?1:0); throw FLOW_DONE; } /* 4C */ };
+/* @endif */
         if(S.eswitch||S.heal||S.reshuf||S.swat||S.dbell||S.ustamp||S.ticket||S.trim||S.spot||S.ironD||S.scoop||S.laser||S.mask||S.flute||S.tome||S.devolve||S.haul||S.vbomb||S.bbot||S.mblow||S.memo){ const pl=xItemPlan(p,o,c); if(pl){ go(); if(!quakeX(p,c)) pl(); break; } continue; }
         if(S.torch){ const fe=p.hand.find(x=>x&&x!==c&&x.basicE&&(x.t||[]).includes("Fire")); if(!fe) continue; /* boty 02: Blowtorch */
           const L=[]; for(const d of all(o)){ for(const e of d.att) if(e&&e.c==="E"&&!e.basicE) L.push({d,e,v:(d===o.act?30:10)+(d.c.ex||d.c.mega?10:0)}); if(d.tool) L.push({d,t:1,v:(d===o.act?25:8)}); } if(STAD&&STAD.p!==p) L.push({s:1,v:15});
@@ -882,7 +916,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
         if(S.esearch&&needE(p)){ go(); eFetch(p,S.esearch,S.esTypes||S.esT&&Array(S.esearch).fill(S.esT)); break; }
         if(S.accel&&S.accel.multi){ const tg=trumpetTg(p,S.accel); if(tg.length&&trOk(p,c)){ go(); trumpetDo(p,S.accel,tg); break; } continue; } /* bugi-b1 bot: Glass Trumpet */
         if(S.accel&&!S.accel.cond&&!S.accel.self&&!S.accel.ends){ const f=accPick(p,S.accel); if(f&&trOk(p,c)){ go(); accel(p,S.accel,f,S.accel.from==="discard"); break; } }
+/* @if cf11 */
+        if(CF41.is(c,"box")){ if(!cf41CantPay(p,c)&&cf41BoxHas(p)){ discardHandCost(p,3,c); go(); break; } continue; } /* 41: Secret Box – decyzja z supTutL po rodzajach z tekstu */ if(S.tutor&&!S.tutor.active&&!S.tutor.ends&&(!S.tutor.sec1||(p.i!==first&&p.turns===1))&&!(S.tutor.cost&&p.hand.length-1<S.tutor.cost)){ const b=p.W.tpV?(()=>{ const x=supTutL(p,S.tutor)[0]; if(x){ p.deck.splice(p.deck.indexOf(x),1); shuffleArr(p.deck,r); } return x||null; })():bestFromDeck(p,S.tutor); /* E6 tpV: Itemy-tutory (Transceiver → Petrel) */ if(b){ if(S.tutor.cost) discardHandCost(p,S.tutor.cost,c); go(); p.hand.push(b); break; } }
+/* @else */
         if(S.tutor&&!S.tutor.active&&!S.tutor.ends&&(!S.tutor.sec1||(p.i!==first&&p.turns===1))&&!(S.tutor.cost&&p.hand.length-1<S.tutor.cost)){ const b=p.W.tpV?(()=>{ const x=supTutL(p,S.tutor)[0]; if(x){ p.deck.splice(p.deck.indexOf(x),1); shuffleArr(p.deck,r); } return x||null; })():bestFromDeck(p,S.tutor); /* E6 tpV: Itemy-tutory (Transceiver → Petrel) */ if(b){ if(S.tutor.cost) discardHandCost(p,S.tutor.cost,c); go(); p.hand.push(b); break; } }
+/* @endif */
         if(S.recover&&S.recover.s){ const L=p.discard.filter(y=>y&&y.c==="T"&&y.sub==="Supporter").sort((x,y)=>cVal(p,y)-cVal(p,x)).slice(0,S.recover.n); if(L.length&&!p.hand.some(y=>y&&y.sub==="Supporter")){ go(); for(const x of L){ p.discard.splice(p.discard.indexOf(x),1); p.hand.push(x); } lg&&lg(`… bierze z kupki: ${L.map(nm).join(", ")}.`); break; } continue; } // seria 20
         if(S.recover){ const x=p.discard.find(y=>y&&((S.recover.p&&y.c==="P"&&wanted(p).includes(y.n))||(S.recover.e&&y.basicE&&needE(p)))); if(x){ go(); p.discard.splice(p.discard.indexOf(x),1); p.hand.push(x); break; } }
         if(c.c==="T"&&c.sub==="Item"&&switchCard(c)&&wantSwitch(p,o)){ go(); doSwitch(p,o); break; }
@@ -942,7 +980,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @if !cf11 */
     for(const c of p.hand){ if(!c||c.sub!=="Supporter") continue; const S=c._S; if(firstTurn&&!S.firstOK) continue; let v=0;
 /* @else */
+/* @if cf11 */
+    for(const c of p.hand){ if(!c||c.sub!=="Supporter") continue; const S=c._S; if(firstTurn&&!S.firstOK&&!fxFirstOk(p,c)) continue; if(!fxReq(p,c,"trainer")) continue; /* cf11 P4 */ if(cf41CantPay(p,c)) continue; /* 41: koszt obowiązkowy */ let v=0;
+/* @else */
     for(const c of p.hand){ if(!c||c.sub!=="Supporter") continue; const S=c._S; if(firstTurn&&!S.firstOK&&!fxFirstOk(p,c)) continue; if(!fxReq(p,c,"trainer")) continue; /* cf11 P4 */ let v=0;
+/* @endif */
 /* @endif */
       if(gustCard(c)&&!(p.oo&&p.oo.gust&&!(p.LA&&p.LA.gust!=null))&&gustPlan(p,o)&&!(p.W.bsV&&!(p.LA&&p.LA.gust>=0)&&bossSave(p,o))) v=p.LA&&p.LA.gust>=0?1e8:p.W.sGust; if(p.W.hmS&&v>0&&v<1e8&&gustCard(c)&&T>4&&p.prizes.length>=3){ const g=gustPlan(p,o); if(g&&((g.c._prizes||1)<=1||p.W.hmS>1&&bestAtk(p.act,p,o)&&bestAtk(p.act,p,o).ko)) v=0; } /* P-D: hmS */
       if(S.salv) v=Math.max(v,all(p).some(f=>{ const i=li(p,f.c); return f.ev!==T&&i>=0&&i<p.X.L-1&&p.deck.some(x=>x&&x.n===p.X.line[i+1]&&x.ev===f.c.n&&!x._sup); })?p.W.sSalv:0);
@@ -951,7 +993,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       if(S.accel&&!S.accel.self&&attacker(p)&&!S.accel.ends) v=Math.max(v,p.W.sAccel+S.accel.n);
       if(S.esearch&&needE(p)) v=Math.max(v,p.W.sESearch);
       if(S.tutor&&!S.tutor.onPlay&&!S.tutor.onEvo){ const L=supTutL(p,S.tutor); if(L.length) v=Math.max(v,S.tutor.top?2+L.length:3+L.length*1.5); if(S.tutor.top&&seekOn(p)&&p.deck.some(x=>seekV(p,o,p.act,x)>Math.max(0,seekTopV(p,o)))) v=Math.max(v,p.W.sSeek||10); } /* boty 03 */
+/* @if cf11 */
+      if(S.recover&&!S.draw){ const L=supRecL(p,cf41RR(c,S.recover)); if(L.length) v=Math.max(v,2+L.length*1.5); } /* boty 03 */
+/* @else */
       if(S.recover&&!S.draw){ const L=supRecL(p,S.recover); if(L.length) v=Math.max(v,2+L.length*1.5); } /* boty 03 */
+/* @endif */
       if(switchCard(c)&&wantSwitch(p,o)) v=Math.max(v,p.W.sSwitch);
       if(S.dig&&S.dig.any&&p.deck.length>12) v=Math.max(v,4); if(S.nplan||S.healBoth||S.healTy||S.hammer&&S.hammer.ko||S.larry||S.wally||S.crispin||S.stadE||S.lady||S.hassel||S.janine||S.bianca) v=Math.max(v,xSupVal(p,o,c)); if(S.xer) v=Math.max(v,(o.hand.filter(Boolean).length-S.xer)*1.2+(p.act&&(p.act.c._atks||[]).some(a=>atkFx(a).collude)&&o.bench.length?8:0)); if(S.eri) v=Math.max(v,o.hand.filter(Boolean).length>=4?3:1); if(S.morty) v=o.bench.length-1; if(S.lisia) v=lisiaTg(p,o)?11:0; if(S.acer) v=p.act&&all(o).some(g=>g.c.ex||g.c.mega)&&!p.act.shield?8:0; if(S.buff||!trOk(p,c)||S.amarys&&p.hand.length>2) v=0; /* seria 113: Amarys */ if(S.briar) v=o.prizes.length===2&&p.act&&p.act.c.tera&&(bestAtk(p.act,p,o)||{}).ko?9:0;
       if(v>bv){bv=v;best=c;} } return {best,bv}; }
@@ -964,7 +1010,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(LA_REC&&(LA_REC.sup==null||LA_REC.sup==="-")) LA_REC.sup=best&&bv>p.W.sMin?best.n:"-";
     if(!best||bv<=p.W.sMin) return; const c=best, S=c._S; if(S.amarys){ p.amaT=T; p.amaN=S.amarys; } /* seria 113 */ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); p.sup=T; p.supN=c.n; if(/^Team Rocket's/.test(c.n)) p.trT=T; if(/^Xerosic/.test(c.n)) p.xer=T; lg&&lg(`${esc(p.name)}: Supporter ${nm(c)}.`); if(quakeX(p,c)) return; /* seria 63 */
 /* @if cf11 */
-    if(fxTrainer(p,o,c,0)){ if(!(window.FLOWX.last&&window.FLOWX.last.noBenchUp)) benchUp(p); return; } /* cf11 3.6bot: gust bez benchUp jak stary tor */ /* 4C */
+    if(fxTrainer(p,o,c,0)){ if(!(window.FLOWX.last&&window.FLOWX.last.noBenchUp)) benchUp(p); return; } /* cf11 3.6bot: gust bez benchUp jak stary tor */ /* 4C */ if(CF41.id(c)){ cf41Run({p,o,c,hum:false,costSkip:false,kind:"trainer",name:nm(c)},{k:CF41.id(c),i:0},()=>{}); benchUp(p); return; } /* 41 */
 /* @else */
     if(fxTrainer(p,o,c,0)){ benchUp(p); return; } /* 4C */
 /* @endif */
@@ -1607,7 +1653,11 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
 /* @if !cf11 */
   const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok"]);
 /* @else */
+/* @if cf11 */
+  const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails","x51d"]); /* cf11 ignore-fx */
+/* @else */
   const FXD=new Set(["damage","damage_plus","damage_per","flip","once_per_turn","first_turn_ok","ignore_effects","attack_fails"]); /* cf11 ignore-fx */
+/* @endif */
 /* @endif */
   const fxIsD=it=>it.n.cat==="if"?[...(it.then||[]),...(it.else||[])].every(fxIsD):FXD.has(it.n.op);
   /* plan dla karty: zapisany flow z serwera (zawsze) albo automatyczny z listy testowej (W.flowOn / ?flowOn=1) */
@@ -1648,6 +1698,15 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @endif */
     if(q.until){ while(k<20&&flip(ctx.name)) k++; } else for(let i=0;i<q.n;i++) if(flip(ctx.name)) k++;
     ctx.h=k; nx(); }
+/* @if cf11 */
+  function cf49Dest(ctx){ let d="hand"; (function w(L){ for(const it of L||[]){ if(d!=="hand") return; const n=it.n; if(n&&n.op==="move_card"&&n.params&&n.params.to){ d=n.params.to; return; } if(it.then) w(it.then); if(it.else) w(it.else); } })(ctx.pl&&ctx.pl.tree); return d; }   /* 49: cel move_card także dla ataków/zdolności */
+  function cf49Shuf(ctx,q,nx,old){ const p=ctx.p, o=ctx.o; if(q.tgt==="this"||q.what!=="hand"||q.from!==undefined||(q.tgt!=="opp_player"&&q.tgt!=="both_players")) return old();
+    const one=(X,k,done)=>{ const H0=X.hand.filter(Boolean); const fin=sel=>{ for(const c of sel){ X.hand.splice(X.hand.indexOf(c),1); X.deck.push(c); } if(sel.length||k==null) shuffleArr(X.deck,r); fxLog(`… ${esc(X.name)} tasuje ${k==null?"rękę ":""}(${sel.length}) do talii.`); done(); };
+      if(k==null) return fin(H0); const kk=Math.min(k,H0.length); if(!kk) return done(); if(kk>=H0.length&&X.i===H) return fin(H0);
+      if(X.i===H) return pick(`${ctx.name}: wybierz ${kk} ${kk===1?"kartę":"karty"} z ręki – wrócą do talii`,H0.map(c=>({c})),kk,kk,sel=>fin(sel.map(x=>x.c)));
+      return fin(H0.slice().sort((x,y)=>cVal(X,x)-cVal(X,y)).slice(0,kk)); };   /* jak stary tor (cwords): bot oddaje najsłabsze */
+    const k=Number.isInteger(q.n)?q.n:null; if(q.tgt==="opp_player") return one(o,k,nx); return one(o,k,()=>one(p,k,nx)); }   /* both_players: najpierw rywal, potem atakujący (kolejność losowań jak stary tor, drawEff D.both) */
+/* @endif */
 /* @if !cf11 */
   function fxCount(ctx,q){ if(q.each==="heads") return ctx.h; const v=eachCnt(`This attack does ${q.n} more damage for each ${q.each}.`,ctx.p,ctx.o,ctx.f); return v; }
 /* @else */
@@ -1668,7 +1727,11 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
       case "damage_per": { const k=fxCount(ctx,q); ctx.X+=q.n*(k||0); ctx.touched=1; return nx(); }
 /* @else */
       case "damage": ctx.X=(q.mod==="×"||q.mod==="x")?0:q.n; fxIgn(ctx,q); return nx();
+/* @if cf11 */
+      case "damage_plus": if(q.o42){ /* 4.2: kopie gałęzi starego toru fx.gnaw / fx.reap (D-faza, przed obrażeniami) */ const d0=o.act; if(q.o42==="reap"&&d0&&!rocky(d0)){ const L=d0.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const c0 of L) discE(o,d0,c0); } if(d0&&d0.tool&&!rocky(d0)){ o.discard.push(d0.tool); lg&&lg(`… ${nm(d0.tool)} z ${nm(d0.c)} trafia na kupkę odrzuconych.`); d0.tool=null; } return nx(); } if(q.o40){ /* 4.0: kopie gałęzi starego toru: fromBench = bonOk fromBench, koSix = dmgOf0 fx.koSix (pozostałe PŻ, bez W/R) */ if(q.o40==="fromBench"&&!(p.act===f&&p.actAtStart!==f)) return nx(); if(q.o40==="koSix"){ const dd=o.act; ctx.X=dd&&dd.dmg===10*q.n?Math.max(0,hpOf(dd)-dd.dmg):0; ctx.noW=1; ctx.noR=1; ctx.pierce=1; ctx.touched=1; return nx(); } } if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
+/* @else */
       case "damage_plus": if(q.o40){ /* 4.0: kopie gałęzi starego toru: fromBench = bonOk fromBench, koSix = dmgOf0 fx.koSix (pozostałe PŻ, bez W/R) */ if(q.o40==="fromBench"&&!(p.act===f&&p.actAtStart!==f)) return nx(); if(q.o40==="koSix"){ const dd=o.act; ctx.X=dd&&dd.dmg===10*q.n?Math.max(0,hpOf(dd)-dd.dmg):0; ctx.noW=1; ctx.noR=1; ctx.pierce=1; ctx.touched=1; return nx(); } } if(q.o36){ /* 3.6atk: kopia gałęzi fx.optDE starego toru (przy fx={} pomijanej): odrzucenie Energii + premia (ruling: premia także bez Energii; bez premii tylko po odmowie człowieka) */ const X36={n:q.dn,ty:q.dty,b:q.n}, nO=ctx.a&&ctx.a._ask&&!ctx.a._optY; const k=!nO&&Math.min(X36.n,optDEk(f,X36))?discAtt(p,f,Math.min(X36.n,optDEk(f,X36)),X36.ty):0; f.e=f.att.flatMap(c=>provOn(c,f.c)); lg&&lg(nO?`… ${nm(f.c)} nie odrzuca Energii – atak bez premii.`:k?`… ${nm(f.c)} odrzuca ${k} Energii${X36.ty?" "+X36.ty:""} – atak zadaje ${X36.b} więcej.`:`… ${nm(f.c)} nie ma Energii${X36.ty?" "+X36.ty:""} do odrzucenia – atak i tak zadaje ${X36.b} więcej (ruling).`); if(nO) return nx(); } ctx.X+=q.n; ctx.touched=1; fxIgn(ctx,q); return nx();
+/* @endif */
       case "damage_per": { const k=fxCount(ctx,q); ctx.X+=q.n*(k||0); ctx.touched=1; fxIgn(ctx,q); return nx(); }
       case "ignore_effects": { if(q.what==="weakness") ctx.noW=1; else if(q.what==="resistance") ctx.noR=1; else if(q.what==="weakness_resistance"){ ctx.noW=1; ctx.noR=1; } else ctx.pierce=1; return nx(); } /* cf11 ignore-fx */
 /* @endif */
@@ -1711,6 +1774,183 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
             return pickOne(`${f.c.ab[0].n}: którego Pokémona z Ławki zamienić z Aktywnym? (zostanie Zatruty)`,chainsTg(p,f).map(g=>({f:g,c:g.c})),s1=>{ chainsDo(p,s1.f,"Ty"); nx(); }); }
         } return nx(); }
       /* flow-cf11-39-case-end */
+      /* flow-cf11-41-case-start */
+      case "x41": return cf41Run(ctx,q,nx);   /* 41: wykonanie zgodne z tekstem karty (CF41.on) */
+      /* flow-cf11-41-case-end */
+      /* flow-cf11-42-case-start */
+      case "x42": { /* cf11 4.2: skutki wykonuje kopia gałęzi starego toru (fx.eDisc, eDiscS, fireF, gnaw, stadDisc, mill, millSelf) */
+        switch(q.k){
+          case "eDisc": { const dd=o.act; if(!(dd&&dd.dmg<hpOf(dd)&&lastE(dd)&&!rocky(dd))) return nx(); const es=uniqE(dd);   /* kopia fx.eDisc */
+            if(p.i===H&&es.length>1) return pick(`„${ctx.name}”: którą Energię odrzucić z ${dd.c.n}?`,es.map(x=>({c:x})),1,1,sel=>{ discE(o,dd,sel[0].c); nx(); });
+            discE(o,dd,lastE(dd)); return nx(); }
+          case "eDiscS": { const d=o.act, L=d&&d.dmg<hpOf(d)?d.att.filter(x=>x&&x.c==="E"&&!x.basicE):[]; if(!L.length) return nx();   /* kopia fx.eDiscS */
+            if(ctx.hum&&L.length>1) return pickOne(`${ctx.name}: którą Energię specjalną odrzucić?`,L.map(c=>({c})),s1=>{ discE(o,d,s1.c); nx(); });
+            discE(o,d,L[0]); return nx(); }
+          case "fireF": { const d=o.act; if(d&&!rocky(d)){ const e=d.att.find(x=>x&&x.c==="E"&&provOn(x,d.c).includes(q.t)); if(e){ d.att.splice(d.att.indexOf(e),1); o.discard.push(e); d.e=d.att.flatMap(x=>provOn(x,d.c)); lg&&lg(`… ${nm(e)} odrzucona z ${nm(d.c)}.`); } } return nx(); }   /* kopia fx.fireF */
+          case "stadDisc": { if(STAD){ stadOut(STAD); lg&&lg(`… Stadion ${nm(STAD.c)} odrzucony.`); STAD=null; for(const q2 of P) benchTrim(q2); } return nx(); }   /* kopia fx.stadDisc (bez oppStad) */
+          case "mill": { const k=Math.min(q.n,o.deck.length), cs=o.deck.splice(o.deck.length-k,k); o.discard.push(...cs); lg&&lg(`… z wierzchu talii rywala na kupkę: ${cs.map(nm).join(", ")||"nic"}.`); return nx(); }   /* kopia fx.mill */
+          case "millSelf": { const c=p.deck.pop(); if(c){ p.discard.push(c); lg&&lg(`… z wierzchu talii odrzucona: ${nm(c)}.`); } return nx(); }   /* kopia fx.millSelf */
+          case "cursedE": { let k=0; for(const d of all(o)){ const L=d.att.filter(x=>x&&x.c==="E"&&!x.basicE); for(const e of L){ d.att.splice(d.att.indexOf(e),1); o.discard.push(e); k++; } d.e=d.att.flatMap(x=>provOn(x,d.c)); } lg&&lg(`… odrzucono ${k} Energii specjalnych rywala.`); return nx(); }   /* kopia fx.cursedE */
+          case "singe": { const d=o.act; if(d&&d.c.ex&&!rocky(d)){ const c=d.att.filter(x=>x&&x.c==="E").pop(); if(c) discE(o,d,c); } return nx(); }   /* kopia fx.singe */
+          case "coinDiscN": { let k=0; for(let i=0;i<q.n;i++) if(flip(ctx.name)) k++; const d=o.act; if(!d||rocky(d)) return nx(); for(let i=0;i<k;i++){ const e=d.att.filter(x=>x&&x.c==="E").pop(); if(!e) break; d.att.splice(d.att.indexOf(e),1); o.discard.push(e); lg&&lg(`… ${nm(e)} odrzucona z ${nm(d.c)}.`); } d.e=d.att.flatMap(x=>provOn(x,d.c)); return nx(); }   /* kopia fx.coinDiscN */
+          case "tuck": { if(p.act===f){ p.act=null; f.dmg=0; p.hand.push(f.c,...(f.under||[]),...f.att); if(f.tool) p.hand.push(f.tool); f.att=[]; f.e=[]; f.tool=null; lg&&lg(`… ${nm(f.c)} wraca na rękę razem z przyłączonymi kartami.`); } return nx(); }   /* kopia fx.tuck */
+          case "eLoop": { const es=eCards(f); if(!es.length) return nx(); const back=e=>{ f.att.splice(f.att.indexOf(e),1); f.e=f.att.flatMap(x=>provOn(x,f.c)); p.hand.push(e); lg&&lg(`… ${nm(e)} wraca na rękę.`); nx(); };   /* kopia fx.eLoop */
+            if(ctx.hum&&uniqE(f).length>1) return pick(`„${ctx.name}”: którą Energię wziąć na rękę?`,uniqE(f).map(c=>({c})),1,1,sel=>back(sel[0].c)); return back(es[es.length-1]); }
+          case "oppDisc": { const H2=o.hand.filter(Boolean); if(!H2.length) return nx(); const n=Math.min(q.n,H2.length); const go=X=>{ for(const c of X){ o.hand.splice(o.hand.indexOf(c),1); o.discard.push(c); } lg&&lg(`… rywal odrzuca: ${X.map(c=>nm(c)).join(", ")}.`); nx(); };   /* kopia fx.oppDisc */
+            if(o.i===H) return pick(`${ctx.name}: które karty odrzucasz? (${n})`,H2.map(c=>({c})),n,n,sel=>go(sel.map(x=>x.c))); const v=c=>c.c==="E"?1:c.c==="T"&&c.sub!=="Supporter"?2:3; return go(H2.slice().sort((u,w)=>v(u)-v(w)).slice(0,n)); }
+          case "ascend": { if(!all(p).includes(f)||f.ev===T) return nx(); const opts=p.deck.filter(c=>c&&c.c==="P"&&c.ev===f.c.n);   /* kopia fx.ascend (Ascension: Eevee) */
+            const fin=c=>{ if(c){ p.deck.splice(p.deck.indexOf(c),1); lg&&lg(`… ${nm(f.c)} ewoluuje w ${nm(c)}.`); f.evF=f.c.n; (f.under||(f.under=[])).push(f.c); f.c=c; f.ev=T; lsEnd(f); evoClr(f); evoFx(p,f,"de"+"ck"); } else lg&&lg("… nic nie znajduje."); shuffleArr(p.deck,r); nx(); };
+            if(!opts.length) return fin(null); if(ctx.hum) return pick("Wybierz ewolucję z talii (do 1)",opts.map(c=>({c})),0,1,sel=>fin(sel[0]&&sel[0].c)); return fin(opts.slice().sort((x,y)=>(y.hp||0)-(x.hp||0))[0]); }
+        } return nx(); }
+      /* flow-cf11-42-case-end */
+      /* flow-cf11-51-case-start */
+      case "x51": { /* noc51: kopie gałęzi starego toru lub wykonanie wg tekstu karty (opp_choose_active, ...) */
+        const push51=(done,goad)=>{ const d=o.act; if(!d||d.dmg>=hpOf(d)||!o.bench.length) return done(false); clearSt(d); lsEnd(d);   /* kopia fx.pushD (+ fx.goad) starego toru */
+          const fin=()=>{ if(goad){ const d2=o.act; if(d2&&d2!==d&&d2.dmg<hpOf(d2)){ let x=goad; if((d2.c.w||[]).some(w=>(f.c.t||[]).includes(w.type))) x*=2; if((d2.c.r||[]).some(w=>(f.c.t||[]).includes(w.type))) x=Math.max(0,x-30); d2.dmg+=x; fxLog(`… nowy Aktywny ${nm(d2.c)} dostaje ${x}.`); if(d2.dmg>=hpOf(d2)) ko(p,o,d2); } } done(true); };
+          if(o.i===H) return pickOne("Wybierz nowego Aktywnego Pokémona",o.bench.map(g=>({f:g,c:g.c})),s1=>{ o.bench.splice(o.bench.indexOf(s1.f),1); o.bench.push(d); o.act=s1.f; fxLog(`… ${nm(d.c)} schodzi na Ławkę, Twój nowy Aktywny: ${nm(s1.f.c)}.`); fin(); });
+          o.act=null; fxLog(`… ${nm(d.c)} schodzi na Ławkę.`); promote(o,p); o.bench.push(d); fin(); };
+        switch(q.k){
+          case "push": return push51(()=>nx(),q.goad);
+          case "swapPush": { const BL=p.bench.slice(); if(p.act!==f||!BL.length) return nx(); const sw=g=>{ p.bench.splice(p.bench.indexOf(g),1); clearSt(f); lsEnd(f); p.bench.push(f); p.act=g; fxLog(`… zamiana – Aktywny teraz ${nm(g.c)}.`); push51(()=>nx()); };
+            if(ctx.hum) return pick("Z którym Pokémonem z Ławki zamienić?",BL.map(g=>({f:g,c:g.c})),1,1,sel=>sel.length?sw(sel[0].f):nx()); return sw(BL.slice().sort((x,y)=>(y.c.hp||0)-(x.c.hp||0))[0]); }
+          case "bench": { const n=q.n, B=bAmt, bench0=(done)=>{ if(q.who==="own") return done();   /* kopia: obrażenia na Ławkę rywala (fx.bench/benchN/benchHurt) */
+              const el0=o.bench.filter(d=>(!q.hurt||d.dmg>0)), el1=el0.filter(d=>!benchSafe(o,d)), el=el1.length?el1:el0;
+              if(q.cnt>=99){ for(const d of el){ if(!benchSafe(o,d)) d.dmg+=B({},d,n); } return done(); }
+              if(!el.length) return done(); const m=Math.min(q.cnt||1,el.length);
+              if(ctx.hum&&el.length>m) return pick(`„${a.n}”: wybierz ${m===1?"Pokémona":"Pokémony"} z Ławki rywala (${n} obrażeń)`,el.map(d=>({f:d,c:d.c})),m,m,sel=>{ for(const s of sel){ if(!benchSafe(o,s.f)) s.f.dmg+=B({},s.f,n); } for(const d of o.bench.slice()) if(d.dmg>=hpOf(d)) ko(p,o,d); fxLog(`… ${sel.map(s=>nm(s.c)).join(", ")} dostaje ${n}.`); done(); });
+              const sc=d=>(d.dmg+B({},d,n)>=hpOf(d)?1000*(d.c._prizes||1):0)+potential(d)+d.dmg; for(const d of el.slice().sort((x,y)=>sc(y)-sc(x)).slice(0,m)){ const bA=B({},d,n); if(!benchSafe(o,d)) d.dmg+=bA; fxLog(benchSafe(o,d)?`… ${nm(d.c)} na Ławce jest chroniony${d.c.tera?" (Tera)":""} – nie dostaje obrażeń.`:`… ${nm(d.c)} na Ławce dostaje ${bA}.`); } return done(); };
+            const own0=(done)=>{ if(q.who==="opp") return done();   /* kopia: fx.selfB (1 z Ławki) i fx.selfBA (każdy z Ławki) */
+              if(q.cnt>=99){ for(const d of p.bench.slice()){ if(d.c.tera){ fxLog(`… ${nm(d.c)} na Ławce jest chroniony (Tera).`); continue; } d.dmg+=n; fxLog(`… ${nm(d.c)} na Twojej Ławce dostaje ${n}.`); } for(const d of p.bench.slice()) if(d.dmg>=hpOf(d)) ko(o,p,d); return done(); }
+              if(!p.bench.length) return done(); const hit=d=>{ if(d.c.tera) fxLog(`… ${nm(d.c)} na Ławce jest chroniony (Tera) – nie dostaje obrażeń.`); else { d.dmg+=n; fxLog(`… ${nm(d.c)} na Twojej Ławce dostaje ${n}.`); } };
+              if(ctx.hum&&p.bench.length>1) return pick(`„${a.n}”: który Pokémon z Twojej Ławki dostaje ${n} obrażeń?`,p.bench.map(d=>({f:d,c:d.c})),1,1,sel=>{ hit(sel[0].f); for(const d of p.bench.slice()) if(d.dmg>=hpOf(d)) ko(o,p,d); done(); });
+              const sc=d=>(d.c.tera?-1e6:0)+(d.dmg+n>=hpOf(d)?1e5*(d.c._prizes||1):0)+potential(d); hit(p.bench.slice().sort((x,y)=>sc(x)-sc(y))[0]); return done(); };
+            return bench0(()=>own0(()=>nx())); }
+          /* ---- kopie gałęzi starego toru: efekty trwające atakujących ---- */
+          case "nextB": f.nextB={T,n:q.n}; return nx();   /* fx.nextB */
+          case "kiss": if(o.act){ o.kiss={f:o.act,c:o.act.c,T:T+1}; fxLog(`${nm(o.act.c)}: jeśli zostanie Aktywny do końca następnej tury, trafi na kupkę odrzuconych.`); } return nx();   /* o.kiss */
+          case "roost": { const h=Math.min(f.dmg,hx(q.n)); f.dmg-=h; if(h>0) f.healT=T; f.trap={ret:T+2,T:-1,n:0}; fxLog(`… ${nm(f.c)} leczy ${h}; w następnej turze nie może się wycofać.`); return nx(); }   /* fx.roost */
+          case "chill": { const d=o.act; if(d&&d.dmg<hpOf(d)){ o.chill={f:d,c:d.c,T:T+1,n:q.n*10}; fxLog(`… na koniec następnej tury rywala ${nm(d.c)} dostanie ${q.n} znaczników obrażeń, jeśli będzie Aktywny.`); } return nx(); }   /* fx.chill */
+          case "restP": p.restP=T; fxLog(`… w następnej turze twoje Pokémony nie mogą atakować.`); return nx();   /* fx.restP */
+          case "sand": { const d=o.act; if(d&&d.dmg<hpOf(d)&&!rocky(d)){ d.sand=T; d.sandN=q.n; fxLog(`… w następnej turze ${nm(d.c)} rzuca ${q.n>1?q.n+" monetami":"monetą"} przed atakiem – reszka: atak przepada.`); } return nx(); }   /* fx.sand */
+          case "shield": f.shield={a1:1,T:T+1,kind:q.kind,n:undefined}; fxLog(`… ${nm(f.c)} jest chroniony w następnej turze rywala.`); return nx();   /* fx.shield{kind} */
+          case "stomp": { const d=o.act; if(d&&d.dmg<hpOf(d)&&!rocky(d)&&d.c.stage==="Basic"){ d.rest=T-1; d.restA="all"; fxLog(`… ${nm(d.c)} nie może atakować w następnej turze.`); } return nx(); }   /* fx.stomp */
+          case "selfRest": f.rest=T; f.restA="all"; return nx();   /* fx.lariat (część „nie może atakować”) */
+        } return nx(); }
+      case "x51d": { /* noc51: faza D (przed obrażeniami) */
+        switch(q.k){
+          case "enMore": { const L=q.sc==="this"?[f]:all(p), TY=SYMT[q.type]; let k=0; for(const g of L) k+=(g.e||[]).filter(t=>t===TY).length; if(k>=q.min){ ctx.X+=q.n; ctx.touched=1; } return nx(); }   /* wg tekstu: „co najmniej N Energii typu X w grze / przy tym Pokémonie” */
+        } return nx(); }
+      /* flow-cf11-51-case-end */
+      /* flow-cf11-43b-case-start */
+      case "x43b": { /* noc43b: kopie gałęzi starego toru (fx.freeze, fx.noAtkC, fx.shield{coin}) */
+        switch(q.k){
+          case "freeze": { if(o.act&&!rocky(o.act)){ o.act.rest=T-1; o.act.restA="all"; fxLog(`… w następnej turze ${nm(o.act.c)} nie może atakować.`); } return nx(); }
+          case "noAtkC": { const d=o.act; if(!flip(a.n)||!d||d.dmg>=hpOf(d)||rocky(d)) return nx(); d.rest=T-1; d.restA="all"; fxLog(`… ${nm(d.c)} nie może atakować w następnej turze.`); return nx(); }
+          case "shieldC": return atkCoins(p,f,1,`"${a.n}"`,h=>{ if(h){ f.shield={a1:1,T:T+1,kind:"all",n:undefined}; fxLog(`… ${nm(f.c)} jest chroniony w następnej turze rywala.`); } nx(); });
+        } return nx(); }
+      /* flow-cf11-43b-case-end */
+      /* flow-cf11-43-case-start */
+      case "x43": { /* noc43: kopie gałęzi starego toru (fx.heal1, fx.ctrAny) */
+        switch(q.k){
+          case "heal1": { const hs=all(p).filter(g=>g.dmg>0&&!hLock(p,g)); if(!hs.length) return nx(); const fin=g=>{ const h=Math.min(hx(q.n),g.dmg); g.dmg-=h; if(h>0) g.healT=T; fxLog(`… ${nm(g.c)} leczy ${h}.`); nx(); };
+            if(ctx.hum) return pickOne("Którego Pokémona wyleczyć?",hs.map(g=>({f:g,c:g.c})),s1=>fin(s1.f)); return fin(hs.slice().sort((x,y)=>y.dmg-x.dmg)[0]); }
+          case "ctrAny": { const L=all(o); if(!L.length) return nx(); const k=q.n, fin=d=>{ d.dmg+=k*10; fxLog(`… ${nm(d.c)} dostaje ${k} znaczników obrażeń.`); nx(); };
+            if(ctx.hum) return pickOne(`„${a.n}”: na którego Pokémona rywala położyć ${k} znaczników?`,L.map(d=>({f:d,c:d.c})),s1=>fin(s1.f));
+            const ko=L.filter(d=>hpOf(d)-d.dmg<=k*10).sort((x,y)=>(y.c._prizes||1)-(x.c._prizes||1)||(y===o.act)-(x===o.act))[0]; return fin(ko||L.slice().sort((x,y)=>(y.c._prizes||1)-(x.c._prizes||1)||(hpOf(x)-x.dmg)-(hpOf(y)-y.dmg))[0]); }
+        } return nx(); }
+      /* flow-cf11-43-case-end */
+      /* flow-cf11-48-case-start */
+      case "x48": { /* cf11 4.8: skutki zdolności wykonuje kopia gałęzi starego toru (człowiek: act(); bot: useAbilities0); legalność i decyzja bota = stary tor */
+        const S=f?f.c._S:null, bot=!!ctx.bot;
+        const hum=ctx.hum, a={n:ctx.name}, fx={[q.k]:q.fx};
+        switch(q.k){
+          /* --- ataki (kopie gałęzi fx.* starego toru: kolejka q.push w wykonaniu ataku) --- */
+          case "crackC": { let k=0; for(let i=0;i<fx.crackC.n;i++) if(flip(a.n)) k++; const L=p.discard.filter(c=>c&&c.basicE&&(fx.crackC.ty==='*'||c._etype===fx.crackC.ty)).slice(0,k); if(!L.length||!p.bench.length){ lg&&lg(`… orły: ${k}.`); return nx(); } let i=0; /* seria 89 */
+            const step=()=>{ if(i>=L.length) return nx(); const e=L[i++]; const put1=g=>{ p.discard.splice(p.discard.indexOf(e),1); g.att.push(e); g.e=g.att.flatMap(x=>provOn(x,g.c)); lg&&lg(`… ${nm(e)} z odrzuconych do ${nm(g.c)}.`); step(); };
+              if(hum) return pickOne(`${a.n}: do którego Pokémona ${nm(e)}?`,p.bench.map(g=>({f:g,c:g.c})),s1=>put1(s1.f)); put1(p.bench.slice().sort((u,v)=>v.att.length-u.att.length)[0]); }; return step(); }
+          case "chDash": { let k=0; while(k<20&&flip(a.n)) k++; const L=p.deck.filter(c=>c&&c.basicE&&(fx.chDash==='*'||c._etype===fx.chDash)).slice(0,k); for(const e of L){ p.deck.splice(p.deck.indexOf(e),1); f.att.push(e); } f.e=f.att.flatMap(x=>provOn(x,f.c)); shuffleArr(p.deck,r); lg&&lg(`… orły: ${k}, dołączone Energie: ${L.length}.`); return nx(); }
+          case "kwaltz": { let h=0; for(let i=0;i<fx.kwaltz.c;i++) if(flip(a.n)) h++; const k=h*fx.kwaltz.n, L=p.deck.filter(c=>c&&c.basicE);
+            const att=(g,c)=>{ p.deck.splice(p.deck.indexOf(c),1); g.att.push(c); g.e.push(...provOn(c,g.c)); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); }, end=()=>{ shuffleArr(p.deck,r); nx(); };
+            if(!k||!L.length){ lg&&lg("… nic nie dołącza."); return end(); }
+            if(hum) return pick(`${a.n}: wybierz do ${k} Energii z talii`,L.map(c=>({c})),0,Math.min(k,L.length),sel=>{ const cs=sel.map(x=>x.c); const step=i=>{ if(i>=cs.length) return end(); pick(`${a.n}: do którego Pokémona ${nm(cs[i])}?`,all(p).map(g=>({f:g,c:g.c})),1,1,s2=>{ att(s2[0].f,cs[i]); step(i+1); }); }; step(0); });
+            { let n=0; for(const g of all(p).slice().sort((x,y)=>potential(y)-potential(x))){ while(n<k&&attachFrom(p,p.deck,g,null)){ n++; lg&&lg(`… ${nm(g.att[g.att.length-1])} do ${nm(g.c)}.`); } }
+              if(n<k&&all(p).includes(f)) for(const c of p.deck.filter(c=>c&&c.basicE).slice(0,k-n)) att(f,c); return end(); } }
+          case "kissE": { const K=fx.kissE, es=()=>p.deck.filter(c=>c&&c.basicE&&(c.t||[]).includes(K.type)); if(!p.bench.length||!es().length){ shuffleArr(p.deck,r); lg&&lg("… nic nie przyłącza."); return nx(); } // seria 28: Delightful Kiss
+            const go=g=>{ const L=es().slice(0,K.n); for(const e of L){ p.deck.splice(p.deck.indexOf(e),1); g.att.push(e); } g.e=g.att.flatMap(x=>provOn(x,g.c)); shuffleArr(p.deck,r); lg&&lg(`… ${L.length} ${L.length===1?"Energia":"Energie"} z talii do ${nm(g.c)}.`); nx(); };
+            if(hum) return pick(`„${a.n}”: do którego Pokémona z Ławki przyłączyć Energie?`,p.bench.map(g=>({f:g,c:g.c})),1,1,sel=>go(sel[0].f));
+            return go(p.bench.slice().sort((x,y)=>potential(y)-potential(x))[0]); }
+          case "oShift": { const L=all(o), src=L.filter(d=>d.att.some(e=>e&&e.c==="E")); if(L.length<2||!src.length) return nx(); // seria 31: Slight Shift
+            const mv=(d,e,t2)=>{ d.att.splice(d.att.indexOf(e),1); d.e=d.att.flatMap(x=>provOn(x,d.c)); t2.att.push(e); t2.e=t2.att.flatMap(x=>provOn(x,t2.c)); lg&&lg(`… ${nm(e)} przechodzi z ${nm(d.c)} na ${nm(t2.c)}.`); nx(); };
+            if(hum){ const E=[]; for(const d of src) for(const e of d.att) if(e&&e.c==="E") E.push({d,e,c:e,f:d}); return pickOne(`„${a.n}”: którą Energię rywala przenieść?`,E,s1=>pickOne("Na którego Pokémona rywala?",L.filter(g=>g!==s1.d).map(g=>({f:g,c:g.c})),s2=>mv(s1.d,s1.e,s2.f))); }
+            { const d=o.act&&o.act.att.some(e=>e&&e.c==="E")?o.act:src[0], e=d.att.find(x=>x&&x.c==="E"), t2=L.filter(g=>g!==d).sort((x,y)=>(y.c.hp||0)-(x.c.hp||0)).pop(); return mv(d,e,t2); } }
+          /* --- zdolności --- */
+          case "emove": { if(bot){ emoveBot(p,f,S.emove); return nx(); }   /* seria 36: as often as you like */
+            f.used=0; const ES=emoveSrc(p,f,S.emove).filter(x=>emoveTo(p,f,S.emove,x.f).length);
+            return pickOne(`${f.c.ab[0].n}: którą Energię przenieść?`,ES.map((x,i)=>({src:x.f,e:x.c,c:Object.assign({},x.c,{n:`${x.c.n} – z ${x.f.c.n}`,k:x.c.k+"#em"+i})})),s1=>{ const D=emoveTo(p,f,S.emove,s1.src);
+              if(D.length===1){ emoveDo(p,s1.src,s1.e,D[0],"Ty"); return nx(); } pickOne("Do którego Pokémona?",D.map(g=>({f:g,c:g.c})),s2=>{ emoveDo(p,s1.src,s1.e,s2.f,"Ty"); nx(); }); }); }
+          case "accelO": { const A=Object.assign({},S.accel);   /* kopia accel_ab z „as often as you like”: człowiek f.used=-1 (jak act()), bot pętla do 8 */
+            if(bot){ for(let rep=0;rep<(A.often?8:1);rep++){ const g=A.self?f:A.bench?accPick(p,A):attacker(p); if(!g||!(!A.self||li(p,f.c)>=0||potential(f)>0)) break; const k=accel(p,A,g); if(!k) break; if(!A.often) f.used=T; } return nx(); }
+            if(A.often) f.used=-1; { const tg=A.self?[f]:accTg(p,A), go=g=>{ const k=accel(p,A,g,true); lg&&lg(`Przyłączono ${k} Energii.`); nx(); }; if(tg.length>1) return pick(`${f.c.n}: do którego Pokémona przyłączyć Energię?`,tg.map(g=>({f:g,c:g.c})),1,1,sel=>go(sel[0].f)); return go(tg[0]||null); } }
+          case "calm": laserDo(p,o,["asleep"]); return nx();
+          case "scald": laserDo(p,o,["burn"]); return nx();
+          case "tele": teleDo(p,o,f,bot?esc(p.name):"Ty"); return nx();
+          case "distF": distF(o,S.distF); return nx();
+          case "healA": healAb(bot?ctx.abTg:(S.healA.self?f:p.act),S.healA.n); return nx();
+          case "showT": if(bot) swapAct(p,f); else swapAct(p,f,"Ty"); return nx();
+          case "awings": draw(p,1); draw(o,1); lg&&lg(bot?`${esc(p.name)}: zdolność ${esc(f.c.ab[0].n)} – każdy gracz dobiera kartę.`:`Ty: ${esc(f.c.ab[0].n)} – każdy gracz dobiera kartę.`); return nx();
+          case "skyT": if(bot){ swapAct(p,ctx.abTg); return nx(); }
+            return pickOne("Sky Transport: z którym Pokémonem z Ławki zamienić Aktywnego?",p.bench.map(g=>({f:g,c:g.c})),s1=>{ swapAct(p,s1.f,"Ty"); nx(); });
+          case "gwing": gwingDo(p,o,f,S.gwing,bot?esc(p.name):"Ty"); return nx();
+          case "xheal": if(bot){ lg&&lg(`${esc(p.name)}: zdolność ${esc(f.c.ab[0].n)}.`); xhealDo(ctx.abTg,S.xheal); return nx(); }
+            { const L=all(p).filter(g=>g.dmg>0); if(!L.length) return nx(); return pickOne("Którego Pokémona wyleczyć?",L.map(g=>({f:g,c:g.c})),s1=>{ xhealDo(s1.f,S.xheal); nx(); }); }
+          case "awing": if(bot){ lg&&lg(`${esc(p.name)}: zdolność ${esc(f.c.ab[0].n)}.`); awingDo(o,ctx.abTg); return nx(); }
+            { const L=awingL(o); if(!L.length) return nx(); return pickOne("Którego Pokémona rywala cofnąć w ewolucji?",L.map(g=>({f:g,c:g.c})),s1=>{ awingDo(o,s1.f); nx(); }); }
+          case "gfin": if(bot){ lg&&lg(`${esc(p.name)}: zdolność ${f.c.ab[0].n}.`); gfinDo(p,ctx.abTg,esc(p.name)); return nx(); }
+            { const L=gfinL(p,f,S); if(!L.length) return nx(); return pickOne("Którego Pokémona z kupki odrzuconych położyć na Ławkę?",L.map(x=>({c:x})),s1=>{ gfinDo(p,s1.c,"Ty"); nx(); }); }
+          case "juice": if(bot){ juiceDo(p,f,ctx.abTg,S.juice,esc(p.name)); return nx(); }
+            return pickOne(`${f.c.ab[0].n}: którego Pokémona wyleczyć?`,all(p).filter(g=>g.dmg>0).map(g=>({f:g,c:g.c})),s1=>{ juiceDo(p,f,s1.f,S.juice,"Ty"); nx(); });
+        } return nx(); }
+      /* flow-cf11-48-case-end */
+      /* flow-cf11-44-case-start */
+      case "x44": { /* cf11 4.4: skutki wykonuje kopia gałęzi starego toru (atkFx: deckAtt, harv, acc, eMove, hurr, mvE1, sunnyA, handAtt, luckyA) */
+        const hum=ctx.hum, f=ctx.f, a={n:ctx.name};
+        switch(q.k){
+          case "deckAtt": { const D=q.D;   /* kopia fx.deckAtt (seria 45) */
+            const tg=()=>(D.self?(all(p).includes(f)?[f]:[]):D.bench?p.bench:all(p)).filter(Boolean), end=()=>{ shuffleArr(p.deck,r); nx(); };
+            const ok=ty=>c=>c&&c.basicE&&(!ty||c._etype===ty), att=(g,c)=>{ p.deck.splice(p.deck.indexOf(c),1); g.att.push(c); g.e.push(...provOn(c,g.c)); lg&&lg(`… ${nm(c)} do ${nm(g.c)}.`); };
+            if(!tg().length){ lg&&lg("… brak Pokémonów, do których można dołączyć."); return end(); }
+            if(hum){ const cs=[]; const slot=i=>{ if(i>=D.L.length) return step(0); const S1=D.L[i], L=p.deck.filter(ok(S1.ty)); if(!L.length) return slot(i+1);
+                pick(`${a.n}: wybierz do ${S1.n} ${S1.ty?S1.ty+" ":""}Energii z talii`,L.map(c=>({c})),0,Math.min(S1.n,L.length),sel=>{ cs.push(...sel.map(x=>x.c)); slot(i+1); }); };
+              const step=i=>{ if(i>=cs.length) return end(); const G=tg(); if(G.length===1){ att(G[0],cs[i]); return step(i+1); } pickOne(`${a.n}: do którego Pokémona ${nm(cs[i])}?`,G.map(g=>({f:g,c:g.c})),s1=>{ att(s1.f,cs[i]); step(i+1); }); };
+              return slot(0); }
+            for(const S1 of D.L){ const L=p.deck.filter(ok(S1.ty)).slice(0,S1.n); for(const c of L){ const G=tg().sort((x,y)=>potential(y)-potential(x)); att(G.find(g=>(g.c.t||[]).includes(c._etype))||G[0],c); } }
+            return end(); }
+          case "harv": { for(let ii=0;ii<(q.harvN||1);ii++){ const c=p.discard.find(x=>x&&(q.harv==="any"?x.c==="E":x.basicE&&x._etype===q.harv)); if(c&&all(p).includes(f)){ p.discard.splice(p.discard.indexOf(c),1); f.att.push(c); f.e.push(...provOn(c,f.c)); lg&&lg(`… ${nm(c)} z kupki odrzuconych do ${nm(f.c)}.`); } } return nx(); }   /* kopia fx.harv (seria 70) */
+          case "acc1": { const AC={n:1,type:"",from:"discard",bench:true};   /* kopia fx.acc (Energy Assist: 1 Energia z kupki na Ławkę) */
+            if(p.i===H&&p.bench.length){ const src=p.discard, ty=null, av=src.filter(c=>c&&c.c==="E"&&c.basicE).length, n=Math.min(AC.n,av);
+              if(n) return pick(`„${a.n}”: wybierz Pokémony z Ławki – każdy dostaje 1 Energię z kupki (do ${n}; przy mniejszej liczbie resztę dostaje pierwszy)`,p.bench.map(g=>({f:g,c:g.c})),0,Math.min(n,p.bench.length),sel=>{ const tg=sel.map(x=>x.f); let k=0; for(const g of tg) if(k<n&&attachAny(p,src,g,ty)) k++; while(tg.length&&k<n&&attachAny(p,src,tg[0],ty)) k++; lg&&lg(`… dołącza ${k} Energii z kupki odrzuconych${tg.length?": "+tg.map(g=>nm(g.c)).join(", "):""}.`); nx(); });
+              return nx(); }
+            { const src=p.discard; const tg=p.bench.slice().sort((x,y)=>potential(y)-potential(x)); let k=0; for(const g of tg){ while(k<AC.n&&attachFrom(p,src,g,null)) k++; } if(k) lg&&lg(`… dołącza ${k} Energii z kupki odrzuconych.`); return nx(); } }
+          case "eMove": { const es=eCards(f); if(!es.length||!p.bench.length) return nx();   /* kopie fx.eMove (seria 48 / Volt Cyclone) */
+            if(q.n>1){ const k=Math.min(q.n,es.length);
+              const go=(L,g)=>{ for(const e of L){ f.att.splice(f.att.indexOf(e),1); g.att.push(e); } f.e=f.att.flatMap(x=>provOn(x,f.c)); g.e=g.att.flatMap(x=>provOn(x,g.c)); lg&&lg(`… ${L.length} Energii przechodzi na ${nm(g.c)}.`); nx(); };
+              if(hum){ const pe=L=>pickOne(`„${a.n}”: na którego Pokémona z Ławki przenieść Energię?`,p.bench.map(g=>({f:g,c:g.c})),sel=>go(L,sel.f)); return es.length>k?pick(`„${a.n}”: wybierz ${k} Energii do przeniesienia`,es.map(c=>({c})),k,k,sel=>pe(sel.map(x=>x.c))):pe(es.slice()); }
+              return go(es.slice(-k),p.bench.slice().sort((x,y)=>potential(y)-potential(x))[0]); }
+            const mv=(e,g)=>{ f.att.splice(f.att.indexOf(e),1); f.e=f.att.flatMap(x=>provOn(x,f.c)); g.att.push(e); g.e=g.att.flatMap(x=>provOn(x,g.c)); lg&&lg(`… ${nm(e)} przechodzi na ${nm(g.c)}.`); nx(); };
+            if(hum){ const pe=e=>pickOne(`„${a.n}”: na którego Pokémona z Ławki przenieść ${e.n}?`,p.bench.map(g=>({f:g,c:g.c})),sel=>mv(e,sel.f)); return uniqE(f).length>1?pick(`„${a.n}”: którą Energię przenieść?`,uniqE(f).map(c=>({c})),1,1,sel=>pe(sel[0].c)):pe(es[es.length-1]); }
+            return mv(es[es.length-1],p.bench.slice().sort((x,y)=>potential(y)-potential(x))[0]); }
+          case "hurr": { const c=f.att.find(x=>x&&x.basicE); if(!c||!p.bench.length||!all(p).includes(f)) return nx(); const go=g=>{ f.att.splice(f.att.indexOf(c),1); f.e=f.att.flatMap(x=>provOn(x,f.c)); g.att.push(c); g.e=g.att.flatMap(x=>provOn(x,g.c)); lg&&lg(`… ${nm(c)} przechodzi z ${nm(f.c)} na ${nm(g.c)}.`); nx(); };   /* kopia fx.hurr (seria 73) */
+            if(hum) return pickOne(`${a.n}: na którego Pokémona z Ławki przenieść Energię?`,p.bench.map(g=>({f:g,c:g.c})),s1=>go(s1.f)); return go(p.bench.slice().sort((x,y)=>y.e.length-x.e.length)[0]); }
+          case "mvE1": { const e=f.att.find(x=>x&&x.c==="E"&&provOn(x,f.c).includes(q.ty)); if(!e||!p.bench.length) return nx(); const go=g=>{ moveE(f,g,e); nx(); };   /* kopia fx.mvE1 (seria 87) */
+            if(hum) return pickOne(`${a.n}: na którego Pokémona z Ławki?`,p.bench.map(g=>({f:g,c:g.c})),s1=>go(s1.f)); return go(p.bench.slice().sort((u,v)=>v.att.length-u.att.length)[0]); }
+          case "sunnyA": { if(!p.bench.length||p.act!==f) return nx(); const go=g=>{ for(const e of f.att.filter(x=>x&&x.c==="E")) moveE(f,g,e); nx(); };   /* kopia fx.sunnyA (seria 83) */
+            if(hum) return pickOne(`${a.n}: na którego Pokémona z Ławki przenieść Energię?`,p.bench.map(g=>({f:g,c:g.c})),s1=>go(s1.f)); return go(p.bench.slice().sort((u,v)=>v.att.length-u.att.length||hpOf(v)-hpOf(u))[0]); }
+          case "handAtt": { const L=p.hand.filter(c=>c&&c.basicE); if(!L.length||!all(p).includes(f)) return nx(); const go=c=>{ p.hand.splice(p.hand.indexOf(c),1); f.att.push(c); f.e.push(...provOn(c,f.c)); lg&&lg(`… ${nm(c)} z ręki do ${nm(f.c)}.`); nx(); };   /* kopia fx.handAtt (seria 73) */
+            if(hum&&L.length>1) return pickOne(`${a.n}: którą Energię z ręki dołączyć?`,L.map(c=>({c})),s1=>go(s1.c)); return go(L[0]); }
+          case "luckyA": { const E=p.hand.filter(c=>c&&c.basicE), A=all(p); if(!E.length) return nx(); const go=(e,g)=>{ p.hand.splice(p.hand.indexOf(e),1); g.att.push(e); g.e=g.att.flatMap(x=>provOn(x,g.c)); lg&&lg(`… ${nm(e)} dołączona do ${nm(g.c)}.`); nx(); };   /* kopia fx.luckyA (seria 83) */
+            if(hum) return pickOne(`${a.n}: którą Energię dołączyć?`,E.map(c=>({c})),s1=>pickOne(`${a.n}: do którego Pokémona?`,A.map(g=>({f:g,c:g.c})),s2=>go(s1.c,s2.f))); return go(E[0],p.act||A[0]); }
+        } return nx(); }
+      /* flow-cf11-44-case-end */
       /* flow-cf11-40-case-start */
       case "x40": { /* cf11 4.0: skutki wykonuje kopia gałęzi starego toru */
         switch(q.k){
@@ -1910,8 +2150,13 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @if cf11 */
         const ok=F31?(x=>CF11F.match(F31,x)):ok0;
 /* @endif */
+/* @if cf11 */
+        const dest=ctx.dest||cf49Dest(ctx); let nmax=q.max; if(dest==="bench") nmax=Math.max(0,Math.min(nmax,benchMax(p)-p.bench.length));
+        const opts=p.deck.filter(x=>ok(x)&&(dest!=="bench"||isBasic(x))).map(x=>({c:x})); ctx.sel=[];   /* 49: na Ławkę tylko Basic */
+/* @else */
         const dest=ctx.dest||"hand"; let nmax=q.max; if(dest==="bench") nmax=Math.max(0,Math.min(nmax,benchMax(p)-p.bench.length));
         const opts=p.deck.filter(ok).map(x=>({c:x})); ctx.sel=[];
+/* @endif */
         if(!opts.length){ fxLog("W talii nie ma pasujących kart."); ctx.noOpts=1; return nx(); }
 /* @if cf11 */
         if(k0==="basicP"&&cf38Old(ctx,p,"search")){ const L38=cf36Sel(p,ctx.c._S.search,ctx.dest==="bench"?Math.max(0,benchMax(p)-p.bench.length):99); /* ilosc jak stary tor: S.search.n, na Lawke ograniczona miejscem */ if(L38){ ctx.sel=L38; return nx(); } } /* cf11 3.8bot */ if(cf38Old(ctx,p,"tutor")&&ctx.c.sub==="Supporter"&&F31&&F31.or&&!ctx.c._S.search&&!ctx.c._S.draw&&!ctx.c._S.tutor.onPlay&&!ctx.c._S.tutor.onEvo){ ctx.sel=supTutL(p,ctx.c._S.tutor); return nx(); } /* cf11 3.8bot: Aarune – Supporter-tutor jak stary tor (supTutL) */ if(p.i!==H&&ctx.kind==="trainer"&&ctx.c&&ctx.c._S&&ctx.c._S.search&&(k0==="pokemon"||(F31&&F31.c==="P"&&!F31.or))){ const L36=cf36Sel(p,ctx.c._S.search,nmax); if(L36){ ctx.sel=L36; return nx(); } } /* cf11 3.6bot: bot = fetchP */ if(F31&&F31.c==="T"&&!F31.or&&p.i!==H&&ctx.c&&ctx.c._S&&ctx.c._S.tutor){ const Tu31=ctx.c._S.tutor; let L31; if(p.W.tpV) L31=supTutL(p,Tu31).filter(ok).slice(0,nmax); else { let b=null,bv=0; for(const d of p.deck){ if(!d||!ok(d)) continue; const v=cVal(p,d); if(v>bv){bv=v;b=d;} } L31=b?[b]:[]; } ctx.sel=L31; return nx(); } /* cf11 3.1: bot = selekcja tutora starego toru */
@@ -1926,7 +2171,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @endif */
       case "move_card": { const sel=ctx.sel||[], top=[]; for(const x of sel){ const i=p.deck.indexOf(x); if(i>=0) p.deck.splice(i,1); else continue;
 /* @if cf11 */
-          if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&!cf38Old(ctx,p,"search")&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); /* cf11 3.8bot */ else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
+          if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&!cf38Old(ctx,p,"search")&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); /* cf11 3.8bot */ else if(q.to==="discard") p.discard.push(x); else if(q.to==="bench"&&!cf38Old(ctx,p,"search")) p.deck.push(x); /* 49: brak miejsca = karta zostaje w talii, nie na ręce */ else p.hand.push(x); }
 /* @else */
           if(q.to==="deck_top") top.push(x); else if(q.to==="bench"&&isBasic(x)&&p.bench.length<benchMax(p)) p.bench.push(put(p,x)); else if(q.to==="discard") p.discard.push(x); else p.hand.push(x); }
 /* @endif */
@@ -1952,8 +2197,56 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
 /* @if !cf11 */
     fxLog("… CardFlow: nieznany blok "+n.op); nx(); }
 /* @else */
+/* @if cf11 */
+    if(CF11EVR.handles(n)) return CF11EVR.run(ctx,n,q,nx); /* cf11 P6a */ if(CF11MV.handles(n)) return CF11MV.run(ctx,n,q,nx); /* cf11 P3b */ if(n.op==="prize_mod") return CF11R.prizeMod(ctx,q,nx); if(n.op==="shuffle_into_deck") return cf49Shuf(ctx,q,nx,()=>CF11R.shuffleInto(ctx,q,nx)); /* cf11 P2 */
+/* @else */
     if(CF11EVR.handles(n)) return CF11EVR.run(ctx,n,q,nx); /* cf11 P6a */ if(CF11MV.handles(n)) return CF11MV.run(ctx,n,q,nx); /* cf11 P3b */ if(n.op==="prize_mod") return CF11R.prizeMod(ctx,q,nx); if(n.op==="shuffle_into_deck") return CF11R.shuffleInto(ctx,q,nx); /* cf11 P2 */
+/* @endif */
     if(ctx.phase==="L") return fxLsOp(ctx,n,q,nx); /* cf11 P5 */ fxLog("… CardFlow: nieznany blok "+n.op); nx(); }
+/* @if cf11 */
+  /* flow-cf11-41-eng-start */
+/* flow-cf11-41-eng: wewnątrz domknięcia silnika (przed fxRun) */
+/* ---- 41: wykonanie zgodne z TEKSTEM karty (człowiek: czytelne wybory, bot: funkcje starego toru ograniczone do kart dozwolonych tekstem) ---- */
+function cf41NoShuf(fn){ const s0=shuffleArr; shuffleArr=function(a){ return a; }; try{ return fn(); } finally{ shuffleArr=s0; } }   /* tasowanie robi dopiero koniec efektu (jedno) */
+const cf41RB=x=>!!(x&&(x.ex||x.mega||x._prizes>1));
+const cf41CantPay=(p,c)=>{ const k=CF41.id(c); if(k!=="canari"&&k!=="box") return false; return p.hand.filter(Boolean).length-(p.hand.includes(c)?1:0)<(k==="box"?3:1); };   /* koszt obowiązkowy: za mało kart na ręce = nie można zagrać */
+const cf41RR=(c,R)=>CF41.id(c)?Object.assign({},R,{t41:1}):R;   /* znacznik dla supRecL: filtr typu {F} z tekstu karty */
+const cf41BoxL=p=>["Item","Tool","Supporter","Stadium"].map(k=>supTutL(p,{n:1,kinds:[k],name:""})[0]).filter(Boolean);
+const cf41BoxHas=p=>cf41BoxL(p).length>0;
+function cf41Take(p,L,from){ for(const x of L){ const i=from.indexOf(x); if(i>=0){ from.splice(i,1); p.hand.push(x); } } return L; }
+function cf41Cost(ctx,p,k,nx,ok){   /* koszt „odrzuć k INNYCH kart z ręki”: obowiązkowy; costSkip = koszt już zapłacony przez stary tor (Przedmiot bota) */
+  if(ctx.costSkip&&!ctx.c41paid){ ctx.c41paid=1; return ok(); }
+  const hand=p.hand.filter(Boolean); if(hand.length<k){ fxLog(`… za mało kart w ręce, by zapłacić koszt (${k}) – karta nie działa.`); return nx(); }
+  if(!ctx.hum){ const L0=hand.slice(); discardHandCost(p,k,null); fxLog(`… ${esc(p.name)} odrzuca z ręki ${k} ${plKart(k)} (koszt).`); return ok(); }
+  return pick(`${nm(ctx.c)}: odrzuć ${k} ${k===1?"kartę":"karty"} z ręki (koszt – obowiązkowy)`,hand.map(x=>({c:x})),k,k,sel=>{ for(const s of sel){ p.hand.splice(p.hand.indexOf(s.c),1); p.discard.push(s.c); } fxLog(`Odrzucasz z ręki: ${sel.map(s=>nm(s.c)).join(", ")}.`); ok(); }); }
+/* człowiek: jeden krok „weź z talii do max kart pasujących do pred” (min 0 = „nic”); then(L) po wyborze; brak pasujących = log i dalej */
+function cf41Deck(ctx,p,title,pred,max,then){ const opts=p.deck.filter(x=>x&&pred(x)).sort((a,b)=>a.n.localeCompare(b.n)).map(x=>({c:x}));
+  if(!opts.length){ fxLog(`W talii nie ma pasujących kart (${title.replace(/^[^:]*: /,"")}).`); return then([]); }
+  return pick(title,opts,0,Math.min(max,opts.length),sel=>{ const L=sel.map(s=>s.c); cf41Take(p,L,p.deck); fxLog(L.length?`Bierzesz: ${L.map(nm).join(", ")}.`:"Nic nie bierzesz."); then(L); }); }
+function cf41Steps(ctx,p,steps,nx){ const got=[]; const go=i=>{ if(i>=steps.length){ shuffleArr(p.deck,r); fxLog(`… ${esc(p.name)} tasuje talię.`); return nx(); } const s=steps[i]; if(!ctx.hum){ got.push(...s.bot()); return go(i+1); } cf41Deck(ctx,p,s.t,s.f,s.n||1,L=>{ got.push(...L); go(i+1); }); }; go(0); }
+function cf41Recover(ctx,p,R,allow,title,nx){   /* Pokémony/Energie z kupki odrzuconych wg tekstu */
+  if(ctx.hum){ const opts=p.discard.filter(x=>x&&allow(x)).map(x=>({c:x})); if(!opts.length){ fxLog("… na kupce odrzuconych nie ma pasujących kart – nic nie bierzesz."); return nx(); }
+    return pick(title,opts,0,Math.min(R.n,opts.length),sel=>{ const L=sel.map(s=>s.c); cf41Take(p,L,p.discard); fxLog(L.length?`Bierzesz z kupki odrzuconych: ${L.map(nm).join(", ")}.`:"Nic nie bierzesz."); nx(); }); }
+  const L=supRecL(p,Object.assign({},R,{t41:1})); cf41Take(p,L,p.discard); fxLog(`… bierze z kupki odrzuconych: ${L.map(nm).join(", ")||"nic"}.`); return nx(); }
+function cf41Run(ctx,q,nx){ const p=ctx.p, c=ctx.c, S=c._S||{}, nme=nm(c), TY=t=>x=>x.c==="P"&&(x.t||[]).includes(t);
+  switch(q.k){
+    case "lana": return cf41Recover(ctx,p,{n:3,p:1,e:1,noRB:1},x=>(x.c==="P"&&!cf41RB(x))||!!x.basicE,`${nme}: wybierz do 3 kart (Pokémony bez Rule Box i/lub podstawowe Energie)`,nx);
+    case "tarragon": return cf41Recover(ctx,p,{n:4,p:1,e:1,type:"Fighting"},x=>(x.c==="P"&&(x.t||[]).includes("Fighting"))||(!!x.basicE&&x._etype==="Fighting"),`${nme}: wybierz do 4 kart ({F}: Pokémony i/lub podstawowe Energie)`,nx);
+    case "lantern": { const T2=["Fire","Lightning"];
+      return cf41Steps(ctx,p,T2.map(t=>({t:`${nme}: wybierz podstawową Energię ${t==="Fire"?"{R} (Ogień)":"{L} (Błyskawica)"} (lub żadnej)`,f:x=>!!x.basicE&&x._etype===t,bot:()=>cf41NoShuf(()=>eFetch(p,0,[t]))})),nx); }
+    case "box": return cf41Cost(ctx,p,3,nx,()=>{ const K=[["Item","Przedmiot"],["Tool","Narzędzie"],["Supporter","Supportera"],["Stadium","Stadion"]];
+      cf41Steps(ctx,p,K.map(([k,pl])=>({t:`${nme}: wybierz ${pl} z talii (lub żadnego)`,f:x=>x.c==="T"&&x.sub===k,bot:()=>{ const x=supTutL(p,{n:1,kinds:[k],name:""})[0]; return x?cf41Take(p,[x],p.deck):[]; }})),nx); });
+    case "canari": return cf41Cost(ctx,p,1,nx,()=>cf41Steps(ctx,p,[{t:`${nme}: wybierz do 4 Pokémonów {L} z talii`,f:TY("Lightning"),n:4,bot:()=>cf41NoShuf(()=>fetchP(p,S.search))}],nx));
+    case "hilda": return cf41Steps(ctx,p,[{t:`${nme}: wybierz Pokémona Ewolucji z talii (lub żadnego)`,f:x=>x.c==="P"&&x.stage!=="Basic",bot:()=>wanted(p).length?cf41NoShuf(()=>fetchP(p,S.search)):[]},
+      {t:`${nme}: wybierz Energię z talii (lub żadnej)`,f:x=>x.c==="E",bot:()=>needE(p)?cf41NoShuf(()=>eFetch(p,1)):[]}],nx);
+    case "dawn": return cf41Steps(ctx,p,["Basic","Stage 1","Stage 2"].map(st=>({t:`${nme}: wybierz Pokémona ${st} z talii (lub żadnego)`,f:x=>x.c==="P"&&x.stage===st,bot:()=>{ const w=wanted(p), L=p.deck.filter(x=>x&&x.c==="P"&&x.stage===st), x=L.find(y=>w.includes(y.n))||L[0]; return x?cf41Take(p,[x],p.deck):[]; }})),nx);
+    case "larry": { const h=p.hand.filter(Boolean); p.hand.length=0; p.discard.push(...h); fxLog(`… ${esc(p.name)} odrzuca rękę (${h.length} ${plKart(h.length)}).`);
+      const tk=fl=>{ const L=p.deck.filter(x=>x&&fl(x)).sort((a,b)=>cVal(p,b)-cVal(p,a)); return L[0]?cf41Take(p,[L[0]],p.deck):[]; };
+      return cf41Steps(ctx,p,[{t:`${nme}: wybierz Pokémona z talii (lub żadnego)`,f:x=>x.c==="P",bot:()=>tk(x=>x.c==="P")},{t:`${nme}: wybierz Supportera z talii (lub żadnego)`,f:x=>x.sub==="Supporter",bot:()=>tk(x=>x.sub==="Supporter")},
+        {t:`${nme}: wybierz podstawową Energię z talii (lub żadnej)`,f:x=>!!x.basicE,bot:()=>cf41NoShuf(()=>eFetch(p,1))}],nx); }
+  } return nx(); }
+  /* flow-cf11-41-eng-end */
+/* @endif */
 /* @endif */
   function fxRun(ctx,list,done){ let i=0; const step=()=>{ if(i>=list.length) return done&&done(); const it=list[i++]; fxNode(ctx,it,step); }; step(); }
   /* ---- ATAK: faza 1 (obrażenia: rzuty, bonusy) przed zadaniem obrażeń; faza 2 (efekty) w miejscu xPost ---- */
@@ -2045,7 +2338,11 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
   const RUL_ST={poison:"poisoned",burn:"burned",asleep:"asleep",confused:"confused",paralyzed:"paralyzed"};
   const RUL={
 /* @if cf11 */
-    armed(){ const X=FLOWX; if(!X||!X.ruleOf) return false; if(X.saved.size||X.flag) return true; for(const q of P) if(q&&q.W&&q.W.flowOn) return true; return false; },
+    armed(){ const X=FLOWX; if(!X||!X.ruleOf) return false; if(X.flag){ this._hm=null; this._khp=this._kad=this._kac=true; return true; } for(let i=0;i<P.length;i++){ const q=P[i]; if(q&&q.W&&q.W.flowOn){ this._hm=null; this._khp=this._kad=this._kac=true; return true; } } const S=X.saved; if(!S.size) return false; const W=X.__w36; if(W!==undefined&&W.S===S&&this._av===W.sv&&this._az===S.size) return this._ar; return this._rb(X); },
+    /* profil reguł partii: hm[op] = Set(what) po wszystkich kartach z regułą w obu taliach (nadzbiór tego, co bywa w grze); null = bez skrótu (tryb testowy) */
+    hasOp(op,what){ const H=this._hm; if(H===null) return true; if(H===undefined){ if(!this.armed()) return false; return this._hm===null||this.hasOp(op,what); } const s=H[op]; return s!==undefined&&(what===undefined?s.size>0:s.has(what)); },
+    _rb(X){ const S=X.saved; let on=false, hm=null; const z=RUL35._pk(); if(!this._g()||this._gf||!z||z._RK.size<6) on=true; /* mało reguł (testy, Lab): bez skrótu po taliach */ else { hm={}; for(let i=0;i<P.length&&!(hm===null);i++){ const q=P[i]; if(!q||!q.S||!q.S.list){ hm=null; on=true; break; } for(const c of q.S.list){ if(!(c&&typeof c==="object"&&S.has(c.k))) continue; const r=this.own(c,null); if(!r||!r.rules||!r.rules.length) continue; on=true; for(const x of r.rules){ const R=x.R||{}; const o=String(R.op); (hm[o]||(hm[o]=new Set())).add(String(R.what)); if(R.s35&&R.op==="add"){ const a=hm.s35add||(hm.s35add=new Set()); a.add(String(R.what)); } } } } if(!on) hm={}; }
+      const W=X.__w36; this._av=W.sv; this._az=S.size; this._ar=on; this._hm=hm; const sa=hm&&hm.s35add; this._khp=!hm||(sa!==undefined&&sa.has("hp")); this._kad=!hm||(sa!==undefined&&sa.has("attack_damage")); this._kac=!hm||(sa!==undefined&&sa.has("attack_cost")); return on; },
 /* @else */
     armed(){ const X=window.FLOWX; if(!X||!X.ruleOf) return false; if(X.saved.size||X.flag) return true; for(const q of P) if(q&&q.W&&q.W.flowOn) return true; return false; },
 /* @endif */
@@ -2086,10 +2383,14 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
     /* maskowanie starego toru dla kart prowadzonych przez flow (tylko na czas fn) */
     mask(fn){ if(!this.armed()) return fn(); const L=this.insts(); if(!L.length) return fn(); const undo=[], seen=new Set();
       try{ for(const I of L){ if(seen.has(I.c)&&I.kind!=="tool") continue; seen.add(I.c);
+/* @if cf11 */
+          if(I.kind==="stadium"){ const sv=STAD.c; const m0=sv.__mk0; STAD.c=m0!==undefined?m0:(sv.__mk0=Object.assign({},sv,{n:"\u0001"+sv.n,e:"",_sup:"",_tx:"",__mk0:undefined})); undo.push(()=>{ STAD.c=sv; }); } /* noc45 */
+/* @else */
           if(I.kind==="stadium"){ const sv=STAD.c; STAD.c=Object.assign({},sv,{n:"\u0001"+sv.n,e:"",_sup:"",_tx:""}); undo.push(()=>{ STAD.c=sv; }); }
+/* @endif */
           else if(I.kind==="tool"){ const t=I.c, e0=t.e, s0=t._sup; t.e=""; t._sup=""; undo.push(()=>{ t.e=e0; t._sup=s0; }); }
 /* @if cf11 */
-          else { const c=I.c, ab0=c.ab, s0=c._sup; c.ab=(c.ab||[]).map(a=>I.names.has(a.n)?Object.assign({},a,{e:""}):a); c._sup=c.ab.map(a=>a.e||"").join(" "); c.__sup0=s0; undo.push(()=>{ c.ab=ab0; c._sup=s0; c.__sup0=undefined; }); /* 36pas */ } }
+          else { const c=I.c, ab0=c.ab, s0=c._sup; let mk=c.__mk1; if(mk===undefined||mk.a!==ab0||mk.n!==I.names) mk=c.__mk1={a:ab0,n:I.names,ab:(ab0||[]).map(a=>I.names.has(a.n)?Object.assign({},a,{e:""}):a),s:null}; if(mk.s===null) mk.s=mk.ab.map(a=>a.e||"").join(" "); c.ab=mk.ab; c._sup=mk.s; c.__sup0=s0; /* noc45 */ undo.push(()=>{ c.ab=ab0; c._sup=s0; c.__sup0=undefined; }); /* 36pas */ } }
 /* @else */
           else { const c=I.c, ab0=c.ab, s0=c._sup; c.ab=(c.ab||[]).map(a=>I.names.has(a.n)?Object.assign({},a,{e:""}):a); c._sup=c.ab.map(a=>a.e||"").join(" "); undo.push(()=>{ c.ab=ab0; c._sup=s0; }); } }
 /* @endif */
@@ -2119,7 +2420,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
       for(const k of S0.filt||[]){ if(!(src&&src.f&&this.fOk(k,src.f))) return false; } return true; },
     /* które reguły (prevent/reduce) dotyczą zapytania */
 /* @if cf11 */
-    q(what,tp,tf,src){ const out=[]; for(const I of this.insts()){ const R=I.R; if(R.op!=="prevent"&&R.op!=="reduce") continue; if(R.op==="reduce"&&(what!=="damage"||R.what!=="damage")) continue; /* 36pas */
+    q(what,tp,tf,src){ const out=[]; if(!this.hasOp("prevent")&&!this.hasOp("reduce")) return out; for(const I of this.insts()){ const R=I.R; if(R.op!=="prevent"&&R.op!=="reduce") continue; if(R.op==="reduce"&&(what!=="damage"||R.what!=="damage")) continue; /* 36pas */
 /* @else */
     q(what,tp,tf,src){ const out=[]; for(const I of this.insts()){ const R=I.R; if(R.op!=="prevent"&&R.op!=="reduce") continue; if(R.op==="reduce"&&what!=="damage") continue;
 /* @endif */
@@ -2130,21 +2431,37 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
     dmg(x,f,a,d,p,o){ if(!(x>0)||!d) return x; const tp=this.ownerOf(d); if(!tp) return x; const L=this.q("damage",tp,d,{kind:"attack_damage",pl:p,f}); if(!L.length) return x;
       let red=0; for(const I of L){ if(I.R.op==="prevent"){ if(I.R.dmgGe!=null&&x<I.R.dmgGe) continue; return 0; } if(I.R.op==="reduce") red+=I.R.n; } return Math.max(0,x-red); },
     /* zakazy: retreat / evolve / attack / attach (cel: Pokémon) */
+/* @if cf11 */
+    cant(what,o){ if(!this.armed()||!this.hasOp("cant",what)) return false; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!==what||!this.condOk(I)) continue; if(this.tmatch(I,o.tp,o.tf)) return true; } return false; },
+/* @else */
     cant(what,o){ if(!this.armed()) return false; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!==what||!this.condOk(I)) continue; if(this.tmatch(I,o.tp,o.tf)) return true; } return false; },
+/* @endif */
     cantAtk(f){ if(!this.armed()) return false; const tp=this.ownerOf(f); return !!tp&&this.cant("attack",{tp,tf:f}); },
     /* zakaz zagrania karty z ręki: kind = Item|Tool|Stadium|Supporter|ACE */
+/* @if cf11 */
+    cantPlay(p,kind){ if(!this.armed()||!this.hasOp("cant","play_card")) return false; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!=="play_card"||!R.kinds.includes(kind)||!this.condOk(I)) continue; const ow=R.target.owner; if(ow==="opp"&&p===I.po) continue; if(ow==="self"&&p!==I.po) continue; return true; } return false; },
+/* @else */
     cantPlay(p,kind){ if(!this.armed()) return false; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!=="play_card"||!R.kinds.includes(kind)||!this.condOk(I)) continue; const ow=R.target.owner; if(ow==="opp"&&p===I.po) continue; if(ow==="self"&&p!==I.po) continue; return true; } return false; },
+/* @endif */
     /* koszt wycofania */
+/* @if cf11 */
+    rc(f,cost){ if(!this.armed()||!(cost>0)||!this.hasOp("reduce","retreat_cost")) return cost; const tp=this.ownerOf(f); if(!tp) return cost; for(const I of this.insts()){ const R=I.R; if(R.op!=="reduce"||R.what!=="retreat_cost"||!this.condOk(I)) continue; if(this.tmatch(I,tp,f)) cost=Math.max(0,cost-R.n); } return cost; },
+/* @else */
     rc(f,cost){ if(!this.armed()||!(cost>0)) return cost; const tp=this.ownerOf(f); if(!tp) return cost; for(const I of this.insts()){ const R=I.R; if(R.op!=="reduce"||R.what!=="retreat_cost"||!this.condOk(I)) continue; if(this.tmatch(I,tp,f)) cost=Math.max(0,cost-R.n); } return cost; },
+/* @endif */
 /* @if cf11 */
     /* globalny zakaz regułowy bez celu jednostkowego (np. move_counters, tool_effects) */
-    cantAny(what){ if(!this.armed()) return false; for(const I of this.insts()){ const R=I.R; if(R.op==="cant"&&R.what===what&&this.condOk(I)) return true; } return false; }, /* cf11 top8d */
+    cantAny(what){ if(!this.armed()||!this.hasOp("cant",what)) return false; for(const I of this.insts()){ const R=I.R; if(R.op==="cant"&&R.what===what&&this.condOk(I)) return true; } return false; }, /* cf11 top8d */
 /* @endif */
     /* Stany Specjalne: czy stan jest zablokowany regułą (poison/burn/asleep/confused/paralyzed) */
 /* @if !cf11 */
     stBlocked(f,c){ if(!this.armed()) return false; const tp=this.ownerOf(f); if(!tp) return false; const nm2=RUL_ST[c]; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!=="status"||!this.condOk(I)) continue; if(!(R.sts.includes("all")||R.sts.includes(nm2))) continue; if(this.tmatch(I,tp,f)) return I; } return null; }
 /* @else */
+/* @if cf11 */
+    stBlocked(f,c){ if(!this.armed()||!this.hasOp("cant","status")) return false; const tp=this.ownerOf(f); if(!tp) return false; const nm2=RUL_ST[c]; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!=="status"||!this.condOk(I)) continue; if(R.sts&&!(R.sts.includes("all")||R.sts.includes(nm2))) continue; if(this.tmatch(I,tp,f)) return I; } return null; } /* cf11 top8d */
+/* @else */
     stBlocked(f,c){ if(!this.armed()) return false; const tp=this.ownerOf(f); if(!tp) return false; const nm2=RUL_ST[c]; for(const I of this.insts()){ const R=I.R; if(R.op!=="cant"||R.what!=="status"||!this.condOk(I)) continue; if(R.sts&&!(R.sts.includes("all")||R.sts.includes(nm2))) continue; if(this.tmatch(I,tp,f)) return I; } return null; } /* cf11 top8d */
+/* @endif */
 /* @endif */
   };
   /* ---- punkty kontroli: stary tor + reguły (nazwy …0 = stary kod) ---- */
@@ -2171,7 +2488,7 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
         for(const [k,fl] of S){ if(!fl||!fl.effects) continue; try{ const r=X.ruleOf({k},fl); if(r&&r.ok&&r.rules.length) RK.add(k); }catch(e){ RK.add(k); } for(const e of fl.effects){ if(e.kind==="energy") EK.add(k); for(const n of e.nodes||[]){ const R=n&&n.params; if(n.cat==="rule"&&R&&R.s35){ Sa=true; if(R.op==="add") K.add(R.what); } } } }
         this._K=K; this._EK=EK; this._RK=RK; this._S=Sa; }
       return this; },
-    any(what){ const z=this._pk(); return !z||z._K.has(what); },
+    any(what){ const H=RUL._hm; if(H) { const a=H.s35add; return a!==undefined&&a.has(String(what)); } const z=this._pk(); return !z||z._K.has(what); }, /* Noc45: profil partii */
     has(r,what){ for(const x of r.rules) if(x.R.s35&&x.R.op==="add"&&x.R.what===what) return true; return false; },
     /* czy jakakolwiek zapisana karta Energii ma regułę (pamięć po rozmiarze zbioru) */
     eOn(){ const X=FLOWX, a=X.saved.size, b=X.rtest.size, c=X.flag?1:0; if(this._ea!==a||this._eb!==b||this._ec!==c){ this._ea=a; this._eb=b; this._ec=c; let on=false; for(const fl of X.saved.values()){ if(fl&&fl.effects&&fl.effects.some(e=>e.kind==="energy")){ on=true; break; } } if(!on&&(X.flag||b)) on=true; this._eo=on; } return this._eo; },
@@ -2207,11 +2524,11 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
       return false; },
     ok(I,a,S){ for(const t of a) if(!this.atom(t,S,I)) return false; return true; },
     /* HP: suma n reguł hp pasujących do Pokémona f */
-    hpAdd(f){ if(!this.any("hp")) return 0; const L=RUL.insts(); let s=0; const so=ownP(f); for(const I of L){ const R=I.R; if(R.s35&&R.op==="add"&&R.what==="hp"&&this.ok(I,R.a,{s:f,so},I)) s+=R.n; } return s; },
+    hpAdd(f){ if(!RUL.armed()||!RUL._khp) return 0; const L=RUL.insts(); let s=0; const so=ownP(f); for(const I of L){ const R=I.R; if(R.s35&&R.op==="add"&&R.what==="hp"&&this.ok(I,R.a,{s:f,so},I)) s+=R.n; } return s; },
     /* premie do obrażeń: wołane z dmgOf0 (przed Słabością), w masce RUL.mask */
-    dmg(f,a,d,p,o){ if(!o||!this.any("attack_damage")||!this.on()||!RUL.armed()) return 0; const L=this.curL||RUL.insts(); let s=0; for(const I of L){ const R=I.R; if(!R.s35||R.op!=="add"||R.what!=="attack_damage") continue; if(d!==o.act&&!R.a.some(t=>t.w==="dexh"||t.w==="anyd")) continue; /* 36pas: poza celem Aktywnym tylko reguły dexh (jak stary tor) */ if(this.ok(I,R.a,{s:f,so:p,d,o,p},I)) s+=R.n; } return s; },
+    dmg(f,a,d,p,o){ if(!o||!RUL.armed()||!RUL._kad||!this.on()) return 0; const L=this.curL||RUL.insts(); let s=0; for(const I of L){ const R=I.R; if(!R.s35||R.op!=="add"||R.what!=="attack_damage") continue; if(d!==o.act&&!R.a.some(t=>t.w==="dexh"||t.w==="anyd")) continue; /* 36pas: poza celem Aktywnym tylko reguły dexh (jak stary tor) */ if(this.ok(I,R.a,{s:f,so:p,d,o,p},I)) s+=R.n; } return s; },
     /* koszt: sg>0 premie dodatnie (+{C}), sg<0 obniżki ({C} less; tylko, gdy koszt > suma kolorowych – jak stary tor) */
-    cost(f,a,sg){ if(!this.any("attack_cost")||!RUL.armed()) return a; const L=this.cl||this.curL||RUL.insts(); let so=null; for(const I of L){ const R=I.R; if(!R.s35||R.op!=="add"||R.what!=="attack_cost"||(sg>0?!(R.n>0):!(R.n<0))) continue; if(!so) so=ownP(f); if(!this.ok(I,R.a,{s:f,so},I)) continue;
+    cost(f,a,sg){ if(!RUL.armed()||!RUL._kac) return a; const L=this.cl||this.curL||RUL.insts(); let so=null; for(const I of L){ const R=I.R; if(!R.s35||R.op!=="add"||R.what!=="attack_cost"||(sg>0?!(R.n>0):!(R.n<0))) continue; if(!so) so=ownP(f); if(!this.ok(I,R.a,{s:f,so},I)) continue;
         if(sg>0) a=Object.assign({},a,{cost:(a.cost||0)+R.n}); else if((a.cost||0)>Object.values(a.need||{}).reduce((k,v)=>k+v,0)) a=Object.assign({},a,{cost:a.cost+R.n}); }
       return a; }
   };
@@ -2250,8 +2567,8 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
         RUL35.curL=L; RUL35.useL=L; return mask0.call(this,fn); }
       finally{ RUL35.curL=tl; RUL35.useL=null; for(let i=un.length-1;i>=0;i--) un[i](); } };
   }
-  const hpOf=f=>{ if(!RUL35.any("hp")||!RUL35.on()||!RUL.armed()) return hpOf0(f); const L=RUL35.srcs(f,"hp"); if(!L) return hpOf0(f); const x=RUL35.maskSrc(L,()=>hpOf0(f)); let n=0, so=null; for(const I of L){ if(!so) so=ownP(f); if(RUL35.ok(I,I.R.a,{s:f,so},I)) n+=I.R.n; } return x+n; };
-  function cAdj(f,a){ if(!RUL35.any("attack_cost")||!RUL35.on()||!RUL.armed()) return cAdj0(f,a); const L=RUL35.srcs(f,"attack_cost"); if(!L) return cAdj0(f,a); return RUL35.maskSrc(L,()=>{ RUL35.cl=L; try{ return cAdj0(f,a); } finally{ RUL35.cl=null; } }); }
+  const hpOf=f=>{ if(!RUL.armed()||!RUL._khp||!RUL35.on()) return hpOf0(f); const L=RUL35.srcs(f,"hp"); if(!L) return hpOf0(f); const x=RUL35.maskSrc(L,()=>hpOf0(f)); let n=0, so=null; for(const I of L){ if(!so) so=ownP(f); if(RUL35.ok(I,I.R.a,{s:f,so},I)) n+=I.R.n; } return x+n; };
+  function cAdj(f,a){ if(!RUL.armed()||!RUL._kac||!RUL35.on()) return cAdj0(f,a); const L=RUL35.srcs(f,"attack_cost"); if(!L) return cAdj0(f,a); return RUL35.maskSrc(L,()=>{ RUL35.cl=L; try{ return cAdj0(f,a); } finally{ RUL35.cl=null; } }); }
   RUL35.eAny=function(f){ if(!f||!f.att) return false; for(const e of f.att){ if(!e||e.c!=="E"||e.basicE) continue; if(this.own2(e,f)) return true; } return false; };
   RUL35.stadFlow=function(what){ if(!RUL.armed()||!STAD||!STAD.c) return false; const r=this.own2(STAD.c,null); if(!r) return false; for(const x of r.rules) if(x.R.s35&&x.R.op==="cant"&&x.R.what===what) return true; return false; };
   RUL35.stAny=function(f){ return RUL35.on()&&RUL.armed()&&["poison","burn","asleep","confused","paralyzed"].some(c=>RUL.stBlocked(f,c)); };
@@ -2259,6 +2576,24 @@ function fxPlan(p,c,kind,aName){ const X=window.FLOWX; if(!X||!c) return null; c
   const watchOn=()=>RUL.armed()&&RUL35.on()?RUL.mask(()=>watchOn0()):watchOn0();
   function bubbly(f){ if(!RUL35.on()||!RUL.armed()||!RUL35.eOn()||!RUL35.eAny(f)) return bubbly0(f); return RUL.mask(()=>bubbly0(f)); }
   /* flow-cf11-35c-eng-end */
+/* @if cf11 */
+  /* flow-cf11-45-eng-start */
+  /* ===== CardFlow 3.45: atomy reguł s45 (warunki na własnego Pokémona / rękę / obrońcę). Wstawiane do domknięcia gry po flow-cf11-35c-eng-end. ===== */
+  { const atom0=RUL35.atom;
+    RUL35.atom=function(t,S,I){ const s=S.s;
+      switch(t.w){
+        case "sen": return !!s&&(s.att||[]).length>0;
+        case "sno": return !!s&&(s.att||[]).length===0;
+        case "sfull": return !!s&&!(s.dmg>0);
+        case "sspec": return !!s&&(s.att||[]).some(e=>e&&!e.basicE);
+        case "sengte": { const p=t.v.split(":"); return !!s&&(s.e||[]).filter(x=>x===SYMT[p[0]]).length>=+p[1]; }
+        case "sdcge": return !!s&&s.dmg>=10*(+t.v);
+        case "hand_eq": { const q=I.po, o=q&&P[1-q.i]; return !!(q&&o&&q.hand.length===o.hand.length); }
+        case "stype2": { const c=s&&s.c||{}; return t.v.split("|").some(L=>(c.t||[]).includes(SYMT[L])); }
+        case "dsevo": return !!(S.d&&S.d.c&&S.d.c.stage&&S.d.c.stage!=="Basic"); }
+      return atom0.call(this,t,S,I); }; }
+  /* flow-cf11-45-eng-end */
+/* @endif */
 /* @endif */
 /* @if !cf11 */
   function rocky(d){ if(!RUL.armed()) return rocky0(d); if(RUL.mask(()=>rocky0(d))) return true; const q=P[cur]; return !!(q&&RUL.ownerOf(d)&&RUL.gate("effects",{tp:RUL.ownerOf(d),tf:d,src:{kind:"attack_effect",pl:q,f:q.act}})); }
@@ -2401,6 +2736,40 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
     const ctx={p,o,f:null,def:null,c,a:null,kind:"trainer",name:nm(c),X:0,h:0,n:0,pl,costSkip:false,sel:[],hum:p.i===H,phase:"T",bot:!!bot,abTg:W||null}; window.FLOWX.last=ctx;
     const U=window.FLOWX.used||(window.FLOWX.used={}); U[c.k+"|stadium"]=(U[c.k+"|stadium"]||0)+1; fxRun(ctx,pl.tree,()=>{}); return true; }
 /* flow-cf11-39-eng-end */
+/* flow-cf11-48-eng-start */
+  /* ===== CardFlow 1.1g Fala 4.8: decyzja bota dla zdolności x48 / n48 (kopie warunków gałęzi useAbilities0 starego toru) ===== */
+  function fxAb48K(pl){ const it=(pl.tree||[]).find(x=>x&&x.n&&x.n.op==="x48"); return it?it.n.params.k:null; }
+  function fxAb48Wants(p,f,S,sh,k){ const oo=P[1-p.i];
+    if(sh==="x48"){ switch(k){
+      case "calm": return f===p.act&&!!oo.act&&stOf(oo.act).sp!=="asleep";
+      case "scald": return f===p.act&&!!oo.act&&!stOf(oo.act).burn;
+      case "tele": return f===p.act&&(()=>{ const me=(bestAtk(f,p,oo)||{}).x||0, bb=Math.max(0,...p.bench.map(g=>(bestAtk(g,p,oo)||{}).x||0)); return !me&&bb>0||!f.att.length&&bb>=30&&bb>=2*me; })();
+      case "distF": return f===p.act&&oo.hand.filter(Boolean).length>S.distF+1;
+      case "healA": { const g=S.healA.self?(f===p.act?f:null):p.act; return g&&g.dmg>0?{tg:g}:false; }
+      case "showT": { const v=a=>a?a.x+(a.ko?500:0):-1; return p.bench.includes(f)&&needInOk(p,S)&&v(bestAtk(f,p,oo))>(p.act?v(bestAtk(p.act,p,oo)):-1)+20; }
+      case "awings": return f===p.act&&p.hand.length<8;
+      case "skyT": { const v=a=>a?a.x+(a.ko?500:0):-1, cu=p.act?v(bestAtk(p.act,p,oo)):-1, b=p.bench.map(g=>({g,x:v(bestAtk(g,p,oo))})).sort((x,y)=>y.x-x.x)[0]; return b&&b.x>cu+20?{tg:b.g}:false; }
+      case "gwing": return oo.hand.filter(Boolean).length>=6;
+      case "xheal": { const L=all(p).filter(g=>g.dmg>0).sort((x,y)=>y.dmg-x.dmg); return megaG(p)&&L.length&&L[0].dmg>=30?{tg:L[0]}:false; }
+      case "awing": { const L=awingL(oo).sort((x,y)=>y.under.length-x.under.length||(x===oo.act?-1:1)); return f===p.act&&L.length?{tg:L[0]}:false; }
+      case "gfin": { const L=gfinL(p,f,S).sort((x,y)=>(y.hp||0)-(x.hp||0)); return L.length&&p.bench.length<4?{tg:L[0]}:false; }
+      case "emove": return true;   /* bot: emoveBot sam decyduje (as often as you like) */
+      case "accelO": return fxAbWants(p,f,S,"accel");
+      case "juice": { const g=all(p).filter(x=>x.dmg>0).sort((x,y)=>y.dmg-x.dmg)[0]; return g&&(!S.juice.ty||f.e.includes(S.juice.ty))?{tg:g}:false; }
+    } return false; }
+    if(sh==="n48"){
+      if(S.search) return !S.search.coin&&!S.search.onPlay&&!S.search.onEvo&&(!S.search.first||p.turns===1)&&wanted(p).length>0&&(!S.search.need||f.e.length>0);
+      if(S.esearch) return needE(p);
+      if(S.dsd) return p.deck.length>5;
+      if(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo) return drawOk(p,f,S.draw)&&!(S.draw.cost&&p.hand.length<2)&&!(S.draw.cost>=2)&&!(S.draw.costE&&(eCostI(f,S.draw.costE)<0||S.draw.mode==="refill"&&p.hand.length>=S.draw.n-1))&&!(S.draw.self&&f===p.act&&!p.bench.length)&&p.hand.length<7;
+      return false; }
+    return false; }
+  { const ab48=fxAbBot; fxAbBot=function(p,f,S){ const pl=fxAbPlan(f); if(!pl||!pl.ab||(pl.ab.sh!=="x48"&&pl.ab.sh!=="n48")) return ab48(p,f,S);
+    if(pl.ab.sh==="n48"&&(S.dsd||(S.draw&&S.draw.cost))) return false;   /* dsd (Deep Sea Draw) i dobieranie z kosztem (odrzucenie z ręki): bot gra starym torem (własny wybór karty) – flow tylko dla człowieka */
+    const K48=fxAb48K(pl);
+    if(pl.ab.sh==="x48"&&(K48==="emove"||K48==="accelO")){ const W0=fxAb48Wants(p,f,S,"x48",K48); if(W0) fxAbGo(p,P[1-p.i],f,true,()=>{ if(f.used===T) markOnce(p,S); },W0===true?null:W0); return true; }   /* "as often as you like": f.used ustawia sama gałąź (jak stary tor) */
+    const W=fxAb48Wants(p,f,S,pl.ab.sh,K48); if(W){ f.used=T; markOnce(p,S); fxAbGo(p,P[1-p.i],f,true,null,W===true?null:W); } return true; }; }   /* 4.8 */
+/* flow-cf11-48-eng-end */
 /* flow-cf11-mv-eng-start */
   /* ===== CardFlow 1.1g P3b: move_cards / reveal / shuffle_into_deck (chosen_card) / draw_opp (logika w flow-cf11-mv.js: window.CF11M) ===== */
   const CF11MV=window.CF11M.makeRuntime({fxLog:s=>fxLog(s),esc:s=>esc(s),nm:c=>nm(c),draw:(p,n)=>draw(p,n),shuffleArr:a=>shuffleArr(a,r),cVal:(p,c)=>cVal(p,c),
@@ -2912,7 +3281,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @if !cf11 */
       if(c.sub==="Supporter"&&p.sup!==T&&(!firstTurn||c._S.firstOK)&&!(c._S.briar&&P[1-p.i].prizes.length!==2)&&!(c._S.buff&&c._S.buff.last&&p.hand.filter(Boolean).length>1)&&trOk(p,c)) L.push({k:"trainer",hi,label:`Zagraj ${c.n}`});
 /* @else */
+/* @if cf11 */
+      if(c.sub==="Supporter"&&p.sup!==T&&(!firstTurn||c._S.firstOK||fxFirstOk(p,c))&&!(c._S.briar&&P[1-p.i].prizes.length!==2)&&!(c._S.buff&&c._S.buff.last&&p.hand.filter(Boolean).length>1)&&trOk(p,c)&&!cf41CantPay(p,c)) L.push({k:"trainer",hi,label:`Zagraj ${c.n}`});
+/* @else */
       if(c.sub==="Supporter"&&p.sup!==T&&(!firstTurn||c._S.firstOK||fxFirstOk(p,c))&&!(c._S.briar&&P[1-p.i].prizes.length!==2)&&!(c._S.buff&&c._S.buff.last&&p.hand.filter(Boolean).length>1)&&trOk(p,c)) L.push({k:"trainer",hi,label:`Zagraj ${c.n}`});
+/* @endif */
 /* @endif */
       if(c.sub==="Stadium"&&p.stad!==T&&p.noStad!==T&&!mbody(p)&&!(STAD&&STAD.c.n===c.n)&&lgOk(p,c)) L.push({k:"stadium",hi,label:`Zagraj Stadion ${c.n}${lgIs(c)?" (2 połówki)":""}`});
       if(c.c==="P"&&c._S&&c._S.dive&&diveOk(p,c)) L.push({k:"dive",hi,label:`${c.ab[0].n}: ${c.n} na Ławkę`}); // seria 17
@@ -3429,7 +3802,11 @@ function ironDo(p,I){ p.ironD={T:T+1,n:I.n,ty:I.ty}; lg&&lg(`… W następnej tu
   function wallyFx(p,f){ const h=f.dmg; f.dmg=0; if(h>0) f.healT=T; const es=eCards(f); f.att=f.att.filter(x=>!(x&&x.c==="E")); f.e=f.att.flatMap(x=>provOn(x,f.c)); p.hand.push(...es); lg&&lg(`… ${nm(f.c)} leczy ${h} obrażeń, ${es.length} Energii wraca na rękę.`); }
 /* @endif */
   function humanTrainer(p,o,c){ const S=c._S||{}; p.discard.push(c); if(S.amarys){ p.amaT=T; p.amaN=S.amarys; } /* seria 113 */ if(c.sub==="Supporter"){ p.sup=T; if(/^Team Rocket's/.test(c.n)) p.trT=T; } p.supN=c.n; if(/^Xerosic/.test(c.n)) p.xer=T; lg&&lg(`Ty: zagrywasz ${nm(c)}.`);
+/* @if cf11 */
+    if(fxTrainer(p,o,c,0)) return; /* 4C */ if(CF41.id(c)){ cf41Run({p,o,c,hum:true,costSkip:false,kind:"trainer",name:nm(c)},{k:CF41.id(c),i:0},()=>{}); return; } /* 41 */
+/* @else */
     if(fxTrainer(p,o,c,0)) return; /* 4C */
+/* @endif */
     if(S.giov){ pickOne("Giovanni: którego Pokémona Team Rocket's wstawić na Aktywnego?",p.bench.filter(isTR).map(f=>({f,c:f.c})),s1=>{ swapAct(p,s1.f,"Ty"); if(o.bench.length) pickOne("Którego Pokémona rywala wyciągnąć na Aktywnego?",o.bench.map(f=>({f,c:f.c})),s2=>gustIn(p,o,s2.f)); }); return; } // seria 20
     if(S.draw&&S.draw.surf){ pickOne("Surfer: kto ma wejść na Aktywnego?",p.bench.map(f=>({f,c:f.c})),s1=>{ swapAct(p,s1.f,"Ty"); const k=drawEff(p,S.draw); lg&&lg(`… dobierasz ${k} ${plKart(k)}.`); }); return; }
     if(S.bianca){ pickOne("Bianca's Devotion: którego Pokémona wyleczyć?",biaTg(p,S.bianca).map(f=>({f,c:f.c})),s1=>biaDo(s1.f)); return; }

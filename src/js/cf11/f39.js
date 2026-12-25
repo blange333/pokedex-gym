@@ -60,6 +60,10 @@ if(typeof module!=="undefined"&&module.exports) module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
 { const fxPre39=fxPre; fxPre=eff=>fxPre39(CF11T39.pre(eff)); }   /* 3.9: dokładne węzły zdolności -> x39 (przed wcześniejszymi fuzjami fxPre) */
 { const fxc39=fxCompile; fxCompile=function(c,eff,src){ return CF11T39.compile(fxc39,c,eff,src); }; }   /* 3.9: fuzje zdolności v2 -> accel_ab / x39 (tabela CF11T39.T39) */
+/* flow-cf11-41-wrap-start */
+{ const fxc41=fxCompile; fxCompile=function(c,eff,src){ return CF11T41.compile(fxc41,c,eff,src); }; }   /* 41: kształty ośmiu kart -> x41 (tylko przy CF41.on) */
+{ const fxPre41=fxPre; fxPre=eff=>fxPre41(CF11T41.pre(eff)); }   /* 41: surowy kształt ośmiu efektów -> x41 (przed wcześniejszymi fuzjami) */
+/* flow-cf11-41-wrap-end */
 CF11T34.SHAPES.x39={ match(S,N){ if(!S||N.length!==1||N[0].op!=="x39") return false; const k=(N[0].p||{}).k, sf=CF11T39.fpS(S); return CF11T39.T39.some(e=>e.k===k&&e.S===sf); } };   /* 3.9: kształt zdolności x39 (S zgodne z tabelą) */
 FX_OPS.x39=(n,k)=>{ const q=n.params||{}; return k==="trainer"&&Number.isInteger(q.i)&&["accelDraw","lunar","recon","dig","chains","vern","spk","surf","prism"].includes(q.k)&&Object.keys(q).every(x=>x==="k"||x==="i")&&q.k!=="?"; };
 /* flow-cf11-39-end */

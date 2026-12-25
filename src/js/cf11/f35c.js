@@ -24,7 +24,7 @@ function check(R){
   if(API.off||!R||!R.s35) return "brak s35";
   API.seen=true;
   if(R.op==="add"){ if(!WHATS.includes(R.what)) return "s35 add "+R.what; if(typeof R.n!=="number"||!isFinite(R.n)||R.n===0) return "s35 n"; if(R.what==="attack_cost"&&Math.abs(R.n)!==1) return "s35 koszt ±1"; return atomsOk(R.a)?"":"s35 atomy"; }
-  if(R.op==="prevent"||R.op==="cant"||R.op==="provides"){ if(R.cond&&(R.cond.k!=="c35"||!atomsOk(R.cond.a))) return "s35 cond"; return API.passOk?API.passOk(R):"s35 "+R.op; }
+  if(R.op==="prevent"||R.op==="cant"||R.op==="provides"||(R.op==="reduce"&&R.s45)){ if(R.cond&&(R.cond.k!=="c35"||!atomsOk(R.cond.a))) return "s35 cond"; return API.passOk?API.passOk(R):"s35 "+R.op; }
   return "s35 op "+R.op; }
 const rule=(what,n,a,desc)=>({s35:1,op:"add",what,n,a,target:TGT,source:ANY_SRC,scope:W,desc});
 const SH={w:"sh"}, SOWN={w:"sown"};
