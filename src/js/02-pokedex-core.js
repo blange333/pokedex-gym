@@ -79,7 +79,7 @@ function compute(){
   LIST=out;
 }
 function activeFilters(){ return (S.q?1:0)+(S.cat?1:0)+S.type.size+(ADV?S.sub.size+S.rule.size+S.mark.size+(S.set?1:0)+(S.hpMin?1:0)+(S.hpMax?1:0)+(S.prints?1:0)+(S.inDeck?1:0)+moreCount():0); }
-function paintReset(){ const n=activeFilters(), b=$("#resetTop"); if(!b) return; b.disabled=!n; b.textContent=n?`✕ Wyczyść filtry (${n})`:"✕ Wyczyść filtry"; b.title=n?"Pokaż znowu wszystkie karty":"Żaden filtr nie jest włączony"; }
+function paintReset(){ const n=activeFilters(), b=$("#resetTop"); if(!b) return; b.disabled=!n; b.innerHTML=(typeof uiIcon==="function"?uiIcon("close")+" ":"")+(n?`Wyczyść filtry (${n})`:"Wyczyść filtry"); b.title=n?"Pokaż znowu wszystkie karty":"Żaden filtr nie jest włączony"; }
 function refresh(){ syncChips(); paintReset(); compute(); S.shown=0; $("#grid").innerHTML=""; renderMore();
   const nU=new Set(LIST.map(x=>x.c.k)).size;
   $("#rInfo").textContent=S.prints&&ADV?`${LIST.length} druków (${nU} kart)`:`${LIST.length} kart`;
