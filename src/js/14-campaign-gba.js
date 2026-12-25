@@ -849,6 +849,11 @@ function tlaDraw(k,v,f){
   { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
+/* szeroki ekran: scena pośrodku, boki domknięte lustrzanym odbiciem (kafelek 320×112 powtarza się bez szwu), więc nie trzeba jej rozciągać na cały stół */
+const TLA_MQ = "@media (orientation:landscape),(min-width:700px)";
+function tlaWide(k,v,f){ return new Promise(ok=>{ const im = new Image(), done = u=>ok(u); im.onerror = ()=>done(im.src); im.onload = ()=>{ try{
+  const c = document.createElement("canvas"); c.width = TLA_W*2; c.height = TLA_H; const x = c.getContext("2d"), h = TLA_W/2; x.imageSmoothingEnabled = false;
+  x.drawImage(im,h,0); x.save(); x.scale(-1,1); x.drawImage(im,0,0,h,TLA_H,-h,0,h,TLA_H); x.drawImage(im,h,0,h,TLA_H,-TLA_W*2,0,h,TLA_H); x.restore(); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
 function campTlaId(stepId){ const m = TLA_MAP[stepId]; return m ? m[0]+"-"+m[1] : ""; }
 function campTlaCss(){
   let st = document.getElementById("campTlaCss");
@@ -872,6 +877,7 @@ function campTlaEnsure(id){
   const st = campTlaCss(); if(TLA_CACHE[id]) return;
   const [k,v] = id.split("-"); TLA_CACHE[id] = 1;
   const u0 = tlaDraw(k,+v,0), bot = TLA_BOT, u1 = tlaDraw(k,+v,1);
+  tlaWide(k,+v,0).then(w0=>tlaWide(k,+v,1).then(w1=>{ st.textContent += `\n${TLA_MQ}{.gb-board.has-tla .camp-tla[data-tla="${id}"] .t0{background-image:url(${w0})}.gb-board.has-tla .camp-tla[data-tla="${id}"] .t1{background-image:url(${w1})}}`; }));
   st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
 /* kontrakt: zwraca {cls, layer} dla planszy walki kampanii; poza kampanią puste */

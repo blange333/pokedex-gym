@@ -3748,6 +3748,8 @@ function uiIcon(name, cls = "") {
     "Dotknij, aby pominąć animację": "Tap to skip animation",
 
     /* --- Statuses (Special Conditions) --- */
+    "☠️ Trucizna": "☠️ Poison", "🔥 Oparzenie": "🔥 Burn", "💤 Sen": "💤 Asleep", "💤 Śpi dalej": "💤 Still asleep", "☀️ Budzi się!": "☀️ Wakes up!", "💫 Dezorientacja": "💫 Confused", "💫 Trafia siebie!": "💫 Hits itself!", "⚡ Paraliż": "⚡ Paralyzed", "🔥 Dalej się pali": "🔥 Still burning", "💨 Oparzenie mija": "💨 Burn ends",
+    "Wśród obejrzanych kart nie ma pasującego Pokémona.": "No matching Pokémon among the cards you looked at.", "Nikogo nie kładziesz na Ławkę.": "You don't put any Pokémon onto your Bench.", "… nie znajduje pasującego Pokémona.": "… finds no matching Pokémon.",
     "Otruty": "Poisoned",
     "Oparzony": "Burned",
     "Uśpiony": "Asleep",
@@ -4217,6 +4219,9 @@ function uiIcon(name, cls = "") {
     [/^Ręka (.+); talia (.+), odrzucone (.+)\.$/, "Hand $1; deck $2, discard $3."],
 
     /* Special conditions / coin / between turns */
+    [/^Oglądasz (\d+) kart – wybierz Pokémona na Ławkę$/, "You look at $1 cards — choose a Pokémon for your Bench"],
+    [/^Na Ławkę z talii: (.+)\. Reszta obejrzanych na spód talii\.$/, "Onto the Bench from the deck: $1. The rest go to the bottom of the deck."],
+    [/^… (.+) z talii na Ławkę, reszta obejrzanych na spód\.$/, "… $1 from the deck onto the Bench, the rest to the bottom."],
     [/^(.+) jest zdezorientowany – reszka[,:] (.+) obrażeń dla siebie, atak przepada\.$/, "$1 is Confused — tails, $2 damage to itself, attack fails."],
     [/^(.+) – trucizna: (.+) obrażeń\.$/, "$1 — Poison: $2 damage."],
     [/^(.+) – oparzenie: 20 obrażeń\.$/, "$1 — Burn: 20 damage."],
@@ -6818,7 +6823,7 @@ function gymSave(d){ if(!ZBIERACZ_URL||!d||GP.replay) return Promise.resolve(fal
     const body=JSON.stringify({...d,build:PG_BUILD,dane_kart:PG_DANE,talia_gracza_lista:mine,talia_rywala_lista:pgDeckList(dk[1]),karty_bez_efektu:has(LAB.eff.todo),karty_efekt_czesciowo:has(LAB.eff.czesciowo),rejestr_efektow:ok?LAB.eff.zmieniono:null});
     return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":kod},body,keepalive:!zgl&&body.length<60000}).then(r=>{ if(!zgl) toast(r.ok?"Partia wysłana organizatorowi. Dzięki!":"Nie udało się wysłać partii ("+r.status+")."); return r.ok; }).catch(()=>{ if(!zgl) toast("Nie udało się wysłać partii (brak połączenia)."); return false; });
   }catch(e){ return Promise.resolve(false); } }
-document.addEventListener("click",e=>{ if(e.target.closest("[data-pgkod]")) { const old=pgKod(); pgAskKod(false).then(async()=>{ if(pgKod()!==old){ DECKS={}; DECK=null; try{ lsSave(); }catch(x){} if(old){ ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}; ALBSRV=false; try{ albLocal(); }catch(x){} } await initStore(); await albLoad(); } try{ renderGym(); }catch(x){} }); } });
+document.addEventListener("click",e=>{ if(e.target.closest("[data-pgkod]")) { const old=pgKod(), konto=!!(old&&syncLoad("ptcg-synced-server"+pgKodSuf())); /* konto = poprzedni kod naprawdę działał, więc jego talie są na serwerze */ pgAskKod(false).then(async()=>{ if(pgKod()!==old){ if(konto){ try{ if(Object.keys(DECKS).length) localStorage.setItem("ptcg-decks-kopia",JSON.stringify({t:Date.now(),decks:DECKS})); }catch(x){} DECKS={}; DECK=null; try{ lsSave(); }catch(x){} } /* pierwszy kod albo poprawiona literówka: talie z tej przeglądarki zostają i trafiają na konto */ if(konto){ ALB={ver:0,active:"a1",albums:[{id:"a1",n:"Mój album",p:[]}]}; ALBSRV=false; try{ albLocal(); }catch(x){} } await initStore(); await albLoad(); } try{ renderGym(); }catch(x){} }); } });
 const FILE_MODE=location.protocol==="file:";
 let SRV={lab:false,zapis:false}; const SRVT="Działa tylko na serwerze domowym.", SRVD=` disabled title="${SRVT}"`;
 const SRVOFF=(h,t,b="")=>`<div class="gres srvoff"><h3>${h}</h3><p class="hint" style="font-size:12px">${t}</p>${b}</div>`;
@@ -7152,7 +7157,7 @@ function parseSim(c){
     const sp=m[4], k=/any number/i.test(m[3])?4:/^(?:an?|1)$/i.test(m[3])&&/ and an? /i.test(sp)?2:+((m[3].match(/\d+/)||[1])[0]);
     S.dig=mkDig(m[2],k,sp,{bottom:m[1].toLowerCase()==="bottom"}); }
   else if((m=t.match(/look at the top (\d+) cards of your deck and put ([2-9]) of them into your hand/i))) S.dig={look:+m[1],k:+m[2],any:true,exact:true,discRest:/Discard the other cards/i.test(t)}; // Explorer's Guidance (seria 16: dokładnie k, reszta na kupkę)
-  else if((m=t.match(/look at the top (\d+) cards of your deck and put (?:an?|1) ([^.]*?) you find there onto your Bench/i))) S.dig=mkDig(m[1],1,"Basic "+m[2],{notFirst:/can't use this card during your first turn/i.test(t)}); // Grimsley's Move
+  else if((m=t.match(/look at the top (\d+) cards of your deck and put (?:an?|1) ([^.]*?) you find there onto your Bench/i))) S.dig=mkDig(m[1],1,m[2],{bench:true,notFirst:/can't use this card during your first turn/i.test(t)}); // Grimsley's Move
   if(S.dig&&/if this Pokémon is in the Active Spot/i.test(t)) S.dig.active=true;
   // dociąganie Energii z górnych kart (Waitress, Grumpig, Kommo-o, Metang, Mega Rayquaza ex)
   if(!S.accel&&(m=t.match(/look at the top (\d+) cards of your deck and attach (any number of|up to \d+|an?|1) Basic (?:\{([GRWLPFDMN])\} )?Energy cards? you find there to ([^.]*?)(?:\.| in any way)/i))){
@@ -13346,7 +13351,10 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
   function trumpetDo(p,A,tg){ let k=0; for(const f of tg) k+=accel(p,A,f,true); lg&&lg(`… przyłącza ${k} Energii z kupki odrzuconych (${tg.map(f=>nm(f.c)).join(", ")}).`); }
   function accPick(p,A){ const L=accTg(p,A), a=attacker(p); return L.includes(a)?a:L.sort((x,y)=>potential(y)-potential(x))[0]; }
   function salvTg(p){ const tg=[]; for(const f of all(p)){ if(f.ev===T) continue; const sn=new Set(); for(const x of p.deck) if(x&&x.ev===f.c.n&&!x._sup&&!sn.has(x.n)){ sn.add(x.n); tg.push({f,c:x}); } } return tg; } // seria 21: Salvatore
+  /* Grimsley's Move: dowolny Pokémon {D} (także Stage 1 i 2) z wierzchu talii prosto na Ławkę; reszta obejrzanych potasowana na spód */
+  function digBench(p,D,c,seen){ const rest=seen.filter(x=>x!==c); for(const x of seen) p.deck.splice(p.deck.lastIndexOf(x),1); shuffleArr(rest,r); p.deck.unshift(...rest); if(c) p.bench.push(put(p,c)); }
   function trOk(p,c){ if(!fxReq(p,c,"trainer")) return false; /* cf11 P4: requires/restrictions */ const S=c._S||{}, A=S.accel; // seria 20
+    if(S.dig&&S.dig.bench&&(p.bench.length>=benchMax(p)||S.dig.notFirst&&p.turns<2||!p.deck.length)) return false;
     if(A&&A.tera&&!all(p).some(g=>g.c.tera)) return false; /* Glass Trumpet */
     if(S.last&&p.hand.some(x=>x&&x!==c)) return false; /* seria 113: Cassiopeia */
     if(S.mask&&!(p.discard.some(x=>maskOk(x,S.mask))&&all(p).some(g=>maskOk(g.c,S.mask)))) return false; /* seria 59 */
@@ -13620,7 +13628,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       if(S.tutor&&!S.tutor.onPlay&&!S.tutor.onEvo){ const L=supTutL(p,S.tutor); if(L.length) v=Math.max(v,S.tutor.top?2+L.length:3+L.length*1.5); if(S.tutor.top&&seekOn(p)&&p.deck.some(x=>seekV(p,o,p.act,x)>Math.max(0,seekTopV(p,o)))) v=Math.max(v,p.W.sSeek||10); } /* boty 03 */
       if(S.recover&&!S.draw){ const L=supRecL(p,cf41RR(c,S.recover)); if(L.length) v=Math.max(v,2+L.length*1.5); } /* boty 03 */
       if(switchCard(c)&&wantSwitch(p,o)) v=Math.max(v,p.W.sSwitch);
-      if(S.dig&&S.dig.any&&p.deck.length>12) v=Math.max(v,4); if(S.nplan||S.healBoth||S.healTy||S.hammer&&S.hammer.ko||S.larry||S.wally||S.crispin||S.stadE||S.lady||S.hassel||S.janine||S.bianca) v=Math.max(v,xSupVal(p,o,c)); if(S.xer) v=Math.max(v,(o.hand.filter(Boolean).length-S.xer)*1.2+(p.act&&(p.act.c._atks||[]).some(a=>atkFx(a).collude)&&o.bench.length?8:0)); if(S.eri) v=Math.max(v,o.hand.filter(Boolean).length>=4?3:1); if(S.morty) v=o.bench.length-1; if(S.lisia) v=lisiaTg(p,o)?11:0; if(S.acer) v=p.act&&all(o).some(g=>g.c.ex||g.c.mega)&&!p.act.shield?8:0; if(S.buff||!trOk(p,c)||S.amarys&&p.hand.length>2) v=0; /* seria 113: Amarys */ if(S.briar) v=o.prizes.length===2&&p.act&&p.act.c.tera&&(bestAtk(p.act,p,o)||{}).ko?9:0;
+      if(S.dig&&S.dig.bench&&p.deck.length>S.dig.look&&p.S.list.some(x=>digOk(S.dig,x))) v=Math.max(v,p.bench.length<3?5:3); if(S.dig&&S.dig.any&&p.deck.length>12) v=Math.max(v,4); if(S.nplan||S.healBoth||S.healTy||S.hammer&&S.hammer.ko||S.larry||S.wally||S.crispin||S.stadE||S.lady||S.hassel||S.janine||S.bianca) v=Math.max(v,xSupVal(p,o,c)); if(S.xer) v=Math.max(v,(o.hand.filter(Boolean).length-S.xer)*1.2+(p.act&&(p.act.c._atks||[]).some(a=>atkFx(a).collude)&&o.bench.length?8:0)); if(S.eri) v=Math.max(v,o.hand.filter(Boolean).length>=4?3:1); if(S.morty) v=o.bench.length-1; if(S.lisia) v=lisiaTg(p,o)?11:0; if(S.acer) v=p.act&&all(o).some(g=>g.c.ex||g.c.mega)&&!p.act.shield?8:0; if(S.buff||!trOk(p,c)||S.amarys&&p.hand.length>2) v=0; /* seria 113: Amarys */ if(S.briar) v=o.prizes.length===2&&p.act&&p.act.c.tera&&(bestAtk(p.act,p,o)||{}).ko?9:0;
       if(v>bv){bv=v;best=c;} } return {best,bv}; }
   function playSupporter(p,o,firstTurn){ const laS=p.LA&&p.LA.sup!=null; if(p.sup===T||p.oo&&p.oo.sup&&!laS) return; let {best,bv}=supBest(p,o,firstTurn);
     if(laS){ best=p.LA.sup==="-"?null:p.hand.find(c=>c&&c.sub==="Supporter"&&c.n===p.LA.sup&&(!firstTurn||c._S.firstOK||fxFirstOk(p,c))&&trOk(p,c))||null; bv=1e9; } /* look 2 */
@@ -13643,6 +13651,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     else if(S.draw){ if(S.surge&&surgeDo(p,o)) return; /* seria 78 */ if(S.morty) discardHandCost(p,1,null); if(S.kofu){ const v=x=>x.c==="T"&&x.sub==="Supporter"?0:x.c==="T"&&x.sub==="Stadium"?1:x.c==="E"?2:x.c==="T"?3:4; for(let i=0;i<2;i++){ const x=p.hand.filter(Boolean).sort((u,w)=>v(u)-v(w))[0]; if(!x) break; p.hand.splice(p.hand.indexOf(x),1); p.deck.unshift(x); } lg&&lg("… 2 karty z ręki na spód talii."); } /* seria 77 */ if(S.draw.surf){ if(!p.bench.length) return; doSwitch(p,o); } drawEff(p,S.draw); }
     else if(S.accel){ accel(p,S.accel,accPick(p,S.accel),S.accel.from==="discard"); }
     else if(S.esearch) eFetch(p,S.esearch,S.esTypes||S.esT&&Array(S.esearch).fill(S.esT));
+    else if(S.dig&&S.dig.bench){ const top=p.deck.slice(-S.dig.look), got=p.bench.length<benchMax(p)?top.filter(x=>digOk(S.dig,x)).sort((x,y)=>cVal(p,y)-cVal(p,x)||(y.hp||0)-(x.hp||0))[0]:null; digBench(p,S.dig,got||null,top); lg&&lg(got?`… ${nm(got)} z talii na Ławkę, reszta obejrzanych na spód.`:"… nie znajduje pasującego Pokémona."); }
     else if(S.dig&&S.dig.any){ const top=p.deck.slice(-S.dig.look), got=top.slice().sort((x,y)=>cVal(p,y)-cVal(p,x)).slice(0,S.dig.k); for(const x of got){ p.deck.splice(p.deck.lastIndexOf(x),1); p.hand.push(x); }
       if(S.dig.discRest) for(const x of top) if(!got.includes(x)){ p.deck.splice(p.deck.lastIndexOf(x),1); p.discard.push(x); } lg&&lg(`… bierze ${got.length} z ${top.length} kart${S.dig.discRest?", resztę odrzuca":""}.`); } // seria 16
     else if(switchCard(c)) doSwitch(p,o,c);
@@ -16154,6 +16163,8 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
     if(c.c==="T"){ const mG=(c.e||"").match(/^Search your deck for a Basic \{([A-Z])\} Energy card or a Basic \{([A-Z])\} Pokémon/i); if(mG){ const tE=SYMT[mG[1]], tP=SYMT[mG[2]]; deckPick(x=>(x.basicE&&x._etype===tE)||(x.c==="P"&&x.stage==="Basic"&&(x.t||[]).includes(tP)),1,`Wybierz Energię ${tE} albo Pokémona Basic ${tP} z talii`,"hand"); return; } } /* bugi-b1: Fighting Gong */
     if(S.esTypes){ const st=i=>{ if(i<S.esTypes.length) deckPick(x=>x.basicE&&x._etype===S.esTypes[i],1,`Wybierz Basic ${S.esTypes[i]} Energy z talii`,"hand",()=>st(i+1)); }; st(0); return; } // seria 16
     if(S.esearch){ deckPick(x=>x.basicE&&(!S.esT||x._etype===S.esT),S.esearch,`Wybierz Energię z talii (do ${S.esearch})`,"hand"); return; }
+    if(S.dig&&S.dig.bench){ const seen=p.deck.slice(-S.dig.look), L=seen.filter(x=>digOk(S.dig,x)); if(!L.length){ digBench(p,S.dig,null,seen); lg&&lg("Wśród obejrzanych kart nie ma pasującego Pokémona."); return; }
+      pick(`Oglądasz ${seen.length} kart – wybierz Pokémona na Ławkę`,L.map(x=>({c:x})),0,1,sel=>{ const c=sel.length?sel[0].c:null; digBench(p,S.dig,c,seen); lg&&lg(c?`Na Ławkę z talii: ${nm(c)}. Reszta obejrzanych na spód talii.`:"Nikogo nie kładziesz na Ławkę."); }); return; }
     if(S.dig){ const top=S.dig.bottom?p.deck.slice(0,S.dig.look):p.deck.slice(-S.dig.look); const ok=x=>digOk(S.dig,x);
       const kk=Math.min(S.dig.k,top.filter(ok).length);
       pick(`Oglądasz ${S.dig.look} kart – weź ${S.dig.exact?"":"do "}${S.dig.k}`,top.filter(ok).map(x=>({c:x})),S.dig.exact?kk:0,S.dig.k,sel=>{ if(S.dig.pt){ const f1=digPT(S.dig); sel=sel.filter(s=>f1(s.c)); } for(const s of sel){ p.deck.splice(p.deck.lastIndexOf(s.c),1); p.hand.push(s.c); }
@@ -20607,7 +20618,7 @@ async function gpOpponent(){ const G=GP.G; GP.busy=true; GP.skip=false; renderGy
   if(GP.who!=="bot"&&GP.claudeOk!==false){ const ok=await gpClaudeTurn(); if(!ok){ GP.claudeOk=false; GP.msg="Claude jest niedostępny – rywalem jest teraz bot."; G.botTurn(); } }
   else { if(!(await botPlanWait(G))) return; if(GP.anim) await gbBotAnim(G); else G.botTurn(); }
   if(GP.G!==G){ GP.busy=false; return; }
-  G.endTurn(); GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }
+  gbStEnd(G,!GP.anim,()=>{ GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }); }
 async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
   while(!G.over&&calls<4&&GP.G===G){ calls++; const L=G.legal(); if(!L.length) break;
     let res; try{ const rq=await fetch("api/gym/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:GP.who==="claude-sonnet"?"sonnet":"haiku",stan:G.claudeView(1),akcje:L.map(x=>x.label)})});
@@ -20617,11 +20628,11 @@ async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
     for(const lab of want){ const L2=G.legal(), a=L2.find(x=>x.label===lab); if(!a) continue; const s0=GP.anim?gbOpSnap(G):null; const r=G.act(a.id); while(G.pend) G.autoChoose(); if(r==="end"){ ended=true; break; } renderGym(); if(GP.anim&&!GP.skip) await gbClaudeStep(G,s0); }
     if(ended||!want.length) break; }
   G.setActor(0); return true; }
-function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); try{ const a0=G.legal().find(x=>x.id===id); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear();
+function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
   const fin=()=>{ if(r==="end"&&!G.pend){ gpEndHuman(); return; } if(r==="end") GP.endAfterPend=true; renderGym(); };
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
-  gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
-function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } G.endTurn(); G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }
+  gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
+function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } gbStEnd(G,true,()=>{ G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }); }
 function gpChoose(){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
   if(idx.length<P0.min||idx.length>P0.max){ toast(P0.min===P0.max?`Wybierz ${P0.min}.`:`Wybierz od ${P0.min} do ${P0.max}.`); return; }
   if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["choose",idx]); return; } G.choose(idx); if(GP.setup){} if(G.pend){ renderGym(); return; } if(GP.endAfterPend){ gpEndHuman(); return; }
@@ -21990,6 +22001,11 @@ function tlaDraw(k,v,f){
   { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
+/* szeroki ekran: scena pośrodku, boki domknięte lustrzanym odbiciem (kafelek 320×112 powtarza się bez szwu), więc nie trzeba jej rozciągać na cały stół */
+const TLA_MQ = "@media (orientation:landscape),(min-width:700px)";
+function tlaWide(k,v,f){ return new Promise(ok=>{ const im = new Image(), done = u=>ok(u); im.onerror = ()=>done(im.src); im.onload = ()=>{ try{
+  const c = document.createElement("canvas"); c.width = TLA_W*2; c.height = TLA_H; const x = c.getContext("2d"), h = TLA_W/2; x.imageSmoothingEnabled = false;
+  x.drawImage(im,h,0); x.save(); x.scale(-1,1); x.drawImage(im,0,0,h,TLA_H,-h,0,h,TLA_H); x.drawImage(im,h,0,h,TLA_H,-TLA_W*2,0,h,TLA_H); x.restore(); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
 function campTlaId(stepId){ const m = TLA_MAP[stepId]; return m ? m[0]+"-"+m[1] : ""; }
 function campTlaCss(){
   let st = document.getElementById("campTlaCss");
@@ -22013,6 +22029,7 @@ function campTlaEnsure(id){
   const st = campTlaCss(); if(TLA_CACHE[id]) return;
   const [k,v] = id.split("-"); TLA_CACHE[id] = 1;
   const u0 = tlaDraw(k,+v,0), bot = TLA_BOT, u1 = tlaDraw(k,+v,1);
+  tlaWide(k,+v,0).then(w0=>tlaWide(k,+v,1).then(w1=>{ st.textContent += `\n${TLA_MQ}{.gb-board.has-tla .camp-tla[data-tla="${id}"] .t0{background-image:url(${w0})}.gb-board.has-tla .camp-tla[data-tla="${id}"] .t1{background-image:url(${w1})}}`; }));
   st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
 /* kontrakt: zwraca {cls, layer} dla planszy walki kampanii; poza kampanią puste */
@@ -22379,7 +22396,7 @@ async function gbBotAnim(G){ const L=GP.log, own=Object.prototype.hasOwnProperty
   L.push=function(...a){ GP.coinDefer=[]; let r; try{ r=orig.apply(this,a); } finally{ var coins=GP.coinDefer; GP.coinDefer=null; } try{ gbLazy(); const cap=plain(a[a.length-1]), d=gbDiff(G,snap); snap=d.next; GP.cap=cap; const abI=gbAbDet2(G,cap,abSeen); const fr={pz:[G.P[0].taken||0,G.P[1].taken||0],html:gbBoardHtml(),n:this.length,played:abI&&!/ atakuje „| używa „/.test(cap)?[]:gbNamed(pool,cap),ch:d.ch,cap,coins,ab:abI}; frames.push(fr); if(/ewoluuje/.test(cap)) lz.push(fr); }catch(e){} return r; };
   try{ G.botTurn(); gbLazy(); try{ const lf=frames[frames.length-1]; for(let k=0;lf&&k<5;k++){ const x=gbAbDet2(G,"",abSeen); if(!x) break; frames.push(Object.assign({},lf,{played:[],ch:[],coins:[],ab:x})); } }catch(e){} } finally{ if(own) L.push=orig; else delete L.push; GP.cap=null; }
   GP.skip=false;
-  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbKoIdle(); if(GP.skip||!GP.G||GP.G!==G) break; GP.framePz=f.pz||null; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.ab) gbAbPlay(f.ab,G); if(f.coins&&f.coins.length){ await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } if(/ atakuje „| używa „/.test(f.cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
+  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbKoIdle(); if(GP.skip||!GP.G||GP.G!==G) break; GP.framePz=f.pz||null; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.ab) gbAbPlay(f.ab,G); if(f.coins&&f.coins.length){ if(f.coins.some(c=>c.why==="dezorientacja")) await gbStPre("confused","1:-1"); await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } if(/ atakuje „| używa „/.test(f.cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; GB_FX.st=gbStKind(f.cap); renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
   const fl=document.querySelector(".gb-fly"); if(fl) fl.className="gb-fly";
   GP.frame=null; GP.logN=null; GP.framePz=null; }
 /* ręka: Pokémony (Basic, Stage 1, Stage 2) – Trenerzy (Supporter, Item, Tool, Stadium) – Energie (podstawowe, specjalne) */
@@ -22567,7 +22584,7 @@ const GB_FX={until:0};
 function gbHold(ms){ GB_FX.until=Math.max(GB_FX.until,Date.now()+ms); }
 function gbFxSnap(){ try{ if((GYM.tab!=="play"&&!(GYM.tab==="mp"&&GP.pvp))||!GP.G) return null; const M=document.getElementById("gymMain"), B=M&&M.querySelector(".gb-board:not(.gb-curtain)"); if(!B) return null;
   const R=e=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null; };
-  const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e)}));
+  const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e),st:new Set([...e.querySelectorAll('[class^="st-"]')].map(x=>x.className.slice(3)))}));
   const num=q=>{ const e=B.querySelector(q); return e?+e.textContent||0:0; }, pile=w=>`.gb-side.${w} .gb-pile:not(.disc)`;
   return {g:GP.G,mons,hand:[...B.querySelectorAll(".gb-hand [data-gph]")].slice(0,8).map(R).filter(Boolean),
     deck:[num(pile("me")+" b"),num(pile("op")+" b")],deckR:[R(B.querySelector(pile("me"))),R(B.querySelector(pile("op")))],
@@ -22608,12 +22625,12 @@ document.addEventListener("scroll",()=>{ const c=GB_CUR; if(c.el){ c.el.style.to
 window.addEventListener("resize",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 window.addEventListener("orientationchange",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 document.addEventListener("pointerdown",()=>{ const c=GB_CUR; if(!c.el||Date.now()-c.t0<450) return; gbCurEnd(true); const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click",sw,{capture:true,once:true}); setTimeout(()=>document.removeEventListener("click",sw,true),600); },true);
-function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
+function gbFx(a,b,ob){ const AK=GB_FX.atk, ST=GB_FX.st; GB_FX.atk=null; GB_FX.st=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
   const lag=document.querySelector(".gb-trfly")?850:0, evo=[], dm=[];
   b.mons.forEach((m,k)=>{ const o=a.mons.get(k); if(!o||!m.r) return; const ev=o.u===m.u&&o.n!==m.n&&!!m.ev&&(m.ev===o.n||gbEvOf(G,m.ev)===o.n);
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
   const neg=dm.filter(x=>x.dd<0), pos=dm.filter(x=>x.dd>0);
-  if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red));
+  if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red,ST)); try{ gbStAfter(G,a,b,dm,ST,AK===0||AK===1); }catch(e){}
   evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); try{ gbSwapFx(a,b,lag,red); }catch(e){} let hasKo=false;
   try{
     const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
@@ -22624,7 +22641,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     }
     GB_FX.pzG=G; GB_FX.pz=pzNow;
   }catch(e){}
-  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo}); }catch(e){}
+  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo,st:ST}); }catch(e){}
   [0,1].forEach(i=>{ const k=b.deck[i]-a.deck[i]; if(k>=2&&b.deckR[i]) gbShuf(i?(a.ohand?[a.ohand]:null):(a.hand.length?a.hand:null),b.deckR[i],Math.min(k,7),b.side[i],lag?900:0,red,i); }); }
 function gbFxEl(cls,r,html){ const e=document.createElement("i"); e.className=cls; e.setAttribute("aria-hidden","true"); if(html!=null) e.innerHTML=html;
   if(r){ e.style.left=r.left+"px"; e.style.top=r.top+"px"; e.style.width=r.width+"px"; e.style.height=r.height+"px"; } document.body.appendChild(e); setTimeout(()=>e.remove(),6000); return e; }
@@ -22729,7 +22746,7 @@ function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const bd=(nom&&!red)?d*2000/nom:d; b.style.animationDuration=(bd/1000*.975)+"s"; document.body.appendChild(b); setTimeout(()=>b.remove(),d+150);
   try{ gbKoSeq(forMe,delta,red,d,dead,nom); }catch(e){}
 }
-function gbDmgPop(x,red){ GBQ.spot=Math.max(GBQ.spot,Date.now()+1200); const r=x.m.r, hit=x.dd>0, e=gbFxEl("gb-dmgpop "+(hit?"hit":"heal"),null,`${hit?"−":"+"}${Math.abs(x.dd)}`);
+function gbDmgPop(x,red,st){ GBQ.spot=Math.max(GBQ.spot,Date.now()+1200); const r=x.m.r, hit=x.dd>0, e=gbFxEl("gb-dmgpop "+(hit?"hit":"heal")+(hit&&st?" dk-"+st:""),null,`${hit?"−":"+"}${Math.abs(x.dd)}`);
   e.style.left=(r.left+r.width/2)+"px"; e.style.top=(r.top+r.height*.35)+"px";
   e.animate(red?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:0}]
     :[{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:"translate(-50%,-50%) scale(1.25)",opacity:1,offset:.18},{transform:"translate(-50%,-75%) scale(1)",opacity:1,offset:.65},{transform:"translate(-50%,-160%) scale(.9)",opacity:0}],{duration:1300,fill:"forwards"});
@@ -22764,11 +22781,11 @@ function gbShuf(src,to,n,side,delay,red,s){ gbHold(delay+1200); setTimeout(()=>{
     b.animate([{transform:"none",opacity:1},{transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-40)}px) rotate(${sg*22}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.round(dx)}px,${Math.round(dy)}px) rotate(${sg*6}deg) scale(${Math.min(1,to.width/W).toFixed(2)})`,opacity:.15}],{duration:620,delay:j*80,easing:"ease-in-out",fill:"both"}); }
   setTimeout(()=>{ const d=document.querySelector(`#gymMain .gb-side.${s?"op":"me"} .gb-pile:not(.disc)`); if(d){ d.classList.remove("gb-bump"); void d.offsetWidth; d.classList.add("gb-bump"); } },red?0:620+n*80); },delay); }
 function gbShort(t){ return String(t).replace(/\s*[–-]\s*[^–]*?\s*\((?:Ławka \d+|Aktywny)\)\s*$/,"").replace(/\s*\((?:Ławka \d+|Aktywny)\)\s*$/,""); }
-function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; const vh=innerHeight, key="pc"+innerWidth+"x"+vh+"x"+Math.round(b.getBoundingClientRect().width);
+function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; const vh=innerHeight, top=Math.round(b.getBoundingClientRect().top+scrollY), key="pc"+innerWidth+"x"+vh+"x"+top+"x"+Math.round(b.getBoundingClientRect().width); w.style.setProperty("--gbtop",top+"px"); /* log kończy się razem z oknem, także pod paskiem walki w Przygodzie */
   if(GB_FIT.key===key){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); else w.style.removeProperty("--cw"); return; }
   GB_FIT.key=key; GB_FIT.cw=0; w.style.removeProperty("--cw");
   const st=b.querySelector(".gb-strip"), room=()=>0;
-  const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh+28) return false;
+  const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh-4) return false;
     for(const x of b.querySelectorAll(".gb-side>*")) if(x.scrollWidth>x.clientWidth+2) return false; return true; };
   let lo=54, hi=210, best=0; while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
   GB_FIT.cw=best; if(best) w.style.setProperty("--cw",best+"px"); else w.style.removeProperty("--cw"); }
@@ -23401,7 +23418,7 @@ function gbAnimDirPost(G, AK, hit, ctx) {
   try {
     if (ctx && !gbAnimOff()) {
       if (!(typeof GB_CUR !== "undefined" && GB_CUR.el)) (ctx.evo || []).forEach(gbEvoFlash);
-      gbElemHits(G, AK, hit, ctx);
+      if (!ctx.st) gbElemHits(G, AK, hit, ctx); /* trucizna i oparzenie mają własny efekt (15c) */
     }
   } catch (e) {}
   try { gbStadSync(G); } catch (e) {}
@@ -23411,6 +23428,105 @@ function gbAnimDirPost(G, AK, hit, ctx) {
     const key = AK === 0 ? "1:-1" : "0:-1";
     gbWeakBurst(key);
   }
+}
+/* src/js/15c-stany-fx.js — Stany Specjalne: własny efekt i osobna chwila (po ataku / między turami / przed atakiem).
+   Tylko widok: silnik kończy turę od razu, a stół odtwarzamy z klatek zapisanych przy wpisach logu (jak w gbBotAnim). */
+const GB_ST_TXT = { poison: "☠️ Trucizna", burn: "🔥 Oparzenie", asleep: "💤 Sen", still: "💤 Śpi dalej", wake: "☀️ Budzi się!", confused: "💫 Dezorientacja", selfhit: "💫 Trafia siebie!", paralyzed: "⚡ Paraliż", burnon: "🔥 Dalej się pali", burnoff: "💨 Oparzenie mija" };
+const GB_ST_LOG = [[/ – trucizna: \d+ obrażeń|obrażeń od trucizny/, "poison"], [/ – oparzenie: \d+ obrażeń|obrażeń od oparzenia/, "burn"], [/: oparzenie mija\.$/, "burnoff"], [/ budzi się\.$/, "wake"], [/jest zdezorientowany – reszka/, "selfhit"]];
+const gbStKind = cap => { const x = GB_ST_LOG.find(r => r[0].test(cap)); return x ? x[1] : null; };
+const GB_ST_SVG = (() => {
+  const bub = [[24, 60, 7, 0], [40, 66, 9, 90], [56, 60, 6, 180], [32, 50, 5, 260], [49, 48, 7, 340]].map(([x, y, r, d]) => `<g class="up" style="--d:${d}ms"><circle class="m s" cx="${x}" cy="${y}" r="${r}"/><circle class="l" cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .3}"/></g>`).join("");
+  const fl = (x, s, d) => `<g class="fl" style="--d:${d}ms;transform-origin:${x}px 74px"><g transform="translate(${x} 74) scale(${s})"><path class="m s" d="M1-46C5-33 17-26 17-12A17 13 0 0 1-17-12C-17-22-9-27-7-36-2-33-1-28-1-24 4-31 5-38 1-46Z"/><path class="l" d="M0-22C3-15 8-12 8-6A8 6 0 0 1-8-6C-8-12-3-14 0-22Z"/></g></g>`;
+  const z = (x, y, s, d) => `<g class="zz" style="--d:${d}ms"><path class="s0" transform="translate(${x} ${y}) scale(${s})" d="M0 0H14L2 16H15"/><path class="s1" transform="translate(${x} ${y}) scale(${s})" d="M0 0H14L2 16H15"/></g>`;
+  const star = (R, q) => Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90) * Math.PI / 180, d = i % 2 ? q : R; return (Math.cos(a) * d).toFixed(1) + "," + (Math.sin(a) * d).toFixed(1); }).join(" ");
+  const orb = [0, 1, 2].map(i => `<g class="orb" style="--d:${-i * 300}ms"><polygon class="m s" points="${star(8, 3.6)}"/></g>`).join("");
+  const conf = `<g transform="translate(40 26)">${orb}</g>`;
+  const rays = Array.from({ length: 8 }, (_, i) => `<path class="s1" transform="rotate(${i * 45} 40 40)" d="M40 6V17"/>`).join("");
+  const puff = [[28, 60, 9, 0], [44, 56, 11, 90], [54, 64, 8, 180]].map(([x, y, r, d]) => `<circle class="m s up" style="--d:${d}ms" cx="${x}" cy="${y}" r="${r}"/>`).join("");
+  const bolt = `<g class="fl" style="--d:0ms;transform-origin:40px 40px"><path class="m s" d="M48 5 20 44h16l-7 31 32-43H44Z"/></g>`;
+  const fire = fl(20, .8, 60) + fl(61, .85, 120) + fl(40, 1.15, 0), zzz = z(18, 48, 1, 0) + z(36, 30, 1.25, 160) + z(56, 8, 1.6, 320);
+  return { poison: bub, burn: fire, burnon: fire, asleep: zzz, still: zzz, wake: `<g class="pop"><circle class="m s" cx="40" cy="40" r="15"/>${rays}</g>`, confused: conf, selfhit: conf, paralyzed: bolt, burnoff: puff };
+})();
+/* efekt na Pokémonie „strona:miejsce”; zwraca czas trwania [ms] */
+function gbStFx(kind, key) {
+  try {
+    if (!GB_ST_SVG[kind] || GP.skip) return 0;
+    const root = GB_CUR.el || gbLiveBoard(), mon = root && root.querySelector(`.gb-mon[data-gbm="${key}"]`), r = mon && mon.getBoundingClientRect();
+    if (!r || !r.width) return 0;
+    const red = matchMedia("(prefers-reduced-motion:reduce)").matches, ms = GP.speed === 2 ? 1150 : 850, w = r.width * 1.1;
+    const q = { left: r.left + (r.width - w) / 2, top: r.top + (r.height - w) / 2, width: w, height: w };
+    if (!red) { const e = gbVfxLayer("gb-stfx", q, `<svg viewBox="0 0 80 80">${GB_ST_SVG[kind]}</svg>`, ms); e.dataset.st = kind; e.style.setProperty("--ms", ms + "ms"); }
+    const t = gbFxEl("gb-stlab", null, GB_ST_TXT[kind]); t.dataset.st = kind; t.style.setProperty("--ms", ms + "ms");
+    const half = t.offsetWidth / 2 + 6; t.style.left = Math.max(half, Math.min(innerWidth - half, r.left + r.width / 2)) + "px"; t.style.top = (r.top + r.height * .8) + "px";
+    setTimeout(() => t.remove(), ms); (GB_FX.stl || (GB_FX.stl = [])).push({ t: Date.now(), kind, key }); GB_FX.stl = GB_FX.stl.slice(-40);
+    gbHold(ms); return ms;
+  } catch (e) { return 0; }
+}
+/* wołane z gbFx po narysowaniu stołu. st = rodzaj klatki stanu; atk = render ataku (wtedy nowy stan pokazujemy dopiero po ciosie) */
+function gbStAfter(G, a, b, dm, st, atk) {
+  const act = k => /:-1$/.test(k);
+  if (st) { const x = dm.find(d => d.dd > 0 && act(d.k)); if (x) gbStFx(st, x.k); }
+  let n = 0;
+  b.mons.forEach((m, k) => {
+    const o = a.mons.get(k); if (!o || o.u !== m.u || !act(k)) return;
+    if (st === "wake" && o.st.has("asleep") && !m.st.has("asleep")) gbStFx("wake", k);
+    if (st === "burnoff" && o.st.has("burn") && !m.st.has("burn")) gbStFx("burnoff", k);
+    m.st.forEach(s => {
+      if (o.st.has(s) || !GB_ST_SVG[s]) return;
+      const wait = (atk ? 900 + gbPad(PAD_ATK_PO) : 0) + n++ * 500, sel = `.gb-mon[data-gbu="${m.u}"]`;
+      if (!wait) { gbStFx(s, k); return; }
+      const B = gbLiveBoard(), hid = B ? [...B.querySelectorAll(`${sel} .st-${s}`)] : []; hid.forEach(e => { e.classList.remove("st-" + s); e.classList.add("st-wait"); });
+      gbHold(wait + (GP.speed === 2 ? 1150 : 850));
+      setTimeout(() => { hid.forEach(e => { e.classList.remove("st-wait"); e.classList.add("st-" + s); }); const L = gbLiveBoard(); if (GP.G === G && L && L.querySelector(`${sel}[data-gbm="${k}"] .st-${s}`)) gbStFx(s, k); }, wait);
+    });
+  });
+}
+/* dezorientacja: efekt na atakującym, zanim poleci moneta */
+async function gbStPre(kind, key) { const ms = gbStFx(kind, key); if (ms) await gbWait(ms * .75); }
+const gbStAny = G => G.P.some(p => { const f = p.act, s = f && G.stOf(f); return !!s && !!(s.poison || s.burn || s.sp); });
+const gbStPz = G => [G.P[0].taken || 0, G.P[1].taken || 0];
+async function gbStSettle(min) { await gbWait(Math.max(min, GB_FX.until - Date.now())); await gbKoIdle(); }
+/* koniec tury z osobno pokazanymi stanami; pre = najpierw pokaż stół po ataku (gracz albo rywal bez animacji). Potem done() */
+function gbStEnd(G, pre, done) {
+  if (GP.pvp || GP.replay || GP.skip || GP.noFx || document.hidden || GYM.tab !== "play" || !gbLiveBoard() || !gbStAny(G)) { G.endTurn(); done(); return; }
+  const L = GP.log, own = Object.prototype.hasOwnProperty.call(L, "push"), orig = L.push, fr = [], used = new Set(), b0 = GP.busy;
+  GP.busy = true;
+  const first = { html: gbBoardHtml(), n: L.length, pz: gbStPz(G) }; let pz = first.pz;
+  const who = c => { const w = c === "sen" ? "asleep" : "burn"; for (const i of [0, 1]) { const f = G.P[i].act, s = f && G.stOf(f); if (s && !used.has(w + i) && (w === "burn" ? s.burn : s.sp === "asleep")) { used.add(w + i); return i; } } return null; };
+  L.push = function (...x) {
+    GP.coinDefer = []; let r, coins; try { r = orig.apply(this, x); } finally { coins = GP.coinDefer; GP.coinDefer = null; }
+    try {
+      const cap = plain(x[x.length - 1]), k = gbStKind(cap), now = gbStPz(G), w = coins.length && /^(sen|oparzenie)$/.test(coins[0].why) ? who(coins[0].why) : null;
+      if (w != null) coins.forEach(c => { c.who = w; });
+      if (k || coins.length || now[0] !== pz[0] || now[1] !== pz[1]) {
+        const f = { html: gbBoardHtml(), n: this.length, pz: now, k, coins, w }, last = fr[fr.length - 1];
+        if (cap[0] === "…" && k && last && last.k === k) fr.pop(); /* dodatkowa trucizna / oparzenie: jedna wspólna liczba */
+        fr.push(f); pz = now;
+      }
+    } catch (e) {}
+    return r;
+  };
+  try { G.endTurn(); } finally { if (own) L.push = orig; else delete L.push; }
+  const show = (f, k) => { GP.frame = f.html; GP.logN = f.n; GP.framePz = f.pz; GB_FX.st = k; renderGym(); };
+  (async () => {
+    const stop = () => GP.skip || GP.G !== G, min = GP.speed === 2 ? 900 : 550;
+    try {
+      if (pre) { show(first, GB_FX.st || null); await gbStSettle(fr.length ? min : 0); }
+      for (const f of fr) {
+        if (stop()) break;
+        if (f.coins.length) {
+          const sen = f.coins[0].why === "sen", key = f.w + ":-1"; if (f.w != null && sen) await gbStPre("asleep", key);
+          await gbCoinPlay(f.coins); if (stop()) break;
+          if (f.w != null && !f.coins[f.coins.length - 1].h) await gbStPre(sen ? "still" : "burnon", key);
+        }
+        if (!f.k && f.pz.join() === (GP.framePz || first.pz).join()) continue;
+        show(f, f.k); await gbStSettle(min);
+      }
+    } catch (e) {}
+    if (GP.G !== G) return;
+    GP.frame = null; GP.logN = null; GP.framePz = null; GB_FX.st = null; GP.busy = b0; if (pre && !b0) GP.skip = false;
+    done();
+  })();
 }
 /* ---------- trial game (playmat) ---------- */
 const PLAY={tr:null,i:0};
@@ -26330,6 +26446,20 @@ body:not(.adv) .grid .tile .thart {
     mask-image: linear-gradient(#000 82%, transparent);
   }
 }
+/* komputer i tablet: scena w górnej części stołu (nie na cały ekran), niżej podłoga areny */
+@media (orientation: landscape), (min-width: 700px) {
+  .gb-board.has-tla .camp-tla i {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: min(56%, 440px);
+    aspect-ratio: auto;
+    background-size: auto 100%;
+    background-position: 50% 0;
+    background-repeat: repeat-x;
+    -webkit-mask-image: linear-gradient(#000 84%, transparent);
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+}
 .gb-board.has-tla .camp-tla::after {
   z-index: 1;
 }
@@ -26852,6 +26982,54 @@ body:not(.adv) .grid .tile .thart {
 }
 /* Retro: aktywna zakładka jest odwrócona kolorem, strzałka wypychała napis poza ramkę */
 :root[data-skin="gb"] #modeNav a[aria-current="page"]::before { content: none; }
+
+/* --- Stany Specjalne: efekt w osobnej chwili (15c-stany-fx.js) --- */
+.gb-stfx { --m: #9b45dd; --s: #3d0f63; --l: #ecd2ff; }
+.gb-stfx:is([data-st="burn"], [data-st="burnon"]) { --m: #f2541b; --s: #6d1504; --l: #ffd44d; }
+.gb-stfx:is([data-st="asleep"], [data-st="still"]) { --m: #fff; --s: #14264f; --l: #fff; }
+.gb-stfx:is([data-st="wake"], [data-st="paralyzed"]) { --m: #ffdc2e; --s: #5c4300; --l: #ffdc2e; }
+.gb-stfx:is([data-st="confused"], [data-st="selfhit"]) { --m: #ffcf3f; --s: #6b1450; --l: #fff; }
+.gb-stfx[data-st="burnoff"] { --m: #d5dae2; --s: #4b5563; --l: #fff; }
+.gb-stfx svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gb-stfx .m { fill: var(--m); }
+.gb-stfx .l { fill: var(--l); }
+.gb-stfx .s { stroke: var(--s); stroke-width: 2.4; stroke-linejoin: round; }
+.gb-stfx :is(.s0, .s1) { fill: none; stroke: var(--s); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.gb-stfx .s1 { stroke: var(--l); stroke-width: 3; }
+.gb-stfx .up { transform-box: fill-box; transform-origin: center; animation: gbStUp calc(var(--ms) * 0.65) ease-out var(--d, 0ms) both; }
+.gb-stfx .fl { animation: gbStFl calc(var(--ms) * 0.85) ease-in-out var(--d, 0ms) both; }
+.gb-stfx .zz { animation: gbStZ calc(var(--ms) * 0.7) ease-out var(--d, 0ms) both; }
+.gb-stfx .orb { animation: gbStOrb 900ms linear var(--d, 0ms) infinite; }
+.gb-stfx .pop { transform-origin: 40px 40px; animation: gbVPop var(--ms) cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes gbStUp { 0% { transform: translateY(12px) scale(0.3); opacity: 0; } 25%, 65% { opacity: 1; } 100% { transform: translateY(-40px) scale(1.15); opacity: 0; } }
+@keyframes gbStFl { 0% { transform: scale(0.7, 0.1); opacity: 0; } 20% { transform: scale(1.05, 1.1); opacity: 1; } 40% { transform: scale(0.94, 0.9); } 60% { transform: scale(1.04, 1.12); } 80% { transform: scale(0.97, 0.95); opacity: 1; } 100% { transform: scale(0.8, 0.3); opacity: 0; } }
+@keyframes gbStZ { 0% { transform: translate(-6px, 10px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(5px, -8px); opacity: 0; } }
+@keyframes gbStOrb { 0%, 100% { transform: translate(30px, 0); } 12.5% { transform: translate(21px, 6px); } 25% { transform: translate(0, 9px); } 37.5% { transform: translate(-21px, 6px); } 50% { transform: translate(-30px, 0) scale(0.8); } 62.5% { transform: translate(-21px, -6px) scale(0.7); } 75% { transform: translate(0, -9px) scale(0.65); } 87.5% { transform: translate(21px, -6px) scale(0.8); } }
+.gb-stlab {
+  position: fixed; z-index: 112; display: block; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 5px 10px; border-radius: 999px; background: #5b2391; color: #fff; outline: 2px solid #fff;
+  font: 800 13px/1.1 var(--f-display); font-style: normal; white-space: nowrap; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  animation: gbStLab var(--ms) linear both;
+}
+.gb-stlab:is([data-st="burn"], [data-st="burnon"]) { background: #a83c08; }
+.gb-stlab:is([data-st="asleep"], [data-st="still"]) { background: #2f59b5; }
+.gb-stlab:is([data-st="confused"], [data-st="selfhit"]) { background: #a32474; }
+.gb-stlab:is([data-st="wake"], [data-st="paralyzed"]) { background: #ffdc2e; color: #1a1400; }
+.gb-stlab[data-st="burnoff"] { background: #4b5563; }
+@keyframes gbStLab { 0%, 100% { opacity: 0; } 12%, 85% { opacity: 1; } }
+.gb-dmgpop.dk-poison { background: #7d3cb5; }
+.gb-dmgpop.dk-burn { background: #b8470c; }
+.gb-dmgpop.dk-selfhit { background: #a32474; }
+.gb-mon .st-wait { visibility: hidden; }
+:root[data-skin="gb"] .gb-stfx { --m: var(--pko); --s: var(--fg); --l: var(--surface); }
+:root[data-skin="gb"] .gb-stfx :is(.up, .fl, .zz, .orb, .pop) { animation-timing-function: steps(4, end); }
+:root[data-skin="gb"] .gb-stlab { background: var(--fg); color: var(--bg); outline-color: var(--bg); border-radius: 4px; box-shadow: none; }
+
+/* --- Stół na komputerze mieści się w oknie bez przewijania (16:9, 16:10, przeglądarka z paskami) --- */
+@media (min-width: 901px) {
+  #gymMain .gb-wrap > .gb-log { max-height: calc(100dvh - var(--gbtop, 8px) - 6px); min-height: 0; }
+  #gymMain #campBar.camp-bar.is-compact { margin: 2px 0 0; }
+}
 </style>
 
 <script>

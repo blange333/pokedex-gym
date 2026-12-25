@@ -166,6 +166,7 @@
    },
    "js/15-gym-v2-ui.js",
    "js/15b-anim-director.js",
+   "js/15c-stany-fx.js",
    "js/16-trial-archive-album.js",
    "js/17-boot-events.js",
    "js/17b-ustawienia.js"
