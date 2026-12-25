@@ -210,6 +210,9 @@ jobs:
       - name: Touch test on the table (360x740 and 1280x800, three skins)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/dotyk.mjs
 
+      - name: Player code keeps decks and albums (public page)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kod-talie.mjs
+
       - name: Touch test catches known CSS regressions (must fail on injected bugs)
         run: |
           export PW_DIR="$RUNNER_TEMP/pw"
