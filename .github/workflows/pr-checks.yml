@@ -183,6 +183,8 @@ jobs:
           node tests/smoke-load.js
           node tests/cover-cf11.js
           node tests/log-bota.js
+          node tests/grimsley.js
+          node tests/multi-zgodnosc.js dist/pages-live/index.html 16
 
       - name: UI polish regression tests (headless)
         run: python3 -m unittest discover -s tests -p 'test_ui_polish.py' -v
@@ -230,3 +232,37 @@ jobs:
             exit 1
           fi
           echo "Brak wykrytych wzorców sekretów."
+
+  # Dłuższe testy w przeglądarce: osobne zadanie, żeby każde mieściło się w limicie 10 minut
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.66.1-${{ runner.os }}
+
+      - name: Install Playwright (chromium)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Stany Specjalne – osobne efekty i kolejność
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/stany-fx.mjs
+
+      - name: Panel talii – karta zostaje pod kursorem
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/panel-talii.mjs
+
+      - name: Przygoda – osobny postęp, gwiazdki, Liga Johto
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/przygoda-postep.mjs
+
+      - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs

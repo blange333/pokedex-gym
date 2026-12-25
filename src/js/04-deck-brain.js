@@ -86,7 +86,7 @@ function parseSim(c){
     const sp=m[4], k=/any number/i.test(m[3])?4:/^(?:an?|1)$/i.test(m[3])&&/ and an? /i.test(sp)?2:+((m[3].match(/\d+/)||[1])[0]);
     S.dig=mkDig(m[2],k,sp,{bottom:m[1].toLowerCase()==="bottom"}); }
   else if((m=t.match(/look at the top (\d+) cards of your deck and put ([2-9]) of them into your hand/i))) S.dig={look:+m[1],k:+m[2],any:true,exact:true,discRest:/Discard the other cards/i.test(t)}; // Explorer's Guidance (seria 16: dokładnie k, reszta na kupkę)
-  else if((m=t.match(/look at the top (\d+) cards of your deck and put (?:an?|1) ([^.]*?) you find there onto your Bench/i))) S.dig=mkDig(m[1],1,"Basic "+m[2],{notFirst:/can't use this card during your first turn/i.test(t)}); // Grimsley's Move
+  else if((m=t.match(/look at the top (\d+) cards of your deck and put (?:an?|1) ([^.]*?) you find there onto your Bench/i))) S.dig=mkDig(m[1],1,m[2],{bench:true,notFirst:/can't use this card during your first turn/i.test(t)}); // Grimsley's Move
   if(S.dig&&/if this Pokémon is in the Active Spot/i.test(t)) S.dig.active=true;
   // dociąganie Energii z górnych kart (Waitress, Grumpig, Kommo-o, Metang, Mega Rayquaza ex)
   if(!S.accel&&(m=t.match(/look at the top (\d+) cards of your deck and attach (any number of|up to \d+|an?|1) Basic (?:\{([GRWLPFDMN])\} )?Energy cards? you find there to ([^.]*?)(?:\.| in any way)/i))){

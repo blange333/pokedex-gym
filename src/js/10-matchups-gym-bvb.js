@@ -114,7 +114,7 @@ function gbFit(){ try{ const w=document.querySelector("#gymMain .gb-wrap"), hand
   const bOp=w.querySelectorAll(".gb-side.op .gb-bench>.gb-mon").length>=6?1:0;
   const hc=hand.querySelectorAll(".gb-card").length, hw=hc>10?2:hc>4?1:0;
   const topO=document.body.classList.contains("gb-topopen")?1:0;
-  const key=innerWidth+"x"+vh+"x"+bMe+bOp+hw+topO;
+  const key=innerWidth+"x"+vh+"x"+bMe+bOp+hw+topO+"x"+Math.round(w.getBoundingClientRect().top+scrollY)+"x"+(st?Math.ceil(st.getBoundingClientRect().height):0); /* pasek nad stołem (Przygoda, Multiplayer) też zmienia miejsce */
   if(ctxOpen){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); return; }
   if(GB_FIT.key===key&&GB_FIT.done){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); else w.style.removeProperty("--cw"); return; }
   GB_FIT.key=key; GB_FIT.cw=0; GB_FIT.done=false; w.style.removeProperty("--cw");
@@ -125,7 +125,10 @@ function gbFit(){ try{ const w=document.querySelector("#gymMain .gb-wrap"), hand
   while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
   GB_FIT.cw=best; GB_FIT.done=true; w.style.setProperty("--cw",best+"px");
   }catch(e){} }
-(window.visualViewport||window).addEventListener("resize",()=>{ GB_FIT.key=""; GB_FIT.done=false; if(document.querySelector("#gymMain .gb-hand")) gbFit(); });
+const gbRefit=()=>{ GB_FIT.key=""; GB_FIT.done=false; if(document.querySelector("#gymMain .gb-hand")) gbFit(); };
+(window.visualViewport||window).addEventListener("resize",gbRefit);
+/* pełny ekran: przeglądarka zmienia rozmiar w kilku krokach, więc dopasuj jeszcze raz, gdy się uspokoi */
+{ let t=0; const po=()=>{ clearTimeout(t); t=setTimeout(gbRefit,250); }; if(window.visualViewport) window.addEventListener("resize",po); document.addEventListener("fullscreenchange",po); }
 function renderGym(){ try{ if(!GBD.on) document.querySelectorAll(".gb-ghost").forEach(x=>x.remove()); }catch(e){} const a=GB_FX.pa||gbFxSnap(), ob=GB_FX.pob||gbCurGrab(); renderGym0(); gbFit(); try{ gbBanScan(); }catch(e){} try{ const b=gbFxSnap(); if(GB_COIN.run||GB_COIN.q.length){ GB_FX.pa=a; GB_FX.pob=ob; GB_FX.pb=b; if(!GB_FX.w){ GB_FX.w=1; gbCoinIdle().then(()=>{ GB_FX.w=0; const x=GB_FX.pa, y=GB_FX.pb, z=GB_FX.pob; GB_FX.pa=GB_FX.pb=GB_FX.pob=null; try{ gbFx(x,y,z); }catch(e){} try{ if(!gbCurKeep()) gbCurEnd(true); }catch(e){} }); } } else gbFx(a,b,ob); }catch(e){} try{ if(!gbCurKeep()) gbCurEnd(true); }catch(e){} try{ gpPickSync(); }catch(e){} }
 addEventListener("resize",()=>{ const l=document.getElementById("gpLog"); if(l&&l.clientHeight&&l.scrollTop===0&&l.scrollHeight>l.clientHeight) l.scrollTop=l.scrollHeight; }); /* P50 */
 function gpPickSync(focus){ const pk=document.getElementById("gpPick"), P0=GP.G&&GP.G.pend; if(!pk||!P0) return; /* P44 */

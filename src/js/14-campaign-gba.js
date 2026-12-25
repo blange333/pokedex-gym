@@ -68,12 +68,13 @@ function cpxWin(R,x,y,w,h){
   R(x+1,y,w-2,h,"ol"); R(x,y+1,w,h-2,"ol"); R(x+1,y+1,w-2,h-2,"wl");
   R(x+2,y+2,w-4,1,"w1"); R(x+2,y+h-3,w-4,1,"w1"); R(x+2,y+2,1,h-4,"w1"); R(x+w-3,y+2,1,h-4,"w1"); R(x+3,y+3,w-6,h-6,"wl");
 }
-function cpxBadge(R,x,y,id,won){
+function cpxBadge(R,x,y,id,won,star){
   const g = CPX_GY[id] || CPX_GY.league, w = [4,8,10,12,12,12,12,12,12,10,8,4];
   w.forEach((ww,i)=>R(x+(12-ww)/2,y+i,ww,1,"ol"));
   w.forEach((ww,i)=>{ if(i>0&&i<11) R(x+(12-ww)/2+1,y+i,ww-2,1,won?g.a:"ws"); });
   if(won){ R(x+2,y+3,1,2,"wh"); R(x+4,y+9,5,1,g.b); }
   cpxSpr(R,CPX_GL[g.g],x+2,y+2,won?"wh":"lk");
+  if(star) cpxSprOl(R,["..#..","#####",".###.","#...#"],x+9,y-1,{"#":"gd"},"ol");
 }
 function cpxLock(R,x,y){ R(x+2,y,5,1,"ol"); R(x+1,y+1,1,4,"ol"); R(x+7,y+1,1,4,"ol"); R(x,y+4,9,7,"ol"); R(x+1,y+5,7,5,"gd"); R(x+4,y+6,1,3,"ol"); }
 function cpxCheck(R,x,y){ const w = [4,8,10,10,10,10,10,10,8,4]; w.forEach((ww,i)=>R(x+(10-ww)/2,y+i,ww,1,"ol")); w.forEach((ww,i)=>{ if(i>0&&i<9) R(x+(10-ww)/2+1,y+i,ww-2,1,"t2"); });
@@ -243,23 +244,23 @@ function campMapHtml(){ campMapCss(); return campRegionMapHtml(); }
 
 /* ---------- panel Odznak w stylu menu GBA (zastępuje gablotkę) ---------- */
 function cpxDrawPanel(th,f,P){
-  const W = 192, H = 112, {c,R} = cpxNew(W,H,th);
+  const W = 192, H = 26+P.rows.length*17, {c,R} = cpxNew(W,H,th);
   cpxWin(R,0,0,W,H);
   cpxText(R,"ODZNAKI",12,9,"ol"); cpxText(R,P.n+"/4",W-12,9,"fb",null,"r"); R(8,19,W-16,1,"w1"); R(8,20,W-16,1,"ws");
   P.rows.forEach((r,i)=>{ const y = 25+i*17;
     if(r.next) cpxSprOl(R,["#..","##.","###","##.","#.."],10+(f?1:0),y+3,{"#":"fa"},"ol");
-    cpxBadge(R,24,y,r.id,r.won); cpxText(R,r.won?r.name:"???",42,y+3,r.won?"ol":"lk");
+    cpxBadge(R,24,y,r.id,r.won,r.star); cpxText(R,r.won?r.name:"???",42,y+3,r.won?"ol":"lk");
     if(r.won) cpxText(R,"✓",W-12,y+3,"t2","wh","r"); });
   return c;
 }
 function campBadgePanelHtml(){
   campMapCss();
   const D = CAMP.data, lg = D.league, nB = campBadgesCount(), lw = campBadgeWon(lg);
-  const rows = D.gyms.map(g=>({id:g.id, won:campBadgeWon(g), name:g.badge})).concat([{id:"league", won:lw, name:lg.badge||"Mistrz Ligi"}]);
+  const rows = D.gyms.map(g=>({id:g.id, won:campBadgeWon(g), star:campStar(g), name:g.badge})).concat(campLigi().map(l=>({id:l===lg?"league":l.id, won:campBadgeWon(l), star:campStar(l), name:l.badge})));
   const nx = rows.findIndex(r=>!r.won); if(nx>=0) rows[nx].next = true;
   const P = {n:nB, rows};
   const lab = "Odznaki: " + rows.map(r=>r.won?r.name:"jeszcze nie").join(", ") + ". Razem " + nB + " z 4 odznak Sal" + (lw?", Liga zdobyta":"");
-  return cpxHtml({key:"pan"+rows.map(r=>(r.won?1:0)+(r.next?"n":"")).join(""), W:192, H:112, frames:2, label:lab, draw:(th,f)=>cpxDrawPanel(th,f,P)});
+  return cpxHtml({key:"pan"+rows.map(r=>(r.won?1:0)+(r.star?"s":"")+(r.next?"n":"")).join(""), W:192, H:26+rows.length*17, frames:2, label:lab, draw:(th,f)=>cpxDrawPanel(th,f,P)});
 }
 
 /* ---------- mapa trasy Sali: 3 walki jako pikselowa droga z portretami ---------- */
@@ -312,7 +313,8 @@ const CAMP_RANKS = [
   {minSteps:4, minBadges:1, title:"Pretendent", desc:"Masz pierwszą odznakę — bramy Sal stoją otworem."},
   {minSteps:8, minBadges:2, title:"Łowca Odznak", desc:"Dwie lub więcej odznak w gablocie. Idziesz jak burza!"},
   {minSteps:12, minBadges:4, title:"Elitarny Trener", desc:"Wszystkie 4 odznaki Sal! Czas na Ligę Indigo."},
-  {minSteps:15, minBadges:4, leagueWon:true, title:"Mistrz Ligi Indigo", desc:"Legenda regionu! Pokonałeś nawet Drużynę Asha."}
+  {minSteps:15, minBadges:4, leagueWon:true, title:"Mistrz Ligi Indigo", desc:"Legenda regionu! Pokonałeś nawet Drużynę Asha."},
+  {minSteps:18, minBadges:4, leagueWon:true, title:"Mistrz Ligi Johto", desc:"Srebrna Konferencja zdobyta! Pokonujesz talie z prawdziwych turniejów."}
 ];
 
 const CAMP_LORE = {
@@ -351,6 +353,13 @@ const CAMP_LORE = {
       typeLabel: "Liga Indigo",
       story: "Wielki stadion finałowy pod nocnym niebem. Trybuny wiwatują — przed Tobą trzy najcięższe pojedynki całej Przygody!",
       badgeDesc: "Puchar Mistrza Ligi — najwyższe trofeum regionu. Zdobywane po pokonaniu Bruno, Cynthii i Mistrza Świata Asha."
+    },
+    johto: {
+      city: "Mt. Silver",
+      type: "league",
+      typeLabel: "Liga Johto",
+      story: "Srebrna Konferencja u stóp Mt. Silver. Trzej rywale grają taliami z prawdziwych turniejów. To najtrudniejsza część Przygody!",
+      badgeDesc: "Puchar Srebrnej Konferencji — zdobywany po pokonaniu Misty, Gary’ego i Harrisona."
     }
   },
   steps: {
@@ -428,6 +437,21 @@ const CAMP_LORE = {
       pre: "Na ten moment czekałem od początku turnieju! Ja, Mega Lucario ex i Pikachu ex damy z siebie 100%!",
       post: "JESTEŚ MISTRZEM LIGI INDIGO! Niesamowita walka od pierwszej do ostatniej karty!",
       tip: "Mega Lucario ex bije za 270, Pikachu ex przyspiesza Energię z ręki, a Lunatone + Solrock i Dudunsparce dają tempo. Planuj wygrane na 3 nokauty po 2 Nagrody i zostaw kluczowy ruch na finał!"
+    },
+    "johto-1": {
+      pre: "Witaj w Olivine! Mega Starmie ex uderza szybko, więc nie zwlekaj z budowaniem Ławki.",
+      post: "Co za fala! Gary czeka w Ecruteak, a on nie odpuszcza nikomu.",
+      tip: "Misty gra Mega Starmie ex. Za jego pokonanie bierzesz aż 3 Nagrody, więc szykuj na niego jeden mocny atak zamiast wielu małych."
+    },
+    "johto-2": {
+      pre: "Pod Dzwonną Wieżą walczą tylko najlepsi. Mega Rayquaza ex już krąży nad areną!",
+      post: "Dobra robota. Finał Srebrnej Konferencji należy do Ciebie i Harrisona!",
+      tip: "Gary ma prawie same duże Pokémony ex. Każdy nokaut to 2 albo 3 Nagrody, więc zwykle wystarczą 2–3 nokauty. Celuj w te, które mają już Energię."
+    },
+    "johto-3": {
+      pre: "Srebrna Konferencja, pełne trybuny i Ty. Mój Alakazam jest gotowy na finał!",
+      post: "JESTEŚ MISTRZEM LIGI JOHTO! Pokonałeś talię z prawdziwego turnieju!",
+      tip: "Alakazam Harrisona bije tym mocniej, im więcej kart ma Harrison na ręce. Nokautuj Abrę i Kadabrę, zanim ewoluują, i pilnuj Dudunsparce, który dobiera karty."
     }
   }
 };
@@ -440,7 +464,7 @@ function campProgressStats(){
   const D = CAMP.data;
   if(!D) return {done:0, total:15, badges:0, totalBadges:4, leagueWon:false, pct:0, rank:CAMP_RANKS[0], next:CAMP_RANKS[1]};
   const gyms = D.gyms || [], lg = D.league;
-  const allSteps = gyms.flatMap(g=>g.steps).concat(lg ? lg.steps : []);
+  const allSteps = gyms.concat(campLigi()).flatMap(g=>g.steps);
   const done = allSteps.filter(st=>campDone(st.id)).length;
   const total = allSteps.length || 15;
   const badges = campBadgesCount();
@@ -459,7 +483,7 @@ function campProgressStats(){
 
 function campRankBarHtml(st){
   const nextTxt = st.next
-    ? `Następna ranga: <b>${esc(st.next.title)}</b> (${st.next.leagueWon ? "zdobądź Puchar Ligi" : `${st.next.minSteps} walk, ${st.next.minBadges}/${st.totalBadges} odznak`})`
+    ? `Następna ranga: <b>${esc(st.next.title)}</b> (${st.next.leagueWon ? (st.leagueWon ? "zdobądź Puchar Srebrnej Konferencji" : "zdobądź Puchar Ligi") : `${st.next.minSteps} walk, ${st.next.minBadges}/${st.totalBadges} odznak`})`
     : `Osiągnięto najwyższą rangę regionu!`;
   const ico = typeof uiIcon==="function" ? uiIcon(st.leagueWon ? "trophy" : "spark") : "★";
   return `<div class="camp-rank" role="region" aria-label="Postęp kampanii i ranga trenera">
@@ -477,7 +501,7 @@ function campRankBarHtml(st){
   </div>`;
 }
 
-function campBadgeSvg(id, won){
+function campBadgeSvg(id, won, star){
   const st = won ? "earned" : "locked";
   const shapes = {
     fire: {
@@ -501,12 +525,13 @@ function campBadgeSvg(id, won){
       inner:'<path d="M16 12h16v9.2a8 8 0 0 1-16 0z" fill="currentColor"/><path d="M16 15h-4.2a3.2 3.2 0 0 0 3.7 5.2M32 15h4.2a3.2 3.2 0 0 1-3.7 5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 29v5.5M18 36.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 16l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="var(--b-core)"/>'
     }
   };
+  shapes.johto = Object.assign({}, shapes.league, {c1:"#9fb1c9", c2:"#4a5b76", c3:"#f4f8ff"});
   const s = shapes[id] || shapes.league;
   const fill = won ? s.c1 : "#8b92a1";
   const rim = won ? s.c2 : "#555c6b";
   const hi = won ? s.c3 : "#b6bcc8";
   const core = won ? "#ffffff" : "#d0d5df";
-  const isCup = id === "league";
+  const isCup = id === "league" || id === "johto";
   const shield = isCup
     ? `<rect x="4" y="4" width="40" height="40" rx="10" fill="${rim}"/><rect x="6.5" y="6.5" width="35" height="35" rx="8" fill="${fill}" stroke="${hi}" stroke-width="1.5"/>`
     : `<polygon points="24,2.5 42.5,13 42.5,35 24,45.5 5.5,35 5.5,13" fill="${rim}"/><polygon points="24,5.5 39.5,14.5 39.5,33.5 24,42.5 8.5,33.5 8.5,14.5" fill="${fill}" stroke="${hi}" stroke-width="1.4"/>`;
@@ -514,6 +539,7 @@ function campBadgeSvg(id, won){
     ${shield}
     ${s.inner}
     ${won ? `<path class="camp-bsvg-glint" d="M12 10l9 0-6 26-5 0z" fill="#fff" opacity="0.24"/>` : ""}
+    ${won&&star ? `<path class="camp-bsvg-star" d="M37 1.5l3 6.2 6.8.9-5 4.7 1.3 6.7-6.1-3.3-6 3.3 1.2-6.7-5-4.7 6.8-.9z" fill="#ffd52e" stroke="#5c3b00" stroke-width="1.8" stroke-linejoin="round"/>` : ""}
   </svg>`;
 }
 
@@ -532,28 +558,29 @@ function campBadgeItems(){
       type: l ? l.type : "fire",
       typeLabel: l ? l.typeLabel : "",
       won: campBadgeWon(g),
+      star: campStar(g),
       progress: `${doneN}/${g.steps.length}`,
       desc: l ? l.badgeDesc : g.desc
     };
   });
-  const lg = D.league;
-  if(lg){
-    const l = campGroupLore("indigo");
-    const doneN = lg.steps.filter(st=>campDone(st.id)).length;
+  campLigi().forEach((lg,i)=>{
+    const l = campGroupLore(lg.id), doneN = lg.steps.filter(st=>campDone(st.id)).length;
     items.push({
-      id: "indigo",
-      svgId: "league",
+      id: lg.id,
+      svgId: i ? lg.id : "league",
+      liga: true,
       name: lg.badge || "Puchar Mistrza Ligi",
-      short: "Liga Indigo",
+      short: lg.name,
       gym: lg.name,
       city: l ? l.city : "Indigo Plateau",
       type: "league",
       typeLabel: "Finał Ligi",
       won: campBadgeWon(lg),
+      star: campStar(lg),
       progress: `${doneN}/${lg.steps.length}`,
       desc: l ? l.badgeDesc : lg.desc
     });
-  }
+  });
   return items;
 }
 
@@ -562,28 +589,29 @@ function campBadgeCaseHtml(){
   if(!items.length) return "";
   if(!items.some(x=>x.id===CAMP_BADGE_SEL)) CAMP_BADGE_SEL = items[0].id;
   const sel = items.find(x=>x.id===CAMP_BADGE_SEL) || items[0];
-  const earnedN = items.filter(x=>x.id!=="indigo" && x.won).length;
+  const earnedN = items.filter(x=>!x.liga && x.won).length;
   const btns = items.map(it=>{
     const isSel = it.id === sel.id;
     const tip = `${it.name} (${it.won ? "Zdobyta" : "Niezdobyta · " + it.progress}) — ${it.desc}`;
     return `<button type="button" class="camp-slot${it.won?" is-won":" is-locked"}${isSel?" is-sel":""}" data-type="${esc(it.type)}" data-badge-id="${esc(it.id)}" aria-pressed="${isSel}" title="${esc(tip)}" onclick="campSelectBadge('${esc(it.id)}')">
-      <span class="camp-slot-ico">${campBadgeSvg(it.svgId, it.won)}</span>
-      <span class="camp-slot-lbl">${esc(it.won ? it.short : (it.id==="indigo" ? "Liga" : "???"))}</span>
-      <span class="camp-slot-st">${it.won ? "✓" : esc(it.progress)}</span>
+      <span class="camp-slot-ico">${campBadgeSvg(it.svgId, it.won, it.star)}</span>
+      <span class="camp-slot-lbl">${esc(it.won ? it.short : (it.liga ? it.short.replace(/^Liga /,"") : "???"))}</span>
+      <span class="camp-slot-st">${it.won ? (it.star ? "⭐" : "✓") : esc(it.progress)}</span>
     </button>`;
   }).join("");
   return `<div class="camp-case" role="region" aria-label="Gablota Odznak">
     <div class="camp-case-head">
       <strong>${typeof uiIcon==="function"?uiIcon("shield"):""} Gablota Odznak</strong>
-      <small>${earnedN}/4 odznak Sal${items.some(x=>x.id==="indigo"&&x.won)?" · Puchar zdobyty!":""}</small>
+      <small>${earnedN}/4 odznak Sal${items.some(x=>x.liga&&x.won)?" · Puchar zdobyty!":""}</small>
     </div>
     <div class="camp-slots">${btns}</div>
     <div class="camp-badge-info" id="campBadgeInfo" data-type="${esc(sel.type)}" aria-live="polite">
       <div class="camp-badge-info-row">
         <strong>${esc(sel.name)}</strong>
-        <span class="camp-status ${sel.won?"st-won":"st-open"}">${sel.won?"Zdobyta":`Postęp ${esc(sel.progress)}`}</span>
+        <span class="camp-status ${sel.won?"st-won":"st-open"}">${sel.won?(sel.star?"Zdobyta z gwiazdką ⭐":"Zdobyta"):`Postęp ${esc(sel.progress)}`}</span>
       </div>
       <p>${esc(sel.desc)}</p>
+      ${sel.won&&!sel.star?`<p class="camp-star-hint">Wygraj to samo na poziomie ⚔️ Wyzwanie, a odznaka dostanie gwiazdkę.</p>`:""}
       <small>${esc(sel.gym)}${sel.city?" · "+esc(sel.city):""}${sel.typeLabel?" · "+esc(sel.typeLabel):""}</small>
     </div>
   </div>`;
@@ -604,7 +632,7 @@ function campSelectBadge(id){
     box.setAttribute("data-type", sel.type);
     box.innerHTML = `<div class="camp-badge-info-row">
       <strong>${esc(sel.name)}</strong>
-      <span class="camp-status ${sel.won?"st-won":"st-open"}">${sel.won?"Zdobyta":`Postęp ${esc(sel.progress)}`}</span>
+      <span class="camp-status ${sel.won?"st-won":"st-open"}">${sel.won?(sel.star?"Zdobyta z gwiazdką ⭐":"Zdobyta"):`Postęp ${esc(sel.progress)}`}</span>
     </div>
     <p>${esc(sel.desc)}</p>
     <small>${esc(sel.gym)}${sel.city?" · "+esc(sel.city):""}${sel.typeLabel?" · "+esc(sel.typeLabel):""}</small>`;
@@ -617,7 +645,7 @@ function campSelectBadge(id){
 const TLA_W = 160, TLA_H = 112, TLA_CACHE = {}; let TLA_BOT = "#000";
 const TLA_MAP = {"fire-1":["fire",0],"fire-2":["fire",1],"fire-3":["fire",2],"elec-1":["elec",0],"elec-2":["elec",1],"elec-3":["elec",2],
   "dark-1":["dark",0],"dark-2":["dark",1],"dark-3":["dark",2],"dragon-1":["dragon",0],"dragon-2":["dragon",1],"dragon-3":["dragon",2],
-  "league-1":["league",0],"league-2":["league",1],"league-3":["league",2]};
+  "league-1":["league",0],"league-2":["league",1],"league-3":["league",2],"johto-1":["league",3],"johto-2":["league",4],"johto-3":["league",5]};
 function tlaRng(seed){ let s = seed>>>0; return ()=>((s = (s*1664525+1013904223)>>>0)/4294967296); }
 function tlaBands(R,y0,y1,cols){
   const h = (y1-y0)/cols.length;
@@ -838,8 +866,33 @@ function tlaStadium(R,v,f,rg){ /* wielki stadion Ligi: nocne niebo, trybuny, ref
   R(80,70,1,39,"#f0f0f0"); for(let a=-14;a<=14;a++){ const w = Math.round(Math.sqrt(196-a*a)); R(80-w,90+a,1,1,"#f0f0f0"); R(80+w,90+a,1,1,"#f0f0f0"); } tlaDisc(R,80,90,2,"#f0f0f0");
   if(v===2){ tlaGlyph(R,TLA_GL.cup,70,50,3,"#ffd24a"); for(let i=0;i<24;i++) R(Math.round(rg()*156),Math.round(rg()*100)+(f?3:0),2,2,["#e04a4a","#f2c42c","#4a90e0","#5ad06a"][i%4]); }
 }
+/* ===== Liga Johto: trzy nowe areny ===== */
+function tlaMisty(R,f,rg){ /* Olivine: arena na wodzie, latarnia i molo */
+  tlaBands(R,0,44,["#5ab4ea","#84cdf2","#b4e4f8","#dff5fc"]); [[24,9],[92,6],[134,14]].forEach(([x,y],i)=>{ const o = f&&i%2?1:0; R(x+o,y,18,4,"#fff"); R(x+4+o,y-3,9,3,"#fff"); R(x+2+o,y+4,14,1,"#cfeaf6"); });
+  tlaTri(R,20,30,46,16,"#5f9a78"); tlaTri(R,46,34,40,12,"#74ad86");
+  R(119,14,14,34,"#f6f4ec"); [20,30,40].forEach(y=>R(119,y,14,4,"#d6453a")); R(116,12,20,3,"#4a5468"); R(120,4,12,8,f?"#fff3a0":"#ffd84a"); R(118,2,16,2,"#4a5468"); tlaTri(R,126,-3,12,5,"#d6453a"); if(f){ R(104,6,14,3,"rgba(255,243,160,.55)"); R(134,6,18,3,"rgba(255,243,160,.55)"); } R(108,46,40,5,"#8a7a62");
+  R(0,46,TLA_W,66,"#2f86c8"); R(0,46,TLA_W,2,"#8fd4f4"); for(let i=0;i<46;i++) R(Math.round(rg()*150)+(f?2:0),50+Math.round(rg()*58),4+Math.round(rg()*9),1,i%3?"#5fb4e4":"#a8e0f8");
+  [[80,84,44,15],[24,74,17,6],[138,76,16,6],[22,100,15,6],[140,102,15,6]].forEach(([x,y,w,h],i)=>{ const d = f&&i?1:0; for(let q=-h;q<=h;q++){ const k = Math.round(w*Math.sqrt(1-(q*q)/(h*h+1))); R(x-k,y+q+3+d,2*k,1,"#1c5f96"); } for(let q=-h;q<=h;q++){ const k = Math.round(w*Math.sqrt(1-(q*q)/(h*h+1))); R(x-k,y+q+d,2*k,1,q<-h+2?"#fff":"#dfe9f0"); } });
+  R(38,84,84,1,"#4a90c8"); tlaDisc(R,80,84,7,"#4a90c8"); tlaDisc(R,80,84,5,"#dfe9f0"); tlaDisc(R,80,84,2,"#e0506a");
+}
+function tlaGary(R,f,rg){ /* Ecruteak: Dzwonna Wieża i klony o zachodzie */
+  tlaBands(R,0,54,["#7a4a8a","#c0647c","#ee9466","#ffcf8a"]); tlaDisc(R,34,30,10,"#fff0bc"); tlaTri(R,130,28,80,28,"#8a5a80"); tlaTri(R,24,34,64,22,"#a06a84");
+  for(let i=0;i<5;i++){ const y = 48-i*9, w = 30-i*4; R(80-w/2+3,y-3,w-6,9,"#d8a86a"); R(80-w/2+3,y-3,2,9,"#a87a44"); R(80,y-1,3,5,f?"#ffe89a":"#ffd060"); R(80-w/2-3,y-5,w+6,3,"#8a2f3a"); R(80-w/2-5,y-3,3,1,"#8a2f3a"); R(80+w/2+2,y-3,3,1,"#8a2f3a"); } R(79,0,2,8,"#f2c42c"); R(77,3,6,1,"#f2c42c");
+  R(0,54,TLA_W,58,"#b8713a"); R(0,54,TLA_W,2,"#d89a52");
+  [[10,60,13],[34,58,9],[126,58,9],[150,60,13]].forEach(([x,y,q],i)=>{ R(x-1,y-6,4,12,"#5a3524"); tlaDisc(R,x,y-13,q,"#b8351f"); tlaDisc(R,x-3,y-16,q-4,"#e4582a"); tlaDisc(R,x+3,y-18,q-7,"#ffa03a"); });
+  R(26,66,108,42,"#dcb478"); R(26,66,108,2,"#8a5a34"); R(26,106,108,2,"#8a5a34"); R(26,66,2,42,"#8a5a34"); R(132,66,2,42,"#8a5a34"); for(let y=74;y<106;y+=8) R(28,y,104,1,"#c89c5e"); R(79,68,2,38,"#f8ecd0"); tlaDisc(R,80,87,9,"#f8ecd0"); tlaDisc(R,80,87,7,"#c23b2c"); R(73,86,14,2,"#f8ecd0");
+  for(let i=0;i<34;i++) R(Math.round(rg()*156)+(f?1:0),58+Math.round(rg()*52)+(f?1:0),2,2,["#e4582a","#ffa03a","#c23b2c","#ffd060"][i%4]);
+}
+function tlaHarrison(R,f,rg){ /* Srebrna Konferencja: stadion pod Mt. Silver, znicz Ho-Oh */
+  tlaBands(R,0,40,["#101a3c","#1e3066","#3a5596","#7292c8"]); for(let i=0;i<26;i++) R(Math.round(rg()*158),Math.round(rg()*20),1,1,(i+f)%4?"#fff":"#9ab0e0");
+  tlaTri(R,80,2,130,36,"#8fa3c4"); tlaTri(R,80,2,44,13,"#fff"); tlaTri(R,28,16,70,22,"#6c81a8"); tlaTri(R,28,16,20,7,"#eef4ff"); tlaTri(R,136,14,76,24,"#6c81a8"); tlaTri(R,136,14,22,8,"#eef4ff");
+  for(let t=0;t<4;t++){ const y = 36+t*7; R(0,y,TLA_W,7,t%2?"#4a566e":"#414c63"); R(0,y,TLA_W,1,"#aebcd4"); for(let x=1;x<TLA_W-1;x+=3) if(rg()>.12) R(x,y+1+Math.round(rg()*3),2,3,["#e04a4a","#f2c42c","#4a90e0","#5ad06a","#fff","#c0c8d8"][Math.floor(rg()*6)]); }
+  R(68,30,24,34,"#c4cfe0"); R(68,30,3,34,"#f2f6fc"); R(64,28,32,4,"#e4ebf5"); tlaTri(R,80,8-(f?2:0),18,20,"#ff7a2a"); tlaTri(R,80,14,10,14,"#ffd24a"); [[62,16],[98,16]].forEach(([x,y],i)=>{ for(let k=0;k<4;k++) R(i?x-k*2-2:x+k*2,y+k*2-(f?1:0),8,2,["#e4402a","#ff8a2a","#ffd24a","#5ad06a"][k]); });
+  [12,148].forEach((x,i)=>{ R(x-1,4,3,60,"#59657e"); R(x-9,2,20,9,"#2c3548"); for(let a=0;a<3;a++) R(x-7+a*6,4,4,5,(f+a)%3?"#fffbe0":"#d8d4a0"); }); [[36,"#c0c8d8"],[124,"#c0c8d8"]].forEach(([x,k])=>{ R(x,18,1,18,"#59657e"); R(x+1,18,f?10:8,8,k); R(x+1,21,f?10:8,2,"#e4402a"); });
+  R(0,64,TLA_W,48,"#9aa9c0"); R(0,64,TLA_W,2,"#f2f6fc"); for(let y=70;y<TLA_H;y+=7) R(0,y,TLA_W,3,"#8fa0b9"); R(20,68,120,42,"#2e7a56"); for(let y=68;y<110;y+=8) R(20,y,120,4,"#35875f"); R(20,68,120,1,"#fff"); R(20,109,120,1,"#fff"); R(20,68,1,42,"#fff"); R(139,68,1,42,"#fff"); R(80,68,1,42,"#fff"); tlaDisc(R,80,88,11,"#fff"); tlaDisc(R,80,88,10,"#35875f"); tlaTri(R,80,81,10,11,"#e4ebf5"); R(77,92,7,2,"#e4ebf5");
+}
 const TLA_SC = {"fire-0":tlaKiawe,"fire-1":tlaFlannery,"elec-2":tlaSurge,"dark-0":tlaJessie,"dark-1":tlaJames,"dark-2":tlaSabrina,"dragon-0":tlaIris,"dragon-1":tlaClair,"dragon-2":tlaLance,
-  "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg)};
+  "league-0":(R,f,rg)=>tlaStadium(R,0,f,rg),"league-1":(R,f,rg)=>tlaStadium(R,1,f,rg),"league-2":(R,f,rg)=>tlaStadium(R,2,f,rg),"league-3":tlaMisty,"league-4":tlaGary,"league-5":tlaHarrison,"league-6":tlaBruno};
 /* tlaBruno (dojo) i tlaCynthia (ruiny) zachowane w kodzie, nieużywane (wpisy usunięte z TLA_SC na prośbę: cała Liga na stadionie) */
 function tlaDraw(k,v,f){
   const c = document.createElement("canvas"); c.width = TLA_W; c.height = TLA_H; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
@@ -849,6 +902,11 @@ function tlaDraw(k,v,f){
   { const d = x.getImageData(0,TLA_H-6,TLA_W,6).data, s = [0,0,0]; for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) s[j]+=d[i+j]; TLA_BOT = "#"+s.map(v=>Math.round(v*4/d.length).toString(16).padStart(2,"0")).join(""); } /* średni kolor podłogi: przedłużenie sceny na pionowym ekranie */
   return c.toDataURL("image/png");
 }
+/* szeroki ekran: scena pośrodku, boki domknięte lustrzanym odbiciem (kafelek 320×112 powtarza się bez szwu), więc nie trzeba jej rozciągać na cały stół */
+const TLA_MQ = "@media (orientation:landscape),(min-width:700px)";
+function tlaWide(k,v,f){ return new Promise(ok=>{ const im = new Image(), done = u=>ok(u); im.onerror = ()=>done(im.src); im.onload = ()=>{ try{
+  const c = document.createElement("canvas"); c.width = TLA_W*2; c.height = TLA_H; const x = c.getContext("2d"), h = TLA_W/2; x.imageSmoothingEnabled = false;
+  x.drawImage(im,h,0); x.save(); x.scale(-1,1); x.drawImage(im,0,0,h,TLA_H,-h,0,h,TLA_H); x.drawImage(im,h,0,h,TLA_H,-TLA_W*2,0,h,TLA_H); x.restore(); done(c.toDataURL("image/png")); }catch(e){ done(im.src); } }; im.src = tlaDraw(k,v,f); }); }
 function campTlaId(stepId){ const m = TLA_MAP[stepId]; return m ? m[0]+"-"+m[1] : ""; }
 function campTlaCss(){
   let st = document.getElementById("campTlaCss");
@@ -872,18 +930,26 @@ function campTlaEnsure(id){
   const st = campTlaCss(); if(TLA_CACHE[id]) return;
   const [k,v] = id.split("-"); TLA_CACHE[id] = 1;
   const u0 = tlaDraw(k,+v,0), bot = TLA_BOT, u1 = tlaDraw(k,+v,1);
+  tlaWide(k,+v,0).then(w0=>tlaWide(k,+v,1).then(w1=>{ st.textContent += `\n${TLA_MQ}{.gb-board.has-tla .camp-tla[data-tla="${id}"] .t0{background-image:url(${w0})}.gb-board.has-tla .camp-tla[data-tla="${id}"] .t1{background-image:url(${w1})}}`; }));
   st.textContent += `\n.camp-tla[data-tla="${id}"]{background:repeating-linear-gradient(transparent 0 26px,rgba(0,0,0,.09) 26px 52px),${bot}}.camp-tla[data-tla="${id}"] .t0{background-image:url(${u0})}.camp-tla[data-tla="${id}"] .t1{background-image:url(${u1})}`;
 }
+/* rewersy kart rywala w Przygodzie: kolor trenera i znak jego Sali albo Ligi (tylko widok; Twoje karty bez zmian) */
+const TLA_RW = {fire:'<path d="M32 26c4 9 12 13 12 23a12 12 0 0 1-24 0c0-6 4-9 6-14 2 3 3 5 3 7 3-4 4-9 3-16z"/>',elec:'<path d="M36 24 20 48h11l-4 18 17-25H33z"/>',dark:'<path d="M38 26a20 20 0 1 0 8 27 15 15 0 0 1-8-27z"/>',dragon:'<path d="M16 28l9 9 7-13 7 13 9-9-4 26-12 9-12-9z"/>',league:'<path d="M20 28h24v10a12 12 0 0 1-24 0zM30 50h4v8h7v5H23v-5h7z"/><path d="M20 31h-6c0 8 3 11 8 12M44 31h6c0 8-3 11-8 12" fill="none" stroke="#fff" stroke-width="3"/>',woda:'<path d="M32 24c8 12 14 18 14 27a14 14 0 0 1-28 0c0-9 6-15 14-27z"/>',lisc:'<path d="M32 22c4 8 12 6 14 8-2 6-2 10 2 13-6 1-10 4-12 9l-2-1v13h-4V51l-2 1c-2-5-6-8-12-9 4-3 4-7 2-13 2-2 10 0 14-8z"/>',znicz:'<path d="M32 22c2 9 12 12 12 22a12 12 0 0 1-24 0c0-10 10-13 12-22zM24 58h16v4H24z"/>'}, TLA_RWC = {};
+function campRewers(){ const c = typeof GP!=="undefined" && !GP.pvp && GP.camp, st = c && c.step; if(!st) return "";
+  if(TLA_RWC[st.id]) return TLA_RWC[st.id]; const z = {"johto-1":"woda","johto-2":"lisc","johto-3":"znicz"}[st.id] || String(st.id).split("-")[0], k = /^#[0-9a-f]{6}$/i.test(st.bg||"") ? st.bg : "#39424f", n = +String(st.id).split("-")[1]||1;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 89.400" preserveAspectRatio="none"><rect width="64" height="89.400" fill="#f4f1e6"/><rect x="3" y="3" width="58" height="83.400" rx="4" fill="${k}"/><path d="M3 45 61 12v66L3 ${86}z" fill="#000" fill-opacity=".16"/>${n===3?'<rect x="6" y="6" width="52" height="77.400" rx="3" fill="none" stroke="#ffd24a" stroke-width="2"/>':""}<circle cx="32" cy="44.700" r="23" fill="#000" fill-opacity=".22"/><circle cx="32" cy="44.700" r="23" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><g fill="#fff">${TLA_RW[z]||TLA_RW.league}</g></svg>`;
+  return TLA_RWC[st.id] = `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29")}") center/100% 100% no-repeat`; }
+const campRewersAttr = ()=>{ const r = campRewers(); return r ? ` data-rewers style="--backop:${esc(r)}"` : ""; };
 /* kontrakt: zwraca {cls, layer} dla planszy walki kampanii; poza kampanią puste */
 function campTlaBoard(){
-  const c = (typeof GP!=="undefined") && GP.camp; if(!c || !c.step) return {cls:"", layer:""};
-  const id = campTlaId(c.step.id); if(!id) return {cls:"", layer:""};
+  const pv = (typeof GP!=="undefined") && GP.pvp, c = !pv && (typeof GP!=="undefined") && GP.camp; if(!pv && (!c || !c.step)) return {cls:"", layer:""};
+  const id = pv ? ({"1":"league-6","2":"league-3","3":"elec-2","4":"league-2"})[String(pv.rid)] : campTlaId(c.step.id); /* Multiplayer: Pewter, Cerulean, Vermilion, Indigo */ if(!id) return {cls:"", layer:""};
   const [k, v] = id.split("-");
-  const isBoss = +v === 2;
+  const isBoss = +v%3 === 2;
   campTlaEnsure(id);
   return {
-    cls:` has-tla camp-arena-${k} camp-stage-${v}${isBoss?" is-boss":""}`,
-    layer:`<div class="camp-tla" id="campTla" data-tla="${id}" data-arena="${k}" data-stage="${v}" aria-hidden="true"><i class="t0"></i><i class="t1"></i><span class="camp-tla-fx"></span></div>`
+    cls:` has-tla camp-arena-${k} camp-stage-${v%3}${isBoss?" is-boss":""}`,
+    layer:`<div class="camp-tla" id="campTla" data-tla="${id}" data-arena="${k}" data-stage="${v%3}" aria-hidden="true"><i class="t0"></i><i class="t1"></i><span class="camp-tla-fx"></span></div>`
   };
 }
 
@@ -924,7 +990,7 @@ function campBannerHtml(G){
   const typeAttr = gLore ? ` data-type="${esc(gLore.type)}"` : "";
   const totalSteps = Array.isArray(grp.steps) && grp.steps.length ? grp.steps.length : 3;
   const isBoss = stepIdx === totalSteps - 1;
-  const isLeague = grp.id === "indigo" || grp.id === "league";
+  const isLeague = grp.id === "indigo" || grp.id === "league" || grp.id === "johto";
   const arenaKey = TLA_MAP[step.id] ? TLA_MAP[step.id][0] : (isLeague ? "league" : grp.id);
   const arenaAttr = arenaKey ? ` data-arena="${esc(arenaKey)}"` : "";
   const bossCls = isBoss ? " is-boss" : "";
@@ -937,14 +1003,13 @@ function campBannerHtml(G){
   if(G.over && !c.recorded){
     c.recorded = true;
     if(G.over.w === 0){
-      CAMP.save.done = CAMP.save.done || {};
-      CAMP.save.done[step.id] = true;
-      campPersist();
+      campWin(c);
     }
   }
   if(G.over){
     campReactHide();
     if(!gbEndReady(G)) return "";
+    if(c.nowaOdznaka){ c.nowaOdznaka = false; setTimeout(()=>campBadgeFx(c.grp, c.diff==="pro"),350); }
     const win = G.over.w === 0;
     const msg = win
       ? (isBoss ? `Zwycięstwo! Zdobywasz: ${grp.icon} ${esc(grp.badge)}!` : `Wygrana z ${esc(cleanTitle)}! Kolejna walka odblokowana!`)
@@ -992,6 +1057,27 @@ function campBannerHtml(G){
   </div>`;
 }
 /* @endif */
+/* zdobycie odznaki albo pucharu: scena na cały ekran (raz, przy pierwszym zdobyciu na danym poziomie); dotknięcie zamyka */
+function campBadgeFx(grp, star){ try{
+  document.querySelectorAll(".camp-bfx").forEach(e=>e.remove()); const red = matchMedia("(prefers-reduced-motion:reduce)").matches, C = ["#ffd52e","#2f7de1","#e4402a","#2f9e5b","#fff","#a855f7"], liga = !!campLigi().find(l=>l.id===grp.id), id = grp===CAMP.data.league ? "league" : grp.id;
+  const e = document.createElement("div"); e.className = "camp-bfx"+(red?" red":"")+(star?" ma-gw":""); e.setAttribute("role","status");
+  e.innerHTML = `<i class="pr" aria-hidden="true"></i>${red?"":`<span class="kf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*47)%100}vw;--c:${C[i%6]};--d:${(i*83)%900}ms;--t:${1700+(i*131)%1100}ms;--r:${(i*97)%720-360}deg"></i>`).join("")}</span>`}
+    <div class="od"><i class="bl" aria-hidden="true"></i>${campBadgeSvg(id,true,false)}${star?`<svg class="gw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.300 6.700 7.400 1.100-5.400 5.200 1.300 7.400-6.600-3.500-6.600 3.500 1.300-7.400L1.300 9.300l7.400-1.100z" fill="#ffd52e" stroke="#5c3b00" stroke-width="1.600" stroke-linejoin="round"/></svg>`:""}</div>
+    <strong>${liga?"Zdobywasz puchar!":"Zdobywasz odznakę!"}</strong><b>${esc(grp.badge)}</b>${star?`<em>Z gwiazdką za Wyzwanie</em>`:""}<small>Dotknij, aby zamknąć</small>`;
+  const off = ()=>{ if(!e.isConnected||e.classList.contains("out")) return; e.classList.add("out"); setTimeout(()=>e.remove(),260); };
+  e.addEventListener("click",off); document.body.append(e); setTimeout(off, red?3200:5200); }catch(x){} }
+/* wyzerowanie postępu: tylko wybrany poziom (Junior albo Wyzwanie), wybrana Liga albo cała Przygoda */
+function campResetDlg(){ const old = document.getElementById("campResetDlg"); if(old) old.remove(); if(!CAMP.data) return;
+  const n = g=>g.steps.filter(st=>campDone(st.id)).length, all = CAMP.data.gyms.concat(campLigi()), ile = all.reduce((a,g)=>a+n(g),0), ligi = campLigi().filter(l=>n(l)>0);
+  const dl = document.createElement("dialog"); dl.id = "campResetDlg"; dl.className = "gprepdlg"; dl.setAttribute("aria-labelledby","campResetT");
+  dl.innerHTML = `<form class="gprepf" method="dialog"><b id="campResetT">Wyzerować postęp?</b><p class="hint">Poziom: <b>${CAMP_TRYB[CAMP.diff==="pro"?"pro":"junior"]}</b>. Drugi poziom zostaje bez zmian.</p>
+    <div class="camp-rst">${ligi.map(l=>`<button type="button" class="btn" data-camprst="${esc(l.id)}">${l.icon} ${esc(l.name)} (${n(l)}/${l.steps.length})</button>`).join("")}<button type="button" class="btn danger" data-camprst="*">Cała Przygoda (${ile}/${all.reduce((a,g)=>a+g.steps.length,0)})</button></div>
+    <div class="gprepb"><button class="btn" value="x">Anuluj</button></div></form>`;
+  document.body.append(dl); dl.addEventListener("close",()=>dl.remove());
+  dl.addEventListener("click",e=>{ if(e.target===dl){ dl.close(); return; } const b = e.target.closest && e.target.closest("[data-camprst]"); if(!b) return; const w = b.dataset.camprst;
+    if(!b.classList.contains("pewny")){ dl.querySelectorAll(".pewny").forEach(x=>{ x.classList.remove("pewny"); x.textContent = x.dataset.txt; }); b.dataset.txt = b.textContent; b.classList.add("pewny"); b.textContent = "Na pewno? Dotknij jeszcze raz"; return; }
+    all.filter(g=>w==="*"||g.id===w).forEach(g=>g.steps.forEach(st=>{ delete CAMP.save.done[campKey(st.id)]; })); campPersist(); dl.close(); CAMP.view = null; renderGym(); toast(w==="*" ? "Przygoda zaczyna się od nowa." : "Postęp Ligi wyzerowany."); });
+  try{ dl.showModal(); }catch(e){ dl.setAttribute("open",""); } }
 function gymCampHtml(){
   if(!CAMP.data && !CAMP.err){ campEnsure(); return `<section class="dksec camp"><p class="loading">Wczytuję Kampanię…</p></section>`; }
   if(CAMP.err) return `<section class="dksec camp"><p>${esc(CAMP.err)}</p><button class="btn" onclick="CAMP.err='';campEnsure()">Spróbuj ponownie</button></section>`;
@@ -1011,7 +1097,7 @@ function gymCampHtml(){
 
   // Widok konkretnej Sali lub Ligi
   if(CAMP.view){
-    const grp = CAMP.view==="indigo" ? CAMP.data.league : CAMP.data.gyms.find(x=>x.id===CAMP.view);
+    const grp = campGrp(CAMP.view);
     if(grp){
       const gLore = campGroupLore(grp.id);
       const gType = gLore ? gLore.type : "league";
@@ -1092,13 +1178,21 @@ function gymCampHtml(){
     </article>`;
   }).join("");
 
-  const lg = CAMP.data.league;
-  const lgOpen = nBadges >= lg.requiredBadges;
-  const lgWon = campBadgeWon(lg);
-  const lgDone = lg.steps.filter(st=>campDone(st.id)).length;
-  const lgLore = campGroupLore("indigo");
-  const lgStatusCls = lgWon ? "st-won" : (lgOpen ? "st-open" : "st-lock");
-  const lgStatusTxt = lgWon ? `${icoCheck} Zdobyta` : (lgOpen ? "Odblokowana" : `${icoLock} Zablokowana`);
+  const leagueCards = campLigi().map(lg=>{
+    const open = campLigaOpen(lg), won = campBadgeWon(lg), done = lg.steps.filter(st=>campDone(st.id)).length, lore = campGroupLore(lg.id);
+    const cls = won ? "st-won" : (open ? "st-open" : "st-lock"), txt = won ? `${icoCheck} Zdobyta` : (open ? "Odblokowana" : `${icoLock} Zablokowana`);
+    const need = lg.requiresLeague ? "Zdobądź Puchar Ligi Indigo, aby odblokować Srebrną Konferencję!" : "Zdobądź wszystkie 4 odznaki Sal, aby odblokować finał Ligi Indigo!";
+    return `<article class="camp-league-card ${open?"is-open":"is-locked"}" data-type="league" data-liga="${esc(lg.id)}">
+      <div class="camp-league-body">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
+          <strong>${lg.icon} ${esc(lg.name)} (${done}/${lg.steps.length})</strong>
+          <span class="camp-status ${cls}">${txt}</span>
+        </div>
+        <p>${open ? esc(lore ? lore.story : lg.desc) : need}</p>
+      </div>
+      <button type="button" class="btn${open?" camp-cta-lg":""}" ${open?'':'disabled'} onclick="CAMP.view='${esc(lg.id)}';renderGym()">${open?`${lg.icon} Wejdź do Ligi`:`${icoLock} Zablokowana`}</button>
+    </article>`;
+  }).join("");
 
   return `<section class="dksec camp">
     <div class="camp-hero">
@@ -1115,20 +1209,12 @@ function gymCampHtml(){
         <select id="campDeckSel" onchange="CAMP.deck=this.value">${dOpts}</select>
       </div>
       ${campRankBarHtml(stats)}
+      ${stats.done ? `<button type="button" class="lnk camp-rstb" onclick="campResetDlg()">↺ Wyzeruj postęp</button>` : ""}
       ${campBadgeCaseHtml()}
     </div>
     ${campMapHtml()}
     <div class="camp-grid">${gymCards}</div>
-    <article class="camp-league-card ${lgOpen?"is-open":"is-locked"}" data-type="league">
-      <div class="camp-league-body">
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
-          <strong>🏆 ${esc(lg.name)} (${lgDone}/${lg.steps.length})</strong>
-          <span class="camp-status ${lgStatusCls}">${lgStatusTxt}</span>
-        </div>
-        <p>${lgOpen ? esc(lgLore ? lgLore.story : lg.desc) : 'Zdobądź wszystkie 4 odznaki Sal, aby odblokować finał Ligi Indigo!'}</p>
-      </div>
-      <button type="button" class="btn${lgOpen?" camp-cta-lg":""}" ${lgOpen?'':'disabled'} onclick="CAMP.view='indigo';renderGym()">${lgOpen?'🏆 Wejdź do Ligi':`${icoLock} Zablokowana`}</button>
-    </article>
+    ${leagueCards}
   </section>`;
 }
 

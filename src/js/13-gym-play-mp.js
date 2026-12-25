@@ -83,7 +83,7 @@ async function gpOpponent(){ const G=GP.G; GP.busy=true; GP.skip=false; renderGy
   else if(GP.anim) await gbBotAnim(G); else G.botTurn();
 /* @endif */
   if(GP.G!==G){ GP.busy=false; return; }
-  G.endTurn(); GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }
+  gbStEnd(G,!GP.anim,()=>{ GP.busy=false; G.setActor(0); G.benchChecks(); GP.nextAfterPend=!!(G.pend&&!G.over); renderGym(); if(!G.over&&!G.pend) setTimeout(gpNext,250); }); }
 async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
   while(!G.over&&calls<4&&GP.G===G){ calls++; const L=G.legal(); if(!L.length) break;
     let res; try{ const rq=await fetch("api/gym/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:GP.who==="claude-sonnet"?"sonnet":"haiku",stan:G.claudeView(1),akcje:L.map(x=>x.label)})});
@@ -93,12 +93,12 @@ async function gpClaudeTurn(){ const G=GP.G; G.setActor(1); let calls=0;
     for(const lab of want){ const L2=G.legal(), a=L2.find(x=>x.label===lab); if(!a) continue; const s0=GP.anim?gbOpSnap(G):null; const r=G.act(a.id); while(G.pend) G.autoChoose(); if(r==="end"){ ended=true; break; } renderGym(); if(GP.anim&&!GP.skip) await gbClaudeStep(G,s0); }
     if(ended||!want.length) break; }
   G.setActor(0); return true; }
-function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); try{ const a0=G.legal().find(x=>x.id===id); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear();
+function gpAct(id){ const G=GP.G; if(!G||GP.busy||GP.cbusy) return; if(GP.pvp&&!GP.pvp._replaying){ GP.hint=null; gbClear(); mpSendMove(["act",id]); return; } GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; const tf=gbTrPre(G,id); let cnf=false; try{ const a0=G.legal().find(x=>x.id===id); cnf=!!(a0&&a0.k==="attack"&&G.P[0].act&&G.stOf(G.P[0].act).sp==="confused"); GB_FX.atk=a0&&a0.k==="attack"?0:null; GB_FX.ab=a0&&a0.k==="ability"&&GP.anim?gbAbInfo(a0.f,G.cur,G):null; }catch(e){ GB_FX.atk=null; GB_FX.ab=null; } GP.coinDefer=[]; let r, cs; try{ r=G.act(id); } finally{ cs=GP.coinDefer||[]; GP.coinDefer=null; } gbClear(); cnf=cnf&&cs.find(c=>c.why==="dezorientacja"); if(cnf&&!cnf.h){ GB_FX.atk=null; GB_FX.st="selfhit"; } /* dezorientacja: reszka = nie ma ataku */
   const fin=()=>{ if(r==="end"&&!G.pend){ gpEndHuman(); return; } if(r==="end") GP.endAfterPend=true; renderGym(); };
   if(!cs.length||GP.skip){ if(tf) setTimeout(()=>gbTrFly(tf),0); fin(); gbAbPost(G); return; }
-  gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
-function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } G.endTurn(); G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }
-function gpChoose(){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
+  gbAbPost(G); GP.cbusy=true; (async()=>{ try{ if(tf){ gbTrFly(tf); await gbWait(1050); } if(cnf) await gbStPre("confused","0:-1"); await gbCoinPlay(cs); } finally{ GP.cbusy=false; } if(GP.G===G) fin(); })(); }
+function gpEndHuman(){ const G=GP.G; GP.endAfterPend=false; if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["end"]); return; } gbStEnd(G,true,()=>{ G.benchChecks(); if(G.over||G.pend){ renderGym(); return; } gpNext(); }); }
+function gpChoose(sel){ const G=GP.G, P0=G.pend; if(!P0) return; const idx=Array.isArray(sel)?sel:[...document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]')].map(b=>+b.dataset.i);
   if(idx.length<P0.min||idx.length>P0.max){ toast(P0.min===P0.max?`Wybierz ${P0.min}.`:`Wybierz od ${P0.min} do ${P0.max}.`); return; }
   if(GP.pvp&&!GP.pvp._replaying){ mpSendMove(["choose",idx]); return; } G.choose(idx); if(GP.setup){} if(G.pend){ renderGym(); return; } if(GP.endAfterPend){ gpEndHuman(); return; }
   if(GP.nextAfterPend){ GP.nextAfterPend=false; if(!G.over){ setTimeout(gpNext,200); } renderGym(); return; }
@@ -378,15 +378,25 @@ async function mpRematch(){
 function mpInitLocalGame(room){
   const A = duelSide(room.decks[0]), B = duelSide(room.decks[1]);
   GP.who = "pvp"; GP.ba = null; GP.G = null; GP.log = gpLogNew(); gbClear(); GP.ovHide = false; GP.msg = ""; GP.saved = false;
-  const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat});
-  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false};
+  const G = makeGame(A, B, room.seed, GP.log, {human: MP.seat, pvp: true});
+  for(const q of room.players||[]) if(G.P[q.seat] && q.nick) G.P[q.seat].name = String(q.nick); /* w logu i nagłówku imiona graczy zamiast nazw talii */
+  GP.camp = null; GP.G = G; GP.setup = true; GP.pvp = {rid: MP.rid, seat: MP.seat, _replaying: false, etap: null}; GP.su = null; GP.busy = false; GP.cbusy = false; GP.skip = false; GP.replay = null;
   MP.seq = 0; MP.setupDone = false;
   GYM.tab = "play";
 }
-function mpSendSetup(actIdx){
+function mpSendSetup(actIdx, bench){
   if(!GP.pvp||MP.setupDone) return;
-  MP.setupDone = true;
-  mpSendMove(["setup", MP.seat, actIdx, []]);
+  MP.setupDone = true; GP.su = null;
+  mpSendMove(["setup", MP.seat, actIdx, bench||[]]);
+}
+/* po ruchu: koniec tury → wybór nowych Aktywnych → początek następnej tury. Każdy krok czeka na wybory gracza (G.pend), więc oba urządzenia idą tak samo */
+function mpDalej(){
+  const G = GP.G, V = GP.pvp;
+  for(let k=0; k<6 && V.etap && !G.over && !G.pend; k++){
+    if(V.etap==="koniec"){ V.etap = "start"; G.endTurn(); }
+    else { G.benchChecks(); if(G.over || G.pend) return; V.etap = null; G.startTurn(); }
+  }
+  if(!G.over && !G.pend) G.setActor(G.cur);
 }
 function mpApplyCall(rec){
   const G = GP.G; if(!G) return;
@@ -398,20 +408,19 @@ function mpApplyCall(rec){
       const p = G.P[s];
       G.setupSide(p, p.hand[ai]||p.hand.find(G.isSetA), bi.map(i=>p.hand[i]).filter(Boolean));
       if(G.P[0].act && G.P[1].act){
-        GP.setup = false; G.finishSetup(); G.startTurn(); G.setActor(G.cur);
+        GP.setup = false; G.finishSetup(); GP.pvp.etap = "start"; mpDalej();
       }
     } else if(c[0]==="act"){
       G.setActor(G.cur);
       let abI=null; try{ if(GP.anim){ const a0=G.legal().find(x=>x.id===c[1]); if(a0&&a0.k==="ability") abI=gbAbInfo(a0.f,G.cur,G); } }catch(e){}
       const r = G.act(c[1]);
       if(abI) setTimeout(()=>gbAbPlay(abI,G),0);
-      if(r==="end" && !G.pend){ G.endTurn(); G.benchChecks(); if(!G.over&&!G.pend){ G.startTurn(); G.setActor(G.cur); } }
+      if(r==="end") GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="choose"){
       G.choose(c[1]);
-      if(!G.pend && !G.over && G.cur!==undefined) G.setActor(G.cur);
+      mpDalej();
     } else if(c[0]==="end"){
-      G.endTurn(); G.benchChecks();
-      if(!G.over && !G.pend){ G.startTurn(); G.setActor(G.cur); }
+      GP.pvp.etap = "koniec"; mpDalej();
     } else if(c[0]==="forfeit"){
       toast(c[1]===MP.seat ? "Poddałeś partię." : "Rywal opuścił pokój — wygrywasz walkowerem!");
     }
@@ -540,14 +549,36 @@ const CAMP = {
   deck: "",
   save: (function(){ try{ return JSON.parse(localStorage.getItem("ptcg-camp-v1")||"{}"); }catch(e){ return {}; } })()
 };
+/* postęp osobno dla każdego poziomu: Junior pod "fire-1", Wyzwanie pod "pro:fire-1" (jeden słownik, więc synchronizacja konta działa bez zmian) */
+const campKey = (id,diff)=>((diff||CAMP.diff)==="pro"?"pro:":"")+id;
+/* Zapis Przygody jest osobny dla każdego kodu gracza (dawniej wspólny dla całej przeglądarki, więc po zmianie kodu przechodził na drugą osobę).
+   "ptcg-camp-v1" = gra bez kodu; "ptcg-camp-v1-<skrót kodu>" = konto. Postęp bez kodu dołącza do konta dopiero, gdy kod naprawdę zadziała (literówka niczego nie zabiera). */
+const CAMP_LSK = "ptcg-camp-v1", campSuf = ()=>{ try{ return typeof pgKodSuf==="function" ? pgKodSuf() : ""; }catch(e){ return ""; } };
+const campRd = k=>{ try{ const o = JSON.parse(localStorage.getItem(k)||"null"); return o&&typeof o==="object"&&!Array.isArray(o) ? o : null; }catch(e){ return null; } };
+function campNorm(s){ s = s||{}; s.done = s.done&&typeof s.done==="object"&&!Array.isArray(s.done) ? s.done : {}; if(s.v>=2) return s;
+  if(CAMP.diff==="pro") for(const k of Object.keys(s.done)) if(s.done[k]&&!/^pro:/.test(k)) s.done["pro:"+k] = true; /* stary zapis nie wiedział, na jakim poziomie: Junior zawsze, Wyzwanie, gdy było wybrane */
+  s.v = 2; return s; }
+/* kto = czyj zapis jest w CAMP.save; ok = kod potwierdzony przez serwer */
+function campKto(ok){ const suf = campSuf(), base = campRd(CAMP_LSK), mam = campRd(CAMP_LSK+suf), n = o=>o&&o.done ? Object.keys(o.done).filter(k=>o.done[k]).length : 0; let nowy = CAMP.kto!==suf;
+  if(suf && ok && n(base)){ const b = campNorm(base), k = campNorm(mam); Object.assign(k.done,b.done); try{ localStorage.setItem(CAMP_LSK+suf,JSON.stringify(k)); localStorage.removeItem(CAMP_LSK); }catch(e){ return; } CAMP.kto = suf; CAMP.save = k; nowy = true; }
+  else if(nowy){ CAMP.kto = suf; CAMP.save = campNorm(mam || (suf && !ok ? null : base)); }
+  return nowy; }
+campKto(false);
+const campLigi = ()=>CAMP.data ? [CAMP.data.league, CAMP.data.johto].filter(Boolean) : [];
+const campGrp = id=>CAMP.data ? CAMP.data.gyms.concat(campLigi()).find(g=>g.id===id) : null;
+/* odblokowanie Ligi: Indigo po 4 odznakach, Johto po wygranej Indigo (na tym samym poziomie) */
+function campLigaOpen(lg){ return lg.requiresLeague ? campBadgeWon(campGrp(lg.requiresLeague)) : campBadgesCount()>=lg.requiredBadges; }
+/* wygrana walka: zalicza poziom, na którym się zaczęła (c.diff), nawet gdy ktoś przełączy poziom w trakcie */
+function campWin(c){ const byla = campBadgeWon(c.grp,c.diff); CAMP.save.done = CAMP.save.done||{}; CAMP.save.done[campKey(c.step.id,c.diff)] = true; campPersist(); if(!byla && campBadgeWon(c.grp,c.diff)) c.nowaOdznaka = true; }
 function campPersist(){
-  try{ localStorage.setItem("ptcg-camp-v1", JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
+  if(CAMP.kto!==campSuf()) campKto(false); try{ localStorage.setItem(CAMP_LSK+CAMP.kto, JSON.stringify(CAMP.save)); localStorage.setItem("ptcg-camp-diff", CAMP.diff); }catch(e){}
 }
 const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
-function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(D.league?[D.league]:[])) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
+function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
 function campModeInfo(){ const m=CAMP.diff==="pro"?"pro":"junior"; campModeLvls(m==="pro"?"junior":"pro"); return CAMP_TRYB[m]+" – rywale: "+campModeLvls(m).join(" → "); }
-function campDone(stepId){ return !!(CAMP.save.done && CAMP.save.done[stepId]); }
-function campBadgeWon(g){ return g.steps.every(st=>campDone(st.id)); }
+function campDone(stepId,diff){ return !!(CAMP.save.done && CAMP.save.done[campKey(stepId,diff)]); }
+function campBadgeWon(g,diff){ return g.steps.every(st=>campDone(st.id,diff)); }
+const campStar = g=>campBadgeWon(g) && campBadgeWon(g,"pro"); /* odznaka z gwiazdką = zdobyta na Wyzwaniu */
 function campBadgesCount(){ return CAMP.data ? CAMP.data.gyms.filter(campBadgeWon).length : 0; }
 async function campEnsure(){
   if(CAMP.data) return CAMP.data;
@@ -585,7 +616,7 @@ async function campSideFor(id){
 async function campStartStep(groupId, stepIdx){
   if(!flowGotowe(()=>campStartStep(groupId, stepIdx))) return;
   if(!CAMP.data) await campEnsure();
-  const grp = groupId==="indigo" ? CAMP.data.league : CAMP.data.gyms.find(x=>x.id===groupId);
+  const grp = campGrp(groupId);
   if(!grp || !grp.steps[stepIdx]) return;
   const st = grp.steps[stepIdx];
   const myDeckId = CAMP.deck || GP.me || "ba24-armarouge";
@@ -597,7 +628,7 @@ async function campStartStep(groupId, stepIdx){
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
-  GP.camp = {groupId, stepIdx, step:st, grp, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
+  GP.camp = {groupId, stepIdx, step:st, grp, diff:CAMP.diff, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
   const G = makeGame(A, B, seed, GP.log, opt); GP.G = G;
   GYM.tab = "play";
   const me = G.P[0], bs = me.hand.filter(G.isSetA);

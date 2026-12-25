@@ -20,7 +20,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("#gymMain [data-
   else if(d.gplvl){ GP.lvl=d.gplvl; lsSet("gp-poziom",GP.lvl); renderGym(); }
   else if(d.gpwho){ GP.who=d.gpwho; GP.claudeOk=null; renderGym(); }
   else if(d.gph!=null){ GP.mode=null; GP.choice=null; GP.sel=GP.sel&&GP.sel.hi===+d.gph?null:{hi:+d.gph}; renderGym(); }
-  else if(d.gpf!=null){ const me=G.P[0], f=+d.gpf<0?me.act:me.bench[+d.gpf]; GP.mode=null; GP.choice=null; GP.sel=GP.sel&&GP.sel.f===f?null:{f}; renderGym(); }
+  else if(d.gpf!=null){ const me=G.P[gpMeIdx()], f=+d.gpf<0?me.act:me.bench[+d.gpf]; GP.mode=null; GP.choice=null; GP.sel=GP.sel&&GP.sel.f===f?null:{f}; renderGym(); }
   else if(d.gpa){
     if(d.gbendwarn==="1"&&!GP.endConfirm){
       GP.endConfirm=true; clearTimeout(GP.endConfirmT);
@@ -34,8 +34,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest("#gymMain [data-
   else if(d.gpk!=null){ t.setAttribute("aria-pressed",String(t.getAttribute("aria-pressed")!=="true")); const P0=G.pend; if(P0&&P0.max===1){ document.querySelectorAll("#gpPick [data-gpk]").forEach(b=>{ if(b!==t) b.setAttribute("aria-pressed","false"); }); }
     if(P0&&P0.max>1){ let n=document.querySelectorAll('#gpPick [data-gpk][aria-pressed="true"]').length; if(n>P0.max){ t.setAttribute("aria-pressed","false"); n--; toast(`Możesz wybrać najwyżej ${P0.max}.`); } } gpPickSync(false); }
   else if(d.gpok!=null) gpChoose();
-  else if(d.gpsetup!=null){ const me=G.P[0], S=GP.su||(GP.su={a:null,off:[]});
-    if(d.gpsetup==="go"){ if(S.a==null) return; const bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), pick=me.hand[S.a], bn=gbSuBench(me,S,bi).map(k=>me.hand[k]); GP.su=null; G.setupSide(me,pick,bn); gpAfterSetup(); return; }
+  else if(d.gpsetup!=null){ const me=G.P[gpMeIdx()], S=GP.su||(GP.su={a:null,off:[]});
+    if(d.gpsetup==="go"){ if(S.a==null) return; const bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), pick=me.hand[S.a], bn=gbSuBench(me,S,bi).map(k=>me.hand[k]); if(GP.pvp){ mpSendSetup(S.a,gbSuBench(me,S,bi)); return; } GP.su=null; G.setupSide(me,pick,bn); gpAfterSetup(); return; }
     const i=+d.gpsetup; if(S.a===i) S.a=null; else if(S.a==null){ S.a=i; S.off=S.off.filter(x=>x!==i); } else S.off=S.off.includes(i)?S.off.filter(x=>x!==i):S.off.concat(i); renderGym(); }
   else if(d.gpnew!=null){ gpSaveAbort(); GP.G=null; renderGym(); }
 /* @if cf11 */
@@ -114,7 +114,7 @@ async function gbBotAnim(G){ const L=GP.log, own=Object.prototype.hasOwnProperty
   L.push=function(...a){ GP.coinDefer=[]; let r; try{ r=orig.apply(this,a); } finally{ var coins=GP.coinDefer; GP.coinDefer=null; } try{ gbLazy(); const cap=plain(a[a.length-1]), d=gbDiff(G,snap); snap=d.next; GP.cap=cap; const abI=gbAbDet2(G,cap,abSeen); const fr={pz:[G.P[0].taken||0,G.P[1].taken||0],html:gbBoardHtml(),n:this.length,played:abI&&!/ atakuje „| używa „/.test(cap)?[]:gbNamed(pool,cap),ch:d.ch,cap,coins,ab:abI}; frames.push(fr); if(/ewoluuje/.test(cap)) lz.push(fr); }catch(e){} return r; };
   try{ G.botTurn(); gbLazy(); try{ const lf=frames[frames.length-1]; for(let k=0;lf&&k<5;k++){ const x=gbAbDet2(G,"",abSeen); if(!x) break; frames.push(Object.assign({},lf,{played:[],ch:[],coins:[],ab:x})); } }catch(e){} } finally{ if(own) L.push=orig; else delete L.push; GP.cap=null; }
   GP.skip=false;
-  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbKoIdle(); if(GP.skip||!GP.G||GP.G!==G) break; GP.framePz=f.pz||null; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.ab) gbAbPlay(f.ab,G); if(f.coins&&f.coins.length){ await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } if(/ atakuje „| używa „/.test(f.cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
+  for(const f of frames){ if(GP.skip||!GP.G||GP.G!==G) break; await gbKoIdle(); if(GP.skip||!GP.G||GP.G!==G) break; GP.framePz=f.pz||null; await gbFly(f.played,f.cap,{ch:f.ch}); if(GP.skip||GP.G!==G) break; if(f.ab) gbAbPlay(f.ab,G); if(f.coins&&f.coins.length){ if(f.coins.some(c=>c.why==="dezorientacja")) await gbStPre("confused","1:-1"); await gbCoinPlay(f.coins); if(GP.skip||GP.G!==G) break; } if(/ atakuje „| używa „/.test(f.cap)&&!GP.skip){ await gbWait(gbPad(PAD_ATK_PRZED)); if(GP.skip||GP.G!==G) break; } GP.frame=f.html; GP.logN=f.n; GB_FX.atk=/ atakuje „| używa „/.test(f.cap)?1:null; GB_FX.st=gbStKind(f.cap); renderGym(); gbMark(f.ch); const baseW=GP.speed===1?(f.played.length||f.ch.length?420:280):(f.played.length||f.ch.length?1000:700); await gbWait(Math.max(baseW,GB_FX.until-Date.now())); }
   const fl=document.querySelector(".gb-fly"); if(fl) fl.className="gb-fly";
   GP.frame=null; GP.logN=null; GP.framePz=null; }
 /* ręka: Pokémony (Basic, Stage 1, Stage 2) – Trenerzy (Supporter, Item, Tool, Stadium) – Energie (podstawowe, specjalne) */
@@ -129,9 +129,9 @@ function gbClear(){ GP.peek=false; GP.sel=null; GP.mode=null; GP.choice=null; }
 function gbTargets(L){ const T={mons:new Map(),bench:[],play:[]}, s=GP.sel, add=(f,id)=>{ if(!T.mons.has(f)) T.mons.set(f,[]); T.mons.get(f).push(id); };
   if(GP.mode==="retreat"){ for(const x of L) if(x.k==="retreat") add(x.f,x.id); return T; }
 /* @if fix_fossil */
-  T.can=new Set(); T.ab=new Set(L.filter(x=>x.k==="ability"&&x.f).map(x=>x.f)); if(!s&&!GP.mode&&!GP.choice&&GP.G) for(const x of L){ if(x.k==="attack"||x.k==="retreat") T.can.add(GP.G.P[0].act); else if((x.k==="ability"||x.k==="fossil")&&x.f) T.can.add(x.f); }
+  T.can=new Set(); T.ab=new Set(L.filter(x=>x.k==="ability"&&x.f).map(x=>x.f)); if(!s&&!GP.mode&&!GP.choice&&GP.G) for(const x of L){ if(x.k==="attack"||x.k==="retreat") T.can.add(GP.G.P[gpMeIdx()].act); else if((x.k==="ability"||x.k==="fossil")&&x.f) T.can.add(x.f); }
 /* @else */
-  T.can=new Set(); T.ab=new Set(L.filter(x=>x.k==="ability"&&x.f).map(x=>x.f)); if(!s&&!GP.mode&&!GP.choice&&GP.G) for(const x of L){ if(x.k==="attack"||x.k==="retreat") T.can.add(GP.G.P[0].act); else if(x.k==="ability"&&x.f) T.can.add(x.f); }
+  T.can=new Set(); T.ab=new Set(L.filter(x=>x.k==="ability"&&x.f).map(x=>x.f)); if(!s&&!GP.mode&&!GP.choice&&GP.G) for(const x of L){ if(x.k==="attack"||x.k==="retreat") T.can.add(GP.G.P[gpMeIdx()].act); else if(x.k==="ability"&&x.f) T.can.add(x.f); }
 /* @endif */
   if(s&&s.hi!=null) for(const x of L){ if(x.hi!==s.hi) continue; if(x.f) add(x.f,x.id); else if(x.k==="bench") T.bench.push(x.id); else if(x.k==="trainer"||x.k==="stadium") T.play.push(x.id); }
   return T; }
@@ -152,25 +152,25 @@ function gbSide(p,mine,G,T){ const turn=!G.over&&G.cur===(mine?0:1), think=!mine
   const piles=`<div class="gb-piles"><span class="gb-pile" title="Talia"><b>${p.deck.length}</b><small>talia</small></span><button type="button" class="gb-pile disc" data-gbdisc="${mine?0:1}" aria-label="Odrzucone: ${p.discard.length}"><b>${p.discard.length}</b><small>odrzuc.</small></button></div>`;
   const mid=`<div class="gb-mid">${mine?act+bench:bench+act}</div>`;
   return `<div class="gb-side ${mine?"me":"op"}${turn?" turn":""}${think?" thinking":""}${mine&&T.play.length?" gb-drop":""}"${mine&&T.play.length?` data-gbdrop`:""}${think?` aria-busy="true"`:""} aria-label="${mine?"Twoja strona stołu":"Strona rywala"}">${mine?prz+mid+piles:piles+mid+prz}</div>`; }
-function gbWhy(G,x){ const f=G.P[0].act, st=f?G.stOf(f):{}; /* P45 */
-  if(G.over) return "Partia się skończyła."; if(G.pend) return "Najpierw dokończ wybór."; if(G.cur!==0) return "Teraz tura rywala."; if(G.T===1) return "W pierwszej turze gry gracz, który zaczyna, nie może atakować.";
+function gbWhy(G,x){ const f=G.P[gpMeIdx()].act, st=f?G.stOf(f):{}; /* P45 */
+  if(G.over) return "Partia się skończyła."; if(G.pend) return "Najpierw dokończ wybór."; if(G.cur!==gpMeIdx()) return "Teraz tura rywala."; if(G.T===1) return "W pierwszej turze gry gracz, który zaczyna, nie może atakować.";
   if(st.sp==="asleep") return `${f.c.n} śpi – nie może atakować.`; if(st.sp==="paralyzed") return `${f.c.n} jest sparaliżowany – nie może atakować.`;
 /* @if !cf11 */
   return x&&!x.ok?"Za mało Energii na ten atak (albo karta blokuje go w tej turze).":"Tego ataku nie można teraz użyć."; }
 /* @else */
   if(x&&!x.ok&&f&&G.reqWhy){ const w=G.reqWhy(f.c,"attack",x.a.n); if(w) return w; } /* cf11 P4 */ return x&&!x.ok?"Za mało Energii na ten atak (albo karta blokuje go w tej turze).":"Tego ataku nie można teraz użyć."; }
 /* @endif */
-function gbAtkBtns(G,L){ const me=G.P[0]; if(!me.act) return "";
-  return G.atkInfo(me.act,me,G.P[1]).map(x=>{ const a=L.find(z=>z.k==="attack"&&z.ai===x.i), raw=(me.act.c.at&&me.act.c.at[x.i]&&me.act.c.at[x.i].cost)||[];
-    return `<button type="button" class="gb-atk${a&&x.ko?" ko":""}" ${a?`data-gpa="${a.id}"`:`aria-disabled="true" data-gpwhy="${esc(gbWhy(G,x))}"`} title="${a?esc(a.label):esc(gbWhy(G,x))}"><span class="cost">${raw.map(t=>eIcon(t)).join("")}</span>${esc(x.a.n)}${x.x||x.a.times||x.xs!==String(x.x)?` <b>${esc(x.xs||String(x.x))}</b>`:""}${a&&x.ko?" 💥":""}</button>`; }).join(""); }
-function gbCtx(G,L){ const me=G.P[0], s=GP.sel, btn=x=>`<button type="button" class="btn" data-gpa="${x.id}">${esc(x.label)}</button>`, x0=`<button type="button" class="lnk" data-gbx>Anuluj</button>`;
+function gbAtkBtns(G,L){ const me=G.P[gpMeIdx()]; if(!me.act) return "";
+  return G.atkInfo(me.act,me,G.P[1-gpMeIdx()]).map(x=>{ const a=L.find(z=>z.k==="attack"&&z.ai===x.i), raw=(me.act.c.at&&me.act.c.at[x.i]&&me.act.c.at[x.i].cost)||[];
+    return `<button type="button" class="gb-atk${a&&x.ko?" ko":""}" ${a?`data-gpa="${a.id}"`:`aria-disabled="true" data-gpwhy="${esc(gbWhy(G,x))}"`} title="${a?esc(a.label):esc(gbWhy(G,x))}">${uiIcon("swords")}<span class="cost">${raw.map(t=>eIcon(t)).join("")}</span>${esc(x.a.n)}${x.x||x.a.times||x.xs!==String(x.x)?` <b>${esc(x.xs||String(x.x))}</b>`:""}${a&&x.ko?" 💥":""}</button>`; }).join(""); }
+function gbCtx(G,L){ const me=G.P[gpMeIdx()], s=GP.sel, btn=x=>`<button type="button" class="btn${x.k?" gb-k-"+x.k:""}" data-gpa="${x.id}">${x.k==="ability"?uiIcon("spark")+" ":""}${esc(x.label)}</button>`, x0=`<button type="button" class="lnk" data-gbx>Anuluj</button>`;
   if(G.over) return `<b>Koniec partii</b>`;
   if(GP.cap!=null) return `<span class="gb-play">${uiIcon("play")} ${esc(GP.cap)}</span><button type="button" class="btn" data-gbskip>Pomiń ${uiIcon("next")}</button>`;
   if(GP.busy) return `<span class="gb-think-badge" role="status" aria-live="polite"><i class="gb-spin" aria-hidden="true"></i><span class="gb-wait">${GP.who!=="bot"?"Claude myśli (kilka–kilkanaście s)":"Bot myśli"}</span></span>`;
   if(!L.length) return G.pend?`<span class="hint">Wybierz karty w okienku.</span>`:"";
   if(GP.choice){ return `<b>Co zrobić?</b>${L.filter(x=>GP.choice.includes(x.id)).map(btn).join("")}${x0}`; }
   if(GP.mode==="retreat") return `<span class="hint">Dotknij Pokémona na Ławce, który wejdzie do walki.</span>${x0}`;
-  const rets=L.filter(x=>x.k==="retreat"), retB=rets.length?`<button type="button" class="btn" data-gbret>${uiIcon("retreat")} Wycofaj (koszt ${G.rcOf(me.act)})</button>`:"", abil=f=>L.filter(x=>x.k==="ability"&&(!f||x.f===f)).map(btn).join("");
+  const rets=L.filter(x=>x.k==="retreat"), retB=rets.length?`<button type="button" class="btn gb-k-retreat" data-gbret>${uiIcon("retreat")} Wycofaj (koszt ${G.rcOf(me.act)})</button>`:"", abil=f=>L.filter(x=>x.k==="ability"&&(!f||x.f===f)).map(btn).join("");
   if(s&&s.stad){ const st=G.stadium(), acts=L.filter(x=>x.stad); if(st) return `<b>${uiIcon("stadium")} ${esc(st.c.n)}</b>${acts.map(btn).join("")}${acts.length?"":`<span class="hint">Teraz nie można użyć tego Stadionu.</span>`}<button type="button" class="lnk" data-open="${bestPrint(st.c)}">podgląd</button>${x0}`; }
   if(s&&s.hi!=null){ const c=me.hand[s.hi], acts=L.filter(x=>x.hi===s.hi), onMon=acts.some(x=>x.f), free=acts.filter(x=>!x.f);
 /* @if !cf11 */
@@ -181,9 +181,9 @@ function gbCtx(G,L){ const me=G.P[0], s=GP.sel, btn=x=>`<button type="button" cl
   if(s&&s.f){ const f=s.f, isA=f===me.act, sw=rets.find(x=>x.f===f);
     const stN=(G.stadium()||{c:{}}).c.n, abOff=f.c.ab&&f.c.ab.length&&!abil(f)&&(stN==="Legendary Pyroduct"&&f.c.stage&&f.c.stage!=="Basic"||stN==="Team Rocket's Watchtower"&&(f.c.t||[]).includes("Colorless"));
 /* @if fix_fossil */
-    return `<i class="gb-ctxpic" style="${gpPic(f.c)}" aria-hidden="true"></i><b>${esc(f.c.n)}</b>${isA?gbAtkBtns(G,L)+retB:""}${L.filter(x=>(x.k==="ability"||x.k==="fossil")&&x.f===f).map(x=>btn({id:x.id,label:gbShort(x.label)})).join("")}${abOff?`<span class="hint">${uiIcon("stadium")} ${esc(stN)}: ${stN==="Legendary Pyroduct"?"Pokémony ewolucyjne":"Pokémony {C}"} nie mają teraz zdolności.</span>`:""}<button type="button" class="lnk" data-open="${bestPrint(f.c)}">podgląd</button>${x0}`; }
+    return `<i class="gb-ctxpic" style="${gpPic(f.c)}" aria-hidden="true"></i><b>${esc(f.c.n)}</b>${isA?gbAtkBtns(G,L)+retB:""}${L.filter(x=>(x.k==="ability"||x.k==="fossil")&&x.f===f).map(x=>btn({id:x.id,k:x.k,label:gbShort(x.label)})).join("")}${abOff?`<span class="hint">${uiIcon("stadium")} ${esc(stN)}: ${stN==="Legendary Pyroduct"?"Pokémony ewolucyjne":"Pokémony {C}"} nie mają teraz zdolności.</span>`:""}<button type="button" class="lnk" data-open="${bestPrint(f.c)}">podgląd</button>${x0}`; }
 /* @else */
-    return `<i class="gb-ctxpic" style="${gpPic(f.c)}" aria-hidden="true"></i><b>${esc(f.c.n)}</b>${isA?gbAtkBtns(G,L)+retB:""}${L.filter(x=>x.k==="ability"&&x.f===f).map(x=>btn({id:x.id,label:gbShort(x.label)})).join("")}${abOff?`<span class="hint">${uiIcon("stadium")} ${esc(stN)}: ${stN==="Legendary Pyroduct"?"Pokémony ewolucyjne":"Pokémony {C}"} nie mają teraz zdolności.</span>`:""}<button type="button" class="lnk" data-open="${bestPrint(f.c)}">podgląd</button>${x0}`; }
+    return `<i class="gb-ctxpic" style="${gpPic(f.c)}" aria-hidden="true"></i><b>${esc(f.c.n)}</b>${isA?gbAtkBtns(G,L)+retB:""}${L.filter(x=>x.k==="ability"&&x.f===f).map(x=>btn({id:x.id,k:x.k,label:gbShort(x.label)})).join("")}${abOff?`<span class="hint">${uiIcon("stadium")} ${esc(stN)}: ${stN==="Legendary Pyroduct"?"Pokémony ewolucyjne":"Pokémony {C}"} nie mają teraz zdolności.</span>`:""}<button type="button" class="lnk" data-open="${bestPrint(f.c)}">podgląd</button>${x0}`; }
 /* @endif */
   return `<span class="hint">Dotknij kartę, żeby zobaczyć, co możesz nią zrobić.</span>`; }
 /*2E-talia*/
@@ -219,9 +219,17 @@ document.addEventListener("click",e=>{ const all=e.target.closest&&e.target.clos
   gbPickBadges(); gpPickSync(false); },true);
 /* wynik z punktu widzenia tego gracza: 0 = wygrałem, 1 = przegrałem, -1 = remis (w Multiplayer mogę siedzieć na miejscu 1) */
 function gbOverW(G){ const w=G.over.w; return w<0?w:w===gpMeIdx()?0:1; }
+/* pytanie Tak/Nie: samo pytanie i dwa przyciski, bez dwóch takich samych kart */
+const GB_YNQ={switch:"zamienić tego Pokémona z Pokémonem z Ławki?",draw_until:"dobrać karty?",draw:"dobrać karty?",damage:"zadać więcej obrażeń?",search_deck:"wziąć karty z talii?",discard:"odrzucić?",shuffle_into_deck:"wtasować tego Pokémona do talii?",move_cards:"wziąć kartę?",energy_attach:"dołączyć Energię?",energy_move:"przenieść Energię?"};
+function gbYnOf(P0){ const o=P0&&P0.options; if(!o||o.length!==2||P0.max!==1||!o[0].c||!o[1].c||!/^✓ Tak/.test(o[0].c.n||"")||!/^✗ Nie/.test(o[1].c.n||"")) return null;
+  const c=BYKEY[String(o[0].c.k||"").replace(/#yes$/,"")]||null, m=String(P0.title||"").match(/^Zrobić to\?(?: \((\w+)\))?$/); let q=P0.title||"", tx="";
+  if(m){ q=(c?c.n+": ":"")+(GB_YNQ[m[1]]||"użyć tego efektu?"); if(!c) q=q.charAt(0).toUpperCase()+q.slice(1); const e=c&&[...(c.at||[]),...(c.ab||[]),c].map(x=>x.e||"").find(t=>/\bmay\b/i.test(t)); if(e) tx=gbTx({e}); }
+  return {q,tx}; }
+function gbYnHtml(y,canU){ return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg gb-yn" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(y.q)}</b>${y.tx?`<p class="hint">${y.tx}</p>`:""}<div class="gb-ynb"><button class="btn primary" type="button" data-gbyn="0">Tak</button><button class="btn" type="button" data-gbyn="1">Nie</button></div><div class="row"><button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#gpPick [data-gbyn]"); if(b&&GP.G&&gbYnOf(GP.G.pend)) gpChoose([+b.dataset.gbyn]); });
 function gbOverlay(G){
-  if(GP.setup&&GP.pvp) return ""; /* Multiplayer: Pokémona na start wybiera się w pasku pokoju (mpSendSetup) */
-  if(GP.setup){ const me=G.P[0], S=GP.su||{a:null,off:[]}, bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), bn=gbSuBench(me,S,bi);
+  if(GP.setup&&GP.pvp&&(MP.setupDone||!MP.room||MP.room.status!=="setup")) return ""; /* Multiplayer: to samo okno wyboru co z botem, tylko raz */
+  if(GP.setup){ const me=G.P[gpMeIdx()], S=GP.su||{a:null,off:[]}, bi=me.hand.map((c,k)=>k).filter(k=>me.hand[k]&&G.isSetA(me.hand[k])), bn=gbSuBench(me,S,bi);
     return `<div class="gb-ov"><div class="gb-dlg" id="gbSetup"><b>Twoja ręka startowa</b><p class="hint">${S.a==null?"Dotknij Pokémona, który zacznie jako <b>Aktywny</b>.":"Pozostałe Basic idą na Ławkę. Dotknij, żeby zostawić na ręce."}</p><div class="gppick">${bi.map(k=>{ const c=me.hand[k], r=k===S.a?"a":S.a==null?"":bn.includes(k)?"b":"h";
       return `<button type="button" class="gpcard${r?" su-"+r:""}" data-gpsetup="${k}" data-gbz="${bestPrint(c)}" aria-pressed="${r==="a"||r==="b"}" style="${gpPic(c)}">${r?`<em class="gb-su">${({a:`${uiIcon("star")} Aktywny`,b:`${uiIcon("bench")} Ławka`,h:`${uiIcon("hand")} Ręka`})[r]}</em>`:""}<span>${esc(c.n)}</span></button>`; }).join("")}</div><div class="row"><button class="btn primary" type="button" data-gpsetup="go"${S.a==null?" disabled":""}>${uiIcon("play")} Zaczynamy</button></div></div></div>`; }
   if(G.over){ if(GB_COIN.run||GB_COIN.q.length||!gbEndReady(G)) return ""; const w=gbOverW(G), pz=gpMeIdx()?[G.over.prizes[1],G.over.prizes[0]]:G.over.prizes;
@@ -233,7 +241,7 @@ function gbOverlay(G){
   if(G.pend&&(GP.pvp?G.pend.p===gpMeIdx():G.cur===0||GP.endAfterPend||!G.P[0].act)){ const P0=G.pend;
     const nP=P0.options.filter(o=>o.c&&o.c.c==="P").length, nT=P0.options.filter(o=>o.c&&o.c.c==="T").length, nE=P0.options.filter(o=>o.c&&o.c.c==="E").length;
     const pkBar=P0.options.length>10?`<div class="gb-pkf" role="group" aria-label="Filtruj opcje"><button type="button" data-gpkf="" aria-pressed="true">Wszystkie (${P0.options.length})</button>${nP?`<button type="button" data-gpkf="P" aria-pressed="false">Pokémon (${nP})</button>`:""}${nT?`<button type="button" data-gpkf="T" aria-pressed="false">Trener (${nT})</button>`:""}${nE?`<button type="button" data-gpkf="E" aria-pressed="false">Energia (${nE})</button>`:""}</div>`:"";
-    const canU=gbUndoIdx()>=0;
+    const canU=gbUndoIdx()>=0, yn=gbYnOf(P0); if(yn) return gbYnHtml(yn,canU);
     return `<div class="gb-ov${GP.peek?" peek":""}" data-gbpeekov><button class="btn primary gb-peekback" type="button" data-gbpeek>${uiIcon("retreat")} Wróć do wyboru</button><div class="gb-dlg${GP.pkAll===P0?" gp-all":""}" id="gpPick" role="dialog" aria-modal="true" aria-labelledby="gpPickT"><b id="gpPickT">${esc(P0.title)}</b><small class="hint">${P0.min===P0.max?`Wybierz ${P0.min}`:`Wybierz od ${P0.min} do ${P0.max}`}${P0.max>=1?` · zaznaczono <b id="gpPickN">0/${P0.max}</b>`:""}</small>${pkBar}<div class="gppick">${gbPickOrder(P0,G).map(({o,i,ro,n,g,dup})=>{ if(ro) return gbPickRo(o,n); const own=gbPickOwn(o), q=o.f?(G.P[0].act===o.f||G.P[0].bench.includes(o.f)?G.P[0]:G.P[1]):null, where=o.f?(o.f===q.act?"Aktywny":`Ławka ${q.bench.indexOf(o.f)+1}`)+`<br><b>${G.hpOf(o.f)-o.f.dmg}/${G.hpOf(o.f)} PŻ</b>`:""; return `<button type="button" class="gpcard${dup?" gp-dup":""}" data-gpk="${i}"${g?` data-gpg="${esc(g)}"`:""} data-gpcat="${esc((o.c&&o.c.c)||"")}" ${o.rew?"":`data-gbz="${bestPrint(o.c)}" `}data-i="${i}" aria-pressed="false"${own?` aria-label="${esc(`${o.c.n} – ${own.c.n}, ${gbPickOwnWh(own,G)}`)}"`:""} style="${o.rew?"background:var(--back)":gpPic(o.c)}">${own?`<i class="gp-own" aria-hidden="true"><b style="${gpPic(own.c)}"></b></i>`:o.f?gbMini(o.f,G):""}${g?`<em class="gp-n">${dup?"":"×"+n}</em>`:""}<span>${own?`<b class="gp-ownn">${esc(own.c.n)}</b>${gbPickOwnWh(own,G)}`:esc(o.c.n)+(where?`<br>${where}`:"")}</span></button>`; }).join("")||`<span class="hint">Nie ma nic do wybrania.</span>`}</div><div class="row"><button class="btn primary" type="button" data-gpok>OK</button>${gbPickAllBtn(P0,G)}<button class="btn" type="button" data-gbpeek>${uiIcon("eye")} Zobacz stół</button>${canU?`<button class="btn" type="button" data-gbundo>${uiIcon("undo")} Cofnij</button>`:""}</div></div></div>`; }
   return ""; }
 /* ===== koniec partii po animacji + „oddech" (gym-anim-koend) ===== */
@@ -294,7 +302,7 @@ async function gbCoinRun(){ GB_COIN.run=true; GB_COIN.skip=false; try{ await gbQ
   if(GP.G&&GP.G.over) renderGym(); }
 /* animacja zagrania Trenera z ręki: ręka → środek (duża, przechylona) → odrzucone */
 function gbTrPre(G,id){ try{ if(GP.skip||!document.getElementById("gymMain")) return null;
-  const a=(G.legal()||[]).find(x=>x.id===id); if(!a||a.hi==null) return null; const c=G.P[0].hand[a.hi]; if(!c||c.c!=="T") return null;
+  const a=(G.legal()||[]).find(x=>x.id===id); if(!a||a.hi==null) return null; const c=G.P[gpMeIdx()].hand[a.hi]; if(!c||c.c!=="T") return null;
   const el=document.querySelector(`#gymMain .gb-hand [data-gph="${a.hi}"]`); const r=el?el.getBoundingClientRect():null;
   const d=GBD.drop; GBD.drop=null; if(d&&Date.now()-d.t<400) return {c,r:d,drop:true}; /* przeciągnięta: leci spod palca, nie drugi raz z ręki */
   return {c,r:r&&r.width?r:null}; }catch(e){ return null; } }
@@ -322,7 +330,7 @@ const GB_FX={until:0};
 function gbHold(ms){ GB_FX.until=Math.max(GB_FX.until,Date.now()+ms); }
 function gbFxSnap(){ try{ if((GYM.tab!=="play"&&!(GYM.tab==="mp"&&GP.pvp))||!GP.G) return null; const M=document.getElementById("gymMain"), B=M&&M.querySelector(".gb-board:not(.gb-curtain)"); if(!B) return null;
   const R=e=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null; };
-  const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e)}));
+  const mons=new Map(); B.querySelectorAll(".gb-mon[data-gbm][data-gbn]").forEach(e=>mons.set(e.dataset.gbm,{n:e.dataset.gbn,u:e.dataset.gbu,ev:e.dataset.gbev||"",d:+e.dataset.gbd||0,id:e.dataset.gbz,r:R(e),st:new Set([...e.querySelectorAll('[class^="st-"]')].map(x=>x.className.slice(3)))}));
   const num=q=>{ const e=B.querySelector(q); return e?+e.textContent||0:0; }, pile=w=>`.gb-side.${w} .gb-pile:not(.disc)`;
   return {g:GP.G,mons,hand:[...B.querySelectorAll(".gb-hand [data-gph]")].slice(0,8).map(R).filter(Boolean),
     deck:[num(pile("me")+" b"),num(pile("op")+" b")],deckR:[R(B.querySelector(pile("me"))),R(B.querySelector(pile("op")))],
@@ -363,15 +371,15 @@ document.addEventListener("scroll",()=>{ const c=GB_CUR; if(c.el){ c.el.style.to
 window.addEventListener("resize",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 window.addEventListener("orientationchange",()=>{ if(GB_CUR.el) gbCurEnd(true); },{passive:true});
 document.addEventListener("pointerdown",()=>{ const c=GB_CUR; if(!c.el||Date.now()-c.t0<450) return; gbCurEnd(true); const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener("click",sw,{capture:true,once:true}); setTimeout(()=>document.removeEventListener("click",sw,true),600); },true);
-function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||[G.P[0].taken||0,G.P[1].taken||0]; if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
+function gbFx(a,b,ob){ const AK=GB_FX.atk, ST=GB_FX.st; GB_FX.atk=null; GB_FX.st=null; if(!a||!b||a.g!==b.g||GP.skip||GP.setup||GP.noFx) return; const G=b.g, red=matchMedia("(prefers-reduced-motion:reduce)").matches; try{ const pz0=GP.framePz||gbStPz(G); if(GB_FX.pzG===G&&GB_FX.pz&&(pz0[0]>GB_FX.pz[0]||pz0[1]>GB_FX.pz[1])) gbCurMount(ob,red); }catch(e){} if(AK===0){ GBQ.q=GBQ.q.filter(i=>{ gbQLog("drop-stale",i); return false; }); } if(AK===0||AK===1){ try{ gbLunge(AK,red); }catch(e){} GBQ.hold=Math.max(GBQ.hold,Date.now()+900+gbPad(PAD_ATK_PO)); }
   const lag=document.querySelector(".gb-trfly")?850:0, evo=[], dm=[];
   b.mons.forEach((m,k)=>{ const o=a.mons.get(k); if(!o||!m.r) return; const ev=o.u===m.u&&o.n!==m.n&&!!m.ev&&(m.ev===o.n||gbEvOf(G,m.ev)===o.n);
     if(ev) evo.push({o,m,k}); if((ev||o.n===m.n)&&o.u===m.u&&m.d!==o.d) dm.push({m,k,dd:m.d-o.d}); });
   const neg=dm.filter(x=>x.dd<0), pos=dm.filter(x=>x.dd>0);
-  if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red));
+  if(neg.length===1&&pos.length===1&&-neg[0].dd===pos[0].dd) gbDmgMove(neg[0].m.r,pos[0],red); else dm.forEach(x=>gbDmgPop(x,red,ST)); try{ gbStAfter(G,a,b,dm,ST,AK===0||AK===1); }catch(e){}
   evo.forEach((e,j)=>gbEvo(e,lag+j*2200,red)); try{ gbSwapFx(a,b,lag,red); }catch(e){} let hasKo=false;
   try{
-    const pzNow=GP.framePz||[G.P[0].taken||0, G.P[1].taken||0];
+    const pzNow=GP.framePz||gbStPz(G);
     if(GB_FX.pzG===G && GB_FX.pz){
       const dMe=pzNow[0]-GB_FX.pz[0], dOp=pzNow[1]-GB_FX.pz[1]; hasKo=dMe>0||dOp>0; GB_FX.koNb=(AK===0||AK===1)?Date.now()+900+gbPad(PAD_ATK_PO):0;
       let pp=false; if(dMe>0||dOp>0){ try{ pp=gbKoDmg(a,b,AK,dMe,dOp,red); }catch(e){} }
@@ -379,7 +387,7 @@ function gbFx(a,b,ob){ const AK=GB_FX.atk; GB_FX.atk=null; if(!a||!b||a.g!==b.g|
     }
     GB_FX.pzG=G; GB_FX.pz=pzNow;
   }catch(e){}
-  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo}); }catch(e){}
+  try{ if(typeof gbAnimDirPost==="function") gbAnimDirPost(G,AK,AK===0||AK===1,{evo,dm,a,b,red,ko:hasKo,st:ST}); }catch(e){}
   [0,1].forEach(i=>{ const k=b.deck[i]-a.deck[i]; if(k>=2&&b.deckR[i]) gbShuf(i?(a.ohand?[a.ohand]:null):(a.hand.length?a.hand:null),b.deckR[i],Math.min(k,7),b.side[i],lag?900:0,red,i); }); }
 function gbFxEl(cls,r,html){ const e=document.createElement("i"); e.className=cls; e.setAttribute("aria-hidden","true"); if(html!=null) e.innerHTML=html;
   if(r){ e.style.left=r.left+"px"; e.style.top=r.top+"px"; e.style.width=r.width+"px"; e.style.height=r.height+"px"; } document.body.appendChild(e); setTimeout(()=>e.remove(),6000); return e; }
@@ -484,7 +492,7 @@ function gbKoBurst0(forMe, delta, red, d, dead, nom){
   const bd=(nom&&!red)?d*2000/nom:d; b.style.animationDuration=(bd/1000*.975)+"s"; document.body.appendChild(b); setTimeout(()=>b.remove(),d+150);
   try{ gbKoSeq(forMe,delta,red,d,dead,nom); }catch(e){}
 }
-function gbDmgPop(x,red){ GBQ.spot=Math.max(GBQ.spot,Date.now()+1200); const r=x.m.r, hit=x.dd>0, e=gbFxEl("gb-dmgpop "+(hit?"hit":"heal"),null,`${hit?"−":"+"}${Math.abs(x.dd)}`);
+function gbDmgPop(x,red,st){ GBQ.spot=Math.max(GBQ.spot,Date.now()+1200); const r=x.m.r, hit=x.dd>0, e=gbFxEl("gb-dmgpop "+(hit?"hit":"heal")+(hit&&st?" dk-"+st:""),null,`${hit?"−":"+"}${Math.abs(x.dd)}`);
   e.style.left=(r.left+r.width/2)+"px"; e.style.top=(r.top+r.height*.35)+"px";
   e.animate(red?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:0}]
     :[{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:"translate(-50%,-50%) scale(1.25)",opacity:1,offset:.18},{transform:"translate(-50%,-75%) scale(1)",opacity:1,offset:.65},{transform:"translate(-50%,-160%) scale(.9)",opacity:0}],{duration:1300,fill:"forwards"});
@@ -519,23 +527,23 @@ function gbShuf(src,to,n,side,delay,red,s){ gbHold(delay+1200); setTimeout(()=>{
     b.animate([{transform:"none",opacity:1},{transform:`translate(${Math.round(dx*.5)}px,${Math.round(dy*.5-40)}px) rotate(${sg*22}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.round(dx)}px,${Math.round(dy)}px) rotate(${sg*6}deg) scale(${Math.min(1,to.width/W).toFixed(2)})`,opacity:.15}],{duration:620,delay:j*80,easing:"ease-in-out",fill:"both"}); }
   setTimeout(()=>{ const d=document.querySelector(`#gymMain .gb-side.${s?"op":"me"} .gb-pile:not(.disc)`); if(d){ d.classList.remove("gb-bump"); void d.offsetWidth; d.classList.add("gb-bump"); } },red?0:620+n*80); },delay); }
 function gbShort(t){ return String(t).replace(/\s*[–-]\s*[^–]*?\s*\((?:Ławka \d+|Aktywny)\)\s*$/,"").replace(/\s*\((?:Ławka \d+|Aktywny)\)\s*$/,""); }
-function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; const vh=innerHeight, key="pc"+innerWidth+"x"+vh+"x"+Math.round(b.getBoundingClientRect().width);
+function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; { const sp=b.querySelector(".gb-strip"); if(sp) w.style.setProperty("--gbstrip",Math.round(sp.getBoundingClientRect().height)+"px"); } /* „Zgłoś stan gry” zawsze nad dolnym paskiem */ const vh=innerHeight, top=Math.round(b.getBoundingClientRect().top+scrollY), key="pc"+innerWidth+"x"+vh+"x"+top+"x"+Math.round(b.getBoundingClientRect().width); w.style.setProperty("--gbtop",top+"px"); /* log kończy się razem z oknem, także pod paskiem walki w Przygodzie */
   if(GB_FIT.key===key){ if(GB_FIT.cw) w.style.setProperty("--cw",GB_FIT.cw+"px"); else w.style.removeProperty("--cw"); return; }
   GB_FIT.key=key; GB_FIT.cw=0; w.style.removeProperty("--cw");
   const st=b.querySelector(".gb-strip"), room=()=>0;
-  const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh+28) return false;
-    for(const x of b.querySelectorAll(".gb-side>*")) if(x.scrollWidth>x.clientWidth+2) return false; return true; };
+  const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh-4) return false;
+    for(const x of b.querySelectorAll(".gb-side .gb-bench")){ const p=x.parentElement; if(Math.max(x.scrollWidth,x.getBoundingClientRect().width)>p.clientWidth+2) return false; } return true; }; /* tylko Ławka: etykiety stanów i zdolności wystają przy MAŁYCH kartach, co psuło szukanie po zmianie rozmiaru okna */
   let lo=54, hi=210, best=0; while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
   GB_FIT.cw=best; if(best) w.style.setProperty("--cw",best+"px"); else w.style.removeProperty("--cw"); }
 function gbSuBench(me,S,bi){ return bi.filter(k=>k!==S.a&&!S.off.includes(k)).slice(0,5); }
-function gbOpT(G){ return !!G&&!G.over&&!GP.setup&&(G.cur===1||!!GP.busy); }
+function gbOpT(G){ return !!G&&!G.over&&!GP.setup&&(GP.pvp?(G.pend?G.pend.p:G.cur)!==gpMeIdx()||!!MP.sending:G.cur===1||!!GP.busy); }
 function gbStad(G){ const s=G.stadium&&G.stadium(); if(!s) return ""; const id=bestPrint(s.c), pr=s.c2&&s.c.p&&s.c.p.length>1?`<u class="lgw">${[0,1].map(k=>`<i class="lgh" style="${bg(PRINTS[s.c.p[k]],"t")}"></i>`).join("")}</u>`:`<i style="${gpPic(s.c)}"></i>`;
   return `<button type="button" class="gb-stad${pr[1]==="u"?" lg":""}${s.o===0?" me":" op"}${GP.sel&&GP.sel.stad?" sel":""}" data-gpstad="1" data-gbz="${id}" aria-label="Stadion w grze: ${esc(s.c.n)} (${s.o===0?"Twój":"rywala"})">${pr}<span><small>🏟 Stadion</small><b>${esc(s.c.n)}</b></span></button>`; }
 function gbMini(f,G){ const st=G.stOf(f), sts=[st.sp,st.poison&&"poison",st.burn&&"burn"].filter(Boolean);
   return `${f.e.length?`<i class="gb-en" style="--n:${f.e.length}" aria-label="Energia: ${f.e.length}">${f.e.map(t=>eIcon(t)).join("")}</i>`:""}<i class="gb-pke">${sts.map(x=>`<b class="st-${x}" title="${esc(G.ST_PL[x])}">${GB_STX[x]?GB_STX[x][0]:"!"}</b>`).join("")}${f.tool?`<b class="gb-pkt">🛠 ${esc(f.tool.n||"")}</b>`:""}</i>`; }
 function gbUndoIdx(){
   const G=GP.G, R=GP.rec;
-  if(!G||!R||!R.calls||G.over||GP.busy||GP.cbusy||GP.setup||G.cur!==0||GP.endAfterPend) return -1;
+  if(!G||GP.pvp||!R||!R.calls||G.over||GP.busy||GP.cbusy||GP.setup||G.cur!==0||GP.endAfterPend) return -1;
   for(let i=R.calls.length-1;i>=0;i--){
     const n=R.calls[i][0];
     if(n==="startTurn"||n==="endTurn"||n==="botTurn"||n==="finishSetup"||n==="setupSide"||n==="benchChecks") return -1;
@@ -568,7 +576,7 @@ function gbHintBuild(G,L){
 }
 const GB_SPD=[[uiIcon("speed"),"Natychmiast"],[uiIcon("fast"),"Szybko"],[uiIcon("eye"),"Szczegółowo"]];
 /*2B-once*/
-function gbOnceHtml(G){ if(!G||G.over||GP.setup) return ""; const opT=G.cur===1, p=G.P[opT?1:0], T=G.T, who=opT?"Rywal: ":"";
+function gbOnceHtml(G){ if(!G||G.over||GP.setup) return ""; const opT=G.cur!==gpMeIdx(), p=G.P[G.cur], T=G.T, who=opT?"Rywal: ":"";
   const def=[
    ["att",uiIcon("energy"),"Energia",p.att===T,false,"Energia z ręki: jedna na turę"],
    ["sup",uiIcon("supporter"),"Supporter",p.sup===T,T===1&&G.first===p.i,"Supporter: jeden na turę"+(T===1&&G.first===p.i?" (w pierwszej turze zaczynający nie zagra Supportera, chyba że karta na to pozwala)":"")],
@@ -638,10 +646,10 @@ function gbBoardHtml(){ const G=GP.G, mi=gpMeIdx(), me=G.P[mi], op=G.P[1-mi], L=
   const TB=campTlaBoard();
   return `<div class="gb-board${TB.cls}">${TB.layer}
    ${repBar}
-   <div class="gb-ohand"><button type="button" class="gb-topbtn" data-gbtop aria-label="Menu Gym" aria-expanded="${document.body.classList.contains("gb-topopen")}" title="Pokaż lub schowaj górne menu Gym">${uiIcon("menu")} <span>Menu</span></button><span>Rywal: <b>${esc(op.name)}</b> ${GP.who!=="bot"?"(Claude)":"(bot)"}</span><span class="gb-backs" aria-hidden="true">${Array.from({length:Math.min(nh,12)},()=>"<i></i>").join("")}</span><span aria-label="Rywal ma ${nh} ${plKart(nh)} na ręce">${uiIcon("hand")} <b>${nh}</b></span><button type="button" class="gb-undo" data-gbundo aria-label="Cofnij ostatni ruch" title="Cofnij ostatni ruch w tej turze"${canUndo?"":" disabled"}>${uiIcon("undo")} <span>Cofnij</span></button><button type="button" class="gb-hintbtn" data-gbhint aria-label="Podpowiedź ruchu" aria-pressed="${!!(GP.hint&&GP.hint.T===G.T)}" title="Podpowiedź ruchu od bota"${my?"":" disabled"}>${uiIcon("hint")} <span>Podpowiedź</span></button><button type="button" class="gb-animt" data-gbanim aria-label="Tempo tury rywala: ${spd[1]}" aria-pressed="${GP.speed>0}" title="Tempo tury rywala: ${spd[1]} (kliknij, aby zmienić)">${spd[0]} <span>${spd[1]}</span></button><button type="button" class="gb-quit" data-gbquit aria-label="Przerwij partię" title="Przerwij partię">${uiIcon("close")} <span>Przerwij</span></button></div>
+   <div class="gb-ohand"><button type="button" class="gb-topbtn" data-gbtop aria-label="Menu Gym" aria-expanded="${document.body.classList.contains("gb-topopen")}" title="Pokaż lub schowaj górne menu Gym">${uiIcon("menu")} <span>Menu</span></button><span>Rywal: <b>${esc(op.name)}</b> ${GP.pvp?"":GP.who!=="bot"?"(Claude)":"(bot)"}</span><span class="gb-backs" aria-hidden="true">${Array.from({length:Math.min(nh,12)},()=>"<i></i>").join("")}</span><span aria-label="Rywal ma ${nh} ${plKart(nh)} na ręce">${uiIcon("hand")} <b>${nh}</b></span><button type="button" class="gb-undo" data-gbundo aria-label="Cofnij ostatni ruch" title="Cofnij ostatni ruch w tej turze"${canUndo?"":" disabled"}>${uiIcon("undo")} <span>Cofnij</span></button><button type="button" class="gb-hintbtn" data-gbhint aria-label="Podpowiedź ruchu" aria-pressed="${!!(GP.hint&&GP.hint.T===G.T)}" title="Podpowiedź ruchu od bota"${my&&!GP.pvp?"":" disabled"}>${uiIcon("hint")} <span>Podpowiedź</span></button><button type="button" class="gb-animt" data-gbanim aria-label="Tempo tury rywala: ${spd[1]}" aria-pressed="${GP.speed>0}" title="Tempo tury rywala: ${spd[1]} (kliknij, aby zmienić)">${spd[0]} <span>${spd[1]}</span></button><button type="button" class="gb-quit" data-gbquit aria-label="Przerwij partię" title="Przerwij partię">${uiIcon("close")} <span>Przerwij</span></button></div>
    ${gbSide(op,false,G,T)}
    <div class="gb-strip${T.play.length?" gb-drop":""}"${T.play.length?` data-gbdrop`:""}>
-     <span class="gb-turn ${G.over?"":G.cur===0?"me":"op"}">${G.over?"Koniec":G.cur===0?"Twoja tura":"Tura rywala"}<small>Tura ${G.T}${G.first===0?" · zaczynasz":""}</small></span>
+     <span class="gb-turn ${G.over?"":G.cur===gpMeIdx()?"me":"op"}">${G.over?"Koniec":G.cur===gpMeIdx()?"Twoja tura":"Tura rywala"}<small>Tura ${G.T}${G.first===gpMeIdx()?" · zaczynasz":""}</small></span>
      <div class="gb-ctx${(GP.sel||GP.choice||GP.mode)&&!G.over&&GP.cap==null&&!GP.busy?" gb-ctxsel":""}">${gbCtx(G,L)}</div>
      <button type="button" class="btn gb-logbtn" data-gblog aria-label="Przebieg partii" aria-expanded="${GP.logOpen}">${uiIcon("scroll")}<span> Przebieg</span></button>
      ${gbOnceHtml(G)}
@@ -674,16 +682,16 @@ function gpSaveAbort(){ const G=GP.G; if(!G||G.over||GP.saved||GP.replay||G.sand
 function gbQuit(){ gpSaveAbort(); GP.skip=true; if(GB_COIN.wake) GB_COIN.wake(); GP.abortAsk=false; GP.busy=false; GP.G=null; GP.setup=false; GP.pend=null; GP.endAfterPend=false; GP.endConfirm=false; clearTimeout(GP.endConfirmT); GP.hint=null; GP.replay=null; GP.replayData=null; GP.frame=null; GP.cap=null; GP.logN=null; GP.logOpen=false; GP.log=gpLogNew(); GP.msg=""; gbClear(); gbZoomHide(true);
   const fl=document.querySelector(".gb-fly"); if(fl) fl.remove(); document.body.classList.remove("gb-topopen"); renderGym(); toast("Partia przerwana."); }
 /* @if !cf11 */
-function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+`<div class="gpwrap gb-wrap">${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
+function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+`<div class="gpwrap gb-wrap"${campRewersAttr()}>${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
 /* @else */
 function cfSandboxBannerHtml(G){ if(!G||!G.sandbox) return ""; const nm=G.sandboxCard?esc(G.sandboxCard.n):""; return `<div class="gb-sbban" role="status" style="margin:0 0 6px;padding:6px 10px;border-radius:10px;border:1px dashed var(--line,#888);background:var(--surface,#1b1f2a);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span><b>🧪 Tryb testowy (sandbox):</b> ${nm||"karta"}</span><span class="hint" style="margin:0">Tura startowa 2 · nie wysyła danych do zbieracza ani zgłoszeń</span></div>`; }
-function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+cfSandboxBannerHtml(GP.G)+`<div class="gpwrap gb-wrap">${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
+function gbHtml(){ return campBannerHtml(GP.G)+mpBannerHtml()+baCoachHtml(GP.G)+cfSandboxBannerHtml(GP.G)+`<div class="gpwrap gb-wrap"${campRewersAttr()}>${GP.frame||gbBoardHtml()}${gbLogHtml()}${GP.abortAsk?gbQuitDlg():""}</div>`; }
 /* @endif */
 function gbTarget(ids){ ids=ids.split(","); if(ids.length===1){ gpAct(ids[0]); return; } GP.choice=ids; renderGym(); }
 document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#gymMain .gb-wrap")) return; const t=e.target.closest("[data-gbquit],[data-gbquitok],[data-gbquitno],[data-gbtop],[data-gbanim],[data-gbskip],[data-gbt],[data-gbret],[data-gbx],[data-gbdisc],[data-gblog],[data-gbclose],[data-gbpeek],[data-gbundo],[data-gbhint],[data-gbhintx],[data-gpkf],[data-gprepstep],[data-gprepko],[data-gbpin]");
   if(!t){ const pv=e.target.closest(".gb-ov.peek"); if(pv){ GP.peek=false; pv.classList.remove("peek"); return; } if(e.target.closest("button,a,select,input,.gb-log")) return; const dz=e.target.closest("[data-gbdrop]"); if(dz){ const P=gbTargets(gbL()).play; if(P.length===1){ gpAct(P[0]); return; } if(P.length){ GP.choice=P; renderGym(); return; } } if(e.target.closest(".gb-board")&&(GP.sel||GP.mode||GP.choice)){ gbClear(); renderGym(); } return; }
   const d=t.dataset, G=GP.G;
-  if(d.gbquit!=null){ GP.abortAsk=true; renderGym(); setTimeout(()=>{ const b=document.querySelector("[data-gbquitno]"); if(b) b.focus(); },0); }
+  if(d.gbquit!=null) { if(GP.pvp&&typeof mpPoddaj==="function"){ mpPoddaj(); return; }  GP.abortAsk=true; renderGym(); setTimeout(()=>{ const b=document.querySelector("[data-gbquitno]"); if(b) b.focus(); },0); }
   else if(d.gbquitok!=null) gbQuit();
   else if(d.gbquitno!=null){ GP.abortAsk=false; renderGym(); }
   else if(d.gbtop!=null){ const o=document.body.classList.toggle("gb-topopen"); t.setAttribute("aria-expanded",String(o)); GB_FIT.key=""; GB_FIT.done=false; gbFit(); }
@@ -809,7 +817,7 @@ function gbTipInfo(t){ const G=GP.G; if(!G||G.over) return null; let f=null;
   else if(t.dataset&&t.dataset.gpa){ const x=gbL().find(y=>y.id===t.dataset.gpa); if(x&&x.k==="ability") f=x.f; }
   if(!f||!f.c||!f.c.ab||!f.c.ab.length) return null;
   const ab=f.c.ab.find(a=>(a.ty||"Ability")==="Ability")||f.c.ab[0], L=gbL(), stN=(G.stadium()||{c:{}}).c.n;
-  const mine=G.P[0].act===f||G.P[0].bench.includes(f), used=G.T!=null&&f.used===G.T, can=mine&&L.some(x=>x.k==="ability"&&x.f===f);
+  const mine=G.P[gpMeIdx()].act===f||G.P[gpMeIdx()].bench.includes(f), used=G.T!=null&&f.used===G.T, can=mine&&L.some(x=>x.k==="ability"&&x.f===f);
   const off=(stN==="Legendary Pyroduct"&&f.c.stage&&f.c.stage!=="Basic")||(stN==="Team Rocket's Watchtower"&&(f.c.t||[]).includes("Colorless"));
   const st=used?"✓ już użyta w tej turze":off?`🏟 zablokowana przez Stadion ${stN}`:can?"✨ dostępna w tej turze":mine?"niedostępna w tej chwili":"zdolność Pokémona rywala";
   return {name:ab.n||"Zdolność",poke:f.c.n,st,text:txt(ab.e||"")}; }

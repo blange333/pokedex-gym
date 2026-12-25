@@ -696,5 +696,144 @@
     "zywiol": "Fighting"
    }
   ]
+ },
+ "johto": {
+  "id": "johto",
+  "name": "Liga Johto",
+  "badge": "Puchar Srebrnej Konferencji",
+  "icon": "🥈",
+  "requiresLeague": "indigo",
+  "desc": "Srebrna Konferencja! Rywale grają taliami z prawdziwych turniejów. Odblokowana po zdobyciu Pucharu Ligi Indigo.",
+  "steps": [
+   {
+    "id": "johto-1",
+    "title": "Runda 1 · Misty",
+    "avatar": "💧",
+    "bg": "#1f7fb8",
+    "deck": "ct-johto-1",
+    "lvlJunior": "normalny",
+    "lvlPro": "trudny",
+    "quote": "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!",
+    "react": {
+     "ko": [
+      "Ojej! Moja fala się rozbiła!",
+      "Niezłe KO! Ale woda zawsze wraca!"
+     ],
+     "hit": [
+      "Plusk! To było mocne!",
+      "Dobry cios, prawie mnie zmoczyłeś!"
+     ],
+     "behind": [
+      "Fala płynie w moją stronę!",
+      "Uważaj, robi się głęboko!"
+     ],
+     "win": "Brawo! Przepłynąłeś najtrudniejszą falę. Teraz czeka Gary!",
+     "lose": "Woda była dziś po mojej stronie. Spróbuj jeszcze raz!",
+     "ex": [
+      "Wypływa mój Pokémon ex!"
+     ],
+     "exMe": [
+      "Ex po Twojej stronie? Robi się ciekawie!"
+     ],
+     "closeMe": [
+      "Jeszcze trochę i dopłyniesz do brzegu!"
+     ],
+     "closeOp": [
+      "Widzę już metę!"
+     ],
+     "rematch": [
+      "Rewanż? Wskakuj do wody!"
+     ]
+    },
+    "arch": "Mega Starmie ex",
+    "zywiol": "Water"
+   },
+   {
+    "id": "johto-2",
+    "title": "Runda 2 · Gary",
+    "avatar": "🍁",
+    "bg": "#6a3fa0",
+    "deck": "ct-johto-2",
+    "lvlJunior": "normalny",
+    "lvlPro": "trudny",
+    "quote": "No proszę, kto doszedł aż tutaj. Pokaż, czego się nauczyłeś!",
+    "react": {
+     "ko": [
+      "Hm. Tego się nie spodziewałem.",
+      "Dobre KO. Doceniam przygotowanie!"
+     ],
+     "hit": [
+      "Nieźle, naprawdę trenowałeś.",
+      "Celny ruch."
+     ],
+     "behind": [
+      "Badania i trening dają wyniki, widzisz?",
+      "Na razie prowadzę ja!"
+     ],
+     "win": "Wygrałeś uczciwie. W finale czeka Harrison, uważaj na niego!",
+     "lose": "Przemyśl plan i wróć. Będę czekał!",
+     "ex": [
+      "Poznaj mojego Pokémona ex."
+     ],
+     "exMe": [
+      "Ex? W takim razie gramy na serio."
+     ],
+     "closeMe": [
+      "Jesteś blisko. Teraz bez błędów!"
+     ],
+     "closeOp": [
+      "Jeszcze jeden dobry ruch i koniec."
+     ],
+     "rematch": [
+      "Rewanż? Zawsze jestem gotowy."
+     ]
+    },
+    "arch": "Mega Rayquaza ex",
+    "zywiol": "Dragon"
+   },
+   {
+    "id": "johto-3",
+    "title": "👑 Finał · Harrison",
+    "avatar": "🔥",
+    "bg": "#b8452a",
+    "deck": "ct-johto-3",
+    "lvlJunior": "trudny",
+    "lvlPro": "trudny",
+    "quote": "Przyjechałem z daleka po ten puchar. Daj z siebie wszystko!",
+    "react": {
+     "ko": [
+      "Świetne KO! O taki finał mi chodziło!",
+      "Mocne! Ale mam jeszcze plan!"
+     ],
+     "hit": [
+      "Dobry cios!",
+      "Czuć, że to finał!"
+     ],
+     "behind": [
+      "Mój Alakazam widzi Twój następny ruch!",
+      "Jeszcze wszystko możesz odwrócić!"
+     ],
+     "win": "Puchar Srebrnej Konferencji jest Twój! Gratulacje, Mistrzu Johto!",
+     "lose": "To był wielki finał. Wróć silniejszy!",
+     "ex": [
+      "Czas na mocniejszego zawodnika!"
+     ],
+     "exMe": [
+      "Ex w finale, pięknie!"
+     ],
+     "closeMe": [
+      "Trybuny wstają. Jesteś o krok od pucharu!"
+     ],
+     "closeOp": [
+      "Puchar jest już blisko mnie!"
+     ],
+     "rematch": [
+      "Rewanż za finał? Z przyjemnością!"
+     ]
+    },
+    "arch": "Alakazam i Dudunsparce",
+    "zywiol": "Psychic"
+   }
+  ]
  }
 }

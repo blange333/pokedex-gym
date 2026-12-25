@@ -336,7 +336,7 @@ function gbAnimDirPost(G, AK, hit, ctx) {
   try {
     if (ctx && !gbAnimOff()) {
       if (!(typeof GB_CUR !== "undefined" && GB_CUR.el)) (ctx.evo || []).forEach(gbEvoFlash);
-      gbElemHits(G, AK, hit, ctx);
+      if (!ctx.st) gbElemHits(G, AK, hit, ctx); /* trucizna i oparzenie mają własny efekt (15c) */
     }
   } catch (e) {}
   try { gbStadSync(G); } catch (e) {}

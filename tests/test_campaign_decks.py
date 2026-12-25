@@ -13,6 +13,7 @@ EXPECTED_DECK_IDS = {
     "ct-dark-1", "ct-dark-2", "ct-dark-3",
     "ct-dragon-1", "ct-dragon-2", "ct-dragon-3",
     "ct-league-1", "ct-league-2", "ct-league-3",
+    "ct-johto-1", "ct-johto-2", "ct-johto-3",
 }
 
 
@@ -125,9 +126,11 @@ class TestCampaignDecks(unittest.TestCase):
         cls.talie = json.loads((DATA_DIR / "campaign-talie.json").read_text(encoding="utf-8"))
         cls.deck_map = {d["id"]: d for d in cls.talie["decks"]}
 
-    def _groups(self):
+    def _groups(self, johto=True):
         groups = [(g["id"], g["steps"]) for g in self.campaign["gyms"]]
         groups.append(("league", self.campaign["league"]["steps"]))
+        if johto:
+            groups.append(("johto", self.campaign["johto"]["steps"]))
         return groups
 
     def test_all_expected_deck_ids_present_and_linked(self):
@@ -150,12 +153,13 @@ class TestCampaignDecks(unittest.TestCase):
                     self.assertEqual(st["over_four"], {}, f"{deck_id}/{mode} >4 copies: {st['over_four']}")
                     self.assertLessEqual(st["ace"], 1, f"{deck_id}/{mode} has {st['ace']} ACE SPEC")
                     self.assertGreaterEqual(st["basics"], 6, f"{deck_id}/{mode} has only {st['basics']} Basics")
-                    self.assertEqual(st["broken_evos"], [], f"{deck_id}/{mode} broken evolutions: {st['broken_evos']}")
+                    if deck["sala"] != "johto":  # talie turniejowe grają ewolucje kładzione zdolnością (np. Talonflame ex)
+                        self.assertEqual(st["broken_evos"], [], f"{deck_id}/{mode} broken evolutions: {st['broken_evos']}")
 
     def test_no_inversions_and_monotonic_consistency(self):
         for mode in ("list", "listJunior"):
             all_stats = {}
-            for group_id, steps in self._groups():
+            for group_id, steps in self._groups(johto=False):  # Johto: talie turniejowe, bez zasad stopniowania
                 group_stats = []
                 for step in steps:
                     deck = self.deck_map[step["deck"]]
@@ -192,6 +196,15 @@ class TestCampaignDecks(unittest.TestCase):
             for step_id, st in all_stats.items():
                 self.assertGreaterEqual(ash["ex"], st["ex"], f"Ash ex < {step_id}")
                 self.assertGreaterEqual(ash["consistency"], st["consistency"], f"Ash consistency < {step_id}")
+
+    def test_johto_uses_tournament_decks(self):
+        source = json.loads((DATA_DIR / "talie-36-limitless.json").read_text(encoding="utf-8"))["decks"]
+        lists = [d["list"] for d in source]
+        steps = self.campaign["johto"]["steps"]
+        self.assertEqual([s["lvlPro"] for s in steps], ["trudny"] * 3)
+        for step in steps:
+            self.assertIn(self.deck_map[step["deck"]]["list"], lists, f"{step['id']}: lista spoza talii turniejowych")
+            self.assertTrue((DATA_DIR.parent / "img/trainers" / f"{step['id']}.webp").exists())
 
     def test_ai_difficulty_curve(self):
         used_levels = set()

@@ -12,7 +12,7 @@
    "valnet_b64": true,
    "fix_trzy": true,
    "fix_karty2": true,
-   "mp2": false,
+   "mp2": true,
    "edytor4e": false,
    "przygoda2": false,
    "kolekcja_lokalna": true
@@ -177,6 +177,7 @@
    },
    "js/15-gym-v2-ui.js",
    "js/15b-anim-director.js",
+   "js/15c-stany-fx.js",
    "js/16-trial-archive-album.js",
    "js/17-boot-events.js",
    "js/17b-ustawienia.js"

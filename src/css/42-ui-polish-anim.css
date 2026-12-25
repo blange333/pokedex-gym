@@ -1124,7 +1124,7 @@ body:not(.adv) .grid .tile .thart {
 }
 .camp-slots {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 .camp-slot {
@@ -2407,6 +2407,20 @@ body:not(.adv) .grid .tile .thart {
     mask-image: linear-gradient(#000 82%, transparent);
   }
 }
+/* komputer i tablet: scena w górnej części stołu (nie na cały ekran), niżej podłoga areny */
+@media (orientation: landscape), (min-width: 700px) {
+  .gb-board.has-tla .camp-tla i {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: min(56%, 440px);
+    aspect-ratio: auto;
+    background-size: auto 100%;
+    background-position: 50% 0;
+    background-repeat: repeat-x;
+    -webkit-mask-image: linear-gradient(#000 84%, transparent);
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+}
 .gb-board.has-tla .camp-tla::after {
   z-index: 1;
 }
@@ -2929,3 +2943,134 @@ body:not(.adv) .grid .tile .thart {
 }
 /* Retro: aktywna zakładka jest odwrócona kolorem, strzałka wypychała napis poza ramkę */
 :root[data-skin="gb"] #modeNav a[aria-current="page"]::before { content: none; }
+
+/* --- Stany Specjalne: efekt w osobnej chwili (15c-stany-fx.js) --- */
+.gb-stfx { --m: #9b45dd; --s: #3d0f63; --l: #ecd2ff; }
+.gb-stfx:is([data-st="burn"], [data-st="burnon"]) { --m: #f2541b; --s: #6d1504; --l: #ffd44d; }
+.gb-stfx:is([data-st="asleep"], [data-st="still"]) { --m: #fff; --s: #14264f; --l: #fff; }
+.gb-stfx:is([data-st="wake"], [data-st="paralyzed"]) { --m: #ffdc2e; --s: #5c4300; --l: #ffdc2e; }
+.gb-stfx:is([data-st="confused"], [data-st="selfhit"]) { --m: #ffcf3f; --s: #6b1450; --l: #fff; }
+.gb-stfx[data-st="burnoff"] { --m: #d5dae2; --s: #4b5563; --l: #fff; }
+.gb-stfx svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gb-stfx .m { fill: var(--m); }
+.gb-stfx .l { fill: var(--l); }
+.gb-stfx .s { stroke: var(--s); stroke-width: 2.4; stroke-linejoin: round; }
+.gb-stfx :is(.s0, .s1) { fill: none; stroke: var(--s); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.gb-stfx .s1 { stroke: var(--l); stroke-width: 3; }
+.gb-stfx .up { transform-box: fill-box; transform-origin: center; animation: gbStUp calc(var(--ms) * 0.65) ease-out var(--d, 0ms) both; }
+.gb-stfx .fl { animation: gbStFl calc(var(--ms) * 0.85) ease-in-out var(--d, 0ms) both; }
+.gb-stfx .zz { animation: gbStZ calc(var(--ms) * 0.7) ease-out var(--d, 0ms) both; }
+.gb-stfx .orb { animation: gbStOrb 900ms linear var(--d, 0ms) infinite; }
+.gb-stfx .pop { transform-origin: 40px 40px; animation: gbVPop var(--ms) cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes gbStUp { 0% { transform: translateY(12px) scale(0.3); opacity: 0; } 25%, 65% { opacity: 1; } 100% { transform: translateY(-40px) scale(1.15); opacity: 0; } }
+@keyframes gbStFl { 0% { transform: scale(0.7, 0.1); opacity: 0; } 20% { transform: scale(1.05, 1.1); opacity: 1; } 40% { transform: scale(0.94, 0.9); } 60% { transform: scale(1.04, 1.12); } 80% { transform: scale(0.97, 0.95); opacity: 1; } 100% { transform: scale(0.8, 0.3); opacity: 0; } }
+@keyframes gbStZ { 0% { transform: translate(-6px, 10px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(5px, -8px); opacity: 0; } }
+@keyframes gbStOrb { 0%, 100% { transform: translate(30px, 0); } 12.5% { transform: translate(21px, 6px); } 25% { transform: translate(0, 9px); } 37.5% { transform: translate(-21px, 6px); } 50% { transform: translate(-30px, 0) scale(0.8); } 62.5% { transform: translate(-21px, -6px) scale(0.7); } 75% { transform: translate(0, -9px) scale(0.65); } 87.5% { transform: translate(21px, -6px) scale(0.8); } }
+.gb-stlab {
+  position: fixed; z-index: 112; display: block; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 5px 10px; border-radius: 999px; background: #5b2391; color: #fff; outline: 2px solid #fff;
+  font: 800 13px/1.1 var(--f-display); font-style: normal; white-space: nowrap; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  animation: gbStLab var(--ms) linear both;
+}
+.gb-stlab:is([data-st="burn"], [data-st="burnon"]) { background: #a83c08; }
+.gb-stlab:is([data-st="asleep"], [data-st="still"]) { background: #2f59b5; }
+.gb-stlab:is([data-st="confused"], [data-st="selfhit"]) { background: #a32474; }
+.gb-stlab:is([data-st="wake"], [data-st="paralyzed"]) { background: #ffdc2e; color: #1a1400; }
+.gb-stlab[data-st="burnoff"] { background: #4b5563; }
+@keyframes gbStLab { 0%, 100% { opacity: 0; } 12%, 85% { opacity: 1; } }
+.gb-dmgpop.dk-poison { background: #7d3cb5; }
+.gb-dmgpop.dk-burn { background: #b8470c; }
+.gb-dmgpop.dk-selfhit { background: #a32474; }
+.gb-mon .st-wait { visibility: hidden; }
+:root[data-skin="gb"] .gb-stfx { --m: var(--pko); --s: var(--fg); --l: var(--surface); }
+:root[data-skin="gb"] .gb-stfx :is(.up, .fl, .zz, .orb, .pop) { animation-timing-function: steps(4, end); }
+:root[data-skin="gb"] .gb-stlab { background: var(--fg); color: var(--bg); outline-color: var(--bg); border-radius: 4px; box-shadow: none; }
+
+/* --- Stół na komputerze mieści się w oknie bez przewijania (16:9, 16:10, przeglądarka z paskami) --- */
+@media (min-width: 901px) {
+  #gymMain .gb-wrap > .gb-log { max-height: calc(100dvh - var(--gbtop, 8px) - 6px); min-height: 0; }
+  #gymMain #campBar.camp-bar.is-compact { margin: 2px 0 0; }
+}
+
+/* Panel talii: karta z liczbą 0 zostaje na miejscu, dopóki klikasz w panelu */
+.dline.is-zero .mini, .dline.is-zero .nm, .dline.is-zero .qty b { opacity: 0.45; }
+.camp-star-hint { font-weight: 700; }
+
+/* Imię zalogowanego gracza przy zębatce (17b-ustawienia.js) */
+:root:not(#hs) .gtop .gset .btn.ma-kto,
+:root:not(#hs) body > header.top > .btn.ma-kto { width: auto; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; }
+.ustkto { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 13px; line-height: 1.2; }
+.ustkto.zly { text-decoration: line-through; opacity: 0.75; }
+@media (max-width: 760px) { /* telefon: imię nad zębatką, przycisk zostaje 44 px */
+  :root:not(#hs) .gtop .gset .btn.ma-kto, :root:not(#hs) body > header.top > .btn.ma-kto { width: 44px; min-width: 44px; padding: 0; flex-direction: column; justify-content: center; gap: 1px; }
+  .ustkto { max-width: 42px; font-size: 10.5px; line-height: 1.1; }
+}
+
+/* Dolny panel: atak, zdolność i wycofanie różnią się kolorem i ikoną */
+#gymMain .gb-wrap .gb-ctx .gb-atk { background: #ffd9a8; color: #2b1400; border: 2px solid #c25a00; }
+#gymMain .gb-wrap .gb-ctx .gb-atk .cost { background: #fff; border-radius: 999px; padding: 2px 4px; }
+#gymMain .gb-wrap .gb-ctx .gb-atk .cost:empty { display: none; }
+#gymMain .gb-wrap .gb-ctx .btn.gb-k-ability, #gymMain .gb-wrap .gb-ctx .btn.gb-k-fossil { background: #1b7f45; color: #fff; border: 2px solid #0f5a2e; }
+#gymMain .gb-wrap .gb-ctx .btn.gb-k-retreat { background: #dfe7f3; color: #17233a; border: 2px dashed #5b6f91; }
+:root[data-skin="gb"] #gymMain .gb-wrap .gb-ctx .gb-atk { background: var(--fg); color: var(--bg); border: 3px solid var(--fg); }
+:root[data-skin="gb"] #gymMain .gb-wrap .gb-ctx .btn.gb-k-ability, :root[data-skin="gb"] #gymMain .gb-wrap .gb-ctx .btn.gb-k-fossil { background: var(--surface); color: var(--fg); border: 3px solid var(--fg); }
+:root[data-skin="gb"] #gymMain .gb-wrap .gb-ctx .btn.gb-k-retreat { background: transparent; color: var(--fg); border: 3px dashed var(--fg); }
+/* Pytanie Tak/Nie */
+.gb-yn { max-width: 380px; }
+.gb-yn #gpPickT { font-size: 17px; line-height: 1.3; }
+.gb-yn p.hint { margin: 0; }
+.gb-ynb { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.gb-ynb .btn { min-height: 52px; font-size: 17px; font-weight: 800; justify-content: center; }
+/* komputer: wybór ruchu w jednym rzędzie na całą szerokość panelu, nie w wąskiej kolumnie */
+@media (min-width: 901px) {
+  #gymMain .gb-strip:has(.gb-ctxsel) .gb-ctx.gb-ctxsel { order: -1; flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  #gymMain .gb-strip:has(.gb-ctxsel) > .gb-end { margin-left: auto; }
+}
+
+/* Wyzerowanie postępu Przygody */
+.camp-rstb { display: block; margin-left: auto; min-height: 44px; padding: 0 6px; }
+.camp-rst { display: grid; gap: 8px; margin: 4px 0; }
+.camp-rst .btn { min-height: 48px; justify-content: center; }
+.camp-rst .btn.pewny { background: var(--bad, #c62828); color: #fff; border-color: transparent; }
+
+/* Zdobycie odznaki / pucharu */
+.camp-bfx { position: fixed; inset: 0; z-index: 300; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 20px; overflow: hidden; background: rgba(9, 12, 30, 0.86); color: #fff; text-align: center; cursor: pointer; animation: cbIn 220ms ease-out both; }
+.camp-bfx.out { opacity: 0; transition: opacity 240ms; }
+.camp-bfx .pr { position: absolute; left: 50%; top: 42%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; background: repeating-conic-gradient(rgba(255, 213, 46, 0.2) 0 10deg, transparent 10deg 20deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 38%); mask-image: radial-gradient(circle, #000 0, transparent 38%); animation: cbRot 26s linear infinite; }
+.camp-bfx .od { position: relative; width: min(46vw, 210px); aspect-ratio: 1; margin-bottom: 14px; animation: cbDrop 900ms cubic-bezier(0.2, 1.4, 0.4, 1) 120ms both; }
+.camp-bfx .od .camp-bsvg { width: 100%; height: 100%; filter: drop-shadow(0 0 22px rgba(255, 213, 46, 0.75)); }
+.camp-bfx .bl { position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255, 240, 170, 0.8) 30%, transparent 68%); animation: cbBl 700ms ease-out 620ms both; }
+.camp-bfx .gw { position: absolute; right: -14%; top: -14%; width: 46%; animation: cbGw 700ms cubic-bezier(0.2, 1.5, 0.4, 1) 1250ms both; }
+.camp-bfx > strong { position: relative; font: 900 clamp(24px, 7vw, 40px)/1.1 var(--f-display); animation: cbUp 380ms ease-out 760ms both; }
+.camp-bfx > b { position: relative; font-size: clamp(18px, 5vw, 26px); color: #ffe27a; animation: cbUp 380ms ease-out 880ms both; }
+.camp-bfx > em { position: relative; font-style: normal; font-weight: 700; animation: cbUp 380ms ease-out 1500ms both; }
+.camp-bfx > small { position: relative; margin-top: 10px; opacity: 0.75; font-size: 13px; }
+.camp-bfx .kf i { position: absolute; left: var(--x); top: -20px; width: 9px; height: 14px; background: var(--c); animation: cbKf var(--t) linear var(--d) infinite; }
+.camp-bfx.red .od, .camp-bfx.red .gw, .camp-bfx.red .pr, .camp-bfx.red > * { animation: none; }
+.camp-bfx.red .bl { display: none; }
+@keyframes cbIn { from { opacity: 0; } }
+@keyframes cbRot { to { transform: rotate(360deg); } }
+@keyframes cbDrop { 0% { transform: translateY(-70vh) rotate(-540deg) scale(0.4); } 70% { transform: none; } 82% { transform: scale(1.12, 0.9); } 100% { transform: none; } }
+@keyframes cbBl { 0% { transform: scale(0.2); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes cbGw { 0% { transform: translate(60vw, -50vh) rotate(720deg) scale(3); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; } }
+@keyframes cbUp { 0% { transform: translateY(26px); opacity: 0; } }
+@keyframes cbKf { to { transform: translateY(108vh) rotate(var(--r)); } }
+:root[data-skin="gb"] .camp-bfx { background: var(--fg); color: var(--bg); }
+:root[data-skin="gb"] .camp-bfx > b { color: var(--bg); }
+:root[data-skin="gb"] .camp-bfx .od { animation-timing-function: steps(8, end); }
+
+/* Rewersy kart rywala w Przygodzie */
+.gb-wrap[data-rewers] .gb-side.op, .gb-wrap[data-rewers] .gb-ohand { --back: var(--backop); }
+
+/* Panorama: na szerokim ekranie scena wypełnia całe okno, także boki obok stołu i logu */
+@media (min-width: 1100px) {
+  .gb-board.has-tla .camp-tla { position: fixed; border-radius: 0; box-shadow: none; }
+  .gb-board.has-tla .camp-tla .camp-tla-fx { border-radius: 0; }
+  #gymMain:has(.gb-board.has-tla) :is(#campBar, #mpBar, .mp-net) { position: relative; z-index: 1; }
+}
+
+/* Multiplayer: pasek pokoju w jednym rzędzie, żeby stół mieścił się na telefonie */
+#gymMain:has(.gb-wrap) .mp-gbar { margin: 0; padding: 2px 8px; flex-wrap: nowrap; gap: 8px; }
+#gymMain:has(.gb-wrap) .mp-gtxt { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.25; }
+#gym #gymMain:has(.gb-wrap) .mp-gbar .btn { min-height: 44px; padding: 0 10px; flex: none; }
+@media (max-width: 620px) { #gymMain:has(.gb-wrap) .mp-gtxt { font-size: 13px; } #gymMain:has(#mpBar) .gb-wrap { margin-top: -10px; } }
