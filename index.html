@@ -16310,7 +16310,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
         if(W.sqReplan&&(rN!==rn0||p.deck.length!==dk0)) break; }
       if(!done||ended) break; } }
   function botTurn0(){ if(OVER) return; const p=P[cur], o=P[1-cur], firstTurn=T===1; p.oo={sup:oops(p,"mSup"),gust:oops(p,"mGust"),ret:oops(p,"mRet"),items:oops(p,"mItem"),atk:oops(p,"mAtk"),e:oops(p,"mE"),seek:p.W.skV&&oops(p,"mSeek"),hand:p.W.hkV&&oops(p,"mHand"),disc:p.W.dcV&&oops(p,"mDisc"),copy:p.W.zkV&&oops(p,"mCopy"),sk2:p.W.sk2V&&oops(p,"mSk2")}; const aceH=aceLock(p)?p.hand.filter(c=>c&&c.ace):[]; for(const c of aceH) p.hand.splice(p.hand.indexOf(c),1);
-    for(const st of [()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>fqUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
+    for(const st of [()=>stadBoss(p,o),()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>fqUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
       ()=>evolveAll(p,p.turns===1),()=>useAbilities(p),()=>attachEnergy(p),()=>playTools(p),()=>evolveAll(p,p.turns===1)]){ if(OVER||!p.act||!o.act) break; st(); }
     if(!firstTurn&&!OVER&&p.act&&o.act){ retreat(p,o); itemGust(p,o); if(!p.oo.atk) dumpHand(p,o); buffUp(p,o); seekPrep(p,o); if(!p.oo.atk&&!yeetPlay(p,o)) attack(p,o); } else if(firstTurn&&!OVER&&p.act&&o.act&&(atkL(p.act).some(a=>ft1(a)||fxFirstOk(p,p.act.c,"attack",a.n))||debut(p.act))) attack(p,o); /* seria 57; 59: ft1 */ p.oo=null; p.hand.push(...aceH); }
   function endTurn(){ if(OVER) return; if(checkWin()) return; { const q=P[cur], h=q.hand.filter(Boolean); if(q.amaT===T&&h.length>=(q.amaN||5)){ q.discard.push(...h); q.hand.length=0; lg&&lg(`${esc(q.name)}: Amarys – ${h.length} kart w ręce na koniec tury, cała ręka na kupkę odrzuconych.`); } } /* seria 113 */ for(const q of P) benchTrim(q); for(const g of all(P[cur])) if(g.tool&&g.tool.n==="Technical Machine: Fluorite"){ P[cur].discard.push(g.tool); lg&&lg(`… ${nm(g.tool)} z ${nm(g.c)} odrzucony na koniec tury.`); g.tool=null; } /* boty 07 */
@@ -16613,8 +16613,9 @@ function fov(c,f){ return stadIs("Forest of Vitality")&&(c.t||[]).includes("Gras
     const fin=sel=>{ for(const e of sel){ p.deck.splice(p.deck.indexOf(e),1); p.discard.push(e); } shuffleArr(p.deck,r); lg&&lg(`… Dig Dig Dig: Energie z talii na kupkę odrzuconych: ${sel.length}.`); };
     if(hum) return pick(`Dig Dig Dig: które Energie odrzucić z talii? (do ${D.n})`,es.map(c=>({c})),0,Math.min(D.n,es.length),sel=>fin(sel.map(x=>x.c)));
     fin(es.slice(0,D.n)); }
+  function stadBoss(p,o){ if(p.hand.some(c=>c&&c.bs)) playStadium(p,o); } /* boss kładzie swój Stadion, zanim Trenerzy potasują mu rękę */
   function playStadium(p,o){ if(hk(p)||p.noStad===T||mbody(p)||p.stad===T||STAD&&STAD.p===p) return; const ok=c=>c.n==="Area Zero Underdepths"?all(p).some(g=>g.c.tera):c.n==="Forest of Vitality"?all(p).some(g=>(g.c.t||[]).includes("Grass")):c.n==="Team Rocket's Watchtower"?(()=>{ const cw=q=>all(q).filter(g=>(g.c.t||[]).includes("Colorless")&&g.c.ab&&g.c.ab.length).length; return cw(o)>0&&cw(p)===0; })():c.n==="Jamming Tower"?all(o).filter(g=>g.tool).length>all(p).filter(g=>g.tool).length:c.n==="Gravity Mountain"?(()=>{ const s2=q=>all(q).filter(g=>g.c.stage==="Stage 2").length; return s2(o)>s2(p); })():c.n==="Legendary Pyroduct"?(()=>{ const ea=q=>all(q).filter(g=>g.c.stage&&g.c.stage!=="Basic"&&g.c.ab&&g.c.ab.length).length; return ea(o)>ea(p); })():true;
-    const c=p.hand.find(c=>c&&c.sub==="Stadium"&&!(STAD&&STAD.c.n===c.n)&&lgOk(p,c)&&ok(c)); if(!c) return;
+    const mz=c=>c&&c.sub==="Stadium"&&!(STAD&&STAD.c.n===c.n)&&lgOk(p,c)&&ok(c), c=p.hand.find(c=>mz(c)&&c.bs)||p.hand.find(mz); if(!c) return;
     p.hand.splice(p.hand.indexOf(c),1); p.stad=T; if(STAD) stadOut(STAD); stadSet(p,c); lg&&lg(`${esc(p.name)}: Stadion ${nm(c)}.`); for(const q of P) benchTrim(q); }
   function xerDo(p,o,n){ const h=o.hand.filter(Boolean); if(h.length<=n){ lg&&lg(`… rywal ma ${h.length} kart w ręce – nic nie odrzuca.`); return; }
     const sc=c=>c.c==="P"?3:c.sub==="Supporter"?2:c.c==="E"?0:1, ks=new Set(h.map((c,i)=>i).sort((a,b)=>sc(h[b])-sc(h[a])).slice(0,n)), keep=h.filter((c,i)=>ks.has(i)), ds=h.filter((c,i)=>!ks.has(i));
@@ -22017,7 +22018,7 @@ async function campBossKarta(stepId, diff){
   const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
   c.boss = 1; PRINTS[c.k].art = diff==="pro" ? w.artPro : w.art; PRINTS[c.k].bossC = c; const karty = [c];
-  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; PRINTS[d.k].bossC = d; karty.push(d); }
+  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const mocny = diff==="pro" && z.pro, zc = mocny ? z.pro : z.card, d = baPrep(JSON.parse(JSON.stringify(zc))); if(zc.epl) PL[zc.e] = zc.epl; d.boss = 1; PRINTS[d.k].art = mocny ? z.artPro : z.art; PRINTS[d.k].bossC = d; karty.push(d); }
   return karty;
 }
 /* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra */
@@ -23823,7 +23824,7 @@ function campBossChip(st, unlocked){
   if(!BOSSK.dane){ if(!BOSSK.czeka){ BOSSK.czeka = campBossDane().then(d=>{ if(d && GYM.tab==="camp" && !GP.G) renderGym(); }); } return ""; }
   const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id);
   const b = (art,k,co,n)=>`<button type="button" class="camp-bossb" onclick="campBossPokaz('${esc(st.id)}',${k})"><i style="background-image:url(${esc(art)})" aria-hidden="true"></i><span><small>${co}</small><b>${esc(n)}</b></span></button>`;
-  return `<div class="camp-bossr">${b(CAMP.diff==="pro" ? w.artPro : w.art,0,"Karta bossa",w.n)}${z?b(z.art,1,"Stadion bossa",z.card.n):""}</div>`;
+  return `<div class="camp-bossr">${b(CAMP.diff==="pro" ? w.artPro : w.art,0,"Karta bossa",w.n)}${z?b(CAMP.diff==="pro" && z.artPro ? z.artPro : z.art,1,"Stadion bossa",z.card.n):""}</div>`;
 }
 /* talia startowa od 4. Sali wygrywa rzadko (pomiar), więc podpowiadamy zmianę; niczego nie blokujemy */
 function campTaliaRada(){

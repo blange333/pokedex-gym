@@ -9,7 +9,7 @@ async function nowa(w, h, ls = {}) { const cx = await br.newContext({ viewport: 
 const wszystkie = (pg, diff) => pg.evaluate(d => { GP.coinMute = true; window.gymSave = () => {}; CAMP.diff = d; CAMP.save.done = {}; for (const g of CAMP.data.gyms.concat(campLigi())) for (const s of g.steps) CAMP.save.done[campKey(s.id)] = true; }, diff);
 const zrzut = (pg, n) => ZR ? pg.screenshot({ path: path.join(ZR, n + ".png") }) : null;
 
-{ const D = JSON.parse(await fs.readFile(path.join(R, "data/boss-cards.json"), "utf8")), brak = []; for (const f of [...D.cards.flatMap(c => [c.art, c.artPro]), ...D.stadiums.map(x => x.art)]) await fs.access(path.join(R, f)).catch(() => brak.push(f)); ok("wszystkie obrazy kart są w repo", !brak.length, brak); }
+{ const D = JSON.parse(await fs.readFile(path.join(R, "data/boss-cards.json"), "utf8")), brak = []; for (const f of [...D.cards.flatMap(c => [c.art, c.artPro]), ...D.stadiums.flatMap(x => [x.art, x.artPro])]) await fs.access(path.join(R, f)).catch(() => brak.push(f)); ok("wszystkie obrazy kart są w repo", !brak.length, brak); }
 let pg = await nowa(1280, 800);
 for (const diff of ["junior", "pro"]) { await wszystkie(pg, diff);
   for (const id of ["fire-3", "league-3", "johto-3", "fire-1"]) {
@@ -26,7 +26,7 @@ for (const [n, w, h, ls] of [["telefon", 360, 740, {}], ["ciemny", 360, 740, { _
   const o = await sala(pg, "fire"); ok(n + ": Sala Żaru pokazuje kartę i stadion bossa", o.chip === 2 && o.szer <= 0, o);
   await pg.locator(".camp-bossb").first().scrollIntoViewIfNeeded(); await zrzut(pg, n + "-sala"); await pg.locator(".camp-bossb").first().click(); await pg.waitForSelector(".gb-zoom.pinned .camp-bossop");
   const z = await pg.evaluate(() => { const z = document.querySelector(".gb-zoom"), r = z.getBoundingClientRect(); return { t: z.innerText, pelny: !!z.querySelector("[data-gbzfull],[data-gbzflag]"), wOknie: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 }; });
-  ok(n + ": powiększenie ma angielską nazwę, polski opis i liczby z Juniora", /Volcanic Magmar/.test(z.t) && /220/.test(z.t) && !/260/.test(z.t) && /Zdolność/.test(z.t) && /Aktywny Pokémon rywala/.test(z.t) && !z.pelny && z.wOknie, z); await pg.waitForTimeout(300); await zrzut(pg, n + "-karta");
+  ok(n + ": powiększenie ma angielską nazwę, polski opis i liczby z Juniora", /Blaine's Magmar/.test(z.t) && /220/.test(z.t) && !/260/.test(z.t) && /Zdolność/.test(z.t) && /Aktywny Pokémon rywala/.test(z.t) && !z.pelny && z.wOknie, z); await pg.waitForTimeout(300); await zrzut(pg, n + "-karta");
   await pg.locator(".gb-zx").click(); ok(n + ": bez błędów JS", !pg.er.length, pg.er); await pg.context().close(); }
 
 pg = await nowa(360, 740); // rada: talia startowa dopiero od 4. Sali

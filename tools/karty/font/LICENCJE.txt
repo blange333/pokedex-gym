@@ -1,0 +1,2 @@
+Gillius ADF No2 (Hirwen Harendal, Arkandis): GPL v2 z wyjątkiem dla czcionek, pełny tekst w Gillius-COPYING.txt, źródło https://ctan.org/pkg/gillius
+Open Sans: SIL Open Font License 1.1, źródło https://github.com/google/fonts/tree/main/ofl/opensans

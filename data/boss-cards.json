@@ -4,12 +4,13 @@
   {
    "id": "boss-fire-3",
    "step": "fire-3",
-   "n": "Volcanic Magmar",
-   "npl": "Wulkaniczny Magmar",
-   "art": "img/boss/fire-3.webp", "artPro": "img/boss/fire-3-pro.webp",
+   "n": "Blaine's Magmar",
+   "npl": "Blaine's Magmar",
+   "art": "img/boss/fire-3.webp",
+   "artPro": "img/boss/fire-3-pro.webp",
    "junior": {
     "k": "boss-fire-3-junior",
-    "n": "Volcanic Magmar",
+    "n": "Blaine's Magmar",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -51,7 +52,7 @@
    },
    "pro": {
     "k": "boss-fire-3-pro",
-    "n": "Volcanic Magmar",
+    "n": "Blaine's Magmar",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -90,17 +91,20 @@
     ],
     "rc": 2,
     "ex": true
-   }
+   },
+   "trainer": "Blaine",
+   "place": "Cinnabar Gym"
   },
   {
    "id": "boss-elec-3",
    "step": "elec-3",
-   "n": "Battle Raichu",
-   "npl": "Bojowy Raichu",
-   "art": "img/boss/elec-3.webp", "artPro": "img/boss/elec-3-pro.webp",
+   "n": "Lt. Surge's Raichu",
+   "npl": "Lt. Surge's Raichu",
+   "art": "img/boss/elec-3.webp",
+   "artPro": "img/boss/elec-3-pro.webp",
    "junior": {
     "k": "boss-elec-3-junior",
-    "n": "Battle Raichu",
+    "n": "Lt. Surge's Raichu",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -142,7 +146,7 @@
    },
    "pro": {
     "k": "boss-elec-3-pro",
-    "n": "Battle Raichu",
+    "n": "Lt. Surge's Raichu",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -181,17 +185,20 @@
     ],
     "rc": 1,
     "ex": true
-   }
+   },
+   "trainer": "Lt. Surge",
+   "place": "Vermilion Gym"
   },
   {
    "id": "boss-dark-3",
    "step": "dark-3",
-   "n": "Puppeteer Alakazam",
-   "npl": "Lalkarz Alakazam",
-   "art": "img/boss/dark-3.webp", "artPro": "img/boss/dark-3-pro.webp",
+   "n": "Sabrina's Alakazam",
+   "npl": "Sabrina's Alakazam",
+   "art": "img/boss/dark-3.webp",
+   "artPro": "img/boss/dark-3-pro.webp",
    "junior": {
     "k": "boss-dark-3-junior",
-    "n": "Puppeteer Alakazam",
+    "n": "Sabrina's Alakazam",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -232,7 +239,7 @@
    },
    "pro": {
     "k": "boss-dark-3-pro",
-    "n": "Puppeteer Alakazam",
+    "n": "Sabrina's Alakazam",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -270,17 +277,20 @@
     ],
     "rc": 1,
     "ex": true
-   }
+   },
+   "trainer": "Sabrina",
+   "place": "Shadow Gym"
   },
   {
    "id": "boss-dragon-3",
    "step": "dragon-3",
-   "n": "Champion's Dragonite",
-   "npl": "Mistrzowski Dragonite",
-   "art": "img/boss/dragon-3.webp", "artPro": "img/boss/dragon-3-pro.webp",
+   "n": "Lance's Dragonite",
+   "npl": "Lance's Dragonite",
+   "art": "img/boss/dragon-3.webp",
+   "artPro": "img/boss/dragon-3-pro.webp",
    "junior": {
     "k": "boss-dragon-3-junior",
-    "n": "Champion's Dragonite",
+    "n": "Lance's Dragonite",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -317,7 +327,7 @@
    },
    "pro": {
     "k": "boss-dragon-3-pro",
-    "n": "Champion's Dragonite",
+    "n": "Lance's Dragonite",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -351,17 +361,20 @@
     "w": [],
     "rc": 2,
     "ex": true
-   }
+   },
+   "trainer": "Lance",
+   "place": "Indigo Plateau"
   },
   {
    "id": "boss-league-1",
    "step": "league-1",
-   "n": "Four-Armed Machamp",
-   "npl": "Czteroręki Machamp",
-   "art": "img/boss/league-1.webp", "artPro": "img/boss/league-1-pro.webp",
+   "n": "Bruno's Machamp",
+   "npl": "Bruno's Machamp",
+   "art": "img/boss/league-1.webp",
+   "artPro": "img/boss/league-1-pro.webp",
    "junior": {
     "k": "boss-league-1-junior",
-    "n": "Four-Armed Machamp",
+    "n": "Bruno's Machamp",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -403,7 +416,7 @@
    },
    "pro": {
     "k": "boss-league-1-pro",
-    "n": "Four-Armed Machamp",
+    "n": "Bruno's Machamp",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -442,17 +455,20 @@
     ],
     "rc": 3,
     "ex": true
-   }
+   },
+   "trainer": "Bruno",
+   "place": "Indigo Plateau"
   },
   {
    "id": "boss-league-2",
    "step": "league-2",
-   "n": "Champion's Garchomp",
-   "npl": "Garchomp Mistrzyni",
-   "art": "img/boss/league-2.webp", "artPro": "img/boss/league-2-pro.webp",
+   "n": "Cynthia's Garchomp",
+   "npl": "Cynthia's Garchomp",
+   "art": "img/boss/league-2.webp",
+   "artPro": "img/boss/league-2-pro.webp",
    "junior": {
     "k": "boss-league-2-junior",
-    "n": "Champion's Garchomp",
+    "n": "Cynthia's Garchomp",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -489,7 +505,7 @@
    },
    "pro": {
     "k": "boss-league-2-pro",
-    "n": "Champion's Garchomp",
+    "n": "Cynthia's Garchomp",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -523,17 +539,20 @@
     "w": [],
     "rc": 1,
     "ex": true
-   }
+   },
+   "trainer": "Cynthia",
+   "place": "Sinnoh League"
   },
   {
    "id": "boss-league-3",
    "step": "league-3",
-   "n": "Bonded Pikachu",
-   "npl": "Pikachu Więzi",
-   "art": "img/boss/league-3.webp", "artPro": "img/boss/league-3-pro.webp",
+   "n": "Ash's Pikachu",
+   "npl": "Ash's Pikachu",
+   "art": "img/boss/league-3.webp",
+   "artPro": "img/boss/league-3-pro.webp",
    "junior": {
     "k": "boss-league-3-junior",
-    "n": "Bonded Pikachu",
+    "n": "Ash's Pikachu",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -575,7 +594,7 @@
    },
    "pro": {
     "k": "boss-league-3-pro",
-    "n": "Bonded Pikachu",
+    "n": "Ash's Pikachu",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -614,17 +633,20 @@
     ],
     "rc": 1,
     "ex": true
-   }
+   },
+   "trainer": "Ash",
+   "place": "Indigo Plateau"
   },
   {
    "id": "boss-water-3",
    "step": "water-3",
-   "n": "Glacial Cloyster",
-   "npl": "Lodowy Cloyster",
-   "art": "img/boss/water-3.webp", "artPro": "img/boss/water-3-pro.webp",
+   "n": "Lorelei's Cloyster",
+   "npl": "Lorelei's Cloyster",
+   "art": "img/boss/water-3.webp",
+   "artPro": "img/boss/water-3-pro.webp",
    "junior": {
     "k": "boss-water-3-junior",
-    "n": "Glacial Cloyster",
+    "n": "Lorelei's Cloyster",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -666,7 +688,7 @@
    },
    "pro": {
     "k": "boss-water-3-pro",
-    "n": "Glacial Cloyster",
+    "n": "Lorelei's Cloyster",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -705,17 +727,20 @@
     ],
     "rc": 3,
     "ex": true
-   }
+   },
+   "trainer": "Lorelei",
+   "place": "Wave Gym"
   },
   {
    "id": "boss-grass-3",
    "step": "grass-3",
-   "n": "Aromatic Vileplume",
-   "npl": "Aromatyczny Vileplume",
-   "art": "img/boss/grass-3.webp", "artPro": "img/boss/grass-3-pro.webp",
+   "n": "Erika's Gloom",
+   "npl": "Erika's Gloom",
+   "art": "img/boss/grass-3.webp",
+   "artPro": "img/boss/grass-3-pro.webp",
    "junior": {
     "k": "boss-grass-3-junior",
-    "n": "Aromatic Vileplume",
+    "n": "Erika's Gloom",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -756,7 +781,7 @@
    },
    "pro": {
     "k": "boss-grass-3-pro",
-    "n": "Aromatic Vileplume",
+    "n": "Erika's Gloom",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -794,17 +819,20 @@
     ],
     "rc": 2,
     "ex": true
-   }
+   },
+   "trainer": "Erika",
+   "place": "Celadon Gym"
   },
   {
    "id": "boss-psychic-3",
    "step": "psychic-3",
-   "n": "Awakened Gothitelle",
-   "npl": "Przebudzona Gothitelle",
-   "art": "img/boss/psychic-3.webp", "artPro": "img/boss/psychic-3-pro.webp",
+   "n": "Caitlin's Gothitelle",
+   "npl": "Caitlin's Gothitelle",
+   "art": "img/boss/psychic-3.webp",
+   "artPro": "img/boss/psychic-3-pro.webp",
    "junior": {
     "k": "boss-psychic-3-junior",
-    "n": "Awakened Gothitelle",
+    "n": "Caitlin's Gothitelle",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -845,7 +873,7 @@
    },
    "pro": {
     "k": "boss-psychic-3-pro",
-    "n": "Awakened Gothitelle",
+    "n": "Caitlin's Gothitelle",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -883,17 +911,20 @@
     ],
     "rc": 2,
     "ex": true
-   }
+   },
+   "trainer": "Caitlin",
+   "place": "Unova League"
   },
   {
    "id": "boss-fighting-3",
    "step": "fighting-3",
-   "n": "Unbreakable Onix",
-   "npl": "Niezłomny Onix",
-   "art": "img/boss/fighting-3.webp", "artPro": "img/boss/fighting-3-pro.webp",
+   "n": "Brock's Onix",
+   "npl": "Brock's Onix",
+   "art": "img/boss/fighting-3.webp",
+   "artPro": "img/boss/fighting-3-pro.webp",
    "junior": {
     "k": "boss-fighting-3-junior",
-    "n": "Unbreakable Onix",
+    "n": "Brock's Onix",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -935,7 +966,7 @@
    },
    "pro": {
     "k": "boss-fighting-3-pro",
-    "n": "Unbreakable Onix",
+    "n": "Brock's Onix",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -974,17 +1005,20 @@
     ],
     "rc": 4,
     "ex": true
-   }
+   },
+   "trainer": "Brock",
+   "place": "Pewter Gym"
   },
   {
    "id": "boss-johto-1",
    "step": "johto-1",
-   "n": "Headache Psyduck",
-   "npl": "Ból Głowy Psyduck",
-   "art": "img/boss/johto-1.webp", "artPro": "img/boss/johto-1-pro.webp",
+   "n": "Misty's Psyduck",
+   "npl": "Misty's Psyduck",
+   "art": "img/boss/johto-1.webp",
+   "artPro": "img/boss/johto-1-pro.webp",
    "junior": {
     "k": "boss-johto-1-junior",
-    "n": "Headache Psyduck",
+    "n": "Misty's Psyduck",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -1025,7 +1059,7 @@
    },
    "pro": {
     "k": "boss-johto-1-pro",
-    "n": "Headache Psyduck",
+    "n": "Misty's Psyduck",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -1063,17 +1097,20 @@
     ],
     "rc": 2,
     "ex": true
-   }
+   },
+   "trainer": "Misty",
+   "place": "Cerulean Gym"
   },
   {
    "id": "boss-johto-2",
    "step": "johto-2",
-   "n": "Tactical Blastoise",
-   "npl": "Taktyczny Blastoise",
-   "art": "img/boss/johto-2.webp", "artPro": "img/boss/johto-2-pro.webp",
+   "n": "Gary's Blastoise",
+   "npl": "Gary's Blastoise",
+   "art": "img/boss/johto-2.webp",
+   "artPro": "img/boss/johto-2-pro.webp",
    "junior": {
     "k": "boss-johto-2-junior",
-    "n": "Tactical Blastoise",
+    "n": "Gary's Blastoise",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -1115,7 +1152,7 @@
    },
    "pro": {
     "k": "boss-johto-2-pro",
-    "n": "Tactical Blastoise",
+    "n": "Gary's Blastoise",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -1154,17 +1191,20 @@
     ],
     "rc": 3,
     "ex": true
-   }
+   },
+   "trainer": "Gary",
+   "place": "Indigo Plateau"
   },
   {
    "id": "boss-johto-3",
    "step": "johto-3",
-   "n": "Flame of Hoenn: Blaziken",
-   "npl": "Płomień Hoenn: Blaziken",
-   "art": "img/boss/johto-3.webp", "artPro": "img/boss/johto-3-pro.webp",
+   "n": "Harrison's Blaziken",
+   "npl": "Harrison's Blaziken",
+   "art": "img/boss/johto-3.webp",
+   "artPro": "img/boss/johto-3-pro.webp",
    "junior": {
     "k": "boss-johto-3-junior",
-    "n": "Flame of Hoenn: Blaziken",
+    "n": "Harrison's Blaziken",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -1205,7 +1245,7 @@
    },
    "pro": {
     "k": "boss-johto-3-pro",
-    "n": "Flame of Hoenn: Blaziken",
+    "n": "Harrison's Blaziken",
     "c": "P",
     "sub": "Basic",
     "stage": "Basic",
@@ -1243,7 +1283,9 @@
     ],
     "rc": 1,
     "ex": true
-   }
+   },
+   "trainer": "Harrison",
+   "place": "Silver Conference"
   }
  ],
  "stadiums": [
@@ -1253,8 +1295,8 @@
    "art": "img/boss/stad-fire-3.webp",
    "card": {
     "k": "boss-stad-fire-3",
-    "n": "Cinnabar Volcano Crater",
-    "npl": "Krater Wulkanu Cinnabar",
+    "n": "Blaine's Volcano Crater",
+    "npl": "Blaine's Volcano Crater",
     "c": "T",
     "sub": "Stadium",
     "e": "Attacks used by {R} Pokémon (both yours and your opponent's) do 20 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
@@ -1262,6 +1304,22 @@
     "bs": {
      "t": "Fire",
      "wiecej": 20
+    }
+   },
+   "trainer": "Blaine",
+   "place": "Ember Gym",
+   "artPro": "img/boss/stad-fire-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-fire-3-pro",
+    "n": "Blaine's Volcano Crater",
+    "npl": "Blaine's Volcano Crater",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "Attacks used by {R} Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémonów {R} (Twoich i rywala) zadają o 30 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Fire",
+     "wiecej": 30
     }
    }
   },
@@ -1271,8 +1329,8 @@
    "art": "img/boss/stad-elec-3.webp",
    "card": {
     "k": "boss-stad-elec-3",
-    "n": "Vermilion Voltage Field",
-    "npl": "Pole Napięcia Vermilion",
+    "n": "Lt. Surge's Voltage Field",
+    "npl": "Lt. Surge's Voltage Field",
     "c": "T",
     "sub": "Stadium",
     "e": "The Retreat Cost of each {L} Pokémon in play (both yours and your opponent's) is {C}{C} less.",
@@ -1280,6 +1338,23 @@
     "bs": {
      "t": "Lightning",
      "wycofanie": -2
+    }
+   },
+   "trainer": "Lt. Surge",
+   "place": "Thunder Gym",
+   "artPro": "img/boss/stad-elec-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-elec-3-pro",
+    "n": "Lt. Surge's Voltage Field",
+    "npl": "Lt. Surge's Voltage Field",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "The Retreat Cost of each {L} Pokémon in play (both yours and your opponent's) is {C}{C} less. Attacks used by {L} Pokémon do 20 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Koszt wycofania każdego Pokémona {L} w grze (Twojego i rywala) jest o {C}{C} mniejszy. Ataki Pokémonów {L} zadają o 20 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Lightning",
+     "wycofanie": -2,
+     "wiecej": 20
     }
    }
   },
@@ -1289,8 +1364,8 @@
    "art": "img/boss/stad-dark-3.webp",
    "card": {
     "k": "boss-stad-dark-3",
-    "n": "Saffron Dollhouse",
-    "npl": "Dom Lalek Saffron",
+    "n": "Sabrina's Dollhouse",
+    "npl": "Sabrina's Dollhouse",
     "c": "T",
     "sub": "Stadium",
     "e": "{P} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
@@ -1298,6 +1373,22 @@
     "bs": {
      "t": "Psychic",
      "mniej": 20
+    }
+   },
+   "trainer": "Sabrina",
+   "place": "Shadow Gym",
+   "artPro": "img/boss/stad-dark-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-dark-3-pro",
+    "n": "Sabrina's Dollhouse",
+    "npl": "Sabrina's Dollhouse",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{P} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {P} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Psychic",
+     "mniej": 30
     }
    }
   },
@@ -1307,8 +1398,8 @@
    "art": "img/boss/stad-dragon-3.webp",
    "card": {
     "k": "boss-stad-dragon-3",
-    "n": "Dragon's Den Sanctuary",
-    "npl": "Sanktuarium Smoków",
+    "n": "Lance's Sanctuary",
+    "npl": "Lance's Sanctuary",
     "c": "T",
     "sub": "Stadium",
     "e": "Attacks used by {N} Pokémon (both yours and your opponent's) do 20 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
@@ -1316,6 +1407,22 @@
     "bs": {
      "t": "Dragon",
      "wiecej": 20
+    }
+   },
+   "trainer": "Lance",
+   "place": "Dragon Gym",
+   "artPro": "img/boss/stad-dragon-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-dragon-3-pro",
+    "n": "Lance's Sanctuary",
+    "npl": "Lance's Sanctuary",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "Attacks used by {N} Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémonów {N} (Twoich i rywala) zadają o 30 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Dragon",
+     "wiecej": 30
     }
    }
   },
@@ -1325,8 +1432,8 @@
    "art": "img/boss/stad-water-3.webp",
    "card": {
     "k": "boss-stad-water-3",
-    "n": "Prima Island Frozen Arena",
-    "npl": "Zamarznięta Arena Wyspy Prima",
+    "n": "Lorelei's Frozen Arena",
+    "npl": "Lorelei's Frozen Arena",
     "c": "T",
     "sub": "Stadium",
     "e": "The Retreat Cost of each non-{W} Pokémon in play (both yours and your opponent's) is {C} more.",
@@ -1334,6 +1441,23 @@
     "bs": {
      "t": "Water",
      "wycofanie": 1
+    }
+   },
+   "trainer": "Lorelei",
+   "place": "Wave Gym",
+   "artPro": "img/boss/stad-water-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-water-3-pro",
+    "n": "Lorelei's Frozen Arena",
+    "npl": "Lorelei's Frozen Arena",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "The Retreat Cost of each non-{W} Pokémon in play (both yours and your opponent's) is {C} more. {W} Pokémon take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Koszt wycofania każdego Pokémona innego niż {W} (Twojego i rywala) jest o {C} większy. Pokémony {W} otrzymują o 20 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Water",
+     "wycofanie": 1,
+     "mniej": 20
     }
    }
   },
@@ -1343,8 +1467,8 @@
    "art": "img/boss/stad-grass-3.webp",
    "card": {
     "k": "boss-stad-grass-3",
-    "n": "Celadon Greenhouse",
-    "npl": "Szklarnia Celadon",
+    "n": "Erika's Greenhouse",
+    "npl": "Erika's Greenhouse",
     "c": "T",
     "sub": "Stadium",
     "e": "{G} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
@@ -1352,6 +1476,22 @@
     "bs": {
      "t": "Grass",
      "mniej": 20
+    }
+   },
+   "trainer": "Erika",
+   "place": "Leaf Gym",
+   "artPro": "img/boss/stad-grass-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-grass-3-pro",
+    "n": "Erika's Greenhouse",
+    "npl": "Erika's Greenhouse",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{G} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {G} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Grass",
+     "mniej": 30
     }
    }
   },
@@ -1361,8 +1501,8 @@
    "art": "img/boss/stad-psychic-3.webp",
    "card": {
     "k": "boss-stad-psychic-3",
-    "n": "Unova Crystal Villa",
-    "npl": "Kryształowa Willa Unovy",
+    "n": "Caitlin's Crystal Villa",
+    "npl": "Caitlin's Crystal Villa",
     "c": "T",
     "sub": "Stadium",
     "e": "{P} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
@@ -1370,6 +1510,22 @@
     "bs": {
      "t": "Psychic",
      "mniej": 20
+    }
+   },
+   "trainer": "Caitlin",
+   "place": "Mind Gym",
+   "artPro": "img/boss/stad-psychic-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-psychic-3-pro",
+    "n": "Caitlin's Crystal Villa",
+    "npl": "Caitlin's Crystal Villa",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{P} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {P} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Psychic",
+     "mniej": 30
     }
    }
   },
@@ -1379,8 +1535,8 @@
    "art": "img/boss/stad-fighting-3.webp",
    "card": {
     "k": "boss-stad-fighting-3",
-    "n": "Pewter Stone Canyon",
-    "npl": "Kamienny Kanion Pewter",
+    "n": "Brock's Stone Canyon",
+    "npl": "Brock's Stone Canyon",
     "c": "T",
     "sub": "Stadium",
     "e": "{F} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
@@ -1388,6 +1544,22 @@
     "bs": {
      "t": "Fighting",
      "mniej": 20
+    }
+   },
+   "trainer": "Brock",
+   "place": "Boulder Gym",
+   "artPro": "img/boss/stad-fighting-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-fighting-3-pro",
+    "n": "Brock's Stone Canyon",
+    "npl": "Brock's Stone Canyon",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{F} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {F} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Fighting",
+     "mniej": 30
     }
    }
   }

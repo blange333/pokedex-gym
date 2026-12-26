@@ -1013,7 +1013,7 @@ async function campBossKarta(stepId, diff){
   const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
   c.boss = 1; PRINTS[c.k].art = diff==="pro" ? w.artPro : w.art; PRINTS[c.k].bossC = c; const karty = [c];
-  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; PRINTS[d.k].bossC = d; karty.push(d); }
+  const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const mocny = diff==="pro" && z.pro, zc = mocny ? z.pro : z.card, d = baPrep(JSON.parse(JSON.stringify(zc))); if(zc.epl) PL[zc.e] = zc.epl; d.boss = 1; PRINTS[d.k].art = mocny ? z.artPro : z.art; PRINTS[d.k].bossC = d; karty.push(d); }
   return karty;
 }
 /* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra */

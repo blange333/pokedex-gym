@@ -3429,9 +3429,9 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @endif */
   function botTurn0(){ if(OVER) return; const p=P[cur], o=P[1-cur], firstTurn=T===1; p.oo={sup:oops(p,"mSup"),gust:oops(p,"mGust"),ret:oops(p,"mRet"),items:oops(p,"mItem"),atk:oops(p,"mAtk"),e:oops(p,"mE"),seek:p.W.skV&&oops(p,"mSeek"),hand:p.W.hkV&&oops(p,"mHand"),disc:p.W.dcV&&oops(p,"mDisc"),copy:p.W.zkV&&oops(p,"mCopy"),sk2:p.W.sk2V&&oops(p,"mSk2")}; const aceH=aceLock(p)?p.hand.filter(c=>c&&c.ace):[]; for(const c of aceH) p.hand.splice(p.hand.indexOf(c),1);
 /* @if fix_fossil */
-    for(const st of [()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>fqUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
+    for(const st of [()=>stadBoss(p,o),()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>fqUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
 /* @else */
-    for(const st of [()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
+    for(const st of [()=>stadBoss(p,o),()=>benchUp(p),()=>useAbilities(p),()=>playItems(p,o),()=>playSupporter(p,o,firstTurn),()=>playStadium(p,o),()=>factUse(p),()=>gtUse(p),()=>mgUse(p),()=>levUse(p),()=>ccUse(p),()=>bbUse(p),()=>stad20(p),()=>benchUp(p),()=>playItems(p,o),()=>useAbilities(p),
 /* @endif */
       ()=>evolveAll(p,p.turns===1),()=>useAbilities(p),()=>attachEnergy(p),()=>playTools(p),()=>evolveAll(p,p.turns===1)]){ if(OVER||!p.act||!o.act) break; st(); }
 /* @if !cf11 */
@@ -3868,8 +3868,9 @@ function fov(c,f){ return stadIs("Forest of Vitality")&&(c.t||[]).includes("Gras
     const fin=sel=>{ for(const e of sel){ p.deck.splice(p.deck.indexOf(e),1); p.discard.push(e); } shuffleArr(p.deck,r); lg&&lg(`… Dig Dig Dig: Energie z talii na kupkę odrzuconych: ${sel.length}.`); };
     if(hum) return pick(`Dig Dig Dig: które Energie odrzucić z talii? (do ${D.n})`,es.map(c=>({c})),0,Math.min(D.n,es.length),sel=>fin(sel.map(x=>x.c)));
     fin(es.slice(0,D.n)); }
+  function stadBoss(p,o){ if(p.hand.some(c=>c&&c.bs)) playStadium(p,o); } /* boss kładzie swój Stadion, zanim Trenerzy potasują mu rękę */
   function playStadium(p,o){ if(hk(p)||p.noStad===T||mbody(p)||p.stad===T||STAD&&STAD.p===p) return; const ok=c=>c.n==="Area Zero Underdepths"?all(p).some(g=>g.c.tera):c.n==="Forest of Vitality"?all(p).some(g=>(g.c.t||[]).includes("Grass")):c.n==="Team Rocket's Watchtower"?(()=>{ const cw=q=>all(q).filter(g=>(g.c.t||[]).includes("Colorless")&&g.c.ab&&g.c.ab.length).length; return cw(o)>0&&cw(p)===0; })():c.n==="Jamming Tower"?all(o).filter(g=>g.tool).length>all(p).filter(g=>g.tool).length:c.n==="Gravity Mountain"?(()=>{ const s2=q=>all(q).filter(g=>g.c.stage==="Stage 2").length; return s2(o)>s2(p); })():c.n==="Legendary Pyroduct"?(()=>{ const ea=q=>all(q).filter(g=>g.c.stage&&g.c.stage!=="Basic"&&g.c.ab&&g.c.ab.length).length; return ea(o)>ea(p); })():true;
-    const c=p.hand.find(c=>c&&c.sub==="Stadium"&&!(STAD&&STAD.c.n===c.n)&&lgOk(p,c)&&ok(c)); if(!c) return;
+    const mz=c=>c&&c.sub==="Stadium"&&!(STAD&&STAD.c.n===c.n)&&lgOk(p,c)&&ok(c), c=p.hand.find(c=>mz(c)&&c.bs)||p.hand.find(mz); if(!c) return;
     p.hand.splice(p.hand.indexOf(c),1); p.stad=T; if(STAD) stadOut(STAD); stadSet(p,c); lg&&lg(`${esc(p.name)}: Stadion ${nm(c)}.`); for(const q of P) benchTrim(q); }
   function xerDo(p,o,n){ const h=o.hand.filter(Boolean); if(h.length<=n){ lg&&lg(`… rywal ma ${h.length} kart w ręce – nic nie odrzuca.`); return; }
     const sc=c=>c.c==="P"?3:c.sub==="Supporter"?2:c.c==="E"?0:1, ks=new Set(h.map((c,i)=>i).sort((a,b)=>sc(h[b])-sc(h[a])).slice(0,n)), keep=h.filter((c,i)=>ks.has(i)), ds=h.filter((c,i)=>!ks.has(i));
