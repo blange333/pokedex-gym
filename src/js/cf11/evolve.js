@@ -187,3 +187,4 @@ const PFX_FROM=new Set(["attacks","abilities","supporters","items","trainers","a
 V2_ONLY_OPS.add("prevent_effects"); FX_OPS.prevent_effects=(n,k)=>{ const q=n.params||{}; if(!Number.isInteger(q.i)) return false; if(!Array.isArray(q.from)||!q.from.length||!q.from.every(x=>typeof x==="string"&&PFX_FROM.has(x))) return false; if(q.who!==undefined&&!PFX_WHO.has(q.who)) return false; if(q.exclude_damage!==undefined&&typeof q.exclude_damage!=="boolean") return false; return true; }; /* cf11 prevent-fx */
 FX_OPS.choose=(n,k)=>CF11EV.opOk(n,k); FX_OPS.evolve=(n,k)=>CF11EV.opOk(n,k);
 /* flow-cf11-evolve-end */
+/* @include js/cf11/fa.js */
