@@ -19,3 +19,4 @@
 /* @include js/cf11/fa-eng.js */
 /* @include js/cf11/fb-eng.js */
 /* @include js/cf11/fc-eng.js */
+/* @include js/cf11/fd-eng.js */
