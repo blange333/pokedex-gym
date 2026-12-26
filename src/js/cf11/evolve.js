@@ -189,3 +189,4 @@ FX_OPS.choose=(n,k)=>CF11EV.opOk(n,k); FX_OPS.evolve=(n,k)=>CF11EV.opOk(n,k);
 /* flow-cf11-evolve-end */
 /* @include js/cf11/fa.js */
 /* @include js/cf11/fb.js */
+/* @include js/cf11/fc.js */
