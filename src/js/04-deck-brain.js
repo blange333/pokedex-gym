@@ -96,7 +96,7 @@ function parseSim(c){
     const sp=m[2], kinds=["Supporter","Item","Stadium","Trainer"].filter(k=>new RegExp(k).test(sp));
     const lst=(sp.match(/\b(?:an?|1) /g)||[]).length; let n=+((m[1].match(/\d+/)||[0])[0])||Math.max(1,lst+(/^(?:an?|1)$/i.test(m[1])?1:0)-1)||1;
     S.tutor={n:Math.min(n,kinds.filter(k=>k!=="Stadium").length>1?2:n),kinds,name:(t.slice(m.index).match(/^[^.]*?that ha(?:s|ve) "([^"]+)" in (?:its|their) names?/)||[])[1]||"",sec1:/only if you go second, and only during your first turn/i.test(t)};
-    if(/discard 3 other cards from your hand/i.test(t)) S.tutor.cost=3; if(/Secret Box/.test(c.n)){ S.tutor.n=2; S.tutor.kinds=["Item","Supporter"]; } }
+    if(/discard 3 other cards from your hand/i.test(t)) S.tutor.cost=3; if(/Secret Box|Gary's Research Files/.test(c.n)){ S.tutor.n=2; S.tutor.kinds=["Item","Supporter"]; } }
   if(c.c==="T"&&!S.tutor&&(m=t.match(/Search your deck for up to (\d+) cards and put them into your hand/i))) S.tutor={n:+m[1],kinds:["any"],name:""}; /* seria 113: Cassiopeia */
   if(c.c==="T"&&/^You can use this card only when it is the last card in your hand/i.test(t)) S.last=1;
   if(c.c==="T"&&!S.tutor&&/Your turn ends/i.test(t)&&(m=t.match(/search your deck for up to (\d+) (Item|Supporter) cards/i))) S.tutor={n:+m[1],kinds:[m[2]],name:"",ends:1}; /* seria 113: Boxed Order */

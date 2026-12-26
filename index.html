@@ -5032,7 +5032,7 @@ function uiIcon(name, cls = "") {
     "Twoje miejsce w pokoju wygasło.": "Your seat in the room has expired.",
     "Poddać partię i wyjść z pokoju?": "Concede and leave the room?",
     "Poddaj się": "Concede",
-    "Karta bossa": "Boss card", "Stadion bossa": "Boss Stadium", "Ta talia jest na początek podróży. Wypróbuj gotową talię z listy albo zbuduj własną.": "This deck is for the start of your journey. Try a ready-made deck from the list or build your own.",
+    "Karta bossa": "Boss card", "Stadion bossa": "Boss Stadium", "ACE SPEC bossa": "Boss ACE SPEC", "Ta talia jest na początek podróży. Wypróbuj gotową talię z listy albo zbuduj własną.": "This deck is for the start of your journey. Try a ready-made deck from the list or build your own.",
     "↺ Wyzeruj postęp": "↺ Reset progress", "Wyzerować postęp?": "Reset progress?", "Na pewno? Dotknij jeszcze raz": "Are you sure? Tap again", "Przygoda zaczyna się od nowa.": "The Adventure starts over.", "Postęp Ligi wyzerowany.": "League progress reset.", ". Drugi poziom zostaje bez zmian.": ". The other level stays unchanged.",
     "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!": "My Water Pokémon have been waiting for a battle like this! Don't get swept away!",
     "Ojej! Moja fala się rozbiła!": "Oh no! My wave just broke!",
@@ -7613,7 +7613,7 @@ function parseSim(c){
     const sp=m[2], kinds=["Supporter","Item","Stadium","Trainer"].filter(k=>new RegExp(k).test(sp));
     const lst=(sp.match(/\b(?:an?|1) /g)||[]).length; let n=+((m[1].match(/\d+/)||[0])[0])||Math.max(1,lst+(/^(?:an?|1)$/i.test(m[1])?1:0)-1)||1;
     S.tutor={n:Math.min(n,kinds.filter(k=>k!=="Stadium").length>1?2:n),kinds,name:(t.slice(m.index).match(/^[^.]*?that ha(?:s|ve) "([^"]+)" in (?:its|their) names?/)||[])[1]||"",sec1:/only if you go second, and only during your first turn/i.test(t)};
-    if(/discard 3 other cards from your hand/i.test(t)) S.tutor.cost=3; if(/Secret Box/.test(c.n)){ S.tutor.n=2; S.tutor.kinds=["Item","Supporter"]; } }
+    if(/discard 3 other cards from your hand/i.test(t)) S.tutor.cost=3; if(/Secret Box|Gary's Research Files/.test(c.n)){ S.tutor.n=2; S.tutor.kinds=["Item","Supporter"]; } }
   if(c.c==="T"&&!S.tutor&&(m=t.match(/Search your deck for up to (\d+) cards and put them into your hand/i))) S.tutor={n:+m[1],kinds:["any"],name:""}; /* seria 113: Cassiopeia */
   if(c.c==="T"&&/^You can use this card only when it is the last card in your hand/i.test(t)) S.last=1;
   if(c.c==="T"&&!S.tutor&&/Your turn ends/i.test(t)&&(m=t.match(/search your deck for up to (\d+) (Item|Supporter) cards/i))) S.tutor={n:+m[1],kinds:[m[2]],name:"",ends:1}; /* seria 113: Boxed Order */
@@ -21486,12 +21486,12 @@ async function baEnsure(){
   renderGym(); return BA_DATA;
 }
 function baPrep(raw){
-  const match=(typeof CARDS!=="undefined")&&CARDS.find(x=>x&&x.n===raw.n&&x.p&&x.p.length);
-  if(match) return match;
+  const match=!/^boss-/.test(raw.k||"")&&(typeof CARDS!=="undefined")&&CARDS.find(x=>x&&x.n===raw.n&&x.p&&x.p.length);
+  if(match) return match; /* karty bossów mają czasem nazwę prawdziwej karty (Misty's Psyduck), więc nigdy nie szukamy ich po nazwie */
   const c=Object.assign({basicE:raw.c==="E"&&raw.sub==="Basic",_prizes:raw.ex?2:1},raw);
   const ab=(c.ab||[]).map(a=>a.e||"").join(" "), at=(c.at||[]).map(a=>a.e||"").join(" ");
   c._tx=[c.e||"",ab,at].join(" "); c._sup=c.c==="P"?ab:(c.e||"");
-  c._S=parseSim(c); xSim(c); c._atks=(c.at||[]).map(parseAtk);
+  c._S=parseSim(c); xSim(c); c._roles=ROLES.filter(r=>r.re.test(c._sup)).map(r=>r.id); c._atks=(c.at||[]).map(parseAtk);
   const b=c._atks.reduce((m,a)=>a.dmg>m.dmg?a:m,{dmg:0,cost:[],need:[]}); c._dmg=b.dmg; c._best=b; c._need=b.need||[]; c._cost=b.cost.length;
   if(c.basicE){ const m=c.n.match(/^Basic (\w+) Energy$/); c._etype=m?m[1]:(c.t||[])[0]; }
   if(c.c==="E") eProv(c);
@@ -22182,20 +22182,22 @@ async function campBossKarta(stepId, diff){
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
   c.boss = 1; PRINTS[c.k].art = diff==="pro" ? w.artPro : w.art; PRINTS[c.k].bossC = c; const karty = [c];
   const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const mocny = diff==="pro" && z.pro, zc = mocny ? z.pro : z.card, d = baPrep(JSON.parse(JSON.stringify(zc))); if(zc.epl) PL[zc.e] = zc.epl; d.boss = 1; PRINTS[d.k].art = mocny ? z.artPro : z.art; PRINTS[d.k].bossC = d; karty.push(d); }
+  const as = diff==="pro" && (BOSSK.dane.aces||[]).find(x=>x.step===stepId); if(as){ const q = baPrep(JSON.parse(JSON.stringify(as.card))); PL[as.card.e] = as.card.epl; q.boss = 1; PRINTS[q.k].art = as.art; PRINTS[q.k].bossC = q; karty.push(q); }
   return karty;
 }
 /* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra */
 function campBossOpis(c){
   const en = typeof S!=="undefined" && S.lang==="en", t = x=>gbTx({e: en ? x.e : (x.epl||x.e)}), n = x=>esc(x.n);
-  if(c.sub==="Stadium") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
+  if(c.c==="T") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
   return `<div class="camp-bossop"><b>${n(c)}</b> · ${c.hp} PŻ${(c.ab||[]).map(a=>`<p><u>Zdolność</u> <b>${n(a)}</b><br>${t(a)}</p>`).join("")}${(c.at||[]).map(a=>`<p>${a.cost.map(eIcon).join("")} <b>${n(a)}</b> <b>${esc(a.d)}</b><br>${t(a)}</p>`).join("")}</div>`;
 }
 /* podgląd karty bossa z ekranu Sali */
-async function campBossPokaz(stepId, ktora){ const L = await campBossKarta(stepId, CAMP.diff), c = L && L[ktora||0]; if(!c) return; const e = document.createElement("i"); e.dataset.gbz = c.k; gbZoomShow(e, true); }
+async function campBossPokaz(stepId, ktora){ const L = await campBossKarta(stepId, CAMP.diff), c = L && L.find(x=>ktora===2 ? x.ace : ktora===1 ? x.sub==="Stadium" : x.c==="P"); if(!c) return; const e = document.createElement("i"); e.dataset.gbz = c.k; gbZoomShow(e, true); }
 /* karta bossa wchodzi za jedną kopię najliczniejszej karty Trenera, więc talia dalej ma 60 kart */
 function campBossDoTalii(side, c){
   const ile = new Map(); for(const x of side.list) if(x && x.c==="T" && !x.boss) ile.set(x.n,(ile.get(x.n)||0)+1);
-  let i = -1; side.list.forEach((x,k)=>{ if(x && x.c==="T" && !x.boss && (i<0 || ile.get(x.n)>ile.get(side.list[i].n))) i = k; });
+  let i = -1; if(c.ace) i = side.list.findIndex(x=>x && x.ace); /* w talii może być 1 ACE SPEC */
+  if(i<0) side.list.forEach((x,k)=>{ if(x && x.c==="T" && !x.boss && !x.ace && (i<0 || ile.get(x.n)>ile.get(side.list[i].n))) i = k; });
   if(i<0) return; side.list = side.list.slice(); side.list[i] = c;
 }
 /* boss zawsze zaczyna ze swoją kartą na ręce (bez losowania, więc przebieg partii zostaje odtwarzalny) */
@@ -22221,7 +22223,7 @@ async function campStartStep(groupId, stepIdx){
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
   GP.camp = {groupId, stepIdx, step:st, grp, diff:CAMP.diff, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
-  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G; if(bossK) for(const x of bossK) campBossNaReke(G.P[1], x);
+  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G; if(bossK) for(const x of bossK) if(!x.ace) campBossNaReke(G.P[1], x);
   GYM.tab = "play";
   const me = G.P[0], bs = me.hand.filter(G.isSetA);
   GP.setup = true; GP.su = null; G.setupSide(G.P[1]);
@@ -23985,9 +23987,9 @@ function campResetDlg(){ const old = document.getElementById("campResetDlg"); if
 /* „Ma kartę bossa”: miniatura i nazwa pod rywalem; dotknięcie pokazuje kartę */
 function campBossChip(st, unlocked){
   if(!BOSSK.dane){ if(!BOSSK.czeka){ BOSSK.czeka = campBossDane().then(d=>{ if(d && GYM.tab==="camp" && !GP.G) renderGym(); }); } return ""; }
-  const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id);
+  const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id), as = CAMP.diff==="pro" && (BOSSK.dane.aces||[]).find(x=>x.step===st.id);
   const b = (art,k,co,n)=>`<button type="button" class="camp-bossb" onclick="campBossPokaz('${esc(st.id)}',${k})"><i style="background-image:url(${esc(art)})" aria-hidden="true"></i><span><small>${co}</small><b>${esc(n)}</b></span></button>`;
-  return `<div class="camp-bossr">${b(CAMP.diff==="pro" ? w.artPro : w.art,0,"Karta bossa",w.n)}${z?b(CAMP.diff==="pro" && z.artPro ? z.artPro : z.art,1,"Stadion bossa",z.card.n):""}</div>`;
+  return `<div class="camp-bossr">${b(CAMP.diff==="pro" ? w.artPro : w.art,0,"Karta bossa",w.n)}${z?b(CAMP.diff==="pro" && z.artPro ? z.artPro : z.art,1,"Stadion bossa",z.card.n):""}${as?b(as.art,2,"ACE SPEC bossa",as.n):""}</div>`;
 }
 /* talia startowa od 4. Sali wygrywa rzadko (pomiar), więc podpowiadamy zmianę; niczego nie blokujemy */
 function campTaliaRada(){

@@ -1,0 +1,32 @@
+{
+  "typ": "pokemon",
+  "n": "Płomień Łukasza",
+  "trener": "Łukasz",
+  "miejsce": "Kraków",
+  "poziom": "Karta gracza",
+  "lv": "",
+  "hp": 260,
+  "t": "Fire",
+  "ab": [
+    {
+      "n": "Gorąca Łapa",
+      "e": "Podczas Pokémon Checkup połóż 2 dodatkowe znaczniki obrażeń na Poparzonym Pokémonie rywala."
+    }
+  ],
+  "at": [
+    {
+      "n": "Crater Eruption",
+      "cost": [
+        "Fire",
+        "Fire",
+        "Colorless"
+      ],
+      "d": "140",
+      "e": "Your opponent's Active Pokémon is now Burned."
+    }
+  ],
+  "w": "Water",
+  "rc": 2,
+  "il": "fire-3",
+  "portret": "fire-3"
+}

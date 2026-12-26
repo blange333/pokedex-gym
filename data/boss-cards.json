@@ -1563,5 +1563,217 @@
     }
    }
   }
+ ],
+ "aces": [
+  {
+   "id": "ace-fire-3",
+   "step": "fire-3",
+   "n": "Blaine's Blazing Riddle",
+   "art": "img/boss/ace-fire-3.webp",
+   "card": {
+    "k": "boss-ace-fire-3",
+    "n": "Blaine's Blazing Riddle",
+    "c": "T",
+    "sub": "Item",
+    "e": "Your opponent's Active Pokémon is now Burned and Confused.",
+    "epl": "Aktywny Pokémon rywala zostaje Poparzony i Zdezorientowany.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-elec-3",
+   "step": "elec-3",
+   "n": "Lt. Surge's Field Generator",
+   "art": "img/boss/ace-elec-3.webp",
+   "card": {
+    "k": "boss-ace-elec-3",
+    "n": "Lt. Surge's Field Generator",
+    "c": "T",
+    "sub": "Item",
+    "e": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, you may move any amount of Energy from the Pokémon you moved to your Bench to the new Active Pokémon.",
+    "epl": "Zamień swojego Aktywnego Pokémona z Pokémonem z Ławki. Jeśli to zrobisz, możesz przenieść dowolną liczbę Energii z Pokémona, który zszedł na Ławkę, na nowego Aktywnego.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-dark-3",
+   "step": "dark-3",
+   "n": "Sabrina's Mind Swap",
+   "art": "img/boss/ace-dark-3.webp",
+   "card": {
+    "k": "boss-ace-dark-3",
+    "n": "Sabrina's Mind Swap",
+    "c": "T",
+    "sub": "Item",
+    "e": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon.",
+    "epl": "Wystaw 1 Pokémona z Ławki rywala na Miejsce Aktywne. Jeśli to zrobisz, zamień swojego Aktywnego Pokémona z Pokémonem z Ławki.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-dragon-3",
+   "step": "dragon-3",
+   "n": "Lance's Champion Cape",
+   "art": "img/boss/ace-dragon-3.webp",
+   "card": {
+    "k": "boss-ace-dragon-3",
+    "n": "Lance's Champion Cape",
+    "c": "T",
+    "sub": "Tool",
+    "e": "The Pokémon this card is attached to gets +100 HP.",
+    "epl": "Pokémon, do którego dołączono tę kartę, ma +100 PŻ.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-water-3",
+   "step": "water-3",
+   "n": "Lorelei's Ice Mirror",
+   "art": "img/boss/ace-water-3.webp",
+   "card": {
+    "k": "boss-ace-water-3",
+    "n": "Lorelei's Ice Mirror",
+    "c": "T",
+    "sub": "Tool",
+    "e": "If the Pokémon this card is attached to has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10. Then, discard this card.",
+    "epl": "Jeśli Pokémon z tą kartą ma pełne PŻ i zostałby pokonany obrażeniami z ataku Pokémona rywala, nie zostaje pokonany i zostaje mu 10 PŻ. Potem odrzuć tę kartę.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-grass-3",
+   "step": "grass-3",
+   "n": "Erika's Healing Perfume",
+   "art": "img/boss/ace-grass-3.webp",
+   "card": {
+    "k": "boss-ace-grass-3",
+    "n": "Erika's Healing Perfume",
+    "c": "T",
+    "sub": "Item",
+    "e": "Heal 150 damage from 1 of your Pokémon.",
+    "epl": "Wylecz 150 obrażeń z 1 swojego Pokémona.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-psychic-3",
+   "step": "psychic-3",
+   "n": "Caitlin's Dream Crystal",
+   "art": "img/boss/ace-psychic-3.webp",
+   "card": {
+    "k": "boss-ace-psychic-3",
+    "n": "Caitlin's Dream Crystal",
+    "c": "T",
+    "sub": "Item",
+    "e": "Put up to 2 Supporter cards from your discard pile into your hand.",
+    "epl": "Weź do 2 kart Supporter ze swojej kupki odrzuconych na rękę.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-fighting-3",
+   "step": "fighting-3",
+   "n": "Brock's Breeder Basket",
+   "art": "img/boss/ace-fighting-3.webp",
+   "card": {
+    "k": "boss-ace-fighting-3",
+    "n": "Brock's Breeder Basket",
+    "c": "T",
+    "sub": "Item",
+    "e": "Search your deck for any number of Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+    "epl": "Znajdź w talii dowolną liczbę Podstawowych Pokémonów i połóż je na Ławce. Potem potasuj talię.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-league-1",
+   "step": "league-1",
+   "n": "Bruno's Black Belt",
+   "art": "img/boss/ace-league-1.webp",
+   "card": {
+    "k": "boss-ace-league-1",
+    "n": "Bruno's Black Belt",
+    "c": "T",
+    "sub": "Tool",
+    "e": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémona z tą kartą zadają o 50 obrażeń więcej Aktywnemu Pokémonowi ex rywala (przed Słabością i Odpornością).",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-league-2",
+   "step": "league-2",
+   "n": "Cynthia's Keystone Amulet",
+   "art": "img/boss/ace-league-2.webp",
+   "card": {
+    "k": "boss-ace-league-2",
+    "n": "Cynthia's Keystone Amulet",
+    "c": "T",
+    "sub": "Tool",
+    "e": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for up to 3 cards and put them into your hand. Then, shuffle your deck.",
+    "epl": "Jeśli Pokémon z tą kartą zostanie pokonany obrażeniami z ataku Pokémona rywala, znajdź w talii do 3 dowolnych kart i weź je na rękę. Potem potasuj talię.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-league-3",
+   "step": "league-3",
+   "n": "Ash's Lucky Cap",
+   "art": "img/boss/ace-league-3.webp",
+   "card": {
+    "k": "boss-ace-league-3",
+    "n": "Ash's Lucky Cap",
+    "c": "T",
+    "sub": "Item",
+    "e": "You can use this card only if any of your Pokémon were Knocked Out during your opponent's last turn.\n\nEach player shuffles their hand into their deck. Then, you draw 5 cards, and your opponent draws 2 cards.",
+    "epl": "Możesz zagrać tę kartę tylko wtedy, gdy w ostatniej turze rywala pokonano Twojego Pokémona. Każdy gracz wtasowuje rękę do talii. Potem dobierasz 5 kart, a rywal 2.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-johto-1",
+   "step": "johto-1",
+   "n": "Misty's Mallet",
+   "art": "img/boss/ace-johto-1.webp",
+   "card": {
+    "k": "boss-ace-johto-1",
+    "n": "Misty's Mallet",
+    "c": "T",
+    "sub": "Item",
+    "e": "Discard all Pokémon Tools and Special Energy from all of your opponent's Pokémon, and discard a Stadium in play.",
+    "epl": "Odrzuć wszystkie Pokémon Tool i Energie Specjalne ze wszystkich Pokémonów rywala oraz Stadion w grze.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-johto-2",
+   "step": "johto-2",
+   "n": "Gary's Research Files",
+   "art": "img/boss/ace-johto-2.webp",
+   "card": {
+    "k": "boss-ace-johto-2",
+    "n": "Gary's Research Files",
+    "c": "T",
+    "sub": "Item",
+    "e": "You can use this card only if you discard 3 other cards from your hand.\n\nSearch your deck for an Item card, a Pokémon Tool card, a Supporter card, and a Stadium card, reveal them, and put them into your hand. Then, shuffle your deck.",
+    "epl": "Możesz zagrać tę kartę tylko wtedy, gdy odrzucisz 3 inne karty z ręki. Znajdź w talii po jednej karcie Item, Pokémon Tool, Supporter i Stadium, pokaż je i weź na rękę. Potem potasuj talię.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-johto-3",
+   "step": "johto-3",
+   "n": "Harrison's Blaze Bomb",
+   "art": "img/boss/ace-johto-3.webp",
+   "card": {
+    "k": "boss-ace-johto-3",
+    "n": "Harrison's Blaze Bomb",
+    "c": "T",
+    "sub": "Tool",
+    "e": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
+    "epl": "Jeśli Pokémon z tą kartą jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 12 znaczników obrażeń na atakującym Pokémonie. Jeśli to zrobisz, odrzuć tę kartę.",
+    "ace": true
+   }
+  }
  ]
 }

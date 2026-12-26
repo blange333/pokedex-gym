@@ -186,6 +186,7 @@ jobs:
           node tests/grimsley.js
           node tests/bossy-karty.js
           node tests/bossy-stadiony.js
+          node tests/bossy-ace.js
           node tests/multi-zgodnosc.js dist/pages-live/index.html 16
 
       - name: UI polish regression tests (headless)

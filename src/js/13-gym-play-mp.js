@@ -127,12 +127,12 @@ async function baEnsure(){
   renderGym(); return BA_DATA;
 }
 function baPrep(raw){
-  const match=(typeof CARDS!=="undefined")&&CARDS.find(x=>x&&x.n===raw.n&&x.p&&x.p.length);
-  if(match) return match;
+  const match=!/^boss-/.test(raw.k||"")&&(typeof CARDS!=="undefined")&&CARDS.find(x=>x&&x.n===raw.n&&x.p&&x.p.length);
+  if(match) return match; /* karty bossów mają czasem nazwę prawdziwej karty (Misty's Psyduck), więc nigdy nie szukamy ich po nazwie */
   const c=Object.assign({basicE:raw.c==="E"&&raw.sub==="Basic",_prizes:raw.ex?2:1},raw);
   const ab=(c.ab||[]).map(a=>a.e||"").join(" "), at=(c.at||[]).map(a=>a.e||"").join(" ");
   c._tx=[c.e||"",ab,at].join(" "); c._sup=c.c==="P"?ab:(c.e||"");
-  c._S=parseSim(c); xSim(c); c._atks=(c.at||[]).map(parseAtk);
+  c._S=parseSim(c); xSim(c); c._roles=ROLES.filter(r=>r.re.test(c._sup)).map(r=>r.id); c._atks=(c.at||[]).map(parseAtk);
   const b=c._atks.reduce((m,a)=>a.dmg>m.dmg?a:m,{dmg:0,cost:[],need:[]}); c._dmg=b.dmg; c._best=b; c._need=b.need||[]; c._cost=b.cost.length;
   if(c.basicE){ const m=c.n.match(/^Basic (\w+) Energy$/); c._etype=m?m[1]:(c.t||[])[0]; }
   if(c.c==="E") eProv(c);
@@ -1014,20 +1014,22 @@ async function campBossKarta(stepId, diff){
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
   c.boss = 1; PRINTS[c.k].art = diff==="pro" ? w.artPro : w.art; PRINTS[c.k].bossC = c; const karty = [c];
   const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const mocny = diff==="pro" && z.pro, zc = mocny ? z.pro : z.card, d = baPrep(JSON.parse(JSON.stringify(zc))); if(zc.epl) PL[zc.e] = zc.epl; d.boss = 1; PRINTS[d.k].art = mocny ? z.artPro : z.art; PRINTS[d.k].bossC = d; karty.push(d); }
+  const as = diff==="pro" && (BOSSK.dane.aces||[]).find(x=>x.step===stepId); if(as){ const q = baPrep(JSON.parse(JSON.stringify(as.card))); PL[as.card.e] = as.card.epl; q.boss = 1; PRINTS[q.k].art = as.art; PRINTS[q.k].bossC = q; karty.push(q); }
   return karty;
 }
 /* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra */
 function campBossOpis(c){
   const en = typeof S!=="undefined" && S.lang==="en", t = x=>gbTx({e: en ? x.e : (x.epl||x.e)}), n = x=>esc(x.n);
-  if(c.sub==="Stadium") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
+  if(c.c==="T") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
   return `<div class="camp-bossop"><b>${n(c)}</b> · ${c.hp} PŻ${(c.ab||[]).map(a=>`<p><u>Zdolność</u> <b>${n(a)}</b><br>${t(a)}</p>`).join("")}${(c.at||[]).map(a=>`<p>${a.cost.map(eIcon).join("")} <b>${n(a)}</b> <b>${esc(a.d)}</b><br>${t(a)}</p>`).join("")}</div>`;
 }
 /* podgląd karty bossa z ekranu Sali */
-async function campBossPokaz(stepId, ktora){ const L = await campBossKarta(stepId, CAMP.diff), c = L && L[ktora||0]; if(!c) return; const e = document.createElement("i"); e.dataset.gbz = c.k; gbZoomShow(e, true); }
+async function campBossPokaz(stepId, ktora){ const L = await campBossKarta(stepId, CAMP.diff), c = L && L.find(x=>ktora===2 ? x.ace : ktora===1 ? x.sub==="Stadium" : x.c==="P"); if(!c) return; const e = document.createElement("i"); e.dataset.gbz = c.k; gbZoomShow(e, true); }
 /* karta bossa wchodzi za jedną kopię najliczniejszej karty Trenera, więc talia dalej ma 60 kart */
 function campBossDoTalii(side, c){
   const ile = new Map(); for(const x of side.list) if(x && x.c==="T" && !x.boss) ile.set(x.n,(ile.get(x.n)||0)+1);
-  let i = -1; side.list.forEach((x,k)=>{ if(x && x.c==="T" && !x.boss && (i<0 || ile.get(x.n)>ile.get(side.list[i].n))) i = k; });
+  let i = -1; if(c.ace) i = side.list.findIndex(x=>x && x.ace); /* w talii może być 1 ACE SPEC */
+  if(i<0) side.list.forEach((x,k)=>{ if(x && x.c==="T" && !x.boss && !x.ace && (i<0 || ile.get(x.n)>ile.get(side.list[i].n))) i = k; });
   if(i<0) return; side.list = side.list.slice(); side.list[i] = c;
 }
 /* boss zawsze zaczyna ze swoją kartą na ręce (bez losowania, więc przebieg partii zostaje odtwarzalny) */
@@ -1053,7 +1055,7 @@ async function campStartStep(groupId, stepIdx){
   const seed = Math.floor(Math.random()*1e9), opt = {human:0};
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT);
   GP.camp = {groupId, stepIdx, step:st, grp, diff:CAMP.diff, recorded:false, lastMePz:0, lastOpPz:0, lastT:0, line:st.quote};
-  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G; if(bossK) for(const x of bossK) campBossNaReke(G.P[1], x);
+  const G = makeGame(A, B, seed, GP.log, opt); GP.G = G; if(bossK) for(const x of bossK) if(!x.ace) campBossNaReke(G.P[1], x);
   GYM.tab = "play";
   const me = G.P[0], bs = me.hand.filter(G.isSetA);
   GP.setup = true; GP.su = null; G.setupSide(G.P[1]);

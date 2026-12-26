@@ -1,0 +1,34 @@
+{
+  "typ": "pokemon",
+  "n": "Gary's Blastoise",
+  "trener": "Gary",
+  "miejsce": "Indigo Plateau",
+  "poziom": "Challenge level",
+  "lv": "Challenge boss",
+  "hp": 180,
+  "t": "Water",
+  "ab": [
+    {
+      "n": "Spinning Defense",
+      "e": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+    }
+  ],
+  "at": [
+    {
+      "n": "Hydro Torrent",
+      "cost": [
+        "Water",
+        "Colorless",
+        "Colorless"
+      ],
+      "d": "150",
+      "e": ""
+    }
+  ],
+  "w": "Lightning",
+  "rc": 2,
+  "il": "johto-2",
+  "portret": "johto-2",
+  "etap": "Stage 2",
+  "ewolucja": "Wartortle"
+}

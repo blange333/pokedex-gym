@@ -1,0 +1,17 @@
+{
+  "typ": "tm",
+  "n": "Technical Machine: Blaze",
+  "lv": "Cinnabar Gym",
+  "at": [
+    {
+      "n": "Blaze Burst",
+      "cost": [
+        "Fire",
+        "Colorless"
+      ],
+      "d": "90",
+      "e": "Your opponent's Active Pokémon is now Burned."
+    }
+  ],
+  "il": "ace-johto-3"
+}

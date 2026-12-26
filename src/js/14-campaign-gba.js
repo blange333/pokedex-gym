@@ -1449,9 +1449,9 @@ function campResetDlg(){ const old = document.getElementById("campResetDlg"); if
 /* „Ma kartę bossa”: miniatura i nazwa pod rywalem; dotknięcie pokazuje kartę */
 function campBossChip(st, unlocked){
   if(!BOSSK.dane){ if(!BOSSK.czeka){ BOSSK.czeka = campBossDane().then(d=>{ if(d && GYM.tab==="camp" && !GP.G) renderGym(); }); } return ""; }
-  const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id);
+  const w = campBossWpis(st.id); if(!w || !unlocked) return ""; const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===st.id), as = CAMP.diff==="pro" && (BOSSK.dane.aces||[]).find(x=>x.step===st.id);
   const b = (art,k,co,n)=>`<button type="button" class="camp-bossb" onclick="campBossPokaz('${esc(st.id)}',${k})"><i style="background-image:url(${esc(art)})" aria-hidden="true"></i><span><small>${co}</small><b>${esc(n)}</b></span></button>`;
-  return `<div class="camp-bossr">${b(CAMP.diff==="pro" ? w.artPro : w.art,0,"Karta bossa",w.n)}${z?b(CAMP.diff==="pro" && z.artPro ? z.artPro : z.art,1,"Stadion bossa",z.card.n):""}</div>`;
+  return `<div class="camp-bossr">${b(CAMP.diff==="pro" ? w.artPro : w.art,0,"Karta bossa",w.n)}${z?b(CAMP.diff==="pro" && z.artPro ? z.artPro : z.art,1,"Stadion bossa",z.card.n):""}${as?b(as.art,2,"ACE SPEC bossa",as.n):""}</div>`;
 }
 /* talia startowa od 4. Sali wygrywa rzadko (pomiar), więc podpowiadamy zmianę; niczego nie blokujemy */
 function campTaliaRada(){

@@ -1,0 +1,28 @@
+{
+  "typ": "pokemon",
+  "n": "Ash's Pikachu",
+  "trener": "Ash",
+  "miejsce": "Indigo Plateau",
+  "poziom": "Challenge level",
+  "lv": "Challenge boss",
+  "hp": 240,
+  "t": "Lightning",
+  "ab": [],
+  "at": [
+    {
+      "n": "Volt Tackle",
+      "cost": [
+        "Lightning",
+        "Lightning",
+        "Colorless"
+      ],
+      "d": "160",
+      "e": "This Pokémon also does 30 damage to itself."
+    }
+  ],
+  "w": "Fighting",
+  "rc": 2,
+  "il": "league-3",
+  "portret": "league-3",
+  "odmiana": "tera"
+}
