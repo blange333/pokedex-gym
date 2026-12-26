@@ -16,3 +16,4 @@
     if(n.op==="counters_v11"&&ctx.attacker){ const I=RUL.armed()?RUL.gate("damage_counters",{tp:RUL.ownerOf(ctx.attacker)||ctx.o,tf:ctx.attacker,src:{kind:"attack_effect",pl:ctx.p,f:ctx.def}}):null; if(I){ fxLog(`… ${nm(I.c)}: znaczniki obrażeń nie trafiają na ${nm(ctx.attacker.c)}.`); return nx(); } ctx.attacker.dmg+=10*q.n; fxLog(`… ${nm(ctx.def.c)}: ${nm(ctx.attacker.c)} dostaje ${q.n} znaczników obrażeń.`); return nx(); }
     fxLog("… CardFlow: nieznany blok okna "+n.op); return nx(); }
 /* flow-cf11-ls-eng-end */
+/* @include js/cf11/fa-eng.js */
