@@ -6,7 +6,7 @@
    "step": "fire-3",
    "n": "Volcanic Magmar",
    "npl": "Wulkaniczny Magmar",
-   "art": "img/boss/fire-3.webp",
+   "art": "img/boss/fire-3.webp", "artPro": "img/boss/fire-3-pro.webp",
    "junior": {
     "k": "boss-fire-3-junior",
     "n": "Volcanic Magmar",
@@ -97,7 +97,7 @@
    "step": "elec-3",
    "n": "Battle Raichu",
    "npl": "Bojowy Raichu",
-   "art": "img/boss/elec-3.webp",
+   "art": "img/boss/elec-3.webp", "artPro": "img/boss/elec-3-pro.webp",
    "junior": {
     "k": "boss-elec-3-junior",
     "n": "Battle Raichu",
@@ -188,7 +188,7 @@
    "step": "dark-3",
    "n": "Puppeteer Alakazam",
    "npl": "Lalkarz Alakazam",
-   "art": "img/boss/dark-3.webp",
+   "art": "img/boss/dark-3.webp", "artPro": "img/boss/dark-3-pro.webp",
    "junior": {
     "k": "boss-dark-3-junior",
     "n": "Puppeteer Alakazam",
@@ -277,7 +277,7 @@
    "step": "dragon-3",
    "n": "Champion's Dragonite",
    "npl": "Mistrzowski Dragonite",
-   "art": "img/boss/dragon-3.webp",
+   "art": "img/boss/dragon-3.webp", "artPro": "img/boss/dragon-3-pro.webp",
    "junior": {
     "k": "boss-dragon-3-junior",
     "n": "Champion's Dragonite",
@@ -358,7 +358,7 @@
    "step": "league-1",
    "n": "Four-Armed Machamp",
    "npl": "Czteroręki Machamp",
-   "art": "img/boss/league-1.webp",
+   "art": "img/boss/league-1.webp", "artPro": "img/boss/league-1-pro.webp",
    "junior": {
     "k": "boss-league-1-junior",
     "n": "Four-Armed Machamp",
@@ -449,7 +449,7 @@
    "step": "league-2",
    "n": "Champion's Garchomp",
    "npl": "Garchomp Mistrzyni",
-   "art": "img/boss/league-2.webp",
+   "art": "img/boss/league-2.webp", "artPro": "img/boss/league-2-pro.webp",
    "junior": {
     "k": "boss-league-2-junior",
     "n": "Champion's Garchomp",
@@ -530,7 +530,7 @@
    "step": "league-3",
    "n": "Bonded Pikachu",
    "npl": "Pikachu Więzi",
-   "art": "img/boss/league-3.webp",
+   "art": "img/boss/league-3.webp", "artPro": "img/boss/league-3-pro.webp",
    "junior": {
     "k": "boss-league-3-junior",
     "n": "Bonded Pikachu",
@@ -621,7 +621,7 @@
    "step": "water-3",
    "n": "Glacial Cloyster",
    "npl": "Lodowy Cloyster",
-   "art": "img/boss/water-3.webp",
+   "art": "img/boss/water-3.webp", "artPro": "img/boss/water-3-pro.webp",
    "junior": {
     "k": "boss-water-3-junior",
     "n": "Glacial Cloyster",
@@ -712,7 +712,7 @@
    "step": "grass-3",
    "n": "Aromatic Vileplume",
    "npl": "Aromatyczny Vileplume",
-   "art": "img/boss/grass-3.webp",
+   "art": "img/boss/grass-3.webp", "artPro": "img/boss/grass-3-pro.webp",
    "junior": {
     "k": "boss-grass-3-junior",
     "n": "Aromatic Vileplume",
@@ -801,7 +801,7 @@
    "step": "psychic-3",
    "n": "Awakened Gothitelle",
    "npl": "Przebudzona Gothitelle",
-   "art": "img/boss/psychic-3.webp",
+   "art": "img/boss/psychic-3.webp", "artPro": "img/boss/psychic-3-pro.webp",
    "junior": {
     "k": "boss-psychic-3-junior",
     "n": "Awakened Gothitelle",
@@ -890,7 +890,7 @@
    "step": "fighting-3",
    "n": "Unbreakable Onix",
    "npl": "Niezłomny Onix",
-   "art": "img/boss/fighting-3.webp",
+   "art": "img/boss/fighting-3.webp", "artPro": "img/boss/fighting-3-pro.webp",
    "junior": {
     "k": "boss-fighting-3-junior",
     "n": "Unbreakable Onix",
@@ -981,7 +981,7 @@
    "step": "johto-1",
    "n": "Headache Psyduck",
    "npl": "Ból Głowy Psyduck",
-   "art": "img/boss/johto-1.webp",
+   "art": "img/boss/johto-1.webp", "artPro": "img/boss/johto-1-pro.webp",
    "junior": {
     "k": "boss-johto-1-junior",
     "n": "Headache Psyduck",
@@ -1070,7 +1070,7 @@
    "step": "johto-2",
    "n": "Tactical Blastoise",
    "npl": "Taktyczny Blastoise",
-   "art": "img/boss/johto-2.webp",
+   "art": "img/boss/johto-2.webp", "artPro": "img/boss/johto-2-pro.webp",
    "junior": {
     "k": "boss-johto-2-junior",
     "n": "Tactical Blastoise",
@@ -1161,7 +1161,7 @@
    "step": "johto-3",
    "n": "Flame of Hoenn: Blaziken",
    "npl": "Płomień Hoenn: Blaziken",
-   "art": "img/boss/johto-3.webp",
+   "art": "img/boss/johto-3.webp", "artPro": "img/boss/johto-3-pro.webp",
    "junior": {
     "k": "boss-johto-3-junior",
     "n": "Flame of Hoenn: Blaziken",

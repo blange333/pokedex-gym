@@ -1012,11 +1012,11 @@ async function campBossKarta(stepId, diff){
   const w = (BOSSK.dane.cards||[]).find(x=>x.step===stepId); if(!w) return null;
   const c = baPrep(JSON.parse(JSON.stringify(diff==="pro" ? w.pro : w.junior)));
   for(const x of [...(c.ab||[]),...(c.at||[])]) if(x.e && x.epl) PL[x.e] = x.epl;
-  c.boss = 1; PRINTS[c.k].art = w.art; PRINTS[c.k].bossC = c; const karty = [c];
+  c.boss = 1; PRINTS[c.k].art = diff==="pro" ? w.artPro : w.art; PRINTS[c.k].bossC = c; const karty = [c];
   const z = (BOSSK.dane.stadiums||[]).find(x=>x.step===stepId); if(z){ const d = baPrep(JSON.parse(JSON.stringify(z.card))); if(z.card.epl) PL[z.card.e] = z.card.epl; d.boss = 1; PRINTS[d.k].art = z.art; PRINTS[d.k].bossC = d; karty.push(d); }
   return karty;
 }
-/* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra (na obrazku są oba) */
+/* opis karty bossa w powiększeniu: liczby z poziomu, na którym się gra */
 function campBossOpis(c){
   const en = typeof S!=="undefined" && S.lang==="en", t = x=>gbTx({e: en ? x.e : (x.epl||x.e)}), n = x=>esc(x.n);
   if(c.sub==="Stadium") return `<div class="camp-bossop"><b>${n(c)}</b><p>${t(c)}</p></div>`;
