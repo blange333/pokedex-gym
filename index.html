@@ -25004,8 +25004,8 @@ function gbFitPC(w){ const b=w.querySelector(".gb-board"); if(!b) return; { cons
   GB_FIT.key=key; GB_FIT.cw=0; w.style.removeProperty("--cw");
   const st=b.querySelector(".gb-strip"), room=()=>0;
   const fits=()=>{ const r=b.getBoundingClientRect(); if(r.bottom+scrollY+room()>vh-4) return false;
-    for(const x of b.querySelectorAll(".gb-side .gb-bench")){ const p=x.parentElement; if(Math.max(x.scrollWidth,x.getBoundingClientRect().width)>p.clientWidth+2) return false; } return true; }; /* tylko Ławka: etykiety stanów i zdolności wystają przy MAŁYCH kartach, co psuło szukanie po zmianie rozmiaru okna */
-  let lo=54, hi=210, best=0; while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
+    for(const x of b.querySelectorAll(".gb-side .gb-bench")){ const p=x.parentElement, pr=p.getBoundingClientRect(); for(const c of x.children){ const cr=c.getBoundingClientRect(); if(cr.left<pr.left-2||cr.right>pr.right+2) return false; } } return true; }; /* tylko Ławka: pomijamy wystające pigułki HP i etykiety, sprawdzamy same karty względem .gb-mid */
+  let lo=42, hi=210, best=0; while(lo<=hi){ const m=(lo+hi)>>1; w.style.setProperty("--cw",m+"px"); if(fits()){ best=m; lo=m+1; } else hi=m-1; }
   GB_FIT.cw=best; if(best) w.style.setProperty("--cw",best+"px"); else w.style.removeProperty("--cw"); }
 function gbSuBench(me,S,bi){ return bi.filter(k=>k!==S.a&&!S.off.includes(k)).slice(0,5); }
 function gbOpT(G){ return !!G&&!G.over&&!GP.setup&&(GP.pvp?(mpGetPend(G)?mpPendOwner(G):G.cur)!==gpMeIdx()||!!MP.sending:G.cur===1||!!GP.busy); }
