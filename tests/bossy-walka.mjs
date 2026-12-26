@@ -25,7 +25,7 @@ for (const [n, w, h, ls] of [["telefon", 360, 740, {}], ["ciemny", 360, 740, { _
   const o = await sala(pg, "fire"); ok(n + ": Sala Żaru pokazuje kartę i stadion bossa", o.chip === 2 && o.szer <= 0, o);
   await pg.locator(".camp-bossb").first().scrollIntoViewIfNeeded(); await zrzut(pg, n + "-sala"); await pg.locator(".camp-bossb").first().click(); await pg.waitForSelector(".gb-zoom.pinned .camp-bossop");
   const z = await pg.evaluate(() => { const z = document.querySelector(".gb-zoom"), r = z.getBoundingClientRect(); return { t: z.innerText, pelny: !!z.querySelector("[data-gbzfull],[data-gbzflag]"), wOknie: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 }; });
-  ok(n + ": powiększenie ma polski opis i liczby z Juniora", /Wulkaniczny Magmar/.test(z.t) && /220/.test(z.t) && !/260/.test(z.t) && /Zdolność/.test(z.t) && !z.pelny && z.wOknie, z); await pg.waitForTimeout(300); await zrzut(pg, n + "-karta");
+  ok(n + ": powiększenie ma angielską nazwę, polski opis i liczby z Juniora", /Volcanic Magmar/.test(z.t) && /220/.test(z.t) && !/260/.test(z.t) && /Zdolność/.test(z.t) && /Aktywny Pokémon rywala/.test(z.t) && !z.pelny && z.wOknie, z); await pg.waitForTimeout(300); await zrzut(pg, n + "-karta");
   await pg.locator(".gb-zx").click(); ok(n + ": bez błędów JS", !pg.er.length, pg.er); await pg.context().close(); }
 
 pg = await nowa(360, 740); // rada: talia startowa dopiero od 4. Sali
