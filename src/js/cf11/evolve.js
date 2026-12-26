@@ -188,3 +188,4 @@ V2_ONLY_OPS.add("prevent_effects"); FX_OPS.prevent_effects=(n,k)=>{ const q=n.pa
 FX_OPS.choose=(n,k)=>CF11EV.opOk(n,k); FX_OPS.evolve=(n,k)=>CF11EV.opOk(n,k);
 /* flow-cf11-evolve-end */
 /* @include js/cf11/fa.js */
+/* @include js/cf11/fb.js */
