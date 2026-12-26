@@ -17,3 +17,4 @@
     fxLog("… CardFlow: nieznany blok okna "+n.op); return nx(); }
 /* flow-cf11-ls-eng-end */
 /* @include js/cf11/fa-eng.js */
+/* @include js/cf11/fb-eng.js */
