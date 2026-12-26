@@ -602,153 +602,153 @@ const CAMP_LORE = {
   },
   steps: {
     "fire-1": {
-      pre: "Gorące piaski Wulkanu Wela! Moje ogniste Pokémony Basic uderzają bez czekania na ewolucję — pokaż swój rytm!",
-      post: "Super walka! Masz w sobie prawdziwą iskrę trenera — biegnij dalej do Flannery!",
+      pre: "Alola! Tańczę z ogniem od dziecka, a moje Pokémony razem ze mną. Dołączysz do tańca?",
+      post: "Masz ogień w sercu, od razu to widać. Flannery na pewno też to zauważy.",
       tip: "Kiawe gra samymi Pokémonami Basic (Oricorio ex, Entei, Turtonator, Heat Rotom ex). Buduj spokojnie swoją Ławkę i zbijaj jego Magmara, żeby nie dokładał sobie Energii."
     },
     "fire-2": {
-      pre: "Gorące źródła parują, a mój Camerupt tylko czeka, aż Twój Pokémon się podpali. Dasz radę ugasić ten żar?",
-      post: "Ależ chłodna głowa w tak gorącym starciu! Blaine będzie pod wrażeniem!",
+      pre: "Dobra, jestem Liderką, mam być poważna i groźna… Ech, nie umiem. Po prostu zagrajmy z całych sił!",
+      post: "Uff, ale mnie to rozgrzało! Leć do Blaine'a. Tylko uważaj, on lubi zadawać pytania.",
       tip: "Uwaga na Podpalenie! Torkoal i Litten przygotowują bonus +160 dla Mega Camerupt ex. Trzymaj w pogotowiu Switch albo wycofaj Podpalonego Pokémona przed jego atakiem."
     },
     "fire-3": {
-      pre: "Zagadka na dziś: co robi się gorętsze im dłużej walczysz? Oczywiście moja drużyna z Kanto i wielkie ogniste ex!",
-      post: "Ha! Rozwiązałeś moją najtrudniejszą zagadkę! Odznaka Wulkanu z dumą trafia w Twoje ręce!",
+      pre: "Najpierw zagadka! Im więcej je, tym jest większy, a gdy się napije, znika. Co to takiego? Odpowiedź czeka na stole.",
+      post: "To był ogień, oczywiście. Odgadnięte i wygrane! Odznaka Wulkanu jest twoja.",
       tip: "Gouging Fire ex (260 HP), Ethan's Ho-Oh ex i Reshiram ex są groźne, ale dają po 2 Nagrody za nokaut. Najpierw zatrzymaj Magmara i Ho-Oh, żeby spowolnić jego Energię."
     },
     "elec-1": {
-      pre: "Sprawdźmy, czy Twoje zagrania są szybsze niż mój najnowszy wynalazek! Czas na elektryczny test!",
-      post: "Niesamowite dane do mojego notatnika! Przebiłeś moje obliczenia czystą taktyką!",
+      pre: "Dzień dobry! To mój Automatyczny Przewidywacz Ruchów. Proszę się nie bać, dymi tylko czasami.",
+      post: "Przewidywacz wybuchł, ale notatki ocalały. Dziękuję, sporo się dziś dowiedziałem!",
       tip: "Heliolisk potrafi wywołać Konfuzję, a Pikachu ex i Zeraora szybko wchodzą do akcji. Nie stawiaj jednego Pokémona bez odwrotu — miej gotową podmianę na Ławce."
     },
     "elec-2": {
-      pre: "Nareszcie ktoś, kto nie boi się wysokiego napięcia! Moje Electivire ex i Luxray ex rozgrzeją całą halę!",
-      post: "To był pojedynek z prawdziwymi iskrami! Jesteś gotów stanąć przed samym Lt. Surge’em!",
+      pre: "Ostatnio każdy przeciwnik mnie nudził. Raz wyłączyłem z tej nudy pół miasta. Zaskocz mnie.",
+      post: "Dawno nie miałem takiej iskry. Dzięki. Surge jest za tamtymi drzwiami.",
       tip: "Electivire ex potrafi ranić Ławkę (Dual Bolt), a Luxray ex kończy atakiem za 250! Nie trzymaj na Ławce słabych, nieewoluowanych Pokémonów bez potrzeby."
     },
     "elec-3": {
-      pre: "W tym hangarze nie ma czasu na wahanie! Raichu i Pawmot już ładują Energię — wytrzymasz pierwsze uderzenie?",
-      post: "Szacunek, trenerze! Rozładowałeś moje najlepsze obwody — Odznaka Pioruna jest Twoja!",
+      pre: "Baczność! Porucznik Surge, a to mój hangar. Tu się nie gada, tu się ładuje akumulatory. Gotowość?",
+      post: "Dobra robota, rekrucie! Odznaka Pioruna przypięta. Spocznij.",
       tip: "Pawmot przyspiesza Energię z ręki, więc Lt. Surge potrafi zaskoczyć gotowym Raichu lub Zapdosem w jednej turze. Celuj Boss's Orders w linię Pawmi/Pawmo, zanim się rozkręci."
     },
     "dark-1": {
-      pre: "Kurtyna w górę! Zespół R przygotował sprytną pułapkę pełną statusów i nieczystych sztuczek!",
-      post: "Nieee! Znowu błysnęliśmy na niebie! Następnym razem nasz plan na pewno zadziała!",
+      pre: "Oto nadchodzą kłopoty! I to ja, Jessie, najpiękniejsza z nich. Oddaj Nagrody po dobroci!",
+      post: "Zespół R znowu błysnął na niebie! To wszystko wina Jamesa. Idź do niego, niech się tłumaczy!",
       tip: "Arbok potrafi nałożyć Zatrucie, Konfuzję i Podpalenie jednocześnie, a Murkrow szuka Supporterów. Używaj Switch lub ewolucji, żeby zmywać stany specjalne z Aktywnego Pokémona."
     },
     "dark-2": {
-      pre: "Z mojego balonu widać całą planszę! Trujący gang ma na dziś wyjątkowo groźny plan — gotowy na podwójne kłopoty?",
-      post: "Ojej, znowu nas pokonałeś! Ale było świetnie — w głębi sali czeka już Sabrina!",
+      pre: "I to podwójne kłopoty! Przepraszam, zwykle mówimy to razem. Róża dla ciebie i zaczynamy.",
+      post: "Znowu lecimy… Przynajmniej widoki będą ładne. Sabrina jest w głębi. Trochę się jej boję.",
       tip: "Muk bije o 100 więcej za każdy stan specjalny, a Nidoking ex uderza za 240! Trzymaj Aktywnego Pokémona czystego od statusów i nie pozwól Nidoranowi spokojnie wyewoluować."
     },
     "dark-3": {
-      pre: "Zamknij oczy i pomyśl o swoim następnym ruchu… Już go widzę. Zaskocz mnie, jeśli potrafisz.",
-      post: "Zmieniłeś przyszłość, którą widziałam… Odznaka Bagna należy do Ciebie bez żadnych wątpliwości.",
+      pre: "Wiedziałam, że przyjdziesz. Wiem też, którą kartę teraz trzymasz. Usiądź.",
+      post: "Tej przyszłości nie widziałam. To… miłe uczucie. Weź Odznakę Bagna.",
       tip: "Talia Sabriny łączy Mega Gengar ex (przenoszenie Energii) z Alakazamem (szybkie dociąganie kart). Oszczędzaj mocne ataki na Gengara i pilnuj liczby kart w jej ręce."
     },
     "dragon-1": {
-      pre: "W wiosce smoków każdy uczy się odważnych ataków. Moje Axew i Haxorus szybko znajdą potrzebną Energię!",
-      post: "Brawo! Masz w sobie ducha prawdziwego pogromcy smoków — Clair już na Ciebie zerka!",
+      pre: "Hej, hej! Dorastałam w wiosce smoków, więc nie licz na taryfę ulgową. Fajnie, że jesteś, gramy!",
+      post: "Ale było super! Clair jest dużo poważniejsza ode mnie, więc się wyprostuj.",
       tip: "Iris potrzebuje dwóch typów Energii (Fighting i Metal) dla Haxorusa, a Dudunsparce rozpędza jej talię. Poluj na Dunsparce/Dudunsparce lub na Axew zanim dobierze idealną rękę."
     },
     "dragon-2": {
-      pre: "Nad areną unosi się chłodna mgła, a moje Salamence ex i Altaria poruszają się niemal bezgłośnie. Przygotuj się!",
-      post: "Pokazałeś klasę turniejową! Przed Tobą już tylko wielki Mistrz Smoków — Lance!",
+      pre: "Jestem Clair, najlepsza na świecie w walce ze smokami. No, prawie. O kuzynie nie rozmawiamy.",
+      post: "Nie przyznaję, że to była przegrana. Powiedzmy… że możesz iść dalej. Lance czeka.",
       tip: "Altaria znosi koszt wycofania, więc Clair łatwo rotuje rannymi Pokémonami. Staraj się kończyć Pokémony jednym mocnym ciosem (1HKO), żeby nie uciekały na Ławkę."
     },
     "dragon-3": {
-      pre: "Smocza Jama sprawdza każdą słabość. Dragapult ex potrafi uderzyć jednocześnie w przód i w Twoją Ławkę!",
-      post: "Wspaniałe zwycięstwo! Odznaka Smoka otwiera przed Tobą bramy samej Ligi Indigo!",
+      pre: "Witaj. Nazywam się Lance. Smoki walczą tylko u boku tych, którzy szanują przeciwnika. Ja szanuję ciebie.",
+      post: "Smoki pochyliły głowy, a one się nie mylą. Weź Odznakę Smoka i idź po Ligę.",
       tip: "Phantom Dive Dragapulta ex zadaje 200 obrażeń i rozkłada 6 liczników na Ławkę. Ewoluuj słabsze Pokémony jak najszybciej, by nie oddać dwóch Nagród naraz w jednej turze."
     },
     "water-1": {
-      pre: "Przypływ z Galaru już tu jest! Dondozo ex i Cetitan ex mają masę HP — zobaczmy, czy je przebijesz!",
-      post: "Świetna fala! Pływasz pewnie — Wallace czeka na kolejnej platformie!",
+      pre: "Cześć! Rano sesja zdjęciowa, po południu walka. Mówiąc szczerze, wolę to drugie.",
+      post: "No i mnie zmyło. Wallace będzie zachwycony, on kocha dramatyczne wejścia.",
       tip: "Nessa łączy 260 HP Dondozo ex z 300 HP Cetitan ex. Planuj nokauty w 2 mocnych ciosach i używaj Boss's Orders, żeby nie oddawać darmowych tur."
     },
     "water-2": {
-      pre: "Wodna scena błyszczy! Milotic ex i Lapras ex sprawdzą, czy Twoja strategia ma odpowiednią grację.",
-      post: "Wspaniały występ! Lorelei już chłodzi arenę na finał tej Sali!",
+      pre: "Ach, publiczność! Widzę jedną osobę, ale jaką! Kurtyna w górę, zaczynamy przedstawienie.",
+      post: "Brawa, brawa! Kłaniam się. W garderobie obok czeka Lorelei, ona nie lubi spóźnień.",
       tip: "Milotic ex chroni się przed Pokémonami Tera, a Finizen → Palafin mocno dobija osłabionych rywali. Zatrzymaj Feebasa wcześnie, zanim wyewoluuje."
     },
     "water-3": {
-      pre: "W tej sali lód spotyka się z falą. Mega Froslass ex i Greninja ex nie zostawią Ci miejsca na błąd!",
-      post: "Mistrzowskie opanowanie! Odznaka Kaskady w pełni zasłużenie należy do Ciebie!",
+      pre: "Proszę wejść i zamknąć drzwi, bo ucieka zimno. Policzyłam już twoje szanse. Są niewielkie.",
+      post: "Pomyliłam się o jedną kartę. To mi się nie zdarza. Odznaka Kaskady, proszę.",
       tip: "Uważaj na Rare Candy przyspieszające Greninję ex. Pilnuj linii Froakie i Snorunt, by Lorelei nie mogła wybrać najlepszego atakującego."
     },
     "grass-1": {
-      pre: "Witaj w zielonym ogrodzie! Yanmega ex i Sinistcha ex rozwijają się błyskawicznie!",
-      post: "Super tempo! Mallow już przygotowuje kolejne trawiaste wyzwanie!",
+      pre: "Bu! I co, strach? Dobrze, bo zwykle to ja boję się duchów. Chodź, zagramy wśród liści!",
+      post: "Super gra! Idź ścieżką w lewo. Mallow coś gotuje, już pachnie.",
       tip: "Bug Catching Set daje Gardenii szybkie wyszukiwanie Pokémonów i Energii. Zbijaj Yanmę i Poltchageista, zanim rozwiną Stage 1."
     },
     "grass-2": {
-      pre: "Teal Mask Ogerpon ex już przyspiesza Energię! Czy powstrzymasz mojego Hydrapple ex?",
-      post: "Ależ świetny pojedynek! Erika czeka na Ciebie w głównej szklarni!",
+      pre: "Dzień dobry! Dziś w menu: pojedynek na ostro. Alergie jakieś? Nie? To podaję.",
+      post: "Talerz wylizany do czysta! Weź coś na drogę, Erika jest za szklanymi drzwiami.",
       tip: "Teal Mask Ogerpon ex dokłada Energię Grass i dobiera karty, wzmacniając atak Hydrapple ex. Usuń Stadion Forest of Vitality lub poluj na Applin/Dipplin."
     },
     "grass-3": {
-      pre: "W szklarni Celadon czeka Mega Venusaur ex o potężnych 380 HP! Gotowy na test wytrzymałości?",
-      post: "Piękne zwycięstwo! Odznaka Tęczy z dumą trafia do Twojej gabloty!",
+      pre: "Och, przepraszam, chyba przysnęłam wśród kwiatów. Napijesz się herbaty przed walką?",
+      post: "Jak pięknie to zakwitło. Odznaka Tęczy będzie ci do twarzy.",
       tip: "Mega Venusaur ex jest wart aż 3 Nagrody, więc nie rozkładaj obrażeń bez planu. Szykuj silne wykończenie albo celuj w Meowscaradę ex i Ogerpona."
     },
     "psychic-1": {
-      pre: "Gwiazdy podpowiadają, że będzie to ciekawa walka. Alcremie ex i Espeon ex są gotowe!",
-      post: "Wspaniała koncentracja! Przed Tobą iluzje Willa!",
+      pre: "W nocy spadła gwiazda i wskazała te drzwi. Chwilę później stoisz w nich ty.",
+      post: "Gwiazdy mówiły o kimś małym z wielką odwagą. Teraz rozumiem. Will czeka dalej.",
       tip: "Alcremie ex potrafi leczyć po 30 obrażeń co turę. Kończ jej Pokémony jednym mocnym atakiem zamiast zostawiać je z resztką HP."
     },
     "psychic-2": {
-      pre: "Widziałeś moje sztuczki z Johto? Mismagius ex i Sylveon ex sprawdzą Twoją czujność!",
-      post: "Przejrzałeś moje iluzje! Teraz zmierzysz się z Caitlin!",
+      pre: "Panie i panowie, oto wielki Will! Proszę wybrać kartę. Dowolną. Nie, nie tę.",
+      post: "I tak oto zniknęło moje zwycięstwo. Najlepsza sztuczka wieczoru! Caitlin jest na górze.",
       tip: "Mystery Garden daje Willowi stały dociąg kart, a Mimikyu ex blokuje ataki Pokémonów ex i V. Miej w talii zwykłego atakującego!"
     },
     "psychic-3": {
-      pre: "Spokój i precyzja — oto droga do Odznaki Duszy. Mega Gardevoir ex już rozgrzewa moc!",
-      post: "Znakomite opanowanie! Odznaka Duszy należy do Ciebie!",
+      pre: "Ktoś mnie obudził… jeszcze nawet nie otworzyłam oczu. Skoro już wstałam, zagrajmy elegancko.",
+      post: "Warto było wstać. Odznaka Duszy jest twoja, a ja wracam do snu.",
       tip: "Mega Gardevoir ex ma 360 HP i oddaje 3 Nagrody. Celuj wcześnie w Ralts i Kirlia, żeby opóźnić jej wyjście przez Rare Candy."
     },
     "fighting-1": {
-      pre: "W kopalni Oreburgh wygrywają najtwardsi! Excadrill ex i Regirock ex stoją jak mur!",
-      post: "Rozłupałeś moją obronę! Korrina czeka z szybkimi ciosami!",
+      pre: "Siema! Wybacz kurz, prosto z kopalni. Znalazłem dziś super skamielinę, ale najpierw walka!",
+      post: "Rozkopane do zera! Korrina jest piętro wyżej. Uwaga, jeździ na rolkach.",
       tip: "Fighting Gong szybko szuka podstawowych Pokémonów Fighting i Energii. Zatrzymaj Drilbura zanim zamieni się w 270 HP Excadrilla ex."
     },
     "fighting-2": {
-      pre: "Poczuj rytm walki! Lucario ex i Medicham ex uderzają bez chwili przerwy!",
-      post: "Niesamowita walka! Czas na finałowe starcie z Brockiem!",
+      pre: "Hop! O mało cię nie przejechałam. Rolki zapięte, Lucario rozgrzany. Trzy, dwa, jeden!",
+      post: "Co za jazda! Zwolnij trochę przed Brockiem, on jest jak ściana.",
       tip: "Black Belt's Training wzmacnia obrażenia przeciw Pokémonom ex. Uważaj na nagłe kontry od Koraidona ex i Medichama ex."
     },
     "fighting-3": {
-      pre: "Moja skała przetrwała już niejednego mistrza. Mega Zygarde ex i Mamoswine ex są gotowe!",
-      post: "Niesamowita siła i taktyka! Odznaka Głazu trafia w Twoje ręce!",
+      pre: "Witaj. Mam dziesięcioro rodzeństwa i gar gulaszu na ogniu, więc cierpliwości mi nie brakuje. A tobie?",
+      post: "Dobrze zagrane. Odznaka Głazu dla ciebie i miska gulaszu. Bez dyskusji.",
       tip: "Mamoswine ex (340 HP) i Mega Zygarde ex (310 HP) są niezwykle wytrzymałe. Pilnuj Gravity Mountain i nokautuj Swinuba zanim wyewoluuje."
     },
     "league-1": {
-      pre: "W Lidze Indigo nie ma łatwych rund! Moje waleczne Pokémony trenują każdego dnia, by przebić każdą obronę.",
-      post: "Twardy charakter i świetne zagrania! Z taką formą śmiało idź do Cynthii!",
+      pre: "Hu! Ha! Trenuję w górach od świtu. Bez wind, bez wymówek. Pokaż, jak walczysz.",
+      post: "Twój duch jest twardszy niż moja klatka piersiowa. Idź. Cynthia czeka.",
       tip: "Bruno gra czystym Fighting (Hariyama 210 HP, Annihilape, Mega Hawlucha ex wzmacniana Stadionem). Podmień Stadion, jeśli Ci przeszkadza, i unikaj wystawiania wrażliwych Pokémonów."
     },
     "league-2": {
-      pre: "Słyszałam o Twojej wędrówce aż z Sinnoh. Garchomp ex i Milotic pokażą Ci, jak walczy prawdziwa elita!",
-      post: "Co za emocje! To była piękna partia — za tymi drzwiami czeka sam Mistrz Świata!",
+      pre: "Cześć, jestem Cynthia. Zbieram stare legendy i nowe wspomnienia z walk. Stwórzmy dziś jedno.",
+      post: "Tę partię zapamiętam. Za drzwiami jest Ash. Pozdrów ode mnie Pikachu!",
       tip: "Cynthia przyspiesza Garchompa ex przez Rare Candy i dopakowuje go Power Weight, a Milotic chroni Ławkę. Zatrzymaj Gible/Gabite wcześnie i pilnuj kolejności Nagród."
     },
     "league-3": {
-      pre: "Na ten moment czekałem od początku turnieju! Ja, Mega Lucario ex i Pikachu ex damy z siebie 100%!",
-      post: "JESTEŚ MISTRZEM LIGI INDIGO! Niesamowita walka od pierwszej do ostatniej karty!",
+      pre: "Hej, jestem Ash, a to Pikachu! Nie zjadłem śniadania, żeby zdążyć na tę walkę. Pikachu, wybieram ciebie!",
+      post: "Aaa, ale to było super! Masz Puchar Ligi Indigo! Pikachu, bijemy brawo! A potem coś zjemy?",
       tip: "Mega Lucario ex bije za 270, Pikachu ex przyspiesza Energię z ręki, a Lunatone + Solrock i Dudunsparce dają tempo. Planuj wygrane na 3 nokauty po 2 Nagrody i zostaw kluczowy ruch na finał!"
     },
     "johto-1": {
-      pre: "Witaj w Olivine! Mega Starmie ex uderza szybko, więc nie zwlekaj z budowaniem Ławki.",
-      post: "Co za fala! Gary czeka w Ecruteak, a on nie odpuszcza nikomu.",
+      pre: "O, to ty jesteś od Asha? On do dziś nie oddał mi roweru. No dobrze, rozegrajmy to jak należy!",
+      post: "Ej, z tobą gra się lepiej niż z Ashem! Tylko mu nie mów. Gary jest następny.",
       tip: "Misty gra Mega Starmie ex. Za jego pokonanie bierzesz aż 3 Nagrody, więc szykuj na niego jeden mocny atak zamiast wielu małych."
     },
     "johto-2": {
-      pre: "Pod Dzwonną Wieżą walczą tylko najlepsi. Mega Rayquaza ex już krąży nad areną!",
-      post: "Dobra robota. Finał Srebrnej Konferencji należy do Ciebie i Harrisona!",
+      pre: "No proszę, kto doszedł aż tutaj. Mój fanklub ma dziś wolne, więc będziesz mieć mniej hałasu. Zaczynajmy.",
+      post: "Hm. Kiedyś bym się obraził. Dziś mówię: dobra walka. Harrison jest następny i nie żartuje.",
       tip: "Gary ma prawie same duże Pokémony ex. Każdy nokaut to 2 albo 3 Nagrody, więc zwykle wystarczą 2–3 nokauty. Celuj w te, które mają już Energię."
     },
     "johto-3": {
-      pre: "Srebrna Konferencja, pełne trybuny i Ty. Mój Alakazam jest gotowy na finał!",
-      post: "JESTEŚ MISTRZEM LIGI JOHTO! Pokonałeś talię z prawdziwego turnieju!",
+      pre: "Cześć, Harrison z Hoenn. Płynąłem tu trzy dni, żeby zagrać z najlepszymi. Miło cię poznać!",
+      post: "Trzy dni rejsu i było warto! Puchar Srebrnej Konferencji jest twój. Odwiedź mnie w Hoenn!",
       tip: "Alakazam Harrisona bije tym mocniej, im więcej kart ma Harrison na ręce. Nokautuj Abrę i Kadabrę, zanim ewoluują, i pilnuj Dudunsparce, który dobiera karty."
     }
   }
