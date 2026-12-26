@@ -1,0 +1,16 @@
+{
+  "typ": "pokemon",
+  "n": "Blaine's Magmar",
+  "trener": "Blaine",
+  "miejsce": "Cinnabar Gym",
+  "poziom": "Challenge level",
+  "lv": "Challenge boss",
+  "hp": 260,
+  "t": "Fire",
+  "ab": [{ "n": "Lava Bath", "e": "During Pokémon Checkup, put 3 more damage counters on your opponent's Burned Pokémon." }],
+  "at": [{ "n": "Crater Eruption", "cost": ["Fire", "Fire", "Colorless"], "d": "140", "e": "Your opponent's Active Pokémon is now Burned." }],
+  "w": "Water",
+  "rc": 2,
+  "il": "fire-3",
+  "portret": "fire-3"
+}

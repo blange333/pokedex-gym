@@ -1,0 +1,1779 @@
+{
+ "version": "1.0",
+ "cards": [
+  {
+   "id": "boss-fire-3",
+   "step": "fire-3",
+   "n": "Blaine's Magmar",
+   "npl": "Blaine's Magmar",
+   "art": "img/boss/fire-3.webp",
+   "artPro": "img/boss/fire-3-pro.webp",
+   "junior": {
+    "k": "boss-fire-3-junior",
+    "n": "Blaine's Magmar",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 220,
+    "t": [
+     "Fire"
+    ],
+    "ab": [
+     {
+      "n": "Lava Bath",
+      "npl": "Kąpiel w Lawie",
+      "e": "During Pokémon Checkup, put 2 more damage counters on your opponent's Burned Pokémon.",
+      "epl": "Podczas Pokémon Checkup połóż 2 dodatkowe znaczniki obrażeń na Poparzonym Pokémonie rywala.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Crater Eruption",
+      "npl": "Wybuch Krateru",
+      "cost": [
+       "Fire",
+       "Fire",
+       "Colorless"
+      ],
+      "d": "120",
+      "e": "Your opponent's Active Pokémon is now Burned.",
+      "epl": "Aktywny Pokémon rywala zostaje Poparzony."
+     }
+    ],
+    "w": [
+     {
+      "type": "Water",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-fire-3-pro",
+    "n": "Blaine's Magmar",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 260,
+    "t": [
+     "Fire"
+    ],
+    "ab": [
+     {
+      "n": "Lava Bath",
+      "npl": "Kąpiel w Lawie",
+      "e": "During Pokémon Checkup, put 3 more damage counters on your opponent's Burned Pokémon.",
+      "epl": "Podczas Pokémon Checkup połóż 3 dodatkowe znaczniki obrażeń na Poparzonym Pokémonie rywala.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Crater Eruption",
+      "npl": "Wybuch Krateru",
+      "cost": [
+       "Fire",
+       "Fire",
+       "Colorless"
+      ],
+      "d": "140",
+      "e": "Your opponent's Active Pokémon is now Burned.",
+      "epl": "Aktywny Pokémon rywala zostaje Poparzony."
+     }
+    ],
+    "w": [
+     {
+      "type": "Water",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "trainer": "Blaine",
+   "place": "Cinnabar Gym"
+  },
+  {
+   "id": "boss-elec-3",
+   "step": "elec-3",
+   "n": "Lt. Surge's Raichu",
+   "npl": "Lt. Surge's Raichu",
+   "art": "img/boss/elec-3.webp",
+   "artPro": "img/boss/elec-3-pro.webp",
+   "junior": {
+    "k": "boss-elec-3-junior",
+    "n": "Lt. Surge's Raichu",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 210,
+    "t": [
+     "Lightning"
+    ],
+    "ab": [
+     {
+      "n": "Static Shock",
+      "npl": "Ładunek Zwrotny",
+      "e": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon.",
+      "epl": "Jeśli ten Pokémon jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 2 znaczniki obrażeń na atakującym Pokémonie.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Overload",
+      "npl": "Przeciążenie",
+      "cost": [
+       "Lightning",
+       "Lightning",
+       "Colorless"
+      ],
+      "d": "160",
+      "e": "During your next turn, this Pokémon can't use Overload.",
+      "epl": "W Twojej następnej turze ten Pokémon nie może użyć ataku Przeciążenie."
+     }
+    ],
+    "w": [
+     {
+      "type": "Fighting",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-elec-3-pro",
+    "n": "Lt. Surge's Raichu",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 250,
+    "t": [
+     "Lightning"
+    ],
+    "ab": [
+     {
+      "n": "Static Shock",
+      "npl": "Ładunek Zwrotny",
+      "e": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
+      "epl": "Jeśli ten Pokémon jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 3 znaczniki obrażeń na atakującym Pokémonie.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Overload",
+      "npl": "Przeciążenie",
+      "cost": [
+       "Lightning",
+       "Lightning",
+       "Colorless"
+      ],
+      "d": "190",
+      "e": "During your next turn, this Pokémon can't use Overload.",
+      "epl": "W Twojej następnej turze ten Pokémon nie może użyć ataku Przeciążenie."
+     }
+    ],
+    "w": [
+     {
+      "type": "Fighting",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "trainer": "Lt. Surge",
+   "place": "Vermilion Gym"
+  },
+  {
+   "id": "boss-dark-3",
+   "step": "dark-3",
+   "n": "Sabrina's Alakazam",
+   "npl": "Sabrina's Alakazam",
+   "art": "img/boss/dark-3.webp",
+   "artPro": "img/boss/dark-3-pro.webp",
+   "junior": {
+    "k": "boss-dark-3-junior",
+    "n": "Sabrina's Alakazam",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 230,
+    "t": [
+     "Psychic"
+    ],
+    "ab": [
+     {
+      "n": "Doll's Curse",
+      "npl": "Klątwa Lalki",
+      "e": "Your opponent's Active Pokémon's Retreat Cost is {C} more.",
+      "epl": "Koszt wycofania Aktywnego Pokémona rywala jest o {C} większy.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Psychic Recovery",
+      "npl": "Psychiczna Regeneracja",
+      "cost": [
+       "Psychic",
+       "Colorless"
+      ],
+      "d": "100",
+      "e": "Heal 40 damage from this Pokémon.",
+      "epl": "Wylecz 40 obrażeń z tego Pokémona."
+     }
+    ],
+    "w": [
+     {
+      "type": "Darkness",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-dark-3-pro",
+    "n": "Sabrina's Alakazam",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 270,
+    "t": [
+     "Psychic"
+    ],
+    "ab": [
+     {
+      "n": "Doll's Curse",
+      "npl": "Klątwa Lalki",
+      "e": "Your opponent's Active Pokémon's Retreat Cost is {C} more.",
+      "epl": "Koszt wycofania Aktywnego Pokémona rywala jest o {C} większy.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Psychic Recovery",
+      "npl": "Psychiczna Regeneracja",
+      "cost": [
+       "Psychic",
+       "Colorless"
+      ],
+      "d": "130",
+      "e": "Heal 60 damage from this Pokémon.",
+      "epl": "Wylecz 60 obrażeń z tego Pokémona."
+     }
+    ],
+    "w": [
+     {
+      "type": "Darkness",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "trainer": "Sabrina",
+   "place": "Shadow Gym"
+  },
+  {
+   "id": "boss-dragon-3",
+   "step": "dragon-3",
+   "n": "Lance's Dragonite",
+   "npl": "Lance's Dragonite",
+   "art": "img/boss/dragon-3.webp",
+   "artPro": "img/boss/dragon-3-pro.webp",
+   "junior": {
+    "k": "boss-dragon-3-junior",
+    "n": "Lance's Dragonite",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 260,
+    "t": [
+     "Dragon"
+    ],
+    "ab": [
+     {
+      "n": "Dragon Scale",
+      "npl": "Smocza Łuska",
+      "e": "Whenever your opponent attaches an Energy card from their hand to 1 of their Pokémon, put 2 damage counters on that Pokémon.",
+      "epl": "Za każdym razem, gdy rywal dołącza Energię z ręki do swojego Pokémona, połóż na nim 2 znaczniki obrażeń.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Hyper Beam",
+      "npl": "Hyper Beam",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "180",
+      "e": "Discard 2 Energy from this Pokémon.",
+      "epl": "Odrzuć 2 Energie z tego Pokémona."
+     }
+    ],
+    "w": [],
+    "rc": 2,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-dragon-3-pro",
+    "n": "Lance's Dragonite",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 300,
+    "t": [
+     "Dragon"
+    ],
+    "ab": [
+     {
+      "n": "Dragon Scale",
+      "npl": "Smocza Łuska",
+      "e": "Whenever your opponent attaches an Energy card from their hand to 1 of their Pokémon, put 2 damage counters on that Pokémon.",
+      "epl": "Za każdym razem, gdy rywal dołącza Energię z ręki do swojego Pokémona, połóż na nim 2 znaczniki obrażeń.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Hyper Beam",
+      "npl": "Hyper Beam",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "210",
+      "e": "Discard 2 Energy from this Pokémon.",
+      "epl": "Odrzuć 2 Energie z tego Pokémona."
+     }
+    ],
+    "w": [],
+    "rc": 2,
+    "ex": true
+   },
+   "trainer": "Lance",
+   "place": "Indigo Plateau"
+  },
+  {
+   "id": "boss-league-1",
+   "step": "league-1",
+   "n": "Bruno's Machamp",
+   "npl": "Bruno's Machamp",
+   "art": "img/boss/league-1.webp",
+   "artPro": "img/boss/league-1-pro.webp",
+   "junior": {
+    "k": "boss-league-1-junior",
+    "n": "Bruno's Machamp",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 280,
+    "t": [
+     "Fighting"
+    ],
+    "ab": [
+     {
+      "n": "Guard Break",
+      "npl": "Przełamanie Gardy",
+      "e": "Damage from attacks used by this Pokémon isn't affected by any effects on your opponent's Active Pokémon.",
+      "epl": "Na obrażenia z ataków tego Pokémona nie wpływają żadne efekty na Aktywnym Pokémonie rywala.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Flurry of Blows",
+      "npl": "Seria Ciosów",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "d": "60×",
+      "e": "Flip 4 coins. This attack does 60 damage for each heads.",
+      "epl": "Rzuć 4 monetami. Ten atak zadaje 60 obrażeń za każdego orła."
+     }
+    ],
+    "w": [
+     {
+      "type": "Psychic",
+      "value": "x2"
+     }
+    ],
+    "rc": 3,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-league-1-pro",
+    "n": "Bruno's Machamp",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 330,
+    "t": [
+     "Fighting"
+    ],
+    "ab": [
+     {
+      "n": "Guard Break",
+      "npl": "Przełamanie Gardy",
+      "e": "Damage from attacks used by this Pokémon isn't affected by any effects on your opponent's Active Pokémon.",
+      "epl": "Na obrażenia z ataków tego Pokémona nie wpływają żadne efekty na Aktywnym Pokémonie rywala.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Flurry of Blows",
+      "npl": "Seria Ciosów",
+      "cost": [
+       "Fighting",
+       "Fighting",
+       "Colorless"
+      ],
+      "d": "70×",
+      "e": "Flip 4 coins. This attack does 70 damage for each heads.",
+      "epl": "Rzuć 4 monetami. Ten atak zadaje 70 obrażeń za każdego orła."
+     }
+    ],
+    "w": [
+     {
+      "type": "Psychic",
+      "value": "x2"
+     }
+    ],
+    "rc": 3,
+    "ex": true
+   },
+   "trainer": "Bruno",
+   "place": "Indigo Plateau"
+  },
+  {
+   "id": "boss-league-2",
+   "step": "league-2",
+   "n": "Cynthia's Garchomp",
+   "npl": "Cynthia's Garchomp",
+   "art": "img/boss/league-2.webp",
+   "artPro": "img/boss/league-2-pro.webp",
+   "junior": {
+    "k": "boss-league-2-junior",
+    "n": "Cynthia's Garchomp",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 290,
+    "t": [
+     "Dragon"
+    ],
+    "ab": [
+     {
+      "n": "Champion's Pressure",
+      "npl": "Presja Mistrzyni",
+      "e": "Your opponent's Active Pokémon's Retreat Cost is {C} more.",
+      "epl": "Koszt wycofania Aktywnego Pokémona rywala jest o {C} większy.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Meteor Barrage",
+      "npl": "Deszcz Meteorów",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "170",
+      "e": "This attack also does 30 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "epl": "Ten atak zadaje też 30 obrażeń 2 Pokémonom z Ławki rywala. (Na Ławce nie działa Słabość ani Odporność.)"
+     }
+    ],
+    "w": [],
+    "rc": 1,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-league-2-pro",
+    "n": "Cynthia's Garchomp",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 340,
+    "t": [
+     "Dragon"
+    ],
+    "ab": [
+     {
+      "n": "Champion's Pressure",
+      "npl": "Presja Mistrzyni",
+      "e": "Your opponent's Active Pokémon's Retreat Cost is {C} more.",
+      "epl": "Koszt wycofania Aktywnego Pokémona rywala jest o {C} większy.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Meteor Barrage",
+      "npl": "Deszcz Meteorów",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "200",
+      "e": "This attack also does 40 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+      "epl": "Ten atak zadaje też 40 obrażeń 2 Pokémonom z Ławki rywala. (Na Ławce nie działa Słabość ani Odporność.)"
+     }
+    ],
+    "w": [],
+    "rc": 1,
+    "ex": true
+   },
+   "trainer": "Cynthia",
+   "place": "Sinnoh League"
+  },
+  {
+   "id": "boss-league-3",
+   "step": "league-3",
+   "n": "Ash's Pikachu",
+   "npl": "Ash's Pikachu",
+   "art": "img/boss/league-3.webp",
+   "artPro": "img/boss/league-3-pro.webp",
+   "junior": {
+    "k": "boss-league-3-junior",
+    "n": "Ash's Pikachu",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 240,
+    "t": [
+     "Lightning"
+    ],
+    "ab": [
+     {
+      "n": "Unbreakable Bond",
+      "npl": "Niezłomna Więź",
+      "e": "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.",
+      "epl": "Jeśli ten Pokémon ma pełne PŻ i zostałby pokonany obrażeniami z ataku, nie zostaje pokonany i zostaje mu 10 PŻ.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "10,000,000 Volt Thunderbolt",
+      "npl": "Piorun 10 Milionów Woltów",
+      "cost": [
+       "Lightning",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "90+",
+      "e": "This attack does 40 more damage for each Prize card your opponent has taken.",
+      "epl": "Ten atak zadaje o 40 obrażeń więcej za każdą Nagrodę, którą wziął rywal."
+     }
+    ],
+    "w": [
+     {
+      "type": "Fighting",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-league-3-pro",
+    "n": "Ash's Pikachu",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 290,
+    "t": [
+     "Lightning"
+    ],
+    "ab": [
+     {
+      "n": "Unbreakable Bond",
+      "npl": "Niezłomna Więź",
+      "e": "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.",
+      "epl": "Jeśli ten Pokémon ma pełne PŻ i zostałby pokonany obrażeniami z ataku, nie zostaje pokonany i zostaje mu 10 PŻ.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "10,000,000 Volt Thunderbolt",
+      "npl": "Piorun 10 Milionów Woltów",
+      "cost": [
+       "Lightning",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "90+",
+      "e": "This attack does 50 more damage for each Prize card your opponent has taken.",
+      "epl": "Ten atak zadaje o 50 obrażeń więcej za każdą Nagrodę, którą wziął rywal."
+     }
+    ],
+    "w": [
+     {
+      "type": "Fighting",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "trainer": "Ash",
+   "place": "Indigo Plateau"
+  },
+  {
+   "id": "boss-water-3",
+   "step": "water-3",
+   "n": "Lorelei's Cloyster",
+   "npl": "Lorelei's Cloyster",
+   "art": "img/boss/water-3.webp",
+   "artPro": "img/boss/water-3-pro.webp",
+   "junior": {
+    "k": "boss-water-3-junior",
+    "n": "Lorelei's Cloyster",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 250,
+    "t": [
+     "Water"
+    ],
+    "ab": [
+     {
+      "n": "Iron Shell",
+      "npl": "Żelazna Skorupa",
+      "e": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
+      "epl": "Ten Pokémon otrzymuje o 30 obrażeń mniej od ataków (po uwzględnieniu Słabości i Odporności).",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Frozen Field",
+      "npl": "Zamrożenie Pola",
+      "cost": [
+       "Water",
+       "Water",
+       "Colorless"
+      ],
+      "d": "130",
+      "e": "During your opponent's next turn, they can't play any Supporter cards from their hand.",
+      "epl": "W następnej turze rywala nie może on zagrywać kart Supporter z ręki."
+     }
+    ],
+    "w": [
+     {
+      "type": "Lightning",
+      "value": "x2"
+     }
+    ],
+    "rc": 3,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-water-3-pro",
+    "n": "Lorelei's Cloyster",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 290,
+    "t": [
+     "Water"
+    ],
+    "ab": [
+     {
+      "n": "Iron Shell",
+      "npl": "Żelazna Skorupa",
+      "e": "This Pokémon takes 50 less damage from attacks (after applying Weakness and Resistance).",
+      "epl": "Ten Pokémon otrzymuje o 50 obrażeń mniej od ataków (po uwzględnieniu Słabości i Odporności).",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Frozen Field",
+      "npl": "Zamrożenie Pola",
+      "cost": [
+       "Water",
+       "Water",
+       "Colorless"
+      ],
+      "d": "160",
+      "e": "During your opponent's next turn, they can't play any Supporter cards from their hand.",
+      "epl": "W następnej turze rywala nie może on zagrywać kart Supporter z ręki."
+     }
+    ],
+    "w": [
+     {
+      "type": "Lightning",
+      "value": "x2"
+     }
+    ],
+    "rc": 3,
+    "ex": true
+   },
+   "trainer": "Lorelei",
+   "place": "Wave Gym"
+  },
+  {
+   "id": "boss-grass-3",
+   "step": "grass-3",
+   "n": "Erika's Gloom",
+   "npl": "Erika's Gloom",
+   "art": "img/boss/grass-3.webp",
+   "artPro": "img/boss/grass-3-pro.webp",
+   "junior": {
+    "k": "boss-grass-3-junior",
+    "n": "Erika's Gloom",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 230,
+    "t": [
+     "Grass"
+    ],
+    "ab": [
+     {
+      "n": "Intoxicating Pollen",
+      "npl": "Odurzający Pyłek",
+      "e": "As long as this Pokémon is in the Active Spot, put 2 more damage counters on your opponent's Poisoned Pokémon during Pokémon Checkup.",
+      "epl": "Dopóki ten Pokémon jest Aktywny, podczas Pokémon Checkup połóż 2 dodatkowe znaczniki obrażeń na Zatrutym Pokémonie rywala.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Aroma Drain",
+      "npl": "Wchłonięcie Aromatu",
+      "cost": [
+       "Grass",
+       "Colorless"
+      ],
+      "d": "90",
+      "e": "Your opponent's Active Pokémon is now Asleep and Poisoned.",
+      "epl": "Aktywny Pokémon rywala zasypia i zostaje Zatruty."
+     }
+    ],
+    "w": [
+     {
+      "type": "Fire",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-grass-3-pro",
+    "n": "Erika's Gloom",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 270,
+    "t": [
+     "Grass"
+    ],
+    "ab": [
+     {
+      "n": "Intoxicating Pollen",
+      "npl": "Odurzający Pyłek",
+      "e": "As long as this Pokémon is in the Active Spot, put 4 more damage counters on your opponent's Poisoned Pokémon during Pokémon Checkup.",
+      "epl": "Dopóki ten Pokémon jest Aktywny, podczas Pokémon Checkup połóż 4 dodatkowe znaczniki obrażeń na Zatrutym Pokémonie rywala.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Aroma Drain",
+      "npl": "Wchłonięcie Aromatu",
+      "cost": [
+       "Grass",
+       "Colorless"
+      ],
+      "d": "100",
+      "e": "Your opponent's Active Pokémon is now Asleep and Poisoned.",
+      "epl": "Aktywny Pokémon rywala zasypia i zostaje Zatruty."
+     }
+    ],
+    "w": [
+     {
+      "type": "Fire",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "trainer": "Erika",
+   "place": "Celadon Gym"
+  },
+  {
+   "id": "boss-psychic-3",
+   "step": "psychic-3",
+   "n": "Caitlin's Gothitelle",
+   "npl": "Caitlin's Gothitelle",
+   "art": "img/boss/psychic-3.webp",
+   "artPro": "img/boss/psychic-3-pro.webp",
+   "junior": {
+    "k": "boss-psychic-3-junior",
+    "n": "Caitlin's Gothitelle",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 250,
+    "t": [
+     "Psychic"
+    ],
+    "ab": [
+     {
+      "n": "Patient Mind",
+      "npl": "Cierpliwy Umysł",
+      "e": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
+      "epl": "Ten Pokémon otrzymuje o 30 obrażeń mniej od ataków (po uwzględnieniu Słabości i Odporności).",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Psychic Storm",
+      "npl": "Psychiczna Burza",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "d": "60+",
+      "e": "This attack does 30 more damage for each {P} Energy attached to this Pokémon.",
+      "epl": "Ten atak zadaje o 30 obrażeń więcej za każdą Energię {P} dołączoną do tego Pokémona."
+     }
+    ],
+    "w": [
+     {
+      "type": "Darkness",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-psychic-3-pro",
+    "n": "Caitlin's Gothitelle",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 290,
+    "t": [
+     "Psychic"
+    ],
+    "ab": [
+     {
+      "n": "Patient Mind",
+      "npl": "Cierpliwy Umysł",
+      "e": "This Pokémon takes 40 less damage from attacks (after applying Weakness and Resistance).",
+      "epl": "Ten Pokémon otrzymuje o 40 obrażeń mniej od ataków (po uwzględnieniu Słabości i Odporności).",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Psychic Storm",
+      "npl": "Psychiczna Burza",
+      "cost": [
+       "Psychic",
+       "Psychic"
+      ],
+      "d": "70+",
+      "e": "This attack does 40 more damage for each {P} Energy attached to this Pokémon.",
+      "epl": "Ten atak zadaje o 40 obrażeń więcej za każdą Energię {P} dołączoną do tego Pokémona."
+     }
+    ],
+    "w": [
+     {
+      "type": "Darkness",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "trainer": "Caitlin",
+   "place": "Unova League"
+  },
+  {
+   "id": "boss-fighting-3",
+   "step": "fighting-3",
+   "n": "Brock's Onix",
+   "npl": "Brock's Onix",
+   "art": "img/boss/fighting-3.webp",
+   "artPro": "img/boss/fighting-3-pro.webp",
+   "junior": {
+    "k": "boss-fighting-3-junior",
+    "n": "Brock's Onix",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 280,
+    "t": [
+     "Fighting"
+    ],
+    "ab": [
+     {
+      "n": "Unbreakable Rock",
+      "npl": "Niezłomna Skała",
+      "e": "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.",
+      "epl": "Jeśli ten Pokémon ma pełne PŻ i zostałby pokonany obrażeniami z ataku, nie zostaje pokonany i zostaje mu 10 PŻ.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Bide",
+      "npl": "Cierpliwość",
+      "cost": [
+       "Fighting",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "100+",
+      "e": "This attack does 10 more damage for each damage counter on this Pokémon.",
+      "epl": "Ten atak zadaje o 10 obrażeń więcej za każdy znacznik obrażeń na tym Pokémonie."
+     }
+    ],
+    "w": [
+     {
+      "type": "Grass",
+      "value": "x2"
+     }
+    ],
+    "rc": 4,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-fighting-3-pro",
+    "n": "Brock's Onix",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 320,
+    "t": [
+     "Fighting"
+    ],
+    "ab": [
+     {
+      "n": "Unbreakable Rock",
+      "npl": "Niezłomna Skała",
+      "e": "If this Pokémon has full HP and would be Knocked Out by damage from an attack, it is not Knocked Out, and its remaining HP becomes 10.",
+      "epl": "Jeśli ten Pokémon ma pełne PŻ i zostałby pokonany obrażeniami z ataku, nie zostaje pokonany i zostaje mu 10 PŻ.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Bide",
+      "npl": "Cierpliwość",
+      "cost": [
+       "Fighting",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "120+",
+      "e": "This attack does 10 more damage for each damage counter on this Pokémon.",
+      "epl": "Ten atak zadaje o 10 obrażeń więcej za każdy znacznik obrażeń na tym Pokémonie."
+     }
+    ],
+    "w": [
+     {
+      "type": "Grass",
+      "value": "x2"
+     }
+    ],
+    "rc": 4,
+    "ex": true
+   },
+   "trainer": "Brock",
+   "place": "Pewter Gym"
+  },
+  {
+   "id": "boss-johto-1",
+   "step": "johto-1",
+   "n": "Misty's Psyduck",
+   "npl": "Misty's Psyduck",
+   "art": "img/boss/johto-1.webp",
+   "artPro": "img/boss/johto-1-pro.webp",
+   "junior": {
+    "k": "boss-johto-1-junior",
+    "n": "Misty's Psyduck",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 240,
+    "t": [
+     "Water"
+    ],
+    "ab": [
+     {
+      "n": "Rising Migraine",
+      "npl": "Narastająca Migrena",
+      "e": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 2 damage counters on the Attacking Pokémon.",
+      "epl": "Jeśli ten Pokémon jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 2 znaczniki obrażeń na atakującym Pokémonie.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Psychic Outburst",
+      "npl": "Eksplozja Psychiczna",
+      "cost": [
+       "Water",
+       "Colorless"
+      ],
+      "d": "20×",
+      "e": "This attack does 20 damage for each damage counter on this Pokémon. Your opponent's Active Pokémon is now Confused.",
+      "epl": "Ten atak zadaje 20 obrażeń za każdy znacznik obrażeń na tym Pokémonie. Aktywny Pokémon rywala zostaje Zdezorientowany."
+     }
+    ],
+    "w": [
+     {
+      "type": "Lightning",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-johto-1-pro",
+    "n": "Misty's Psyduck",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 290,
+    "t": [
+     "Water"
+    ],
+    "ab": [
+     {
+      "n": "Rising Migraine",
+      "npl": "Narastająca Migrena",
+      "e": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 3 damage counters on the Attacking Pokémon.",
+      "epl": "Jeśli ten Pokémon jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 3 znaczniki obrażeń na atakującym Pokémonie.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Psychic Outburst",
+      "npl": "Eksplozja Psychiczna",
+      "cost": [
+       "Water",
+       "Colorless"
+      ],
+      "d": "30×",
+      "e": "This attack does 30 damage for each damage counter on this Pokémon. Your opponent's Active Pokémon is now Confused.",
+      "epl": "Ten atak zadaje 30 obrażeń za każdy znacznik obrażeń na tym Pokémonie. Aktywny Pokémon rywala zostaje Zdezorientowany."
+     }
+    ],
+    "w": [
+     {
+      "type": "Lightning",
+      "value": "x2"
+     }
+    ],
+    "rc": 2,
+    "ex": true
+   },
+   "trainer": "Misty",
+   "place": "Cerulean Gym"
+  },
+  {
+   "id": "boss-johto-2",
+   "step": "johto-2",
+   "n": "Gary's Blastoise",
+   "npl": "Gary's Blastoise",
+   "art": "img/boss/johto-2.webp",
+   "artPro": "img/boss/johto-2-pro.webp",
+   "junior": {
+    "k": "boss-johto-2-junior",
+    "n": "Gary's Blastoise",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 290,
+    "t": [
+     "Water"
+    ],
+    "ab": [
+     {
+      "n": "Spinning Defense",
+      "npl": "Wirowa Obrona",
+      "e": "This Pokémon takes 20 less damage from attacks (after applying Weakness and Resistance).",
+      "epl": "Ten Pokémon otrzymuje o 20 obrażeń mniej od ataków (po uwzględnieniu Słabości i Odporności).",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Rapid Hydro Pump",
+      "npl": "Błyskawiczny Hydro Pump",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "120+",
+      "e": "This attack does 20 more damage for each Energy attached to both Active Pokémon.",
+      "epl": "Ten atak zadaje o 20 obrażeń więcej za każdą Energię dołączoną do obu Aktywnych Pokémonów."
+     }
+    ],
+    "w": [
+     {
+      "type": "Lightning",
+      "value": "x2"
+     }
+    ],
+    "rc": 3,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-johto-2-pro",
+    "n": "Gary's Blastoise",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 340,
+    "t": [
+     "Water"
+    ],
+    "ab": [
+     {
+      "n": "Spinning Defense",
+      "npl": "Wirowa Obrona",
+      "e": "This Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance).",
+      "epl": "Ten Pokémon otrzymuje o 30 obrażeń mniej od ataków (po uwzględnieniu Słabości i Odporności).",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Rapid Hydro Pump",
+      "npl": "Błyskawiczny Hydro Pump",
+      "cost": [
+       "Colorless",
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "140+",
+      "e": "This attack does 20 more damage for each Energy attached to both Active Pokémon.",
+      "epl": "Ten atak zadaje o 20 obrażeń więcej za każdą Energię dołączoną do obu Aktywnych Pokémonów."
+     }
+    ],
+    "w": [
+     {
+      "type": "Lightning",
+      "value": "x2"
+     }
+    ],
+    "rc": 3,
+    "ex": true
+   },
+   "trainer": "Gary",
+   "place": "Indigo Plateau"
+  },
+  {
+   "id": "boss-johto-3",
+   "step": "johto-3",
+   "n": "Harrison's Blaziken",
+   "npl": "Harrison's Blaziken",
+   "art": "img/boss/johto-3.webp",
+   "artPro": "img/boss/johto-3-pro.webp",
+   "junior": {
+    "k": "boss-johto-3-junior",
+    "n": "Harrison's Blaziken",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 280,
+    "t": [
+     "Fire"
+    ],
+    "ab": [
+     {
+      "n": "Hoenn Surprise",
+      "npl": "Zaskoczenie z Hoenn",
+      "e": "As often as you like during your turn, you may use this Ability. Move an Energy from 1 of your other Pokémon to this Pokémon.",
+      "epl": "W swojej turze możesz używać tej zdolności dowolnie często. Przenieś Energię z innego swojego Pokémona na tego Pokémona.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Blaze Kick",
+      "npl": "Płomienne Kopnięcie",
+      "cost": [
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "170",
+      "e": "Your opponent's Active Pokémon is now Burned.",
+      "epl": "Aktywny Pokémon rywala zostaje Poparzony."
+     }
+    ],
+    "w": [
+     {
+      "type": "Water",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "pro": {
+    "k": "boss-johto-3-pro",
+    "n": "Harrison's Blaziken",
+    "c": "P",
+    "sub": "Basic",
+    "stage": "Basic",
+    "hp": 330,
+    "t": [
+     "Fire"
+    ],
+    "ab": [
+     {
+      "n": "Hoenn Surprise",
+      "npl": "Zaskoczenie z Hoenn",
+      "e": "As often as you like during your turn, you may use this Ability. Move an Energy from 1 of your other Pokémon to this Pokémon.",
+      "epl": "W swojej turze możesz używać tej zdolności dowolnie często. Przenieś Energię z innego swojego Pokémona na tego Pokémona.",
+      "ty": "Ability"
+     }
+    ],
+    "at": [
+     {
+      "n": "Blaze Kick",
+      "npl": "Płomienne Kopnięcie",
+      "cost": [
+       "Colorless",
+       "Colorless"
+      ],
+      "d": "200",
+      "e": "Your opponent's Active Pokémon is now Burned.",
+      "epl": "Aktywny Pokémon rywala zostaje Poparzony."
+     }
+    ],
+    "w": [
+     {
+      "type": "Water",
+      "value": "x2"
+     }
+    ],
+    "rc": 1,
+    "ex": true
+   },
+   "trainer": "Harrison",
+   "place": "Silver Conference"
+  }
+ ],
+ "stadiums": [
+  {
+   "id": "stad-fire-3",
+   "step": "fire-3",
+   "art": "img/boss/stad-fire-3.webp",
+   "card": {
+    "k": "boss-stad-fire-3",
+    "n": "Blaine's Volcano Crater",
+    "npl": "Blaine's Volcano Crater",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "Attacks used by {R} Pokémon (both yours and your opponent's) do 20 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémonów {R} (Twoich i rywala) zadają o 20 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Fire",
+     "wiecej": 20
+    }
+   },
+   "trainer": "Blaine",
+   "place": "Ember Gym",
+   "artPro": "img/boss/stad-fire-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-fire-3-pro",
+    "n": "Blaine's Volcano Crater",
+    "npl": "Blaine's Volcano Crater",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "Attacks used by {R} Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémonów {R} (Twoich i rywala) zadają o 30 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Fire",
+     "wiecej": 30
+    }
+   }
+  },
+  {
+   "id": "stad-elec-3",
+   "step": "elec-3",
+   "art": "img/boss/stad-elec-3.webp",
+   "card": {
+    "k": "boss-stad-elec-3",
+    "n": "Lt. Surge's Voltage Field",
+    "npl": "Lt. Surge's Voltage Field",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "The Retreat Cost of each {L} Pokémon in play (both yours and your opponent's) is {C}{C} less.",
+    "epl": "Koszt wycofania każdego Pokémona {L} w grze (Twojego i rywala) jest o {C}{C} mniejszy.",
+    "bs": {
+     "t": "Lightning",
+     "wycofanie": -2
+    }
+   },
+   "trainer": "Lt. Surge",
+   "place": "Thunder Gym",
+   "artPro": "img/boss/stad-elec-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-elec-3-pro",
+    "n": "Lt. Surge's Voltage Field",
+    "npl": "Lt. Surge's Voltage Field",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "The Retreat Cost of each {L} Pokémon in play (both yours and your opponent's) is {C}{C} less. Attacks used by {L} Pokémon do 20 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Koszt wycofania każdego Pokémona {L} w grze (Twojego i rywala) jest o {C}{C} mniejszy. Ataki Pokémonów {L} zadają o 20 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Lightning",
+     "wycofanie": -2,
+     "wiecej": 20
+    }
+   }
+  },
+  {
+   "id": "stad-dark-3",
+   "step": "dark-3",
+   "art": "img/boss/stad-dark-3.webp",
+   "card": {
+    "k": "boss-stad-dark-3",
+    "n": "Sabrina's Dollhouse",
+    "npl": "Sabrina's Dollhouse",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{P} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {P} (Twoje i rywala) otrzymują o 20 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Psychic",
+     "mniej": 20
+    }
+   },
+   "trainer": "Sabrina",
+   "place": "Shadow Gym",
+   "artPro": "img/boss/stad-dark-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-dark-3-pro",
+    "n": "Sabrina's Dollhouse",
+    "npl": "Sabrina's Dollhouse",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{P} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {P} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Psychic",
+     "mniej": 30
+    }
+   }
+  },
+  {
+   "id": "stad-dragon-3",
+   "step": "dragon-3",
+   "art": "img/boss/stad-dragon-3.webp",
+   "card": {
+    "k": "boss-stad-dragon-3",
+    "n": "Lance's Sanctuary",
+    "npl": "Lance's Sanctuary",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "Attacks used by {N} Pokémon (both yours and your opponent's) do 20 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémonów {N} (Twoich i rywala) zadają o 20 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Dragon",
+     "wiecej": 20
+    }
+   },
+   "trainer": "Lance",
+   "place": "Dragon Gym",
+   "artPro": "img/boss/stad-dragon-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-dragon-3-pro",
+    "n": "Lance's Sanctuary",
+    "npl": "Lance's Sanctuary",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "Attacks used by {N} Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémonów {N} (Twoich i rywala) zadają o 30 obrażeń więcej Aktywnemu Pokémonowi przeciwnika (przed Słabością i Odpornością).",
+    "bs": {
+     "t": "Dragon",
+     "wiecej": 30
+    }
+   }
+  },
+  {
+   "id": "stad-water-3",
+   "step": "water-3",
+   "art": "img/boss/stad-water-3.webp",
+   "card": {
+    "k": "boss-stad-water-3",
+    "n": "Lorelei's Frozen Arena",
+    "npl": "Lorelei's Frozen Arena",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "The Retreat Cost of each non-{W} Pokémon in play (both yours and your opponent's) is {C} more.",
+    "epl": "Koszt wycofania każdego Pokémona innego niż {W} (Twojego i rywala) jest o {C} większy.",
+    "bs": {
+     "t": "Water",
+     "wycofanie": 1
+    }
+   },
+   "trainer": "Lorelei",
+   "place": "Wave Gym",
+   "artPro": "img/boss/stad-water-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-water-3-pro",
+    "n": "Lorelei's Frozen Arena",
+    "npl": "Lorelei's Frozen Arena",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "The Retreat Cost of each non-{W} Pokémon in play (both yours and your opponent's) is {C} more. {W} Pokémon take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Koszt wycofania każdego Pokémona innego niż {W} (Twojego i rywala) jest o {C} większy. Pokémony {W} otrzymują o 20 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Water",
+     "wycofanie": 1,
+     "mniej": 20
+    }
+   }
+  },
+  {
+   "id": "stad-grass-3",
+   "step": "grass-3",
+   "art": "img/boss/stad-grass-3.webp",
+   "card": {
+    "k": "boss-stad-grass-3",
+    "n": "Erika's Greenhouse",
+    "npl": "Erika's Greenhouse",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{G} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {G} (Twoje i rywala) otrzymują o 20 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Grass",
+     "mniej": 20
+    }
+   },
+   "trainer": "Erika",
+   "place": "Leaf Gym",
+   "artPro": "img/boss/stad-grass-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-grass-3-pro",
+    "n": "Erika's Greenhouse",
+    "npl": "Erika's Greenhouse",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{G} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {G} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Grass",
+     "mniej": 30
+    }
+   }
+  },
+  {
+   "id": "stad-psychic-3",
+   "step": "psychic-3",
+   "art": "img/boss/stad-psychic-3.webp",
+   "card": {
+    "k": "boss-stad-psychic-3",
+    "n": "Caitlin's Crystal Villa",
+    "npl": "Caitlin's Crystal Villa",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{P} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {P} (Twoje i rywala) otrzymują o 20 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Psychic",
+     "mniej": 20
+    }
+   },
+   "trainer": "Caitlin",
+   "place": "Mind Gym",
+   "artPro": "img/boss/stad-psychic-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-psychic-3-pro",
+    "n": "Caitlin's Crystal Villa",
+    "npl": "Caitlin's Crystal Villa",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{P} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {P} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Psychic",
+     "mniej": 30
+    }
+   }
+  },
+  {
+   "id": "stad-fighting-3",
+   "step": "fighting-3",
+   "art": "img/boss/stad-fighting-3.webp",
+   "card": {
+    "k": "boss-stad-fighting-3",
+    "n": "Brock's Stone Canyon",
+    "npl": "Brock's Stone Canyon",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{F} Pokémon (both yours and your opponent's) take 20 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {F} (Twoje i rywala) otrzymują o 20 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Fighting",
+     "mniej": 20
+    }
+   },
+   "trainer": "Brock",
+   "place": "Boulder Gym",
+   "artPro": "img/boss/stad-fighting-3-pro.webp",
+   "pro": {
+    "k": "boss-stad-fighting-3-pro",
+    "n": "Brock's Stone Canyon",
+    "npl": "Brock's Stone Canyon",
+    "c": "T",
+    "sub": "Stadium",
+    "e": "{F} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+    "epl": "Pokémony {F} (Twoje i rywala) otrzymują o 30 obrażeń mniej od ataków Pokémonów przeciwnika (po Słabości i Odporności).",
+    "bs": {
+     "t": "Fighting",
+     "mniej": 30
+    }
+   }
+  }
+ ],
+ "aces": [
+  {
+   "id": "ace-fire-3",
+   "step": "fire-3",
+   "n": "Blaine's Blazing Riddle",
+   "art": "img/boss/ace-fire-3.webp",
+   "card": {
+    "k": "boss-ace-fire-3",
+    "n": "Blaine's Blazing Riddle",
+    "c": "T",
+    "sub": "Item",
+    "e": "Your opponent's Active Pokémon is now Burned and Confused.",
+    "epl": "Aktywny Pokémon rywala zostaje Poparzony i Zdezorientowany.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-elec-3",
+   "step": "elec-3",
+   "n": "Lt. Surge's Field Generator",
+   "art": "img/boss/ace-elec-3.webp",
+   "card": {
+    "k": "boss-ace-elec-3",
+    "n": "Lt. Surge's Field Generator",
+    "c": "T",
+    "sub": "Item",
+    "e": "Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, you may move any amount of Energy from the Pokémon you moved to your Bench to the new Active Pokémon.",
+    "epl": "Zamień swojego Aktywnego Pokémona z Pokémonem z Ławki. Jeśli to zrobisz, możesz przenieść dowolną liczbę Energii z Pokémona, który zszedł na Ławkę, na nowego Aktywnego.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-dark-3",
+   "step": "dark-3",
+   "n": "Sabrina's Mind Swap",
+   "art": "img/boss/ace-dark-3.webp",
+   "card": {
+    "k": "boss-ace-dark-3",
+    "n": "Sabrina's Mind Swap",
+    "c": "T",
+    "sub": "Item",
+    "e": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon.",
+    "epl": "Wystaw 1 Pokémona z Ławki rywala na Miejsce Aktywne. Jeśli to zrobisz, zamień swojego Aktywnego Pokémona z Pokémonem z Ławki.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-dragon-3",
+   "step": "dragon-3",
+   "n": "Lance's Champion Cape",
+   "art": "img/boss/ace-dragon-3.webp",
+   "card": {
+    "k": "boss-ace-dragon-3",
+    "n": "Lance's Champion Cape",
+    "c": "T",
+    "sub": "Tool",
+    "e": "The Pokémon this card is attached to gets +100 HP.",
+    "epl": "Pokémon, do którego dołączono tę kartę, ma +100 PŻ.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-water-3",
+   "step": "water-3",
+   "n": "Lorelei's Ice Mirror",
+   "art": "img/boss/ace-water-3.webp",
+   "card": {
+    "k": "boss-ace-water-3",
+    "n": "Lorelei's Ice Mirror",
+    "c": "T",
+    "sub": "Tool",
+    "e": "If the Pokémon this card is attached to has full HP and would be Knocked Out by damage from an attack from your opponent's Pokémon, it is not Knocked Out, and its remaining HP becomes 10. Then, discard this card.",
+    "epl": "Jeśli Pokémon z tą kartą ma pełne PŻ i zostałby pokonany obrażeniami z ataku Pokémona rywala, nie zostaje pokonany i zostaje mu 10 PŻ. Potem odrzuć tę kartę.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-grass-3",
+   "step": "grass-3",
+   "n": "Erika's Healing Perfume",
+   "art": "img/boss/ace-grass-3.webp",
+   "card": {
+    "k": "boss-ace-grass-3",
+    "n": "Erika's Healing Perfume",
+    "c": "T",
+    "sub": "Item",
+    "e": "Heal 150 damage from 1 of your Pokémon.",
+    "epl": "Wylecz 150 obrażeń z 1 swojego Pokémona.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-psychic-3",
+   "step": "psychic-3",
+   "n": "Caitlin's Dream Crystal",
+   "art": "img/boss/ace-psychic-3.webp",
+   "card": {
+    "k": "boss-ace-psychic-3",
+    "n": "Caitlin's Dream Crystal",
+    "c": "T",
+    "sub": "Item",
+    "e": "Put up to 2 Supporter cards from your discard pile into your hand.",
+    "epl": "Weź do 2 kart Supporter ze swojej kupki odrzuconych na rękę.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-fighting-3",
+   "step": "fighting-3",
+   "n": "Brock's Breeder Basket",
+   "art": "img/boss/ace-fighting-3.webp",
+   "card": {
+    "k": "boss-ace-fighting-3",
+    "n": "Brock's Breeder Basket",
+    "c": "T",
+    "sub": "Item",
+    "e": "Search your deck for any number of Basic Pokémon and put them onto your Bench. Then, shuffle your deck.",
+    "epl": "Znajdź w talii dowolną liczbę Podstawowych Pokémonów i połóż je na Ławce. Potem potasuj talię.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-league-1",
+   "step": "league-1",
+   "n": "Bruno's Black Belt",
+   "art": "img/boss/ace-league-1.webp",
+   "card": {
+    "k": "boss-ace-league-1",
+    "n": "Bruno's Black Belt",
+    "c": "T",
+    "sub": "Tool",
+    "e": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+    "epl": "Ataki Pokémona z tą kartą zadają o 50 obrażeń więcej Aktywnemu Pokémonowi ex rywala (przed Słabością i Odpornością).",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-league-2",
+   "step": "league-2",
+   "n": "Cynthia's Keystone Amulet",
+   "art": "img/boss/ace-league-2.webp",
+   "card": {
+    "k": "boss-ace-league-2",
+    "n": "Cynthia's Keystone Amulet",
+    "c": "T",
+    "sub": "Tool",
+    "e": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for up to 3 cards and put them into your hand. Then, shuffle your deck.",
+    "epl": "Jeśli Pokémon z tą kartą zostanie pokonany obrażeniami z ataku Pokémona rywala, znajdź w talii do 3 dowolnych kart i weź je na rękę. Potem potasuj talię.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-league-3",
+   "step": "league-3",
+   "n": "Ash's Lucky Cap",
+   "art": "img/boss/ace-league-3.webp",
+   "card": {
+    "k": "boss-ace-league-3",
+    "n": "Ash's Lucky Cap",
+    "c": "T",
+    "sub": "Item",
+    "e": "You can use this card only if any of your Pokémon were Knocked Out during your opponent's last turn.\n\nEach player shuffles their hand into their deck. Then, you draw 5 cards, and your opponent draws 2 cards.",
+    "epl": "Możesz zagrać tę kartę tylko wtedy, gdy w ostatniej turze rywala pokonano Twojego Pokémona. Każdy gracz wtasowuje rękę do talii. Potem dobierasz 5 kart, a rywal 2.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-johto-1",
+   "step": "johto-1",
+   "n": "Misty's Mallet",
+   "art": "img/boss/ace-johto-1.webp",
+   "card": {
+    "k": "boss-ace-johto-1",
+    "n": "Misty's Mallet",
+    "c": "T",
+    "sub": "Item",
+    "e": "Discard all Pokémon Tools and Special Energy from all of your opponent's Pokémon, and discard a Stadium in play.",
+    "epl": "Odrzuć wszystkie Pokémon Tool i Energie Specjalne ze wszystkich Pokémonów rywala oraz Stadion w grze.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-johto-2",
+   "step": "johto-2",
+   "n": "Gary's Research Files",
+   "art": "img/boss/ace-johto-2.webp",
+   "card": {
+    "k": "boss-ace-johto-2",
+    "n": "Gary's Research Files",
+    "c": "T",
+    "sub": "Item",
+    "e": "You can use this card only if you discard 3 other cards from your hand.\n\nSearch your deck for an Item card, a Pokémon Tool card, a Supporter card, and a Stadium card, reveal them, and put them into your hand. Then, shuffle your deck.",
+    "epl": "Możesz zagrać tę kartę tylko wtedy, gdy odrzucisz 3 inne karty z ręki. Znajdź w talii po jednej karcie Item, Pokémon Tool, Supporter i Stadium, pokaż je i weź na rękę. Potem potasuj talię.",
+    "ace": true
+   }
+  },
+  {
+   "id": "ace-johto-3",
+   "step": "johto-3",
+   "n": "Harrison's Blaze Bomb",
+   "art": "img/boss/ace-johto-3.webp",
+   "card": {
+    "k": "boss-ace-johto-3",
+    "n": "Harrison's Blaze Bomb",
+    "c": "T",
+    "sub": "Tool",
+    "e": "If the Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), put 12 damage counters on the Attacking Pokémon. If you placed any damage counters in this way, discard this card.",
+    "epl": "Jeśli Pokémon z tą kartą jest Aktywny i zostanie zraniony atakiem Pokémona rywala (nawet gdy zostanie pokonany), połóż 12 znaczników obrażeń na atakującym Pokémonie. Jeśli to zrobisz, odrzuć tę kartę.",
+    "ace": true
+   }
+  }
+ ]
+}

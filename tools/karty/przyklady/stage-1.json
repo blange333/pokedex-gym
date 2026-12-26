@@ -1,0 +1,28 @@
+{
+  "typ": "pokemon",
+  "n": "Gary's Wartortle",
+  "trener": "Gary",
+  "miejsce": "Indigo Plateau",
+  "poziom": "Challenge level",
+  "lv": "Challenge boss",
+  "hp": 110,
+  "t": "Water",
+  "ab": [],
+  "at": [
+    {
+      "n": "Water Spin",
+      "cost": [
+        "Water",
+        "Colorless"
+      ],
+      "d": "60",
+      "e": "Flip a coin. If heads, your opponent's Active Pokémon is now Confused."
+    }
+  ],
+  "w": "Lightning",
+  "rc": 2,
+  "il": "johto-2",
+  "portret": "johto-2",
+  "etap": "Stage 1",
+  "ewolucja": "Squirtle"
+}

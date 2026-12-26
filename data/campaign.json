@@ -17,36 +17,36 @@
      "deck": "ct-fire-1",
      "lvlJunior": "latwy",
      "lvlPro": "sredni",
-     "quote": "Poczuj ogień Aloli! Zobaczmy, co potrafi Twoja talia!",
+     "quote": "Alola! Tańczę z ogniem od dziecka, a moje Pokémony razem ze mną. Dołączysz do tańca?",
      "react": {
       "ko": [
-       "O rany, mocny cios! Ogień Aloli jeszcze nie zgasł!",
-       "Świetne KO! Ale mój następny Pokémon jest gotowy!"
+       "Zgasł. Dobrze to rozegrane, naprawdę.",
+       "Au. Dziadek mówił, żeby nie lekceważyć nikogo. Miał rację."
       ],
       "hit": [
-       "Dobre zagranie! Temperatura na planszy rośnie!",
-       "Czuję ten żar — niezła tura!"
+       "Parzy, co? Mnie też!",
+       "Niezły krok. Teraz moja figura."
       ],
       "behind": [
-       "Mój płomień prowadzi! Pokaż swoją kontrę!",
-       "Nie poddawaj się — w ogniu wykuwają się mistrzowie!"
+       "Mój rytm, moje tempo. Spróbuj mi je zepsuć!",
+       "Na razie tańczysz, jak ci zagram."
       ],
-      "win": "Niesamowita walka! Zasłużyłeś na zwycięstwo!",
-      "lose": "Tym razem ogień Aloli był górą — spróbuj jeszcze raz!",
+      "win": "Masz ogień w sercu, od razu to widać. Flannery na pewno też to zauważy.",
+      "lose": "Tym razem ogień był po mojej stronie. Odpocznij, napij się wody i wracaj.",
       "ex": [
-       "Wielki Pokémon ex wchodzi do akcji! Czujesz żar?"
+       "Teraz ten, z którym trenuję na samym wulkanie."
       ],
       "exMe": [
-       "Ooo, ex! Teraz robi się naprawdę gorąco!"
+       "O, robi się gorąco. Lubię to."
       ],
       "closeMe": [
-       "Jeszcze tylko trochę i mnie pokonasz! Nie zwalniaj!"
+       "Został ci ostatni taniec. Nie zgub kroku!"
       ],
       "closeOp": [
-       "Mało mi brakuje, ale ogień jeszcze płonie!"
+       "Jeszcze chwila i kończę występ."
       ],
       "rematch": [
-       "Rewanż? Dorzucam drew do ogniska!"
+       "Znowu ty! Świetnie, ognisko jeszcze się pali."
       ]
      },
      "arch": "Wulkan Aloli — baza Basic",
@@ -60,36 +60,36 @@
      "deck": "ct-fire-2",
      "lvlJunior": "latwy",
      "lvlPro": "normalny",
-     "quote": "Nieźle! Ale moje ogniste Pokémony dopiero się rozgrzewają!",
+     "quote": "Dobra, jestem Liderką, mam być poważna i groźna… Ech, nie umiem. Po prostu zagrajmy z całych sił!",
      "react": {
       "ko": [
-       "Auu! To było gorące trafienie!",
-       "Mój Pokémon padł! Muszę przyspieszyć!"
+       "Hej! To był mój ulubiony!",
+       "Spokojnie, Flannery, oddychaj. To tylko jeden Pokémon."
       ],
       "hit": [
-       "Oho, niezłe kombo! Podoba mi się Twój styl!",
-       "Gorąco tu! Świetny ruch!"
+       "Ojej, tego nie miałam w planie.",
+       "Dobre! Dziadek by ci zaklaskał."
       ],
       "behind": [
-       "Ha, teraz ja dyktuję tempo! Zaskocz mnie!",
-       "Jeszcze możesz to odwrócić — kombinuj!"
+       "Czekaj, ja prowadzę? Ja prowadzę!",
+       "Widzisz? Jak przestaję udawać, idzie mi lepiej."
       ],
-      "win": "Wow, pokonałeś moją gorącą talię! Blaine już czeka!",
-      "lose": "Było blisko! Popraw strategię i wpadaj na rewanż!",
+      "win": "Uff, ale mnie to rozgrzało! Leć do Blaine'a. Tylko uważaj, on lubi zadawać pytania.",
+      "lose": "Udało mi się! To znaczy… tak właśnie miało być. Zagramy jeszcze?",
       "ex": [
-       "Zobacz, kogo mam! Rozgrzewka skończona!"
+       "Wulkan się budzi. Odsuń się trochę!"
       ],
       "exMe": [
-       "Ale numer, masz ex! Dobrze, że lubię gorąco!"
+       "Ooo, jaki wielki! Ale ja się nie boję. Prawie."
       ],
       "closeMe": [
-       "Ojej, zostało Ci tak mało nagród! Spokojnie, spokojnie…"
+       "Tylko bez paniki. Mam jeszcze… no, coś tam mam."
       ],
       "closeOp": [
-       "Jestem tuż przed metą! Gorąco, gorąco!"
+       "Jeszcze trochę! Nie zapesz, Flannery, nie zapesz."
       ],
       "rematch": [
-       "Rewanż! Tym razem się nie rozgrzewam, od razu płonę!"
+       "Wracasz! Dzisiaj od razu gram na pełnym ogniu."
       ]
      },
      "arch": "Camerupt i podpalenie",
@@ -101,38 +101,38 @@
      "avatar": "🕶️",
      "bg": "#9e2a1c",
      "deck": "ct-fire-3",
-     "lvlJunior": "sredni",
+     "lvlJunior": "latwy",
      "lvlPro": "trudny",
-     "quote": "Czas na zagadkę i gorącą walkę o Odznakę Wulkanu!",
+     "quote": "Najpierw zagadka! Im więcej je, tym jest większy, a gdy się napije, znika. Co to takiego? Odpowiedź czeka na stole.",
      "react": {
       "ko": [
-       "Znakomicie! Rozwiązałeś moją obronę!",
-       "Ho-ho! Prawdziwy z Ciebie taktyk!"
+       "Dobra odpowiedź! Punkt dla ciebie.",
+       "Hm. A myślałem, że to pytanie jest trudne."
       ],
       "hit": [
-       "Interesujący ruch… masz głowę do kart!",
-       "Dobrze policzone obrażenia!"
+       "Ciepło, ciepło… coraz cieplej!",
+       "Hoho, ktoś tu odrobił lekcje."
       ],
       "behind": [
-       "Moja zagadka jeszcze Cię trzyma — myśl 2 ruchy naprzód!",
-       "Wulkan wybucha! Czy masz na to odpowiedź?"
+       "Podpowiedź? Nie ma podpowiedzi!",
+       "Czas płynie, a pytanie wciąż bez odpowiedzi."
       ],
-      "win": "Brawo! Odznaka Wulkanu należy do Ciebie!",
-      "lose": "Nie martw się — każdy wielki trener wraca silniejszy!",
+      "win": "To był ogień, oczywiście. Odgadnięte i wygrane! Odznaka Wulkanu jest twoja.",
+      "lose": "Zła odpowiedź! Nic nie szkodzi, w teleturnieju zawsze jest druga runda.",
       "ex": [
-       "Moje największe ex wychodzi na pole. Zagadka: kto je zatrzyma?"
+       "Pytanie za sto punktów: co zrobisz z nim?"
       ],
       "exMe": [
-       "Ho ho, ex po Twojej stronie! Stare płomienie to lubią."
+       "O, ktoś przyniósł własną zagadkę!"
       ],
       "closeMe": [
-       "Hmm, jesteś o krok od odznaki. Rozwiąż jeszcze jedną zagadkę!"
+       "Ostatnie pytanie. Zastanów się dobrze."
       ],
       "closeOp": [
-       "Prawie koniec! Ale stary Blaine nie powie hop za wcześnie."
+       "Jeszcze jedno pytanie i zamykam teleturniej."
       ],
       "rematch": [
-       "Rewanż? Podoba mi się! Nowa zagadka dla Ciebie."
+       "Powrót do teleturnieju! Nowa zagadka już czeka."
       ]
      },
      "arch": "Wielkie ex z ogniem: Gouging Fire, Ho-Oh, Reshiram",
@@ -156,36 +156,36 @@
      "deck": "ct-elec-1",
      "lvlJunior": "latwy",
      "lvlPro": "normalny",
-     "quote": "Przyszłość należy do nauki i elektrycznych Pokémonów!",
+     "quote": "Dzień dobry! To mój Automatyczny Przewidywacz Ruchów. Proszę się nie bać, dymi tylko czasami.",
      "react": {
       "ko": [
-       "O nie, moje obliczenia tego nie przewidziały!",
-       "Błyskotliwe KO! Muszę poprawić mój wynalazek!"
+       "Ojej. W symulacji to wyglądało inaczej.",
+       "Błąd w obliczeniach! Gdzieś zgubiłem przecinek."
       ],
       "hit": [
-       "Ciekawe zagranie — zapisuję to w notatniku!",
-       "Napięcie rośnie! Świetna tura!"
+       "Bardzo ciekawe. Zapisuję!",
+       "Czujniki pokazują, że to zabolało."
       ],
       "behind": [
-       "Mój plan działa jak w zegarku! Jaka jest Twoja odpowiedź?",
-       "Prąd płynie na moją korzyść!"
+       "Działa! Naprawdę działa! Bonnie, widziałaś?",
+       "Na razie wszystko zgodnie ze schematem."
       ],
-      "win": "Niesamowite! Twoja taktyka przebiła moje obliczenia!",
-      "lose": "Nauka tym razem wygrała — ale wiem, że następnym razem dasz radę!",
+      "win": "Przewidywacz wybuchł, ale notatki ocalały. Dziękuję, sporo się dziś dowiedziałem!",
+      "lose": "Eksperyment udany! Chociaż bez ciebie by się nie udał.",
       "ex": [
-       "Uruchamiam prototyp ex! Wyniki będą ciekawe."
+       "Uruchamiam większy model. Proszę założyć okulary ochronne."
       ],
       "exMe": [
-       "Pokémon ex u Ciebie? Muszę przeliczyć szanse!"
+       "O! Takiego okazu nie mam w notatkach."
       ],
       "closeMe": [
-       "Według moich pomiarów zostało Ci niewiele nagród!"
+       "Wykres twoich Nagród spada niepokojąco szybko."
       ],
       "closeOp": [
-       "Wynik jest bliski! Jeszcze jedna poprawka i gotowe."
+       "Brakuje jednej śrubki do zwycięstwa."
       ],
       "rematch": [
-       "Rewanż! Zmieniłem ustawienia w maszynie."
+       "Naprawiłem maszynę! Tym razem dymi z drugiej strony."
       ]
      },
      "arch": "Wynalazca: Heliolisk i Pikachu ex",
@@ -199,36 +199,36 @@
      "deck": "ct-elec-2",
      "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Dawno nie miałem godnego rywala — pokaż swoją siłę!",
+     "quote": "Ostatnio każdy przeciwnik mnie nudził. Raz wyłączyłem z tej nudy pół miasta. Zaskocz mnie.",
      "react": {
       "ko": [
-       "Nareszcie prawdziwe iskry! Świetny nokaut!",
-       "To mi się podoba — grasz odważnie!"
+       "No wreszcie.",
+       "Tego się nie spodziewałem. Dobrze."
       ],
       "hit": [
-       "Dobry ruch. Widzę, że myślisz o kolejnej turze.",
-       "Solidne tempo — nie zwalniaj!"
+       "Czuję lekkie mrowienie.",
+       "Mocniej. Stać cię na to."
       ],
       "behind": [
-       "Moje Pokémony przyspieszają — pokaż, co masz w ręce!",
-       "Jeszcze nie koniec, zaskocz mnie!"
+       "Nie mów, że to już wszystko.",
+       "Zaczynam znowu patrzeć na zegarek."
       ],
-      "win": "To była świetna walka! Lt. Surge będzie pod wrażeniem!",
-      "lose": "Dobra próba — jeszcze jedna walka i mnie rozgryziesz!",
+      "win": "Dawno nie miałem takiej iskry. Dzięki. Surge jest za tamtymi drzwiami.",
+      "lose": "Szkoda, robiło się ciekawie. Wróć, chętnie zagram drugi raz.",
       "ex": [
-       "Wchodzi mój ex. Poczuj napięcie w powietrzu!"
+       "Podkręcam napięcie."
       ],
       "exMe": [
-       "Masz ex? W końcu godny przeciwnik!"
+       "O. Teraz naprawdę się obudziłem."
       ],
       "closeMe": [
-       "Zbliżasz się do końca. Ale ja jeszcze nie mówię pas."
+       "Jeden dobry ruch i masz mnie. No dalej."
       ],
       "closeOp": [
-       "Zostały mi ostatnie nagrody. Bądź czujny!"
+       "Zaraz zgaszę światło."
       ],
       "rematch": [
-       "Rewanż! Tego właśnie chciałem."
+       "Czekałem. Serio."
       ]
      },
      "arch": "Electivire ex i Luxray ex",
@@ -242,36 +242,36 @@
      "deck": "ct-elec-3",
      "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Błyskawica uderza pierwsza! Walczymy o Odznakę Pioruna!",
+     "quote": "Baczność! Porucznik Surge, a to mój hangar. Tu się nie gada, tu się ładuje akumulatory. Gotowość?",
      "react": {
       "ko": [
-       "Hej! Mocne uderzenie, dzieciaku!",
-       "Poraziłeś mojego Pokémona! Szacunek!"
+       "Człowiek za burtą! Wyślij następnego!",
+       "Ha! Kto cię tego nauczył, mała bestio?"
       ],
       "hit": [
-       "Twardo grasz! Nie boisz się wysokiego napięcia!",
-       "Szybka akcja — tak trzymaj!"
+       "To ma być cios? No dobra, to był cios.",
+       "Trzyma się. Moi żołnierze są twardzi."
       ],
       "behind": [
-       "Ha! Szybkość wygrywa bitwy! Dogoń mnie!",
-       "Moje Błyskawice są na prowadzeniu!"
+       "Tempo, tempo! Na froncie nikt nie czeka!",
+       "Mam przewagę w terenie, rekrucie."
       ],
-      "win": "Zasłużona wygrana! Odznaka Pioruna jest Twoja!",
-      "lose": "Piorun uderzył mocniej — wróć i pokaż rewanż!",
+      "win": "Dobra robota, rekrucie! Odznaka Pioruna przypięta. Spocznij.",
+      "lose": "Manewry przegrane, wojna nie. Dwadzieścia pompek i wracasz!",
       "ex": [
-       "Czas na ciężką artylerię! Wyjdź, ex!"
+       "Wytaczam ciężki sprzęt!"
       ],
       "exMe": [
-       "No proszę, ex! Jak w prawdziwym wojsku!"
+       "O, posiłki po twojej stronie. Słusznie!"
       ],
       "closeMe": [
-       "Hej, dzieciaku, prawie mnie masz! Trzymaj tempo!"
+       "Osaczasz mnie. Surge się nie poddaje, zapamiętaj!"
       ],
       "closeOp": [
-       "Jeszcze chwila i po sprawie! Trzymaj się mocno!"
+       "Ostatni szturm! Trzymaj hełm!"
       ],
       "rematch": [
-       "Rewanż, żołnierzu? Dobra decyzja! Do boju!"
+       "Wraca na poligon! Takich lubię."
       ]
      },
      "arch": "Raichu i Pawmot (przyspieszona Energia)",
@@ -295,36 +295,36 @@
      "deck": "ct-dark-1",
      "lvlJunior": "sredni",
      "lvlPro": "normalny",
-     "quote": "Przygotuj się na kłopoty — Zespół R wkracza do gry!",
+     "quote": "Oto nadchodzą kłopoty! I to ja, Jessie, najpiękniejsza z nich. Oddaj Nagrody po dobroci!",
      "react": {
       "ko": [
-       "Co?! Jak śmiesz nokautować mojego Pokémona?!",
-       "To miał być nasz idealny plan!"
+       "Ej! Wiesz, ile on kosztował? No dobrze, był kradziony.",
+       "Moje włosy! To znaczy, mój Pokémon!"
       ],
       "hit": [
-       "Eee, szczęście początkującego!",
-       "Zespół R się tak łatwo nie podda!"
+       "To było niegrzeczne. Ja tu jestem od bycia niegrzeczną!",
+       "Pfff, nawet nie drgnęłam."
       ],
       "behind": [
-       "Haha! Nasz genialny plan działa!",
-       "Już prawie mamy Twoje Nagrody!"
+       "Meowth, rób zdjęcie! Wygrywam!",
+       "Uroda, talent i Nagrody. Mam wszystko."
       ],
-      "win": "Zespół R znów błysnął na niebie…!",
-      "lose": "Ha! Raz w życiu plan Zespołu R zadziałał!",
+      "win": "Zespół R znowu błysnął na niebie! To wszystko wina Jamesa. Idź do niego, niech się tłumaczy!",
+      "lose": "Wygrałam?! Wygrałam! Szefie, proszę o podwyżkę!",
       "ex": [
-       "Patrz, patrz! Mój najlepszy ex wchodzi na scenę!"
+       "Wstrzymaj oddech, gwiazda wchodzi na scenę!"
       ],
       "exMe": [
-       "Co?! Ty też masz ex? To niesprawiedliwe!"
+       "Taki ładny… Będzie nasz, jak nie patrzysz."
       ],
       "closeMe": [
-       "Nie, nie, nie! Zostało Ci tak mało nagród?!"
+       "Stop! Przerwa! Muszę poprawić szminkę!"
       ],
       "closeOp": [
-       "Ha! Jeszcze moment i wygrywam! Prawie mi się udało!"
+       "Szykuj się na nudne życie bez Nagród, dzieciaku."
       ],
       "rematch": [
-       "Rewanż? Mam nowy plan. Tym razem na pewno wypali!"
+       "Znowu ty? Tym razem plan jest naprawdę genialny. Chyba."
       ]
      },
      "arch": "Zespół R: Arbok i nietoperze",
@@ -336,38 +336,38 @@
      "avatar": "🚀",
      "bg": "#5948a8",
      "deck": "ct-dark-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "I to podwójne! Moja talia jeszcze Cię zaskoczy!",
+     "quote": "I to podwójne kłopoty! Przepraszam, zwykle mówimy to razem. Róża dla ciebie i zaczynamy.",
      "react": {
       "ko": [
-       "Ojej! Mój biedny Pokémon! Świetnie zagrałeś!",
-       "Oj, chyba znowu odlatujemy…"
+       "Och, biedactwo! Mama zaraz cię przytuli. To znaczy ja.",
+       "Jessie mnie za to udusi."
       ],
       "hit": [
-       "Ale sprytne zagranie! Jessie by się zdenerwowała!",
-       "Bardzo ładna kombinacja!"
+       "Au! Czy możemy walczyć delikatniej?",
+       "Bardzo eleganckie. Naprawdę, gratuluję."
       ],
       "behind": [
-       "O! Prowadzę! Nie mów Jessie, bo nie uwierzy!",
-       "Moja talia dzisiaj błyszczy!"
+       "Zaraz, zaraz. Czy my wygrywamy? Tak wolno?",
+       "Dziwne uczucie. Chyba to się nazywa sukces."
       ],
-      "win": "Gratulacje! Sabrina czeka za drzwiami — powodzenia!",
-      "lose": "Udało się! Ale chętnie zagram z Tobą jeszcze raz!",
+      "win": "Znowu lecimy… Przynajmniej widoki będą ładne. Sabrina jest w głębi. Trochę się jej boję.",
+      "lose": "Wygrałem i nikt nie odleciał! Zapiszę to w pamiętniku.",
       "ex": [
-       "Mam coś specjalnego! Mój ex przychodzi z pomocą."
+       "Pożyczyłem go na jeden dzień. Proszę, nie zniszcz."
       ],
       "exMe": [
-       "Ojej, Pokémon ex! Teraz się zaczyna prawdziwy kłopot."
+       "Ojej, jaki duży. Dzień dobry panu."
       ],
       "closeMe": [
-       "Ach, to już prawie koniec dla mnie! Spokojnie…"
+       "Już pakuję walizkę. Ze mną zawsze tak się kończy."
       ],
       "closeOp": [
-       "O, to wygląda dobrze dla mnie! Aż trudno uwierzyć."
+       "Jeszcze jedna Nagroda? Tylko niech nikt nie kicha."
       ],
       "rematch": [
-       "Rewanż? Chętnie! Lubię grać z Tobą."
+       "Miło, że wracasz! Zostało mi trochę ciasteczek."
       ]
      },
      "arch": "Trujący gang: Muk, Garbodor, Swalot",
@@ -379,38 +379,38 @@
      "avatar": "🔮",
      "bg": "#4b2e83",
      "deck": "ct-dark-3",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Widziałam już Twój następny ruch… udowodnij, że się mylę!",
+     "quote": "Wiedziałam, że przyjdziesz. Wiem też, którą kartę teraz trzymasz. Usiądź.",
      "react": {
       "ko": [
-       "Zaskoczyłeś mnie… tego nie przewidziałam!",
-       "Silna wola i świetne wyczucie chwili!"
+       "Tego nie było w mojej wizji.",
+       "Ciekawe. Bardzo ciekawe."
       ],
       "hit": [
-       "Ciekawy wybór… widzę Twój plan.",
-       "Twoja koncentracja robi wrażenie."
+       "Poczułam to, zanim karta dotknęła stołu.",
+       "Twoje myśli są dziś głośne."
       ],
       "behind": [
-       "Wszystko idzie zgodnie z moją wizją.",
-       "Spójrz uważnie na stół — rozwiązanie jest blisko."
+       "Wszystko dzieje się tak, jak widziałam.",
+       "Nie patrz na mnie. Patrz na stół."
       ],
-      "win": "Udowodniłeś swoją siłę. Odznaka Bagna należy do Ciebie.",
-      "lose": "Przyszłość można zmienić — spróbuj ponownie.",
+      "win": "Tej przyszłości nie widziałam. To… miłe uczucie. Weź Odznakę Bagna.",
+      "lose": "Widziałam ten koniec. Ale przyszłość lubi zmieniać zdanie. Wróć.",
       "ex": [
-       "Przewidziałam to: mój ex wkracza do gry."
+       "Ta lalka mruga tylko do nielicznych."
       ],
       "exMe": [
-       "Twój ex… Widziałam go w myślach, ale i tak robi wrażenie."
+       "Śnił mi się. Był mniejszy."
       ],
       "closeMe": [
-       "Zostały Ci ostatnie kroki. Nie widzę, czy zdążysz."
+       "Obraz się rozmywa. To przez ciebie."
       ],
       "closeOp": [
-       "Czuję, że zbliżam się do końca. Ty też to czujesz?"
+       "Widzę już ostatnią kartę."
       ],
       "rematch": [
-       "Rewanż. Tym razem nie powiem Ci, co widzę."
+       "Spóźniasz się o trzy minuty. Tak miało być."
       ]
      },
      "arch": "Mega Gengar ex + Alakazam (Psychic)",
@@ -432,38 +432,38 @@
      "avatar": "🌺",
      "bg": "#2e8b57",
      "deck": "ct-dragon-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Moje Smoki nie odpuszczają — pokaż, co potrafisz!",
+     "quote": "Hej, hej! Dorastałam w wiosce smoków, więc nie licz na taryfę ulgową. Fajnie, że jesteś, gramy!",
      "react": {
       "ko": [
-       "Wow, ale moc! Naprawdę potrafisz walczyć!",
-       "Moje Smoki poczuły ten cios!"
+       "No nie! Axew, schowaj się we włosach!",
+       "Aj! Poczułam to aż w piętach."
       ],
       "hit": [
-       "Super ruch! Widać więź z Twoją talią!",
-       "O tak, teraz walka robi się ciekawa!"
+       "Nosem czuję, że umiesz grać.",
+       "Hej, łaskocze! No dobra, boli."
       ],
       "behind": [
-       "Smoki szybują wysoko! Spróbuj nas dogonić!",
-       "Nie odpuszczaj — pokaż serce trenera!"
+       "Wspinam się coraz wyżej! Gonisz mnie?",
+       "Hihi, ale z ciebie guzdrała!"
       ],
-      "win": "Świetna walka! Jesteś gotowy na Clair!",
-      "lose": "Smoki tym razem były silniejsze — wpadaj na rewanż!",
+      "win": "Ale było super! Clair jest dużo poważniejsza ode mnie, więc się wyprostuj.",
+      "lose": "Wygrałyśmy, ja i moje smoki! Chodź, poszukamy jagód i zagramy znowu.",
       "ex": [
-       "Wielki smok ex, chodź tu! Pokażemy mu siłę!"
+       "Patrz, jaki wielki! I wcale nie gryzie. Prawie wcale."
       ],
       "exMe": [
-       "Wow, masz ex! Będzie ciekawie!"
+       "Łaaał, mogę go pogłaskać? Po walce!"
       ],
       "closeMe": [
-       "Ojej, prawie wygrywasz! Ale ja się nie poddaję!"
+       "Nie, nie, nie, jeszcze się bawimy!"
       ],
       "closeOp": [
-       "Jeszcze troszkę i wygram! Smoki dają radę!"
+       "Już prawie czuję zapach zwycięstwa!"
       ],
       "rematch": [
-       "Rewanż, hurra! Moje smoki już się nie mogą doczekać!"
+       "Jesteś! Siedziałam na drzewie i wypatrywałam."
       ]
      },
      "arch": "Axew → Haxorus (Fighting + Metal)",
@@ -475,38 +475,38 @@
      "avatar": "🐲",
      "bg": "#1f6f54",
      "deck": "ct-dragon-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Tylko najlepsi trenerzy przechodzą tę Salę!",
+     "quote": "Jestem Clair, najlepsza na świecie w walce ze smokami. No, prawie. O kuzynie nie rozmawiamy.",
      "react": {
       "ko": [
-       "Imponujące… naprawdę masz talent!",
-       "Nie sądziłam, że przebijesz moją obronę!"
+       "To się nie liczy. Dobrze, liczy się.",
+       "Przypadek. Na pewno przypadek."
       ],
       "hit": [
-       "Rozsądne zagranie — dokładnie jak na turnieju.",
-       "Trzymasz mocne tempo!"
+       "Znośnie.",
+       "Mój smok ledwo to zauważył."
       ],
       "behind": [
-       "Widzisz teraz potęgę Blackthorn Gym!",
-       "Musisz zagrać idealnie, żeby to odwrócić!"
+       "Naturalnie. Czego się tu spodziewać?",
+       "Teraz już wiesz, z kim grasz."
       ],
-      "win": "Uznaję Twoją klasę. Przed Tobą już tylko Lance!",
-      "lose": "Byłeś blisko — wróć, gdy dopracujesz plan!",
+      "win": "Nie przyznaję, że to była przegrana. Powiedzmy… że możesz iść dalej. Lance czeka.",
+      "lose": "Oczywiście. Ale nie było źle. Nikomu nie mów, że tak powiedziałam.",
       "ex": [
-       "Mój ex to duma Sali. Zobaczysz, na co go stać."
+       "Teraz przestaję być uprzejma."
       ],
       "exMe": [
-       "Ex po Twojej stronie. Szanuję to."
+       "Ładny. Mój ładniejszy."
       ],
       "closeMe": [
-       "Jesteś tuż przed zwycięstwem. Nie potknij się teraz."
+       "Nie waż się teraz uśmiechać."
       ],
       "closeOp": [
-       "Jestem blisko końca. Ale nie ciesz się za wcześnie."
+       "Uklęknij przed smokiem. Albo chociaż usiądź prosto."
       ],
       "rematch": [
-       "Rewanż? Dobrze. Przygotuj się lepiej niż ostatnio."
+       "Wróciłam do treningu przez tamtą partię. Nie pochlebiaj sobie."
       ]
      },
      "arch": "Salamence ex i Altaria",
@@ -518,38 +518,38 @@
      "avatar": "🦸",
      "bg": "#1a4d6e",
      "deck": "ct-dragon-3",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Oto prawdziwa potęga Smoków — walczymy o Odznakę Smoka!",
+     "quote": "Witaj. Nazywam się Lance. Smoki walczą tylko u boku tych, którzy szanują przeciwnika. Ja szanuję ciebie.",
      "react": {
       "ko": [
-       "Wspaniały atak! Tak gra przyszły Mistrz Ligi!",
-       "Mój Smok padł — chylę czoła!"
+       "Odpocznij, przyjacielu. Dobrze walczyłeś.",
+       "Czysty, uczciwy cios. Tak trzeba."
       ],
       "hit": [
-       "Mistrzowskie wyczucie czasu!",
-       "Każda Twoja tura jest przemyślana."
+       "Nie wahasz się. To rzadkie.",
+       "Smok to poczuł. I zapamiętał."
       ],
       "behind": [
-       "Nie poddawaj się — prawdziwa walka dopiero się zaczyna!",
-       "Pokaż mi swoją najlepszą kartę!"
+       "Wiatr mi sprzyja. Wiatr się zmienia.",
+       "Podnieś wzrok. Walka jeszcze trwa."
       ],
-      "win": "Niesamowite! Odznaka Smoka i droga do Ligi Indigo są Twoje!",
-      "lose": "Świetny pojedynek! Spróbuj jeszcze raz, jesteś już blisko!",
+      "win": "Smoki pochyliły głowy, a one się nie mylą. Weź Odznakę Smoka i idź po Ligę.",
+      "lose": "Przegrana z honorem jest warta więcej niż łatwa wygrana. Czekam na ciebie.",
       "ex": [
-       "Oto mój smok ex! Prawdziwa potęga wchodzi do gry."
+       "Spójrz w górę. Nadlatuje."
       ],
       "exMe": [
-       "Twój ex jest silny! Tak właśnie walczą mistrzowie."
+       "Piękny towarzysz. Dbaj o niego."
       ],
       "closeMe": [
-       "Jesteś o krok od odznaki! Pokaż, że na nią zasługujesz."
+       "Widzę w tobie odwagę. Dokończ to."
       ],
       "closeOp": [
-       "Zostało mi niewiele do końca. Wytrzymaj jeszcze chwilę!"
+       "Jeszcze jeden lot i lądujemy."
       ],
       "rematch": [
-       "Rewanż z mistrzem Smoków? Z przyjemnością!"
+       "Smoki cię poznały. To dobry znak."
       ]
      },
      "arch": "Dragapult ex (Fire + Psychic)",
@@ -572,38 +572,38 @@
      "avatar": "🌊",
      "bg": "#1d4ed8",
      "deck": "ct-water-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Przypływ nadchodzi! Sprawdźmy, czy ustoisz przed falą z Galaru!",
+     "quote": "Cześć! Rano sesja zdjęciowa, po południu walka. Mówiąc szczerze, wolę to drugie.",
      "react": {
       "ko": [
-       "Silna kontra! Fala na moment opadła!",
-       "Dobre KO! Ale ocean zawsze odpowiada!"
+       "Auć. Dobrze, że nikt tego nie sfotografował.",
+       "Prosto w falę. Szacunek."
       ],
       "hit": [
-       "Niezłe tempo! Woda nabiera siły!",
-       "Piękny ruch na tej arenie!"
+       "Trochę chlapnęło.",
+       "Masz dobry styl, wiesz?"
       ],
       "behind": [
-       "Płynę z prądem — pokaż swoją odpowiedź!",
-       "Robi się coraz głębiej!"
+       "Woda po kolana. A przypływ dopiero się zaczyna.",
+       "Oddychaj spokojnie, bo zaraz nurkujemy."
       ],
-      "win": "Przepłynąłeś moją falę w wielkim stylu! Wallace już czeka!",
-      "lose": "Przypływ był dziś po mojej stronie — spróbuj jeszcze raz!",
+      "win": "No i mnie zmyło. Wallace będzie zachwycony, on kocha dramatyczne wejścia.",
+      "lose": "Fala cię przykryła, zdarza się najlepszym. Wytrzyj się i wracaj.",
       "ex": [
-       "Dondozo ex i Cetitan ex ruszają z falą!"
+       "Uwaga, robię wielkie wejście!"
       ],
       "exMe": [
-       "Pokémon ex? Dobra, robi się naprawdę ciekawie!"
+       "Wow, prosto z okładki."
       ],
       "closeMe": [
-       "Zostało Ci już niewiele nagród! Trzymaj kurs!"
+       "Już widzisz brzeg, prawda?"
       ],
       "closeOp": [
-       "Jestem o krok od mety — nie poddawaj się!"
+       "Ostatnia prosta i skaczę na podium."
       ],
       "rematch": [
-       "Rewanż? Czas na kolejną wysoką falę!"
+       "Odwołałam dla ciebie sesję. Nie zmarnujmy tego!"
       ]
      },
      "arch": "Dondozo ex i Cetitan ex",
@@ -615,38 +615,38 @@
      "avatar": "💧",
      "bg": "#0284c7",
      "deck": "ct-water-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Każda walka jest jak taniec na wodzie. Pokaż mi swój styl!",
+     "quote": "Ach, publiczność! Widzę jedną osobę, ale jaką! Kurtyna w górę, zaczynamy przedstawienie.",
      "react": {
       "ko": [
-       "Zachwycające KO! Prawdziwa elegancja!",
-       "Przerwałeś moją melodię… świetne zagranie!"
+       "Jaki piękny upadek! Dziesięć na dziesięć.",
+       "Tragiczna scena. Wzruszyłem się."
       ],
       "hit": [
-       "Wspaniały rytm! Ta arena to docenia!",
-       "Bardzo celny cios!"
+       "Fałszywa nuta? Nie, po prostu głośna.",
+       "Masz wyczucie sceny."
       ],
       "behind": [
-       "Moja woda prowadzi taniec — zaskocz mnie!",
-       "Gracja i precyzja dają przewagę!"
+       "Prowadzę w tańcu. Nie depcz mi po stopach.",
+       "Światła są dziś na mnie."
       ],
-      "win": "Cudowny występ! Lorelei z przyjemnością sprawdzi Twoją formę!",
-      "lose": "Tym razem woda lśniła jaśniej po mojej stronie. Wpadaj na rewanż!",
+      "win": "Brawa, brawa! Kłaniam się. W garderobie obok czeka Lorelei, ona nie lubi spóźnień.",
+      "lose": "Kurtyna opada, ale sztuka wraca na afisz jutro. Zapraszam.",
       "ex": [
-       "Oto gwiazda mojej sceny: Milotic ex!"
+       "A teraz solistka wieczoru!"
       ],
       "exMe": [
-       "Twój ex dodaje temu pojedynkowi klasy!"
+       "Co za kreacja! Zazdroszczę."
       ],
       "closeMe": [
-       "Do finału tej walki brakuje Ci już tylko kroku."
+       "Zbliża się finał, a ja znam tylko swoją rolę."
       ],
       "closeOp": [
-       "Już widzę finałowy ukłon — jeszcze nie składaj broni!"
+       "Ostatni akt. Proszę o ciszę."
       ],
       "rematch": [
-       "Rewanż? Zatańczmy jeszcze raz na fali!"
+       "Bis? Nigdy nie odmawiam bisów."
       ]
      },
      "arch": "Milotic ex i Lapras ex",
@@ -658,38 +658,38 @@
      "avatar": "❄️",
      "bg": "#1e3a8a",
      "deck": "ct-water-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Lód i fala nie wybaczają błędów. Walczymy o Odznakę Kaskady!",
+     "quote": "Proszę wejść i zamknąć drzwi, bo ucieka zimno. Policzyłam już twoje szanse. Są niewielkie.",
      "react": {
       "ko": [
-       "Mroźne i skuteczne! Dobrze sobie radzisz!",
-       "Rozbiłeś mój lód — brawo!"
+       "Pęknięcie w lodzie. Zanotowane.",
+       "Nieprzyjemne. Ale poprawne."
       ],
       "hit": [
-       "Chłodna głowa i mocny ruch!",
-       "Twardy cios jak na mistrza przystało!"
+       "Poprawiam okulary. Teraz widzę cię wyraźniej.",
+       "Rozsądny ruch, przyznaję."
       ],
       "behind": [
-       "Lód trzyma mocno — masz na to plan?",
-       "Przewaga płynie na moją stronę!"
+       "Lód jest cierpliwy. Ja też.",
+       "Radzę włożyć rękawiczki."
       ],
-      "win": "Niesamowite! Odznaka Kaskady w pełni zasłużenie należy do Ciebie!",
-      "lose": "Mróz tym razem wygrał — wróć, gdy rozgrzejesz swoją talię!",
+      "win": "Pomyliłam się o jedną kartę. To mi się nie zdarza. Odznaka Kaskady, proszę.",
+      "lose": "Zgodnie z obliczeniami. Znajdź swój błąd i przyjdź go poprawić.",
       "ex": [
-       "Wchodzi Mega Froslass ex. Poczuj ten chłód!"
+       "Temperatura spada. Zapnij kurtkę."
       ],
       "exMe": [
-       "Twój ex robi wrażenie, nawet w tym chłodzie."
+       "Imponujący. Ciekawe, jak zniesie mróz."
       ],
       "closeMe": [
-       "Jesteś o krok od Odznaki Kaskady!"
+       "Moje wyliczenia tego nie obejmowały."
       ],
       "closeOp": [
-       "Jeszcze jedna tura i zamrożę tę partię!"
+       "Zostało mi jedno równanie."
       ],
       "rematch": [
-       "Rewanż? Chętnie sprawdzę, czy nadal masz taką formę!"
+       "Poprawiłam obliczenia. Możemy zaczynać."
       ]
      },
      "arch": "Mega Froslass ex i Greninja ex",
@@ -712,38 +712,38 @@
      "avatar": "🌱",
      "bg": "#15803d",
      "deck": "ct-grass-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Moje trawiaste Pokémony aż rwą się do walki! Gotowy na zielony start?",
+     "quote": "Bu! I co, strach? Dobrze, bo zwykle to ja boję się duchów. Chodź, zagramy wśród liści!",
      "react": {
       "ko": [
-       "Ojej, przyciąłeś mój plan! Super KO!",
-       "Ale mocne uderzenie w mój ogród!"
+       "Listek mi opadł…",
+       "Hej, nie depcz grządek!"
       ],
       "hit": [
-       "Świetny ruch! Las aż szumi!",
-       "Rośniesz w siłę z każdą turą!"
+       "Szelest, trzask i po gałęzi.",
+       "Dobre cięcie! Ogrodnik byłby dumny."
       ],
       "behind": [
-       "Natura bierze górę! Co wymyślisz?",
-       "Moje liście nabierają rozpędu!"
+       "Rosnę jak na deszczu!",
+       "Korzenie mam głęboko, nie wyrwiesz."
       ],
-      "win": "Ale była walka! Mallow już szykuje dla Ciebie swoje przysmaki!",
-      "lose": "Las tym razem był silniejszy — wpadaj jeszcze raz!",
+      "win": "Super gra! Idź ścieżką w lewo. Mallow coś gotuje, już pachnie.",
+      "lose": "Las wygrał! Ale usiądź jeszcze chwilę, tu jest ładnie.",
       "ex": [
-       "Czas na mojego szybkiego ex!"
+       "Uwaga, coś dużego rusza się w krzakach!"
       ],
       "exMe": [
-       "Wow, Twój ex naprawdę błyszczy!"
+       "O rany, ten nie zmieści się między drzewami!"
       ],
       "closeMe": [
-       "Prawie zdobyłeś wygraną! Nie zwalniaj!"
+       "Nie zrywaj jeszcze ostatniego kwiatka!"
       ],
       "closeOp": [
-       "Już tylko chwila i wygram!"
+       "Jeszcze jeden pąk i zakwitam."
       ],
       "rematch": [
-       "Rewanż? W moim ogrodzie zawsze jest pora na walkę!"
+       "Wiedziałam, że wrócisz! Podlałam karty. Żartuję."
       ]
      },
      "arch": "Yanmega ex i Sinistcha ex",
@@ -755,38 +755,38 @@
      "avatar": "🍃",
      "bg": "#166534",
      "deck": "ct-grass-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Najlepsza talia jest jak świetne danie: liczy się dobra Energia i wyczucie czasu!",
+     "quote": "Dzień dobry! Dziś w menu: pojedynek na ostro. Alergie jakieś? Nie? To podaję.",
      "react": {
       "ko": [
-       "Auu, ale ostra kontra!",
-       "Zebrałeś świetny plon za ten nokaut!"
+       "Ojoj, danie spadło na podłogę!",
+       "Przypaliło mi się…"
       ],
       "hit": [
-       "Pyszne zagranie! Podoba mi się!",
-       "Dobrze doprawiona tura!"
+       "Mmm, dobrze doprawione.",
+       "Za dużo pieprzu! Kicham."
       ],
       "behind": [
-       "Mój Ogerpon nakręca tempo — dogoń mnie!",
-       "Przepis działa idealnie!"
+       "Mieszam, mieszam i coś mi tu wychodzi!",
+       "Sos już gęstnieje."
       ],
-      "win": "Fantastycznie! Erika będzie zachwycona taką walką!",
-      "lose": "Tym razem wyszło po mojemu — chodźmy na rewanż!",
+      "win": "Talerz wylizany do czysta! Weź coś na drogę, Erika jest za szklanymi drzwiami.",
+      "lose": "Smakowało? Dokładka czeka, wystarczy poprosić.",
       "ex": [
-       "Wchodzi Hydrapple ex! Czas na danie główne!"
+       "Danie główne! Ostrożnie, gorący talerz."
       ],
       "exMe": [
-       "Twój ex? To będzie naprawdę gorące starcie!"
+       "O, ktoś przyniósł własne danie. To się podzielimy!"
       ],
       "closeMe": [
-       "Zostało Ci tak mało nagród! Ale emocje!"
+       "Kucharka prosi o jeszcze dwie minutki!"
       ],
       "closeOp": [
-       "Jeszcze jeden ruch i podaję zwycięstwo!"
+       "Już tylko deser i koniec."
       ],
       "rematch": [
-       "Rewanż? Z chęcią jeszcze raz ugotuję tu dobrą walkę!"
+       "Stolik już czeka! Dziś nowy przepis."
       ]
      },
      "arch": "Hydrapple ex i Teal Mask Ogerpon ex",
@@ -798,38 +798,38 @@
      "avatar": "🌸",
      "bg": "#14532d",
      "deck": "ct-grass-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "normalny",
      "lvlPro": "trudny",
-     "quote": "W cieniu szklarni kwitną najpotężniejsze Pokémony. Walczymy o Odznakę Tęczy!",
+     "quote": "Och, przepraszam, chyba przysnęłam wśród kwiatów. Napijesz się herbaty przed walką?",
      "react": {
       "ko": [
-       "Niezwykle eleganckie KO… chylę czoła.",
-       "Przerwałeś spokój mojego ogrodu!"
+       "Płatek opadł. Takie jest życie kwiatów.",
+       "Ojej. Obudziło mnie to."
       ],
       "hit": [
-       "Bardzo wytworne zagranie.",
-       "Widać, że szanujesz każdą kartę."
+       "Lekki wietrzyk.",
+       "Robisz to z wyczuciem."
       ],
       "behind": [
-       "Mój ogród rozkwita na moją korzyść.",
-       "Cierpliwość to siła natury."
+       "Kwiaty się nie spieszą, a jednak rosną.",
+       "Herbata jeszcze ciepła, a ja już prowadzę."
       ],
-      "win": "Wspaniała partia! Odznaka Tęczy z radością trafia do Ciebie!",
-      "lose": "Tym razem wygrał spokój szklarni — zapraszam ponownie.",
+      "win": "Jak pięknie to zakwitło. Odznaka Tęczy będzie ci do twarzy.",
+      "lose": "Dziękuję za miłe popołudnie. Zostaw buty przy drzwiach, gdy wrócisz.",
       "ex": [
-       "Oto duma Celadon: Mega Venusaur ex!"
+       "Najstarszy krzew w moim ogrodzie. Ukłoń się mu."
       ],
       "exMe": [
-       "Piękny Pokémon ex. Warto było tu przyjść."
+       "Jaki okazały. Wstawiłabym go do wazonu."
       ],
       "closeMe": [
-       "Jesteś tuż przed zdobyciem Odznaki Tęczy."
+       "Czuję koniec lata…"
       ],
       "closeOp": [
-       "Mój ogród jest bardzo blisko zwycięstwa."
+       "Jeszcze jeden kwiat i bukiet gotowy."
       ],
       "rematch": [
-       "Rewanż w szklarni? Z przyjemnością."
+       "Woda na herbatę już się gotuje. Proszę, siadaj."
       ]
      },
      "arch": "Mega Venusaur ex i Meowscarada ex",
@@ -852,38 +852,38 @@
      "avatar": "🌙",
      "bg": "#7e22ce",
      "deck": "ct-psychic-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Gwiazdy pokazują drogę… ale zwycięstwo zależy od Twojej myśli!",
+     "quote": "W nocy spadła gwiazda i wskazała te drzwi. Chwilę później stoisz w nich ty.",
      "react": {
       "ko": [
-       "Przebiłeś zasłonę gwiazd! Mocne KO!",
-       "Ciekawy zwrot losu!"
+       "Jedna gwiazda zgasła.",
+       "Niebo zadrżało. Moje karty też."
       ],
       "hit": [
-       "Wyczuwam silną koncentrację.",
-       "Piękne posunięcie!"
+       "Kometa. Krótka, ale jasna.",
+       "Twoja ręka zna drogę lepiej niż ty."
       ],
       "behind": [
-       "Gwiazdy układają się po mojej stronie.",
-       "Spójrz uważniej na kolejny ruch."
+       "Tak zapisano wysoko nad nami.",
+       "Cisza też jest odpowiedzią."
       ],
-      "win": "Znakomita intuicja! Will czeka już na Ciebie dalej!",
-      "lose": "Przeznaczenie wybrało dziś mnie — spróbuj ponownie.",
+      "win": "Gwiazdy mówiły o kimś małym z wielką odwagą. Teraz rozumiem. Will czeka dalej.",
+      "lose": "Ta noc należała do mnie. Następna jeszcze nie ma właściciela.",
       "ex": [
-       "Mój ex wchodzi w blasku gwiazd!"
+       "Wschodzi."
       ],
       "exMe": [
-       "Silna aura bije od Twojego ex!"
+       "Nowe światło na niebie. Dawno takiego nie było."
       ],
       "closeMe": [
-       "Jesteś blisko końca tej wizji."
+       "Świt jest blisko. Twój świt."
       ],
       "closeOp": [
-       "Mój plan niemal się spełnił."
+       "Koło niemal się zamknęło."
       ],
       "rematch": [
-       "Rewanż? Gwiazdy lubią drugą szansę."
+       "Ta sama gwiazda spadła drugi raz. Wiedziałam."
       ]
      },
      "arch": "Alcremie ex i Espeon ex",
@@ -895,38 +895,38 @@
      "avatar": "🎭",
      "bg": "#6b21a8",
      "deck": "ct-psychic-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Wytrenowałem umysł w wielu regionach. Przejrzysz moje iluzje?",
+     "quote": "Panie i panowie, oto wielki Will! Proszę wybrać kartę. Dowolną. Nie, nie tę.",
      "react": {
       "ko": [
-       "Trafiłeś prosto przez iluzję!",
-       "Ha! Niezły nokaut!"
+       "Hokus-pokus… chwileczkę, gdzie on jest?",
+       "Ktoś tu zajrzał mi do rękawa!"
       ],
       "hit": [
-       "Dobry plan — widzę Twoją pewność.",
-       "Sprytny ruch!"
+       "Ta maska jest nowa, proszę uważać!",
+       "Brawo, nawet nie widziałem, kiedy."
       ],
       "behind": [
-       "Prowadzę w tej grze umysłów!",
-       "Jeszcze mam asa w rękawie!"
+       "Nic w rękach, nic w rękawach, a jednak prowadzę!",
+       "Patrzysz na prawą rękę. A trzeba na lewą."
       ],
-      "win": "Imponujące! Pokonałeś moje sztuczki — teraz czeka Caitlin!",
-      "lose": "Iluzja tym razem zadziałała. Wróć na rewanż!",
+      "win": "I tak oto zniknęło moje zwycięstwo. Najlepsza sztuczka wieczoru! Caitlin jest na górze.",
+      "lose": "Ta-dam! Tajemnicy nie zdradzę, ale możesz przyjść na drugi pokaz.",
       "ex": [
-       "Poznaj mojego Mismagiusa ex!"
+       "A z kapelusza wyciągam… o, sam się zdziwiłem."
       ],
       "exMe": [
-       "No proszę, ex po Twojej stronie. Będzie ciekawie."
+       "Imponująca sztuczka! Kto cię uczył?"
       ],
       "closeMe": [
-       "Zostały Ci ostatnie nagrody! Uważaj!"
+       "Zaraz zniknę. Dosłownie."
       ],
       "closeOp": [
-       "Jeszcze jeden trik i kończę partię!"
+       "Finałowy numer. Proszę o werble!"
       ],
       "rematch": [
-       "Rewanż? Tym razem zmienię sztuczki."
+       "Nowy program, nowa maska, ten sam skromny ja."
       ]
      },
      "arch": "Mismagius ex i Sylveon ex",
@@ -938,38 +938,38 @@
      "avatar": "🔮",
      "bg": "#581c87",
      "deck": "ct-psychic-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Zachowaj spokój — tylko czysta taktyka da Ci Odznakę Duszy!",
+     "quote": "Ktoś mnie obudził… jeszcze nawet nie otworzyłam oczu. Skoro już wstałam, zagrajmy elegancko.",
      "react": {
       "ko": [
-       "Imponująca siła woli! Piękne KO.",
-       "Nie spodziewałam się tak precyzyjnej kontry."
+       "Jak niegrzecznie. I jak skutecznie.",
+       "Teraz już na pewno nie śpię."
       ],
       "hit": [
-       "Klasa i opanowanie.",
-       "Bardzo dobry wybór."
+       "Proszę ciszej.",
+       "Ładnie. Bez zbędnego hałasu."
       ],
       "behind": [
-       "Wszystko przebiega spokojnie i na moją korzyść.",
-       "Nie trać spokoju — jeszcze możesz wrócić."
+       "Wygrywam z zamkniętymi oczami. To nie przechwałka, naprawdę są zamknięte.",
+       "Śni mi się, że wygrywam. Nie budź mnie."
       ],
-      "win": "Znakomicie! Odznaka Duszy z dumą należy do Ciebie!",
-      "lose": "Spokój wygrał dziś ze mną — wróć, gdy będziesz gotów.",
+      "win": "Warto było wstać. Odznaka Duszy jest twoja, a ja wracam do snu.",
+      "lose": "Dobranoc. Wróć po podwieczorku.",
       "ex": [
-       "Wchodzi Mega Gardevoir ex. Skup się."
+       "Poznaj moją damę do towarzystwa."
       ],
       "exMe": [
-       "Twój ex budzi respekt. Piękna walka."
+       "Och. Taki gość zasługuje na lepszą zastawę."
       ],
       "closeMe": [
-       "Dzieli Cię już tylko krok od Odznaki Duszy."
+       "Chyba jednak otworzę oczy."
       ],
       "closeOp": [
-       "Już niewiele brakuje do zakończenia partii."
+       "Jeszcze chwila i wracam do łóżka."
       ],
       "rematch": [
-       "Rewanż? Chętnie zagram jeszcze raz."
+       "Darach, herbata! Mamy znajomego gościa."
       ]
      },
      "arch": "Mega Gardevoir ex i Lillie's Clefairy ex",
@@ -992,38 +992,38 @@
      "avatar": "⛏️",
      "bg": "#9a3412",
      "deck": "ct-fighting-1",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "W Oreburgh uczymy się, że prawdziwa siła jest twarda jak skała!",
+     "quote": "Siema! Wybacz kurz, prosto z kopalni. Znalazłem dziś super skamielinę, ale najpierw walka!",
      "react": {
       "ko": [
-       "Łał, rozłupałeś moją obronę!",
-       "Świetne KO! Mocne jak kilof!"
+       "Tąpnięcie w tunelu!",
+       "Kurczę, a kask miał na głowie."
       ],
       "hit": [
-       "Solidny cios! Szacunek!",
-       "Nie boisz się twardej walki!"
+       "Sypnęło kamykami.",
+       "Niezły kilof tam masz."
       ],
       "behind": [
-       "Moje skały stoją mocno! Spróbuj je ruszyć!",
-       "Dobra obrona daje mi przewagę!"
+       "Kopię dalej i coraz bliżej skarbu!",
+       "Ta skała ma miliony lat. Poczeka na ciebie."
       ],
-      "win": "Niesamowite! Przebiłeś się do Korriny!",
-      "lose": "Skały wytrzymały — wpadaj na rewanż!",
+      "win": "Rozkopane do zera! Korrina jest piętro wyżej. Uwaga, jeździ na rolkach.",
+      "lose": "Twarda skała dziś była! Tata mówi, że trzeba uderzać tam, gdzie pęka. Wracaj!",
       "ex": [
-       "Excadrill ex wjeżdża na planszę!"
+       "Wykopałem coś naprawdę dużego!"
       ],
       "exMe": [
-       "Wow, mocny ex! Będzie twarde starcie!"
+       "O rany, to powinno stać w muzeum!"
       ],
       "closeMe": [
-       "Prawie się przebiłeś! Walcz dalej!"
+       "Słyszę, jak ściana pęka…"
       ],
       "closeOp": [
-       "Już niewiele brakuje, trzymaj gardę!"
+       "Jeszcze jedno uderzenie i mam skarb."
       ],
       "rematch": [
-       "Rewanż? Zawsze jestem gotowy na kolejną rundę!"
+       "Łap kask i schodzimy na dół!"
       ]
      },
      "arch": "Excadrill ex i Regirock ex",
@@ -1035,38 +1035,38 @@
      "avatar": "🥋",
      "bg": "#b45309",
      "deck": "ct-fighting-2",
-     "lvlJunior": "normalny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Poczuj rytm walki! Moje Lucario ex i Medicham ex nie zwalniają tempa!",
+     "quote": "Hop! O mało cię nie przejechałam. Rolki zapięte, Lucario rozgrzany. Trzy, dwa, jeden!",
      "react": {
       "ko": [
-       "Ekstra! Prawdziwy nokaut mistrza!",
-       "Nieźle! Mój plan dostał mocny cios!"
+       "Wywrotka! Nic mi nie jest!",
+       "Lucario, wstajemy… no dobra, odpocznij."
       ],
       "hit": [
-       "Super energia! Tak trzymaj!",
-       "Szybki i czysty ruch!"
+       "Uh, zachwiało mną!",
+       "Szybkie! Lubię szybkie!"
       ],
       "behind": [
-       "Moja aura rośnie! Dogoń nas!",
-       "Rytm walki jest po mojej stronie!"
+       "Zrobiłam już dwa okrążenia, a ty?",
+       "Nie hamuj, bo cię zdubluję!"
       ],
-      "win": "Super pojedynek! Teraz zmierzysz się z samym Brockiem!",
-      "lose": "Było mega blisko — jeszcze raz i wygrasz!",
+      "win": "Co za jazda! Zwolnij trochę przed Brockiem, on jest jak ściana.",
+      "lose": "Meta! Chodź, pokażę ci, jak brać ten zakręt.",
       "ex": [
-       "Lucario ex wchodzi na matę!"
+       "Dopalacze włączone!"
       ],
       "exMe": [
-       "Masz ex? Świetnie, dajemy na pełnych obrotach!"
+       "Uuu, ktoś też ma dopalacze!"
       ],
       "closeMe": [
-       "Jesteś o krok od wygranej! Dawaj!"
+       "Siedzisz mi na ogonie!"
       ],
       "closeOp": [
-       "Jeszcze jedna runda i zwycięstwo jest moje!"
+       "Ostatnia prosta, cała naprzód!"
       ],
       "rematch": [
-       "Rewanż? Właśnie o to chodzi w treningu!"
+       "Nowe kółka, nowy tor. Ścigamy się!"
       ]
      },
      "arch": "Lucario ex i Medicham ex",
@@ -1078,38 +1078,38 @@
      "avatar": "🪨",
      "bg": "#7c2d12",
      "deck": "ct-fighting-3",
-     "lvlJunior": "trudny",
+     "lvlJunior": "sredni",
      "lvlPro": "trudny",
-     "quote": "Moja obrona nie pęka od lat. Udowodnij, że zasługujesz na Odznakę Głazu!",
+     "quote": "Witaj. Mam dziesięcioro rodzeństwa i gar gulaszu na ogniu, więc cierpliwości mi nie brakuje. A tobie?",
      "react": {
       "ko": [
-       "Znakomita technika! Przebiłeś mój mur!",
-       "Solidne KO — masz siłę i głowę do gry!"
+       "Skała też czasem pęka.",
+       "Wracaj, odpocznij. Zaraz cię opatrzę."
       ],
       "hit": [
-       "Dobrze przygotowana tura!",
-       "Szanuję taką determinację!"
+       "Porządny cios. Dbasz o swoje Pokémony, to widać.",
+       "Stoimy. My zawsze stoimy."
       ],
       "behind": [
-       "Twarda obrona daje efekty!",
-       "Spokój i siła — oto droga Kanto!"
+       "Powoli i do przodu. Tak wychowałem całą rodzinę.",
+       "Nie szarp się ze skałą. Znajdź szczelinę."
       ],
-      "win": "Brawo! Odznaka Głazu z dumą trafia do Ciebie!",
-      "lose": "Moja skała przetrwała — przemyśl plan i wróć!",
+      "win": "Dobrze zagrane. Odznaka Głazu dla ciebie i miska gulaszu. Bez dyskusji.",
+      "lose": "Nic się nie stało. Zjedz coś, pomyśl i spróbuj jeszcze raz.",
       "ex": [
-       "Wchodzi Mega Zygarde ex. Zobacz siłę ziemi!"
+       "Czas na coś naprawdę ciężkiego."
       ],
       "exMe": [
-       "Twój ex to poważny rywal. Dajmy z siebie wszystko!"
+       "Wspaniały! Musi dobrze jeść."
       ],
       "closeMe": [
-       "Jesteś tuż przed zdobyciem Odznaki Głazu!"
+       "Mur jeszcze stoi. Ledwo, ale stoi."
       ],
       "closeOp": [
-       "Trzymam jeszcze przewagę, ale to końcówka!"
+       "Gulasz prawie gotowy, partia też."
       ],
       "rematch": [
-       "Rewanż? Chętnie sprawdzę Twój nowy plan!"
+       "Dostawiłem ci talerz. Najpierw gramy."
       ]
      },
      "arch": "Mega Zygarde ex i Mamoswine ex",
@@ -1132,38 +1132,38 @@
     "avatar": "🥊",
     "bg": "#8c4a1c",
     "deck": "ct-league-1",
-    "lvlJunior": "normalny",
+    "lvlJunior": "sredni",
     "lvlPro": "trudny",
-    "quote": "Witaj w Lidze Indigo! Sprawdźmy hart ducha Twojej talii!",
+    "quote": "Hu! Ha! Trenuję w górach od świtu. Bez wind, bez wymówek. Pokaż, jak walczysz.",
     "react": {
      "ko": [
-      "Potężne uderzenie! Czuję siłę Twojego treningu!",
-      "Mocne KO — idziesz jak burza!"
+      "Upadł z honorem.",
+      "Dobry cios nie potrzebuje słów."
      ],
      "hit": [
-      "Dobra dyscyplina! Nie cofasz się!",
-      "Twardy ruch — szanuję to!"
+      "Hu! Poczułem!",
+      "Jeszcze raz. Mocniej."
      ],
      "behind": [
-      "Trening czyni mistrza — pokaż swoją determinację!",
-      "Moja siła przeważa!"
+      "Mięśnie nie kłamią.",
+      "Zmęczenie jest tylko w głowie."
      ],
-     "win": "Pokonałeś pierwszą próbę Elity! Cynthia już czeka!",
-     "lose": "Wstań i walcz dalej — Liga należy do wytrwałych!",
+     "win": "Twój duch jest twardszy niż moja klatka piersiowa. Idź. Cynthia czeka.",
+     "lose": "Upaść siedem razy, wstać osiem. Czekam przy worku treningowym.",
      "ex": [
-      "Mój ex ma żelazną wolę. Zmierz się z nim!"
+      "Oto mój partner od podnoszenia głazów."
      ],
      "exMe": [
-      "Ex po Twojej stronie. Dobre przygotowanie!"
+      "Potężny. Będzie godna walka."
      ],
      "closeMe": [
-      "Prawie mnie masz. Wytrzymaj do końca walki!"
+      "Oddycham. Stoję. Walczę dalej."
      ],
      "closeOp": [
-      "Zbliżam się do końca. Pokaż, że masz hart ducha!"
+      "Ostatnie powtórzenie!"
      ],
      "rematch": [
-      "Rewanż. Trening czyni mistrza, więc zaczynajmy!"
+      "Dziś zrobiłem tysiąc pompek. Teraz czas na ciebie."
      ]
     },
     "arch": "Pięści Kanto: Hariyama, Annihilape, Hawlucha",
@@ -1175,38 +1175,38 @@
     "avatar": "⭐",
     "bg": "#3b3b5c",
     "deck": "ct-league-2",
-    "lvlJunior": "normalny",
+    "lvlJunior": "sredni",
     "lvlPro": "trudny",
-    "quote": "Niesamowita podróż… ale do finału dzieli Cię jeszcze ta walka!",
+    "quote": "Cześć, jestem Cynthia. Zbieram stare legendy i nowe wspomnienia z walk. Stwórzmy dziś jedno.",
     "react": {
      "ko": [
-      "Cudowne zagranie! Twoje Pokémony naprawdę Ci ufają!",
-      "Przepiękne KO — zasługujesz na finał!"
+      "Dziękuję, wracaj. Byłaś dzielna.",
+      "Tak zaczynają się dobre historie."
      ],
      "hit": [
-      "Elegancja i precyzja — uwielbiam takie walki!",
-      "Świetnie czytasz planszę!"
+      "Garchomp tylko prychnęła, ale to był komplement.",
+      "Widzę, że ufacie sobie nawzajem."
      ],
      "behind": [
-      "Jeszcze wszystko może się zdarzyć — szukaj swojej szansy!",
-      "Każda tura uczy czegoś nowego!"
+      "W każdej legendzie bohater ma pod górkę.",
+      "Spokojnie. Ja też kiedyś zaczynałam od przegranych."
      ],
-     "win": "Wspaniale! W wielkim finale czeka na Ciebie sam Ash!",
-     "lose": "To była piękna partia — spróbuj raz jeszcze!",
+     "win": "Tę partię zapamiętam. Za drzwiami jest Ash. Pozdrów ode mnie Pikachu!",
+     "lose": "Lody na pocieszenie? Zawsze przy wyborze smaku myślę dłużej niż przy kartach.",
      "ex": [
-      "Moja Garchomp ex jest gotowa. Tańczmy na polu!"
+      "Znamy się, odkąd wykluła się z jajka."
      ],
      "exMe": [
-      "Pokémon ex u Ciebie! Piękny wybór."
+      "O takich opowiadają stare księgi."
      ],
      "closeMe": [
-      "Jesteś blisko finału. Nie spiesz się i myśl spokojnie."
+      "Serce mi bije szybciej. Dawno tak nie było."
      ],
      "closeOp": [
-      "Zostało mi niewiele. Ale walka dopiero się rozkręca."
+      "Ostatnia strona tej historii… chyba że ją przepiszesz."
      ],
      "rematch": [
-      "Rewanż? Z radością zagram jeszcze raz."
+      "Miałam nadzieję na ciąg dalszy!"
      ]
     },
     "arch": "Garchomp ex i Milotic",
@@ -1218,38 +1218,38 @@
     "avatar": "🧢",
     "bg": "#c82333",
     "deck": "ct-league-3",
-    "lvlJunior": "trudny",
+    "lvlJunior": "sredni",
     "lvlPro": "trudny",
-    "quote": "Zawsze chciałem zawalczyć z takim trenerem! Wybieram Cię — dajmy z siebie wszystko!",
+    "quote": "Hej, jestem Ash, a to Pikachu! Nie zjadłem śniadania, żeby zdążyć na tę walkę. Pikachu, wybieram ciebie!",
     "react": {
      "ko": [
-      "Łał! Niesamowite KO! Ale my się nigdy nie poddajemy!",
-      "Super cios! Pikachu, teraz nasza kolej!"
+      "Dzięki, stary, odpocznij. Resztę zrobimy my!",
+      "O rany! Pikachu, widziałeś to?"
      ],
      "hit": [
-      "Ekstra ruch! Uwielbiam takie emocje w walce!",
-      "Dajesz czadu! Ta walka jest niesamowita!"
+      "Wytrzymaj! Wiem, że dasz radę!",
+      "Ale kopnięcie! Aż mi czapka spadła."
      ],
      "behind": [
-      "Mamy przewagę, ale wiem, że masz jeszcze asa w rękawie!",
-      "Nie poddawaj się do ostatniej karty!"
+      "Tak jest! Dawaj, Pikachu!",
+      "Idzie nam świetnie, ale to jeszcze nie koniec, prawda?"
      ],
-     "win": "UDAŁO CI SIĘ! Jesteś nowym Mistrzem Ligi Indigo! To była najlepsza walka!",
-     "lose": "Ale walka! Następnym razem na pewno dasz radę — zróbmy rewanż!",
+     "win": "Aaa, ale to było super! Masz Puchar Ligi Indigo! Pikachu, bijemy brawo! A potem coś zjemy?",
+     "lose": "Wygraliśmy! Ale wiesz co? Ja przegrałem z milion razy, zanim tu trafiłem. Gramy jeszcze?",
      "ex": [
-      "Wchodzi ex! Razem damy radę, drużyno!"
+      "Teraz zobaczysz, co razem trenowaliśmy!"
      ],
      "exMe": [
-      "Super, masz ex! To będzie świetna walka!"
+      "Ale super! Też chcę takiego!"
      ],
      "closeMe": [
-      "Prawie mnie masz! Ale my się łatwo nie poddajemy!"
+      "To jeszcze nie koniec! Nigdy nie jest koniec, dopóki walczymy!"
      ],
      "closeOp": [
-      "Jeszcze chwila i wygramy! Dawaj, drużyno!"
+      "Jeszcze jeden! Pikachu, wszystko albo nic!"
      ],
      "rematch": [
-      "Rewanż! Czekałem na to! Zaczynamy!"
+      "Jesteś! Pikachu nie mógł usiedzieć na miejscu."
      ]
     },
     "arch": "Drużyna Asha: Mega Lucario ex + Pikachu ex",
@@ -1273,36 +1273,36 @@
     "deck": "ct-johto-1",
     "lvlJunior": "normalny",
     "lvlPro": "trudny",
-    "quote": "Moje wodne Pokémony czekały na taką walkę! Nie daj się porwać fali!",
+    "quote": "O, to ty jesteś od Asha? On do dziś nie oddał mi roweru. No dobrze, rozegrajmy to jak należy!",
     "react": {
      "ko": [
-      "Ojej! Moja fala się rozbiła!",
-      "Niezłe KO! Ale woda zawsze wraca!"
+      "No wiesz co! To było wredne!",
+      "Psyduck, nawet nie próbuj wychodzić."
      ],
      "hit": [
-      "Plusk! To było mocne!",
-      "Dobry cios, prawie mnie zmoczyłeś!"
+      "Ochlapało mnie!",
+      "Dobra, dobra, nie szalej."
      ],
      "behind": [
-      "Fala płynie w moją stronę!",
-      "Uważaj, robi się głęboko!"
+      "Syrenka z Cerulean znowu na czele!",
+      "Płyniesz pieskiem? Pomachaj mocniej!"
      ],
-     "win": "Brawo! Przepłynąłeś najtrudniejszą falę. Teraz czeka Gary!",
-     "lose": "Woda była dziś po mojej stronie. Spróbuj jeszcze raz!",
+     "win": "Ej, z tobą gra się lepiej niż z Ashem! Tylko mu nie mów. Gary jest następny.",
+     "lose": "Ha! I tak się pływa. Osusz się i gramy jeszcze raz.",
      "ex": [
-      "Wypływa mój Pokémon ex!"
+      "Moja gwiazda! Tylko patrz."
      ],
      "exMe": [
-      "Ex po Twojej stronie? Robi się ciekawie!"
+      "To nie jest robak, prawda? Uff, to dobrze."
      ],
      "closeMe": [
-      "Jeszcze trochę i dopłyniesz do brzegu!"
+      "Nie przegram! Mam trzy starsze siostry, wiesz, ile się nasłucham?"
      ],
      "closeOp": [
-      "Widzę już metę!"
+      "Jeszcze jeden nurek i po wszystkim!"
      ],
      "rematch": [
-      "Rewanż? Wskakuj do wody!"
+      "Wracasz! Roweru przypadkiem nie masz?"
      ]
     },
     "arch": "Mega Starmie ex",
@@ -1316,36 +1316,36 @@
     "deck": "ct-johto-2",
     "lvlJunior": "normalny",
     "lvlPro": "trudny",
-    "quote": "No proszę, kto doszedł aż tutaj. Pokaż, czego się nauczyłeś!",
+    "quote": "No proszę, kto doszedł aż tutaj. Mój fanklub ma dziś wolne, więc będziesz mieć mniej hałasu. Zaczynajmy.",
     "react": {
      "ko": [
-      "Hm. Tego się nie spodziewałem.",
-      "Dobre KO. Doceniam przygotowanie!"
+      "Dziadek by zanotował ten ruch.",
+      "Punkt dla ciebie. Jeden."
      ],
      "hit": [
-      "Nieźle, naprawdę trenowałeś.",
-      "Celny ruch."
+      "Nieźle jak na amatora. Żartuję. Trochę.",
+      "Ciekawe dane. Zapamiętam."
      ],
      "behind": [
-      "Badania i trening dają wyniki, widzisz?",
-      "Na razie prowadzę ja!"
+      "Tak wygląda różnica między szczęściem a badaniami.",
+      "Do zobaczenia… nie, czekaj, jeszcze gramy."
      ],
-     "win": "Wygrałeś uczciwie. W finale czeka Harrison, uważaj na niego!",
-     "lose": "Przemyśl plan i wróć. Będę czekał!",
+     "win": "Hm. Kiedyś bym się obraził. Dziś mówię: dobra walka. Harrison jest następny i nie żartuje.",
+     "lose": "Do zobaczenia później! I przyjdź na pewno, bo z tobą jest ciekawiej niż z książkami.",
      "ex": [
-      "Poznaj mojego Pokémona ex."
+      "Lata badań terenowych, proszę bardzo."
      ],
      "exMe": [
-      "Ex? W takim razie gramy na serio."
+      "Rzadki okaz. Mogę zrobić zdjęcie do notatek?"
      ],
      "closeMe": [
-      "Jesteś blisko. Teraz bez błędów!"
+      "Dobra, chowam notatnik. Teraz na serio."
      ],
      "closeOp": [
-      "Jeszcze jeden dobry ruch i koniec."
+      "Wyniki badań za trzy, dwa…"
      ],
      "rematch": [
-      "Rewanż? Zawsze jestem gotowy."
+      "Przejrzałem naszą ostatnią partię. Dwa razy."
      ]
     },
     "arch": "Mega Rayquaza ex",
@@ -1357,38 +1357,38 @@
     "avatar": "🔥",
     "bg": "#b8452a",
     "deck": "ct-johto-3",
-    "lvlJunior": "trudny",
+    "lvlJunior": "normalny",
     "lvlPro": "trudny",
-    "quote": "Przyjechałem z daleka po ten puchar. Daj z siebie wszystko!",
+    "quote": "Cześć, Harrison z Hoenn. Płynąłem tu trzy dni, żeby zagrać z najlepszymi. Miło cię poznać!",
     "react": {
      "ko": [
-      "Świetne KO! O taki finał mi chodziło!",
-      "Mocne! Ale mam jeszcze plan!"
+      "Słyszysz trybuny? To dla ciebie.",
+      "Dobra robota, wracaj. Zrobiłeś swoje."
      ],
      "hit": [
-      "Dobry cios!",
-      "Czuć, że to finał!"
+      "O to chodziło! Prawdziwy finał!",
+      "W Hoenn gra się inaczej. Podoba mi się wasz styl."
      ],
      "behind": [
-      "Mój Alakazam widzi Twój następny ruch!",
-      "Jeszcze wszystko możesz odwrócić!"
+      "Mam wiatr w żaglach!",
+      "Głowa do góry, widziałem większe powroty."
      ],
-     "win": "Puchar Srebrnej Konferencji jest Twój! Gratulacje, Mistrzu Johto!",
-     "lose": "To był wielki finał. Wróć silniejszy!",
+     "win": "Trzy dni rejsu i było warto! Puchar Srebrnej Konferencji jest twój. Odwiedź mnie w Hoenn!",
+     "lose": "Podaj rękę. Taki finał zapamiętam na długo. Za rok rewanż? Albo za pięć minut?",
      "ex": [
-      "Czas na mocniejszego zawodnika!"
+      "Czas na niespodziankę z domu."
      ],
      "exMe": [
-      "Ex w finale, pięknie!"
+      "Ale okaz! W Hoenn takich nie mamy."
      ],
      "closeMe": [
-      "Trybuny wstają. Jesteś o krok od pucharu!"
+      "Trybuny wstają. Ja też już ledwo siedzę!"
      ],
      "closeOp": [
-      "Puchar jest już blisko mnie!"
+      "Widzę puchar. Lśni jak morze w południe."
      ],
      "rematch": [
-      "Rewanż za finał? Z przyjemnością!"
+      "Przełożyłem statek powrotny. Dla takiej gry warto."
      ]
     },
     "arch": "Alakazam i Dudunsparce",
