@@ -8,6 +8,7 @@ Wszystkie własne karty (bossowie, stadiony, przyszłe) robimy tym samym szablon
 node tools/karty/karta.mjs moja-karta.json moja-karta.webp   # jedna karta
 node tools/karty/karta.mjs --bossowie                        # wszystkie z data/boss-cards.json
 node tools/karty/karta.mjs --bossowie fire-3                 # wybrane
+node tools/karty/karta.mjs --bossowie --do /tmp/karty         # do innego katalogu (porównanie)
 ```
 
 Potrzebny jest Playwright (`PW_DIR` = katalog z `node_modules`). Każdy wiersz wyniku ma kończyć się `ok`. „TEKST SIĘ NIE MIEŚCI” = skróć opis. Wzory opisów: `tools/karty/przyklady/`.
@@ -21,7 +22,9 @@ Potrzebny jest Playwright (`PW_DIR` = katalog z `node_modules`). Każdy wiersz w
 | `ilustracje/` | obrazki do okna (Pokémon ok. 686×428, stadion ok. 689×419) |
 | `portrety/` | portrety trenerów do medalionu |
 | `font/` | czcionki i licencje |
-| `karta.mjs` | generator |
+| `karta.mjs` | generator (Node + Playwright): pliki, zrzut, zapis WebP |
+
+Wygląd karty (HTML, CSS, dopasowanie tekstu, lista czcionek) jest w `src/karta-widok.js`. Ten sam moduł działa w przeglądarce: `wstaw(element, karta, zasoby)` rysuje kartę odizolowaną od stylów strony. Zmiana wyglądu = zmiana tylko w tym pliku, potem `node tests/karta-widok.mjs`.
 
 Płyty Darkness, Metal i Colorless są przebarwione z płyty Water, bo nie było dla nich wzorca.
 
