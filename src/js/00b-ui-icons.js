@@ -40,7 +40,20 @@ const UI_SVG = {
   next:     '<path d="M12 3.5v9M3.5 3.5L9.8 8l-6.3 4.5z" fill="currentColor" stroke="none"/>',
   hourglass:'<path d="M4.5 2.5h7M4.5 13.5h7M5.2 2.5c0 3 2.8 4.2 2.8 5.5s-2.8 2.5-2.8 5.5M10.8 2.5c0 3-2.8 4.2-2.8 5.5s2.8 2.5 2.8 5.5"/>',
   shield:   '<path d="M8 2l5 2v4c0 3.2-2.2 5.3-5 6-2.8-.7-5-2.8-5-6V4z"/>',
-  spark:    '<path d="M8 2l1.4 4L13.5 8l-4.1 2L8 14l-1.4-4L2.5 8l4.1-2z"/>'
+  spark:    '<path d="M8 2l1.4 4L13.5 8l-4.1 2L8 14l-1.4-4L2.5 8l4.1-2z"/>',
+  printer:  '<path d="M4.5 6V2.5h7V6M4.5 11H3a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 3 6h10a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 13 11h-1.5"/><rect x="4.5" y="9" width="7" height="4.5" rx=".6"/>',
+  bot:      '<rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M5.8 8.5h.1M10.1 8.5h.1M6 11h4"/>',
+  edit:     '<path d="M3 13l2.8-.6L12.5 5.7l-2.2-2.2L3.6 10.2zM9.2 4.6l2.2 2.2"/>',
+  help:     '<circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 0 1 3.4.7c0 1.2-1.7 1.4-1.7 2.5M8 11.7h.05"/>',
+  heart:    '<path d="M8 13.2S2.5 9.8 2.5 6A3 3 0 0 1 8 4.4 3 3 0 0 1 13.5 6c0 3.8-5.5 7.2-5.5 7.2z"/>',
+  flame:    '<path d="M8 2c2.5 2.4 4 4.7 4 7a4 4 0 0 1-8 0c0-1.5.7-3 1.7-4.2.2 1.2.9 2 1.6 2.2C7 5.4 7.3 3.6 8 2z"/>',
+  coin:     '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v6M6.5 6.5h2.5a1 1 0 0 1 0 2H7"/>',
+  search:   '<circle cx="7" cy="7" r="4.2"/><path d="M10.3 10.3L13.5 13.5"/>',
+  plus:     '<path d="M8 3v10M3 8h10"/>',
+  swap:     '<path d="M3 5.5h9M9.5 3L12 5.5 9.5 8M13 10.5H4M6.5 8L4 10.5 6.5 13"/>',
+  anchor:   '<circle cx="8" cy="4" r="1.4"/><path d="M8 5.4v7.6M5 7.5h6M3.5 10.5a4.5 4.5 0 0 0 9 0"/>',
+  cards:    '<rect x="3" y="3.5" width="7" height="9.5" rx="1.2"/><path d="M10 5l3 .8-1.6 7.5-1.4-.3"/>',
+  mountain: '<path d="M2 13l4.2-7.5L9.5 11l1.8-2.8L14 13z"/>'
 };
 
 function uiIcon(name, cls = "") {

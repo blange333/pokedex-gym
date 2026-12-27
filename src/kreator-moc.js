@@ -9,6 +9,21 @@ export function loadCatalog(url = "./data/klocki.json") {
 }
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const BLOCK_ICO = {
+  stan: "energy", wiecej_za: "plus", monety_x: "coin", lawka: "target", dla_siebie: "flame",
+  dobierz_atak: "cards", wylecz_siebie: "heart", odrzuc_energie: "flame",
+  mniej_obrazen: "shield", kolce: "swords", przetrwa: "star", drozsze_wycofanie: "anchor",
+  leczenie_trener: "heart", dobierz_trener: "cards", szukaj_pokemon: "search",
+  gust_trener: "target", zamien_aktywnego: "swap", odrzuc_reke_dobierz: "refresh",
+  odrzuc_energie_rywala: "ban", dolacz_energie_odrzuc: "energy", obrona_trener: "shield",
+  tool_hp: "heart", tool_ucieczka: "retreat", tool_obrazenia: "swords",
+  stadion_hp_stage2: "mountain", stadion_bez_tooli: "ban"
+};
+function blockIco(id) {
+  const n = BLOCK_ICO[id] || "spark";
+  if (typeof window !== "undefined" && typeof window.uiIcon === "function") return window.uiIcon(n);
+  return "";
+}
 
 function syncCardFromBlocks(state, catalog) {
   const texts = KL.renderCardTexts(state, catalog);
@@ -60,29 +75,29 @@ export async function renderPowerStep(slotEl, api) {
   slotEl.innerHTML = `
     <div class="kr-row" style="justify-content:space-between">
       <b>${en ? "Power budget" : "Siła karty"}: ${moc.punkty} / ${moc.budzet}</b>
-      ${moc.mocna ? `<span class="kr-badge-strong">MOCNA</span>` : `<span class="hint">${en ? "Balanced ✓" : "W budżecie ✓"}</span>`}
+      ${moc.mocna ? `<span class="kr-badge-strong">MOCNA</span>` : `<span class="kr-badge-ok">${en ? "Balanced ✓" : "W budżecie ✓"}</span>`}
     </div>
     <div class="kr-pbar${moc.mocna ? " over" : ""}"><i style="width:${pct}%"></i></div>
     ${isP && state.at && state.at.length > 1 ? `<div class="kr-row">${state.at.map((a, i) => `<button type="button" class="kr-btn${i === curAtkIdx ? " pri" : ""}" data-kpatk="${i}">${en ? "Attack" : "Atak"} ${i + 1}: ${esc(a.n || ("#" + (i + 1)))}</button>`).join("")}</div>` : ""}
     <p style="margin:4px 0 0;font-weight:600">${isP ? (en ? `Attack ${curAtkIdx + 1} blocks (max 2):` : `Klocki ataku ${curAtkIdx + 1} (maks. 2):`) : (en ? "Card effect blocks (max 2):" : "Klocki efektu (maks. 2):")}</p>
     <div class="kr-grid">${eligible.map(k => {
       const on = targetArr.some(x => x.id === k.id);
-      return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="main:${k.id}"><span>${k.ikona || ""} ${esc(en ? k.nazwa_en : k.nazwa)}</span><small>${k.wada ? (en ? "Drawback (−pts)" : "Wada (−pkt)") : (en ? "Effect" : "Efekt")}</small></button>`;
+      return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="main:${k.id}"><span style="display:inline-flex;align-items:center;gap:6px">${blockIco(k.id)}<span>${esc(en ? k.nazwa_en : k.nazwa)}</span></span><small>${k.wada ? (en ? "Drawback (−pts)" : "Wada (−pkt)") : (en ? "Effect" : "Efekt")}</small></button>`;
     }).join("")}</div>
     ${targetArr.map((inst, i) => {
       const sp = map.get(inst.id); if (!sp) return "";
-      return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px"><b>${sp.ikona || ""} ${esc(en ? sp.nazwa_en : sp.nazwa)}</b>${paramControls(sp, inst, "main", i)}</div>`;
+      return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px"><b style="display:inline-flex;align-items:center;gap:6px">${blockIco(sp.id)}<span>${esc(en ? sp.nazwa_en : sp.nazwa)}</span></b>${paramControls(sp, inst, "main", i)}</div>`;
     }).join("")}
     ${plPrev ? `<p style="margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px">„${esc(plPrev)}”</p>` : ""}
     ${isP ? `
       <p style="margin:6px 0 0;font-weight:600">${en ? "Optional Ability (max 1):" : "Opcjonalna Zdolność (maks. 1):"}</p>
       <div class="kr-grid">${abEligible.map(k => {
         const on = abArr.some(x => x.id === k.id);
-        return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="ab:${k.id}"><span>${k.ikona || ""} ${esc(en ? k.nazwa_en : k.nazwa)}</span><small>${en ? "Passive Ability" : "Zdolność pasywna"}</small></button>`;
+        return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="ab:${k.id}"><span style="display:inline-flex;align-items:center;gap:6px">${blockIco(k.id)}<span>${esc(en ? k.nazwa_en : k.nazwa)}</span></span><small>${en ? "Passive Ability" : "Zdolność pasywna"}</small></button>`;
       }).join("")}</div>
       ${abArr.map((inst, i) => {
         const sp = map.get(inst.id); if (!sp) return "";
-        return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px"><b>${sp.ikona || ""} ${esc(en ? sp.nazwa_en : sp.nazwa)}</b>${paramControls(sp, inst, "ab", i)}</div>`;
+        return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px"><b style="display:inline-flex;align-items:center;gap:6px">${blockIco(sp.id)}<span>${esc(en ? sp.nazwa_en : sp.nazwa)}</span></b>${paramControls(sp, inst, "ab", i)}</div>`;
       }).join("")}
       ${abPlPrev ? `<p style="margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px">„${esc(abPlPrev)}”</p>` : ""}
     ` : ""}`;

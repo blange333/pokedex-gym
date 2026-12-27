@@ -960,7 +960,7 @@ function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie co
   if(typeof campSyncSoon==="function") campSyncSoon(!!reset);
 /* @endif */
 }
-const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
+const CAMP_TRYB={junior:(typeof uiIcon==="function"?uiIcon("grad")+" ":"")+"Junior", pro:(typeof uiIcon==="function"?uiIcon("swords")+" ":"")+"Wyzwanie"};
 function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
 function campModeInfo(){ const m=CAMP.diff==="pro"?"pro":"junior"; campModeLvls(m==="pro"?"junior":"pro"); return CAMP_TRYB[m]+" – rywale: "+campModeLvls(m).join(" → "); }
 function campDone(stepId,diff){ return !!(CAMP.save.done && CAMP.save.done[campKey(stepId,diff)]); }
