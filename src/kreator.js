@@ -34,6 +34,8 @@ const TXT = {
     applyCrop: "Zapisz kadr",
     zoomLbl: "Powiększenie",
     portraitLbl: "Portret w medalionie:",
+    prizeLbl: "Nagrody za znokautowanie (wariant)",
+    prizes: [["", "1 nagroda · Zwykły"], ["ex", "2 nagrody · ex"], ["mega", "3 nagrody · Mega ex"]],
     hpLbl: "Punkty życia (HP)",
     typeLbl: "Typ Pokémona",
     weakLbl: "Słabość (×2)",
@@ -83,6 +85,8 @@ const TXT = {
     applyCrop: "Apply crop",
     zoomLbl: "Zoom",
     portraitLbl: "Medallion portrait:",
+    prizeLbl: "Prizes on KO (card tier)",
+    prizes: [["", "1 Prize · Regular"], ["ex", "2 Prizes · ex"], ["mega", "3 Prizes · Mega ex"]],
     hpLbl: "Hit Points (HP)",
     typeLbl: "Pokémon Type",
     weakLbl: "Weakness (×2)",
@@ -363,9 +367,13 @@ export function mount(rootEl, opts = {}) {
         ${state.at.map((a, i) => `<button type="button" class="kr-btn${i === atkIdx ? " pri" : ""}" data-kratk="${i}">${escH(L.atkTab)} ${i + 1}: ${escH(a.n || ("#" + (i + 1)))}</button>`).join("")}
         ${state.at.length < 2 ? `<button type="button" class="kr-btn" id="krAddAtk2">${escH(L.addAtk2)}</button>` : `<button type="button" class="kr-btn" id="krDelAtk2">✕ ${escH(L.delAtk2)}</button>`}
       </div>`;
+      const curOdm = state.odmiana || "";
       return `
+        <div><b>${escH(L.prizeLbl)}</b>
+          <div class="kr-row">${L.prizes.map(([val, lbl]) => `<button type="button" class="kr-btn${curOdm === val ? " pri" : ""}" data-krodm="${val}">${escH(lbl)}</button>`).join("")}</div>
+        </div>
         <div><b>${escH(L.hpLbl)}</b>
-          <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="340" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
+          <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="380" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
         </div>
         <div><b>${escH(L.typeLbl)}</b><div class="kr-egrid">${KV.TYPY.map(ty => eBtn(ty, "data-krtype", state.t === ty)).join("")}</div></div>
         <div><b>${escH(L.weakLbl)}</b><div class="kr-egrid"><button type="button" class="kr-btn${!state.w ? " pri" : ""}" data-krweak="">${escH(L.none)}</button>${KV.TYPY.filter(x => x !== "Colorless").map(ty => eBtn(ty, "data-krweak", state.w === ty)).join("")}</div></div>
@@ -595,7 +603,12 @@ export function mount(rootEl, opts = {}) {
     wireCropDrag();
 
     // Krok 3
-    const setHp = v => { pushUndo(); state.hp = Math.max(30, Math.min(340, Math.round(v / 10) * 10)); saveDraft(); render(); };
+    const setHp = v => { pushUndo(); state.hp = Math.max(30, Math.min(380, Math.round(v / 10) * 10)); saveDraft(); render(); };
+    rootEl.querySelectorAll("[data-krodm]").forEach(b => b.addEventListener("click", () => {
+      pushUndo();
+      state.odmiana = b.dataset.krodm || null;
+      saveDraft(); render();
+    }));
     const hpR = rootEl.querySelector("#krHp");
     if (hpR) hpR.addEventListener("input", () => { state.hp = +hpR.value; hpR.nextElementSibling.nextElementSibling.textContent = state.hp; saveDraft(); updatePreview(); });
     rootEl.querySelectorAll("[data-krhp]").forEach(b => b.addEventListener("click", () => setHp(state.hp + (+b.dataset.krhp))));

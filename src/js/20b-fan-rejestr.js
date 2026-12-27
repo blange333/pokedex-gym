@@ -15,7 +15,8 @@
       r: [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
       ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
       at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: String(a.d || ""), e: a.e || "", epl: a.epl || "" })),
-      ex: fan.odmiana === "ex" || fan.odmiana === "tera" ? 1 : 0,
+      ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
+      mega: fan.odmiana === "mega" ? 1 : 0,
       tera: fan.odmiana === "tera" ? 1 : 0,
       p: [pid], fan: true, mocna: !!(fan.moc && fan.moc.mocna), autor: fan.autor || ""
     } : {

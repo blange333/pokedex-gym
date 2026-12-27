@@ -190,7 +190,8 @@ export function calcPower(card, catalog) {
   let budzet = 10;
   if (typ === "pokemon") {
     budzet = card.etap === "Stage 2" ? 18 : card.etap === "Stage 1" ? 14 : 10;
-    if (card.odmiana === "ex" || card.odmiana === "tera") budzet += 6;
+    if (card.odmiana === "mega") budzet += 11;
+    else if (card.odmiana === "ex" || card.odmiana === "tera") budzet += 6;
   } else {
     budzet = typ === "supporter" ? 8 : 6;
   }
