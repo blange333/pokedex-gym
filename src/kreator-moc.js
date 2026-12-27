@@ -24,22 +24,23 @@ function syncCardFromBlocks(state, catalog) {
 
 export async function renderPowerStep(slotEl, api) {
   if (!slotEl) return;
-  const { state, pushUndo, saveDraft, render, updatePreview, uiLang } = api;
+  const { state, atkIdx = 0, setAtkIdx, pushUndo, saveDraft, render, updatePreview, uiLang } = api;
   const en = uiLang() === "en";
   let catalog;
   try { catalog = await loadCatalog(); } catch (e) { slotEl.innerHTML = `<p class="hint">Błąd katalogu klocków: ${esc(e.message)}</p>`; return; }
   syncCardFromBlocks(state, catalog);
   const map = KL.byId(catalog);
   const isP = (state.typ || "pokemon") === "pokemon";
+  const curAtkIdx = isP && state.at && state.at[atkIdx] ? atkIdx : 0;
   const where = isP ? "atak" : (state.typ || "item");
   const eligible = catalog.klocki.filter(k => k.gdzie.includes(where));
-  const targetArr = isP ? ((state.at && state.at[0] && (state.at[0].klocki || (state.at[0].klocki = []))) || []) : (state.klocki || (state.klocki = []));
+  const targetArr = isP ? ((state.at && state.at[curAtkIdx] && (state.at[curAtkIdx].klocki || (state.at[curAtkIdx].klocki = []))) || []) : (state.klocki || (state.klocki = []));
   const abEligible = isP ? catalog.klocki.filter(k => k.gdzie.includes("zdolnosc")) : [];
   const abArr = isP && state.ab && state.ab[0] ? (state.ab[0].klocki || []) : [];
 
   const moc = state.moc || KL.calcPower(state, catalog);
   const pct = Math.min(100, Math.round((moc.punkty / Math.max(1, moc.budzet)) * 100));
-  const plPrev = isP ? ((state.at && state.at[0] && state.at[0].epl) || "") : (state.epl || "");
+  const plPrev = isP ? ((state.at && state.at[curAtkIdx] && state.at[curAtkIdx].epl) || "") : (state.epl || "");
   const abPlPrev = isP && state.ab && state.ab[0] ? (state.ab[0].epl || "") : "";
 
   const paramControls = (spec, inst, scope, idx) => {
@@ -62,7 +63,8 @@ export async function renderPowerStep(slotEl, api) {
       ${moc.mocna ? `<span class="kr-badge-strong">MOCNA</span>` : `<span class="hint">${en ? "Balanced ✓" : "W budżecie ✓"}</span>`}
     </div>
     <div class="kr-pbar${moc.mocna ? " over" : ""}"><i style="width:${pct}%"></i></div>
-    <p style="margin:4px 0 0;font-weight:600">${isP ? (en ? "Attack blocks (max 2):" : "Klocki ataku (maks. 2):") : (en ? "Card effect blocks (max 2):" : "Klocki efektu (maks. 2):")}</p>
+    ${isP && state.at && state.at.length > 1 ? `<div class="kr-row">${state.at.map((a, i) => `<button type="button" class="kr-btn${i === curAtkIdx ? " pri" : ""}" data-kpatk="${i}">${en ? "Attack" : "Atak"} ${i + 1}: ${esc(a.n || ("#" + (i + 1)))}</button>`).join("")}</div>` : ""}
+    <p style="margin:4px 0 0;font-weight:600">${isP ? (en ? `Attack ${curAtkIdx + 1} blocks (max 2):` : `Klocki ataku ${curAtkIdx + 1} (maks. 2):`) : (en ? "Card effect blocks (max 2):" : "Klocki efektu (maks. 2):")}</p>
     <div class="kr-grid">${eligible.map(k => {
       const on = targetArr.some(x => x.id === k.id);
       return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="main:${k.id}"><span>${k.ikona || ""} ${esc(en ? k.nazwa_en : k.nazwa)}</span><small>${k.wada ? (en ? "Drawback (−pts)" : "Wada (−pkt)") : (en ? "Effect" : "Efekt")}</small></button>`;
@@ -85,6 +87,7 @@ export async function renderPowerStep(slotEl, api) {
       ${abPlPrev ? `<p style="margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px">„${esc(abPlPrev)}”</p>` : ""}
     ` : ""}`;
 
+  slotEl.querySelectorAll("[data-kpatk]").forEach(b => b.addEventListener("click", () => { if (setAtkIdx) setAtkIdx(+b.dataset.kpatk); }));
   slotEl.querySelectorAll("[data-ktog]").forEach(b => b.addEventListener("click", () => {
     const [scope, id] = b.dataset.ktog.split(":");
     const sp = map.get(id); if (!sp) return;

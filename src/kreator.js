@@ -38,6 +38,9 @@ const TXT = {
     atkDmg: "Obrażenia ataku",
     atkCost: "Koszt Energii (kliknij, aby dodać; kliknij poniżej, aby usunąć)",
     clearCost: "Wyczyść koszt",
+    addAtk2: "+ Dodaj 2. atak",
+    delAtk2: "Usuń 2. atak",
+    atkTab: "Atak",
     powerSlot: "Krok 4 (Moc i klocki efektów) — aktywny po podpięciu katalogu klocków (K3).",
     atkText: "Opis efektu (EN na karcie):",
     cardName: "Nazwa karty",
@@ -79,6 +82,9 @@ const TXT = {
     atkDmg: "Attack damage",
     atkCost: "Energy cost (tap to add; tap chips below to remove)",
     clearCost: "Clear cost",
+    addAtk2: "+ Add 2nd attack",
+    delAtk2: "Remove 2nd attack",
+    atkTab: "Attack",
     powerSlot: "Step 4 (Power & effect blocks) — enabled with the blocks catalog (K3).",
     atkText: "Effect text (EN on card):",
     cardName: "Card name",
@@ -240,6 +246,7 @@ export function mount(rootEl, opts = {}) {
   const basePath = opts.basePath || "./tools/karty/";
   const imgUrlCache = new Map(); // id -> dataURL
   let step = 0;
+  let atkIdx = 0;
   let undoStack = [];
   let state = loadDraft();
   let cropSrcImg = null, cropRawUrl = null, cropState = [0.5, 0.5, 1];
@@ -332,9 +339,15 @@ export function mount(rootEl, opts = {}) {
       if (state.typ !== "pokemon") {
         return `<label style="font-weight:600">${escH(L.atkText)}<textarea class="kr-inp" id="krTrainerE" rows="3">${escH(state.e || "")}</textarea></label>`;
       }
-      const a0 = (state.at && state.at[0]) || { n: "Spark Jump", cost: ["Lightning"], d: "40", e: "", klocki: [] };
+      if (!Array.isArray(state.at) || !state.at.length) state.at = [{ n: "Spark Jump", cost: ["Lightning"], d: "40", e: "", klocki: [] }];
+      if (atkIdx >= state.at.length) atkIdx = 0;
+      const a0 = state.at[atkIdx];
       const dmgNum = parseInt(a0.d, 10) || 0;
       const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${ty}" title="${ty}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
+      const atkBar = `<div class="kr-row" style="padding-top:4px;border-top:1px solid var(--line)">
+        ${state.at.map((a, i) => `<button type="button" class="kr-btn${i === atkIdx ? " pri" : ""}" data-kratk="${i}">${escH(L.atkTab)} ${i + 1}: ${escH(a.n || ("#" + (i + 1)))}</button>`).join("")}
+        ${state.at.length < 2 ? `<button type="button" class="kr-btn" id="krAddAtk2">${escH(L.addAtk2)}</button>` : `<button type="button" class="kr-btn" id="krDelAtk2">✕ ${escH(L.delAtk2)}</button>`}
+      </div>`;
       return `
         <div><b>${escH(L.hpLbl)}</b>
           <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="340" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
@@ -342,7 +355,8 @@ export function mount(rootEl, opts = {}) {
         <div><b>${escH(L.typeLbl)}</b><div class="kr-egrid">${KV.TYPY.map(ty => eBtn(ty, "data-krtype", state.t === ty)).join("")}</div></div>
         <div><b>${escH(L.weakLbl)}</b><div class="kr-egrid"><button type="button" class="kr-btn${!state.w ? " pri" : ""}" data-krweak="">${escH(L.none)}</button>${KV.TYPY.filter(x => x !== "Colorless").map(ty => eBtn(ty, "data-krweak", state.w === ty)).join("")}</div></div>
         <div><b>${escH(L.rcLbl)}</b><div class="kr-row">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="kr-btn${state.rc === n ? " pri" : ""}" data-krrc="${n}">${n}</button>`).join("")}</div></div>
-        <div><b>${escH(L.atkName)}</b><input class="kr-inp" id="krAtkN" value="${escH(a0.n)}"></div>
+        ${atkBar}
+        <div><b>${escH(L.atkName)} (${atkIdx + 1})</b><input class="kr-inp" id="krAtkN" value="${escH(a0.n)}"></div>
         <div><b>${escH(L.atkDmg)}</b>
           <div class="kr-slider"><button type="button" class="kr-btn" data-krdmg="-10">−</button><input type="range" id="krDmg" min="0" max="260" step="10" value="${dmgNum}"><button type="button" class="kr-btn" data-krdmg="10">+</button><span class="kr-val">${dmgNum}</span></div>
         </div>
@@ -481,7 +495,23 @@ export function mount(rootEl, opts = {}) {
     rootEl.querySelectorAll("[data-krtype]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.t = b.dataset.krtype; saveDraft(); render(); }));
     rootEl.querySelectorAll("[data-krweak]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.w = b.dataset.krweak || null; saveDraft(); render(); }));
     rootEl.querySelectorAll("[data-krrc]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.rc = +b.dataset.krrc; saveDraft(); render(); }));
-    const a0 = state.typ === "pokemon" && state.at && state.at[0];
+    const a0 = state.typ === "pokemon" && state.at && state.at[atkIdx];
+    rootEl.querySelectorAll("[data-kratk]").forEach(b => b.addEventListener("click", () => { atkIdx = +b.dataset.kratk; render(); }));
+    rootEl.querySelector("#krAddAtk2")?.addEventListener("click", () => {
+      if (!Array.isArray(state.at) || state.at.length >= 2) return;
+      pushUndo();
+      const ty = state.t || "Colorless";
+      state.at.push({ n: "Power Strike", cost: [ty, ty, "Colorless"], d: "80", e: "", klocki: [] });
+      atkIdx = 1;
+      saveDraft(); render();
+    });
+    rootEl.querySelector("#krDelAtk2")?.addEventListener("click", () => {
+      if (!Array.isArray(state.at) || state.at.length < 2) return;
+      pushUndo();
+      state.at.splice(1, 1);
+      atkIdx = 0;
+      saveDraft(); render();
+    });
     const an = rootEl.querySelector("#krAtkN");
     if (an && a0) an.addEventListener("input", () => { a0.n = an.value; saveDraft(); updatePreview(); });
     const dr = rootEl.querySelector("#krDmg");
@@ -503,7 +533,7 @@ export function mount(rootEl, opts = {}) {
 
     // Krok 4
     if (step === 3 && typeof powerHook === "function") {
-      powerHook(rootEl.querySelector("#krPowerSlot"), { state, pushUndo, saveDraft, render, updatePreview, uiLang });
+      powerHook(rootEl.querySelector("#krPowerSlot"), { state, atkIdx, setAtkIdx: i => { atkIdx = i; render(); }, pushUndo, saveDraft, render, updatePreview, uiLang });
     } else {
       const ef = rootEl.querySelector("#krEffText");
       if (ef) ef.addEventListener("input", () => { if (state.typ === "pokemon" && state.at && state.at[0]) state.at[0].e = ef.value; else state.e = ef.value; saveDraft(); updatePreview(); });
