@@ -27,9 +27,9 @@ function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const 
 function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @else */
 function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+/* @endif */
 /* @if kreator */
   if(window.FAN_REG&&FAN_REG.brakujaceWStarcie()) return; /* talia z własną kartą, której nie ma na tym urządzeniu: komunikat zamiast okrojonej talii */
-/* @endif */
 /* @endif */
   GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
@@ -1058,6 +1058,7 @@ async function campStartStep(groupId, stepIdx){
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
 /* @if kreator */
+  { const d=String(myDeckId||"").startsWith("my:")?DECKS[myDeckId.slice(3)]:null, m=d&&window.FAN_REG?FAN_REG.fanSprawdzBrakujace(d):[]; if(m.length){ toast(`Brakuje własnych kart: ${m.length}. Partia nie ruszy z okrojoną talią.`); return; } } /* jak w gpStart */
   if(localStorage.getItem("ptcg-camp-fan-me")==="0" && A.list && A.list.some(c=>c&&(c.fan||String(c.k||"").startsWith("fan-")))){
     toast("Wyłączyłeś własne karty gracza w Przygodzie — włącz przełącznik albo wybierz zwykłą talię.");
     return;
