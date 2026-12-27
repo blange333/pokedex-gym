@@ -221283,6 +221283,1667 @@
       "status": "full",
       "roles": [],
       "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "f9e33af0ce",
+      "cardName": "Air Balloon",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Air Balloon",
+          "srcText": "The Retreat Cost of the Pokémon this card is attached to is {C}{C} less.",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "The Retreat Cost of the Pokémon this card is attached to is {C}{C} less.",
+              "st": "eng"
+            }
+          ],
+          "engine": [
+            "rc"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "engine",
+              "params": {
+                "text": "The Retreat Cost of the Pokémon this card is attached to is {C}{C} less.",
+                "keys": [
+                  "rc"
+                ]
+              },
+              "st": "eng",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 0,
+            "eng": 1,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "partial",
+          "engineOnly": true
+        }
+      ],
+      "status": "partial",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "07011d9283",
+      "cardName": "Battle Cage",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Battle Cage",
+          "srcText": "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon. (Damage from attacks is still taken.)",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Prevent all damage counters from being placed on Benched Pokémon (both yours and your opponent's) by effects of attacks and Abilities from the opponent's Pokémon.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "prevent",
+                "what": "damage_counters",
+                "target": {
+                  "zone": "bench",
+                  "owner": "both",
+                  "filt": [],
+                  "guess": false,
+                  "desc": "Benched Pokémon (both yours and your opponent's)"
+                },
+                "source": {
+                  "kinds": [
+                    "attack_effect",
+                    "ability"
+                  ],
+                  "owner": "opp_of_target",
+                  "filt": [],
+                  "zone": "any",
+                  "guess": false,
+                  "desc": "effects of attacks and Abilities from the opponent's Pokémon"
+                },
+                "scope": "while_in_play"
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "79d6faf4ed",
+      "cardName": "Binding Mochi",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Binding Mochi",
+          "srcText": "Attacks used by the Poisoned Pokémon this card is attached to do 40 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "Attacks used by the Poisoned Pokémon this card is attached to do 40 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+              "st": "ok"
+            }
+          ],
+          "engine": [
+            "mochi"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "damage_bonus",
+              "params": {
+                "who": "the Poisoned Pokémon this card is attached to",
+                "n": 40,
+                "extra": "(before applying Weakness and Resistance)",
+                "slots": {
+                  "verb": "damage_plus",
+                  "n": 40,
+                  "target": {
+                    "zone": "mon",
+                    "owner": "self",
+                    "ref": "this",
+                    "filt": {
+                      "status": "poisoned"
+                    }
+                  },
+                  "pre_wr": true
+                }
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "6ac8afd1aa",
+      "cardName": "Brave Bangle",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Brave Bangle",
+          "srcText": "If the Pokémon this card is attached to doesn't have a Rule Box, the attacks it uses do 30 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance). (Pokémon ex, Pokémon V, etc. have Rule Boxes.)",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "If the Pokémon this card is attached to doesn't have a Rule Box, the attacks it uses do 30 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+              "st": "eng"
+            }
+          ],
+          "engine": [
+            "bangle"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "engine",
+              "params": {
+                "text": "If the Pokémon this card is attached to doesn't have a Rule Box, the attacks it uses do 30 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+                "keys": [
+                  "bangle"
+                ]
+              },
+              "st": "eng",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 0,
+            "eng": 1,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "partial",
+          "engineOnly": true
+        }
+      ],
+      "status": "partial",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "cae246f836",
+      "cardName": "Counter Gain",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Counter Gain",
+          "srcText": "If you have more Prize cards remaining than your opponent, attacks used by the Pokémon this card is attached to cost {C} less.",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "If you have more Prize cards remaining than your opponent, attacks used by the Pokémon this card is attached to cost {C} less.",
+              "st": "ok"
+            }
+          ],
+          "engine": [
+            "cgain"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "if",
+              "op": "prizes_more",
+              "params": {},
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            },
+            {
+              "id": "n3",
+              "cat": "effect",
+              "op": "cost_reduce",
+              "params": {
+                "who": "the Pokémon this card is attached to",
+                "each": ""
+              },
+              "st": "ok",
+              "x": 2,
+              "y": 1,
+              "d": 1,
+              "loose": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            },
+            {
+              "from": "n2",
+              "out": "then",
+              "to": "n3",
+              "in": "flow"
+            }
+          ],
+          "cols": 3,
+          "rows": 2,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": true
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "a57b14851c",
+      "cardName": "Cynthia's Power Weight",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Cynthia's Power Weight",
+          "srcText": "The Cynthia's Pokémon this card is attached to gets +70 HP.",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "The Cynthia's Pokémon this card is attached to gets +70 HP.",
+              "st": "ok"
+            }
+          ],
+          "engine": [
+            "hpN"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "hp_bonus",
+              "params": {
+                "n": 70,
+                "who": "Cynthia's Pokémon",
+                "slots": {
+                  "verb": "hp",
+                  "n": 70,
+                  "target": {
+                    "zone": "mon",
+                    "owner": "self",
+                    "filt": {
+                      "kind": "pokemon",
+                      "name": "Cynthia's"
+                    }
+                  }
+                }
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "a37a3fd918",
+      "cardName": "Festival Grounds",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Festival Grounds",
+          "srcText": "Each Pokémon that has any Energy attached (both yours and your opponent's) recovers from all Special Conditions and can't be affected by any Special Conditions.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Each Pokémon that has any Energy attached (both yours and your opponent's) recovers from all Special Conditions and can't be affected by any Special Conditions.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "cant",
+                "what": "status",
+                "recover": true,
+                "sts": [
+                  "all"
+                ],
+                "target": {
+                  "zone": "any",
+                  "owner": "both",
+                  "filt": [
+                    "energy:any"
+                  ],
+                  "guess": false,
+                  "desc": "Each Pokémon that has any Energy attached (both yours and your opponent's)"
+                },
+                "scope": "while_in_play"
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "879f9be46c",
+      "cardName": "Full Metal Lab",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Full Metal Lab",
+          "srcText": "{M} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "{M} Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "reduce",
+                "what": "damage",
+                "target": {
+                  "zone": "any",
+                  "owner": "both",
+                  "filt": [
+                    "type:M"
+                  ],
+                  "guess": false,
+                  "desc": "{M} Pokémon (both yours and your opponent's)"
+                },
+                "source": {
+                  "kinds": [
+                    "attack_damage"
+                  ],
+                  "owner": "opp_of_target",
+                  "filt": [],
+                  "zone": "any",
+                  "guess": false,
+                  "desc": "attacks from the opponent's Pokémon"
+                },
+                "scope": "while_in_play",
+                "n": 30
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "eae129ff75",
+      "cardName": "Granite Cave",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Granite Cave",
+          "srcText": "Steven's Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon (after applying Weakness and Resistance).",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Steven's Pokémon (both yours and your opponent's) take 30 less damage from attacks from the opponent's Pokémon.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "reduce",
+                "what": "damage",
+                "target": {
+                  "zone": "any",
+                  "owner": "both",
+                  "filt": [
+                    "name:Steven's"
+                  ],
+                  "guess": false,
+                  "desc": "Steven's Pokémon (both yours and your opponent's)"
+                },
+                "source": {
+                  "kinds": [
+                    "attack_damage"
+                  ],
+                  "owner": "opp_of_target",
+                  "filt": [],
+                  "zone": "any",
+                  "guess": false,
+                  "desc": "attacks from the opponent's Pokémon"
+                },
+                "scope": "while_in_play",
+                "n": 30
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "dec3dc496b",
+      "cardName": "Gravity Mountain",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Gravity Mountain",
+          "srcText": "Each Stage 2 Pokémon in play (both yours and your opponent's) gets -30 HP.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Each Stage 2 Pokémon in play (both yours and your opponent's) gets -30 HP.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "hp_bonus",
+              "params": {
+                "n": -30,
+                "who": "Each Stage 2 Pokémon in play (both yours and your opponent's)",
+                "slots": {
+                  "verb": "hp",
+                  "n": -30,
+                  "target": {
+                    "zone": "mon",
+                    "owner": "both",
+                    "filt": {
+                      "kind": "pokemon",
+                      "stage": "Stage 2"
+                    }
+                  }
+                }
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "7740bbeabb",
+      "cardName": "Hero's Cape",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Hero's Cape",
+          "srcText": "The Pokémon this card is attached to gets +100 HP.",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "The Pokémon this card is attached to gets +100 HP.",
+              "st": "ok"
+            }
+          ],
+          "engine": [
+            "hp"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "hp_bonus",
+              "params": {
+                "n": 100
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "88c660238a",
+      "cardName": "Hop's Choice Band",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Hop's Choice Band",
+          "srcText": "Attacks used by the Hop's Pokémon this card is attached to cost {C} less and do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "Attacks used by the Hop's Pokémon this card is attached to cost {C} less and do 30 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).",
+              "st": "ok"
+            }
+          ],
+          "engine": [
+            "hopB"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "damage_bonus",
+              "params": {
+                "who": "the Hop's Pokémon this card is attached to cost {C} less and",
+                "n": 30,
+                "extra": "(before applying Weakness and Resistance)"
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0,
+              "loose": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": true
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "393ad3d9d5",
+      "cardName": "Jamming Tower",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Jamming Tower",
+          "srcText": "Pokémon Tools attached to each Pokémon (both yours and your opponent's) have no effect.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Pokémon Tools attached to each Pokémon (both yours and your opponent's) have no effect.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "cant",
+                "what": "tools",
+                "target": {
+                  "zone": "any",
+                  "owner": "both",
+                  "filt": [],
+                  "guess": false,
+                  "desc": "each Pokémon (both yours and your opponent's)"
+                },
+                "scope": "while_in_play"
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "666f966ef0",
+      "cardName": "Lively Stadium",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Lively Stadium",
+          "srcText": "Each Basic Pokémon in play (both yours and your opponent's) gets +30 HP.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Each Basic Pokémon in play (both yours and your opponent's) gets +30 HP.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "hp_bonus",
+              "params": {
+                "n": 30,
+                "who": "Each Basic Pokémon in play (both yours and your opponent's)",
+                "slots": {
+                  "verb": "hp",
+                  "n": 30,
+                  "target": {
+                    "zone": "mon",
+                    "owner": "both",
+                    "filt": {
+                      "kind": "pokemon",
+                      "stage": "Basic"
+                    }
+                  }
+                }
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "34296bd6b8",
+      "cardName": "Maximum Belt",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Maximum Belt",
+          "srcText": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "Attacks used by the Pokémon this card is attached to do 50 more damage to your opponent's Active Pokémon ex (before applying Weakness and Resistance).",
+              "st": "ok"
+            }
+          ],
+          "engine": [
+            "vsEx"
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "effect",
+              "op": "damage_bonus",
+              "params": {
+                "who": "the Pokémon this card is attached to",
+                "n": 50,
+                "extra": "ex (before applying Weakness and Resistance)"
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0,
+              "loose": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": true
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "a537595981",
+      "cardName": "N's Castle",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "N's Castle",
+          "srcText": "N's Pokémon in play (both yours and your opponent's) have no Retreat Cost.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "N's Pokémon in play (both yours and your opponent's) have no Retreat Cost.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "reduce",
+                "what": "retreat_cost",
+                "target": {
+                  "zone": "any",
+                  "owner": "both",
+                  "filt": [
+                    "name:N's"
+                  ],
+                  "guess": false,
+                  "desc": "N's Pokémon in play (both yours and your opponent's)"
+                },
+                "source": {
+                  "kinds": [
+                    "any"
+                  ],
+                  "owner": "any",
+                  "filt": [],
+                  "zone": "any",
+                  "guess": false,
+                  "desc": ""
+                },
+                "scope": "while_in_play",
+                "n": 99
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "6b1dd38c7d",
+      "cardName": "Neutralization Zone",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Neutralization Zone",
+          "srcText": "Prevent all damage done to Pokémon that don't have a Rule Box (both yours and your opponent's) by attacks from the opponent's Pokémon ex and Pokémon V. (Pokémon ex, Pokémon V, etc. have Rule Boxes.)\n\nThis card can't be put into your hand or deck from the discard pile.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Prevent all damage done to Pokémon that don't have a Rule Box (both yours and your opponent's) by attacks from the opponent's Pokémon ex and Pokémon V.",
+              "st": "ok"
+            },
+            {
+              "t": "This card can't be put into your hand or deck from the discard pile.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "prevent",
+                "what": "damage",
+                "target": {
+                  "zone": "any",
+                  "owner": "both",
+                  "filt": [
+                    "norb"
+                  ],
+                  "guess": false,
+                  "desc": "Pokémon that don't have a Rule Box (both yours and your opponent's)"
+                },
+                "source": {
+                  "kinds": [
+                    "attack_damage"
+                  ],
+                  "owner": "opp_of_target",
+                  "filt": [
+                    "exv"
+                  ],
+                  "zone": "any",
+                  "guess": false,
+                  "desc": "attacks from the opponent's Pokémon ex and Pokémon V"
+                },
+                "scope": "while_in_play"
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            },
+            {
+              "id": "n3",
+              "cat": "effect",
+              "op": "restriction",
+              "params": {
+                "text": "be put into your hand or deck from the discard pile"
+              },
+              "st": "ok",
+              "x": 2,
+              "y": 0,
+              "d": 0,
+              "s": 1,
+              "loose": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            },
+            {
+              "from": "n2",
+              "out": "flow",
+              "to": "n3",
+              "in": "flow"
+            }
+          ],
+          "cols": 3,
+          "rows": 1,
+          "cov": {
+            "s": 2,
+            "ok": 2,
+            "eng": 0,
+            "raw": 0,
+            "loose": true
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "bf20e02a0c",
+      "cardName": "Nighttime Mine",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Nighttime Mine",
+          "srcText": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost {C} more.",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost {C} more.",
+              "st": "raw"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "raw_unparsed",
+              "op": "raw_unparsed",
+              "params": {
+                "text": "Attacks used by each Tera Pokémon in play (both yours and your opponent's) cost {C} more."
+              },
+              "st": "raw",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 0,
+            "eng": 0,
+            "raw": 1,
+            "loose": false
+          },
+          "status": "raw",
+          "engineOnly": false
+        }
+      ],
+      "status": "raw",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "4c0729d169",
+      "cardName": "Postwick",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "stadium",
+          "name": "Postwick",
+          "srcText": "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+          "sub": "Stadium",
+          "sents": [
+            {
+              "t": "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance).",
+              "st": "raw"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "raw_unparsed",
+              "op": "raw_unparsed",
+              "params": {
+                "text": "Attacks used by Hop's Pokémon (both yours and your opponent's) do 30 more damage to the opponent's Active Pokémon (before applying Weakness and Resistance)."
+              },
+              "st": "raw",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 0,
+            "eng": 0,
+            "raw": 1,
+            "loose": false
+          },
+          "status": "raw",
+          "engineOnly": false
+        }
+      ],
+      "status": "raw",
+      "roles": [],
+      "approved": true
+    },
+    {
+      "schema": "cardflow/v1.1",
+      "cardKey": "1d77384611",
+      "cardName": "Sacred Charm",
+      "source": "auto",
+      "effects": [
+        {
+          "id": "e1",
+          "kind": "tool",
+          "name": "Sacred Charm",
+          "srcText": "The Pokémon this card is attached to takes 30 less damage from attacks from your opponent's Pokémon that have an Ability (after applying Weakness and Resistance).",
+          "sub": "Tool",
+          "sents": [
+            {
+              "t": "The Pokémon this card is attached to takes 30 less damage from attacks from your opponent's Pokémon that have an Ability.",
+              "st": "ok"
+            }
+          ],
+          "engine": [],
+          "nodes": [
+            {
+              "id": "n1",
+              "cat": "trigger",
+              "op": "passive",
+              "params": {},
+              "st": "ok",
+              "x": 0,
+              "y": 0,
+              "d": 0
+            },
+            {
+              "id": "n2",
+              "cat": "rule",
+              "op": "rule",
+              "params": {
+                "op": "reduce",
+                "what": "damage",
+                "target": {
+                  "zone": "any",
+                  "owner": "self",
+                  "self": true,
+                  "filt": [],
+                  "guess": false,
+                  "desc": "ten Pokémon"
+                },
+                "source": {
+                  "kinds": [
+                    "attack_damage",
+                    "ability"
+                  ],
+                  "owner": "opp_of_target",
+                  "filt": [
+                    "hasAbility"
+                  ],
+                  "zone": "any",
+                  "guess": false,
+                  "desc": "attacks from your opponent's Pokémon that have an Ability"
+                },
+                "scope": "while_in_play",
+                "n": 30
+              },
+              "st": "ok",
+              "x": 1,
+              "y": 0,
+              "d": 0,
+              "s": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "n1",
+              "out": "flow",
+              "to": "n2",
+              "in": "flow"
+            }
+          ],
+          "cols": 2,
+          "rows": 1,
+          "cov": {
+            "s": 1,
+            "ok": 1,
+            "eng": 0,
+            "raw": 0,
+            "loose": false
+          },
+          "status": "full",
+          "engineOnly": false
+        }
+      ],
+      "status": "full",
+      "roles": [],
+      "approved": true
     }
   ]
 }
