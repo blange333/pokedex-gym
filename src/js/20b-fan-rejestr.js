@@ -117,6 +117,46 @@
     return missing;
   }
 
+  // Panel talii: ostrzeżenie o własnych kartach, których nie ma na tym urządzeniu (inne urządzenie albo usunięte).
+  function brakujaceHtml(deck) {
+    const m = fanSprawdzBrakujace(deck);
+    if (!m.length) return "";
+    return `<div class="fanmiss" role="alert" style="margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:8px"><b>Brakuje własnych kart: ${m.length}.</b> <span>Są na innym urządzeniu albo zostały usunięte.</span><div style="margin-top:6px"><button class="btn" type="button" data-fanmiss-del style="min-height:44px">Usuń z talii</button></div></div>`;
+  }
+  function brakujaceUsun() {
+    if (typeof DECK === "undefined" || !DECK) return 0;
+    const m = fanSprawdzBrakujace(DECK);
+    if (!m.length) return 0;
+    try { if (typeof snap === "function") snap("usunięcie brakujących własnych kart"); } catch (e) {}
+    for (const x of m) delete DECK.cards[x.k];
+    try { if (typeof persist === "function") persist(DECK); } catch (e) {}
+    try { if (typeof afterDeckChange === "function") afterDeckChange([]); else renderDeck(); } catch (e) {}
+    return m.length;
+  }
+  // Start partii: talia z brakującą własną kartą nie może ruszyć okrojona.
+  function brakujaceWStarcie() {
+    if (typeof GP === "undefined" || typeof DECKS === "undefined") return false;
+    for (const v of [GP.me, GP.opp]) {
+      const d = v && String(v).startsWith("my:") ? DECKS[String(v).slice(3)] : null;
+      const m = d ? fanSprawdzBrakujace(d) : [];
+      if (m.length) {
+        GP.msg = `Brakuje własnych kart w talii „${d.name}”: ${m.length}. Są na innym urządzeniu albo zostały usunięte. Usuń je z talii w panelu talii albo wybierz inną talię.`;
+        try { if (typeof toast === "function") toast(`Brakuje własnych kart: ${m.length}. Partia nie ruszy z okrojoną talią.`); } catch (e) {}
+        try { renderGym(); } catch (e) {}
+        return true;
+      }
+    }
+    return false;
+  }
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-fanmiss-del]")) brakujaceUsun(); });
+  if (typeof window.I18N_ADD === "function") window.I18N_ADD({
+    "Są na innym urządzeniu albo zostały usunięte.": "They are on another device or were deleted.",
+    "Usuń z talii": "Remove from deck"
+  }, [
+    [/^Brakuje własnych kart: (\d+)\.$/, "Custom cards missing: $1."],
+    [/^Brakuje własnych kart w talii „(.+)”: (\d+)\. Są na innym urządzeniu albo zostały usunięte\. Usuń je z talii w panelu talii albo wybierz inną talię\.$/, "Custom cards missing in deck “$1”: $2. They are on another device or were deleted. Remove them from the deck in the deck panel or pick another deck."]
+  ]);
+
   // Karta zapisana przed wprowadzeniem obrazu: generuje go raz (po kolei, w tle) i dopisuje do IndexedDB.
   async function dorobObrazy(KF, lista) {
     if (!lista.length) return;
@@ -162,7 +202,7 @@
     } catch (e) { return 0; }
   }
 
-  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, initFromIdb, list: () => [...REGISTERED.values()] };
+  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie, initFromIdb, list: () => [...REGISTERED.values()] };
   // Wczytanie robi boot() (17-boot-events.js) po zbudowaniu BYKEY/PRINTS; tu tylko zabezpieczenie, gdyby boot był szybszy niż ten plik.
   if (typeof READY !== "undefined" && READY) initFromIdb();
 })();

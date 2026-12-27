@@ -181,6 +181,56 @@ try {
     ok("4: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
+  if (chce(5)) {
+    const { pg, errs, ctx } = await nowaStrona("");
+    // a) talia z brakującą własną kartą: komunikat i przycisk usunięcia
+    const a = await pg.evaluate(() => {
+      const out = {};
+      const st = Object.values(BYKEY).find(c => c.c === "P" && c.stage === "Basic"); const pid = st.p[0];
+      newDeck("Talia z brakiem"); addCard(pid, 2); DECK.cards["fan-brakuje00001"] = 2; DECK.cards["fan-brakuje00002"] = 1; persist(DECK); renderDeck();
+      const t = document.querySelector("#deck").innerText.replace(/\s+/g, " ");
+      out.msg = /Brakuje własnych kart: 2\./.test(t) && /Są na innym urządzeniu albo zostały usunięte\./.test(t);
+      out.btn = !!document.querySelector("#deck [data-fanmiss-del]");
+      out.deckId = DECK.id;
+      return out;
+    });
+    ok("5: panel talii pokazuje „Brakuje własnych kart: N” z przyciskiem", a.msg && a.btn, a);
+    // b) start partii taką talią: czytelny komunikat, bez partii
+    const b = await pg.evaluate(async (id) => {
+      GP.me = "my:" + id; GP.opp = "td0"; GP.G = null; GP.msg = ""; location.hash = "#gym"; gpStart();
+      await new Promise(r => setTimeout(r, 300));
+      return { G: !!GP.G, msg: GP.msg, ekran: (document.querySelector("#gymMain") || {}).innerText?.includes("własnych kart") };
+    }, a.deckId);
+    ok("5: start partii z brakującą kartą daje komunikat, nie grę okrojoną talią", !b.G && /własn/.test(b.msg) && b.ekran, b);
+    // c) usunięcie brakujących z talii
+    const c = await pg.evaluate(() => {
+      location.hash = "#decks"; renderDeck();
+      const btn = document.querySelector("#deck [data-fanmiss-del]"); if (btn) btn.click();
+      return { zostalo: Object.keys(DECK.cards).filter(k => k.startsWith("fan-")).length, msg: /Brakuje własnych/.test(document.querySelector("#deck").innerText) };
+    });
+    ok("5: przycisk usuwa brakujące karty z talii", c.zostalo === 0 && !c.msg, c);
+    // d) usuwanie z „Moich kart”: pytanie z liczbą talii
+    await pg.evaluate(async () => {
+      const KF = await import("/src/kreator-foto.js");
+      await KF.saveFanCard({ k: "fan-usun00000001", n: "Do usuniecia", typ: "pokemon", etap: "Basic", hp: 60, t: "Fire", at: [{ n: "A", cost: ["Fire"], d: "10" }], cardImgDataUrl: "" });
+      FAN_REG.fanDodaj({ k: "fan-usun00000001", n: "Do usuniecia", typ: "pokemon", etap: "Basic", hp: 60, t: "Fire", at: [{ n: "A", cost: ["Fire"], d: "10" }] }, "");
+      addCard("fan-usun00000001", 1); const d1 = DECK.id; newDeck("Druga"); addCard("fan-usun00000001", 1);
+      location.hash = "#kreator";
+    });
+    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
+    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector('[data-krdelk="fan-usun00000001"]', { timeout: 10000 });
+    const dialogi = []; pg.on("dialog", async d => { dialogi.push(d.message()); await d.dismiss(); });
+    await pg.locator('[data-krdelk="fan-usun00000001"]').scrollIntoViewIfNeeded(); await pg.waitForTimeout(400);
+    await pg.click('[data-krdelk="fan-usun00000001"]'); await pg.waitForTimeout(800);
+    const po1 = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).some(c => c.k === "fan-usun00000001"));
+    ok("5: usuwanie karty z talii pyta o liczbę talii, „Anuluj” zostawia kartę", dialogi.length === 1 && /2/.test(dialogi[0]) && po1, { dialogi, po1 });
+    pg.removeAllListeners("dialog"); pg.on("dialog", d => d.accept());
+    await pg.click('[data-krdelk="fan-usun00000001"]'); await pg.waitForTimeout(800);
+    const po2 = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).some(c => c.k === "fan-usun00000001"));
+    ok("5: po zatwierdzeniu karta jest usunięta", !po2, { po2 });
+    ok("5: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();

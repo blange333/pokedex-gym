@@ -272,6 +272,10 @@ export async function renderFinishExtra(slotEl, api) {
   }));
   slotEl.querySelectorAll("[data-krdelk]").forEach(b => b.addEventListener("click", async () => {
     const k = b.dataset.krdelk;
+    const wTaliach = typeof DECKS !== "undefined" ? Object.values(DECKS).filter(d => d && d.cards && d.cards[k]).length : 0;
+    if (wTaliach && !confirm(en
+      ? `This card is in ${wTaliach} of your decks. Deleting it leaves those decks without it. Delete anyway?`
+      : `Ta karta jest w ${wTaliach} ${wTaliach === 1 ? "talii" : "taliach"}. Po usunięciu talie zostaną bez niej. Usunąć mimo to?`)) return;
     await KF.deleteFanCard(k).catch(() => {});
     if (window.FAN_REG) window.FAN_REG.fanUsun(k);
     render();

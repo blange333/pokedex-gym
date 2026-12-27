@@ -27,6 +27,9 @@ function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const 
 function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @else */
 function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+/* @if kreator */
+  if(window.FAN_REG&&FAN_REG.brakujaceWStarcie()) return; /* talia z własną kartą, której nie ma na tym urządzeniu: komunikat zamiast okrojonej talii */
+/* @endif */
 /* @endif */
   GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
@@ -110,6 +113,9 @@ function gpSetupHtml(){ setTimeout(gpTrainWhy,0); const my=Object.values(DECKS).
    <div class="gvs" aria-hidden="true">VS</div>
    <label class="gside"><span>Talia rywala</span><select id="gpOpp"><optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt2("td"+i,d.name)).join("")}</optgroup><optgroup label="Talie z Pokédexa">${my.map(d=>opt2("my:"+d.id,d.name)).join("")}</optgroup></select></label></div>
    <p class="labml">Poziom bota</p>${botLvlHtml()}
+/* @if kreator */
+   ${GP.msg&&!GP.G?`<p class="hmsg bad" role="alert">${esc(GP.msg)}</p>`:""}
+/* @endif */
 /* @if pages */
    <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
    <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>${pgKodHtml()}`; }
