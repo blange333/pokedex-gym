@@ -131,6 +131,30 @@ try {
     ok("2: 0 błędów JS (wczytanie)", b.errs.length === 0, b.errs);
     await b.ctx.close();
   }
+  if (chce(3)) {
+    // własne karty z IndexedDB muszą być w CARDS/BYKEY/PRINTS od chwili READY, także gdy cards.json przychodzi z opóźnieniem 3 s
+    const ctx = await br.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+    await ctx.route(/^(?!http:\/\/127\.0\.0\.1)/, r => r.abort());
+    const pg0 = await ctx.newPage(); await pg0.goto(URL0, { waitUntil: "domcontentloaded" });
+    await pg0.waitForFunction(() => typeof READY !== "undefined" && READY === true, null, { timeout: 30000 });
+    await pg0.evaluate(async () => {
+      const KF = await import("/src/kreator-foto.js");
+      await KF.saveFanCard({ k: "fan-wyscig000001", n: "Wyscigmon", typ: "pokemon", etap: "Basic", hp: 60, t: "Water", at: [{ n: "Plusk", cost: ["Water"], d: "20" }], cardImgDataUrl: "data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==" });
+    });
+    await pg0.close();
+    OPOZN["/data/cards.json"] = 3000;
+    const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e.message || e).slice(0, 200)));
+    const t0 = Date.now();
+    await pg.goto(URL0, { waitUntil: "domcontentloaded" });
+    await pg.waitForFunction(() => typeof READY !== "undefined" && READY === true, null, { timeout: 30000 });
+    const dt = Date.now() - t0;
+    const st = await pg.evaluate(() => ({ cards: CARDS.some(c => c.k === "fan-wyscig000001"), bykey: !!BYKEY["fan-wyscig000001"], print: !!PRINTS["fan-wyscig000001"], set: !!SETS.FAN, n: CARDS.length, flt: [...document.querySelectorAll("#fSet option")].some(o => o.value === "FAN"), grid: document.body.innerText.includes("Wyscigmon") }));
+    OPOZN["/data/cards.json"] = 0;
+    ok("3: przy opóźnionym cards.json (3 s) własna karta jest w CARDS/BYKEY/PRINTS po READY", st.cards && st.bykey && st.print && st.set && dt >= 2500, { ...st, dt });
+    ok("3: dodatek FAN jest w filtrze, gdy są własne karty", st.flt, st);
+    ok("3: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();

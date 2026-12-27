@@ -163,5 +163,6 @@
   }
 
   window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, initFromIdb, list: () => [...REGISTERED.values()] };
-  setTimeout(() => { initFromIdb(); }, 50);
+  // Wczytanie robi boot() (17-boot-events.js) po zbudowaniu BYKEY/PRINTS; tu tylko zabezpieczenie, gdyby boot był szybszy niż ten plik.
+  if (typeof READY !== "undefined" && READY) initFromIdb();
 })();
