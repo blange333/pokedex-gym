@@ -48,7 +48,7 @@ const homelabPath = path.join(R, "dist/homelab/index.html");
 const P = loadPage(homelabPath);
 await ready(P);
 // flow-node.js uruchamia tylko najdłuższy blok <script> (JS2); dociągamy blok JS4 z buildu (20b-fan-rejestr.js).
-const js4 = [...fs.readFileSync(homelabPath, "utf8").matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes("FAN_REG"));
+const js4 = [...fs.readFileSync(homelabPath, "utf8").matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => /window\.FAN_REG\s*=\s*\{/.test(s));
 if (js4) ev(P, js4);
 
 const engRes = JSON.parse(ev(P, `JSON.stringify((()=>{

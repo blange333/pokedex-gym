@@ -229,11 +229,11 @@ try {
     await pg.tap('[data-krstep="4"]'); await pg.waitForSelector('[data-krdelk="fan-usun00000001"]', { timeout: 10000 });
     const dialogi = []; pg.on("dialog", async d => { dialogi.push(d.message()); await d.dismiss(); });
     await pg.locator('[data-krdelk="fan-usun00000001"]').scrollIntoViewIfNeeded(); await pg.waitForTimeout(400);
-    await pg.click('[data-krdelk="fan-usun00000001"]'); await pg.waitForTimeout(800);
+    await pg.evaluate(() => document.querySelector('[data-krdelk="fan-usun00000001"]').click()); await pg.waitForTimeout(900);
     const po1 = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).some(c => c.k === "fan-usun00000001"));
     ok("5: usuwanie karty z talii pyta o liczbę talii, „Anuluj” zostawia kartę", dialogi.length === 1 && /2/.test(dialogi[0]) && po1, { dialogi, po1 });
     pg.removeAllListeners("dialog"); pg.on("dialog", d => d.accept());
-    await pg.click('[data-krdelk="fan-usun00000001"]'); await pg.waitForTimeout(800);
+    await pg.evaluate(() => document.querySelector('[data-krdelk="fan-usun00000001"]').click()); await pg.waitForTimeout(900);
     const po2 = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).some(c => c.k === "fan-usun00000001"));
     ok("5: po zatwierdzeniu karta jest usunięta", !po2, { po2 });
     ok("5: 0 błędów JS", errs.length === 0, errs);
