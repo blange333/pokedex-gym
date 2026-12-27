@@ -10,7 +10,7 @@ const LIB_PO = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting
 
 const TXT = {
   pl: {
-    steps: ["Rodzaj", "Foto", "Liczby", "Moc", "Gotowe"],
+    steps: ["Rodzaj", "Obraz", "Typ i życie", "Moc", "Gotowe"],
     tapZoom: "Dotknij kartę, aby powiększyć",
     undo: "Cofnij",
     back: "Wstecz",
@@ -38,6 +38,8 @@ const TXT = {
     zoomLbl: "Powiększenie",
     portraitLbl: "Ikonka właściciela karty (tylko Pokémon, opcjonalnie):",
     portraitNone: "Bez ikonki",
+    portraitUpload: "Wgraj własną ikonkę",
+    portraitSaved: "Własna ikonka zapisana",
     prizeLbl: "Nagrody za znokautowanie (wariant)",
     prizes: [["", "1 nagroda · Zwykły"], ["ex", "2 nagrody · ex"], ["mega", "3 nagrody · Mega ex"]],
     hpLbl: "Punkty życia (HP)",
@@ -66,7 +68,7 @@ const TXT = {
     errImg: "Błąd obrazka: "
   },
   en: {
-    steps: ["Type", "Photo", "Numbers", "Power", "Finish"],
+    steps: ["Type", "Image", "Type & HP", "Power", "Finish"],
     tapZoom: "Tap card to enlarge",
     undo: "Undo",
     back: "Back",
@@ -94,6 +96,8 @@ const TXT = {
     zoomLbl: "Zoom",
     portraitLbl: "Card owner icon (Pokémon only, optional):",
     portraitNone: "No icon",
+    portraitUpload: "Upload own icon",
+    portraitSaved: "Custom icon saved",
     prizeLbl: "Prizes on KO (card tier)",
     prizes: [["", "1 Prize · Regular"], ["ex", "2 Prizes · ex"], ["mega", "3 Prizes · Mega ex"]],
     hpLbl: "Hit Points (HP)",
@@ -198,6 +202,7 @@ export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", ba
 
   const resolveOb = async (kat, id) => {
     if (kat === "ilustracje" && card.il && card.il.rodzaj === "zdjecie" && imgDataUrlMap.has(id)) return imgDataUrlMap.get(id);
+    if (kat === "portrety" && id && imgDataUrlMap.has(id)) return imgDataUrlMap.get(id);
     return await fetchDataUrl(`${basePath}${kat}/${id}.webp`);
   };
   const ilUrl = await resolveOb("ilustracje", rm.il);
@@ -323,12 +328,19 @@ export function mount(rootEl, opts = {}) {
         if (rec && rec.blob) imgUrlCache.set(state.il.id, await KF.blobToDataUrl(rec.blob));
       } catch {}
     }
+    if (state.portret && String(state.portret).startsWith("po-") && !imgUrlCache.has(state.portret)) {
+      try {
+        const rec = await KF.loadImage(state.portret);
+        if (rec && rec.blob) imgUrlCache.set(state.portret, await KF.blobToDataUrl(rec.blob));
+      } catch {}
+    }
   }
 
   const zas = {
     plik: p => basePath + p,
     obraz: (kat, id) => {
       if (kat === "ilustracje" && state.il && state.il.rodzaj === "zdjecie" && imgUrlCache.has(id)) return imgUrlCache.get(id);
+      if (kat === "portrety" && id && imgUrlCache.has(id)) return imgUrlCache.get(id);
       return `${basePath}${kat}/${id}.webp`;
     }
   };
@@ -369,8 +381,12 @@ export function mount(rootEl, opts = {}) {
       const dexPicker = hasDex && dexOpen ? renderDexPicker(L) : "";
       const portUi = state.typ === "pokemon" ? `
         <p style="margin:6px 0 0;font-weight:600">${escH(L.portraitLbl)}</p>
+        <div class="kr-row">
+          <label class="kr-btn" style="cursor:pointer">${escH(L.portraitUpload)}<input type="file" id="krPoFile" accept="image/*" hidden></label>
+        </div>
         <div class="kr-thumbs">
           <button type="button" class="kr-thumb${!state.portret ? " on" : ""}" data-krpo="" aria-label="${escH(L.portraitNone)}" style="display:flex;align-items:center;justify-content:center;font:600 12px/1.1 inherit;color:var(--fg);padding:4px;text-align:center">${escH(L.portraitNone)}</button>
+          ${state.portret && String(state.portret).startsWith("po-") && imgUrlCache.has(state.portret) ? `<button type="button" class="kr-thumb on" data-krpo="${escH(state.portret)}" aria-label="Custom icon"><img src="${imgUrlCache.get(state.portret)}" alt=""></button>` : ""}
           ${LIB_PO.map(id => `<button type="button" class="kr-thumb${state.portret === id ? " on" : ""}" data-krpo="${id}" aria-label="${id}"><img src="${basePath}portrety/${id}.webp" alt=""></button>`).join("")}
         </div>` : "";
       return `<p style="margin:0;font-weight:600">${escH(L.pickImg)}</p>
@@ -388,41 +404,18 @@ export function mount(rootEl, opts = {}) {
       if (state.typ !== "pokemon") {
         return `<label style="font-weight:600">${escH(L.atkText)}<textarea class="kr-inp" id="krTrainerE" rows="3">${escH(state.e || "")}</textarea></label>`;
       }
-      if (!Array.isArray(state.at) || !state.at.length) state.at = [{ n: "Spark Jump", cost: ["Lightning"], d: "40", e: "", klocki: [] }];
-      if (atkIdx >= state.at.length) atkIdx = 0;
-      const a0 = state.at[atkIdx];
-      const dmgNum = parseInt(a0.d, 10) || 0;
       const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${ty}" title="${ty}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
-      const has2 = state.at.length >= 2;
-      const atkBar = has2 ? `<div class="kr-row" style="padding-top:4px;border-top:1px solid var(--line)">
-        ${state.at.map((a, i) => `<button type="button" class="kr-btn${i === atkIdx ? " pri" : ""}" data-kratk="${i}">${escH(L.atkTab)} ${i + 1}: ${escH(a.n || ("#" + (i + 1)))}</button>`).join("")}
-      </div>` : "";
       const curOdm = state.odmiana || "";
       return `
         <div><b>${escH(L.prizeLbl)}</b>
           <div class="kr-row">${L.prizes.map(([val, lbl]) => `<button type="button" class="kr-btn${curOdm === val ? " pri" : ""}" data-krodm="${val}">${escH(lbl)}</button>`).join("")}</div>
-        </div>
-        <div><b>${escH(L.layoutLbl)}</b>
-          <div class="kr-row">
-            <button type="button" class="kr-btn${!has2 ? " pri" : ""}" data-krlay="1">${escH(L.layout1)}</button>
-            <button type="button" class="kr-btn${has2 ? " pri" : ""}" data-krlay="2">${escH(L.layout2)}</button>
-          </div>
         </div>
         <div><b>${escH(L.hpLbl)}</b>
           <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="380" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
         </div>
         <div><b>${escH(L.typeLbl)}</b><div class="kr-egrid">${KV.TYPY.map(ty => eBtn(ty, "data-krtype", state.t === ty)).join("")}</div></div>
         <div><b>${escH(L.weakLbl)}</b><div class="kr-egrid"><button type="button" class="kr-btn${!state.w ? " pri" : ""}" data-krweak="">${escH(L.none)}</button>${KV.TYPY.filter(x => x !== "Colorless").map(ty => eBtn(ty, "data-krweak", state.w === ty)).join("")}</div></div>
-        <div><b>${escH(L.rcLbl)}</b><div class="kr-row">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="kr-btn${state.rc === n ? " pri" : ""}" data-krrc="${n}">${n}</button>`).join("")}</div></div>
-        ${atkBar}
-        <div><b>${escH(L.atkName)} (${atkIdx + 1})</b><input class="kr-inp" id="krAtkN" value="${escH(a0.n)}"></div>
-        <div><b>${escH(L.atkDmg)}</b>
-          <div class="kr-slider"><button type="button" class="kr-btn" data-krdmg="-10">−</button><input type="range" id="krDmg" min="0" max="260" step="10" value="${dmgNum}"><button type="button" class="kr-btn" data-krdmg="10">+</button><span class="kr-val">${dmgNum}</span></div>
-        </div>
-        <div><b>${escH(L.atkCost)}</b>
-          <div class="kr-egrid">${KV.TYPY.map(ty => eBtn(ty, "data-kraddc", false)).join("")}</div>
-          <div class="kr-row" style="margin-top:6px">${(a0.cost || []).map((ty, i) => `<button type="button" class="kr-btn" data-krdelc="${i}" title="Usuń">${escH(ty)} ✕</button>`).join("")}${(a0.cost || []).length ? `<button type="button" class="kr-btn" data-krclrc="1">${escH(L.clearCost)}</button>` : ""}</div>
-        </div>`;
+        <div><b>${escH(L.rcLbl)}</b><div class="kr-row">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="kr-btn${state.rc === n ? " pri" : ""}" data-krrc="${n}">${n}</button>`).join("")}</div></div>`;
     }
     if (step === 3) {
       if (typeof powerHook === "function") return `<div id="krPowerSlot"></div>`;
@@ -582,6 +575,24 @@ export function mount(rootEl, opts = {}) {
     rootEl.querySelectorAll("[data-krpo]").forEach(b => b.addEventListener("click", () => {
       pushUndo(); state.portret = b.dataset.krpo; saveDraft(); render();
     }));
+    const poFi = rootEl.querySelector("#krPoFile");
+    if (poFi) poFi.addEventListener("change", async () => {
+      const f = poFi.files && poFi.files[0]; if (!f) return;
+      const tmpUrl = URL.createObjectURL(f);
+      try {
+        const img = await KF.loadImgElement(tmpUrl);
+        const blob = await KF.cropPortraitSquare(img);
+        const id = KF.genImageId("po-");
+        await KF.saveImage(id, blob, { portrait: true });
+        imgUrlCache.set(id, await KF.blobToDataUrl(blob));
+        pushUndo();
+        state.portret = id;
+        saveDraft();
+        statusMsg = `${L.portraitSaved} (${Math.round(blob.size / 1024)} KB)`;
+        render();
+      } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
+      finally { URL.revokeObjectURL(tmpUrl); }
+    });
     const fi = rootEl.querySelector("#krFile");
     if (fi) fi.addEventListener("change", async () => {
       const f = fi.files && fi.files[0]; if (!f) return;
@@ -764,7 +775,7 @@ export function mount(rootEl, opts = {}) {
 
     // Krok 4
     if (step === 3 && typeof powerHook === "function") {
-      powerHook(rootEl.querySelector("#krPowerSlot"), { state, atkIdx, setAtkIdx: i => { atkIdx = i; render(); }, setLayout, pushUndo, saveDraft, render, updatePreview, uiLang });
+      powerHook(rootEl.querySelector("#krPowerSlot"), { state, atkIdx, setAtkIdx: i => { atkIdx = i; render(); }, setLayout, basePath, typy: KV.TYPY, pushUndo, saveDraft, render, updatePreview, uiLang });
     } else {
       const ef = rootEl.querySelector("#krEffText");
       if (ef) ef.addEventListener("input", () => { if (state.typ === "pokemon" && state.at && state.at[0]) state.at[0].e = ef.value; else state.e = ef.value; saveDraft(); updatePreview(); });
