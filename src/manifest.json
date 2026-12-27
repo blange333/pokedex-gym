@@ -263,6 +263,12 @@
     ]
    },
    {
+    "path": "js/20b-fan-rejestr.js",
+    "flags": [
+     "kreator"
+    ]
+   },
+   {
     "path": "js/20-kreator-boot.js",
     "flags": [
      "kreator"

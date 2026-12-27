@@ -1,0 +1,218 @@
+{
+  "schema": "klocki/v1",
+  "klocki": [
+    {
+      "id": "stan",
+      "nazwa": "Stan specjalny",
+      "nazwa_en": "Special Condition",
+      "ikona": "⚡",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "stan": ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"],
+        "moneta": "bool"
+      },
+      "domyslne": { "stan": "Paralyzed", "moneta": true },
+      "moc": { "Paralyzed": 3.0, "Confused": 2.0, "inne": 1.5, "moneta": 0.5 },
+      "test": "stan-01"
+    },
+    {
+      "id": "wiecej_za",
+      "nazwa": "Więcej obrażeń za…",
+      "nazwa_en": "More damage per…",
+      "ikona": "➕",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "co": ["energia", "znaczniki", "nagrody"],
+        "ile": [10, 20, 30, 40]
+      },
+      "domyslne": { "co": "energia", "ile": 20 },
+      "moc": { "baza": 1.0, "za10": 0.8 },
+      "test": "wiecej-01"
+    },
+    {
+      "id": "monety_x",
+      "nazwa": "Rzuty monetą × obrażenia",
+      "nazwa_en": "Coin flips × damage",
+      "ikona": "🎲",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "rzuty": [2, 3, 4],
+        "za": [20, 30, 40, 50, 60]
+      },
+      "domyslne": { "rzuty": 2, "za": 30 },
+      "moc": { "za10sr": 0.45 },
+      "test": "monety-01"
+    },
+    {
+      "id": "lawka",
+      "nazwa": "Trafia też Ławkę",
+      "nazwa_en": "Bench snipe",
+      "ikona": "🎯",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [10, 20, 30, 40, 50]
+      },
+      "domyslne": { "ile": 20 },
+      "moc": { "za10": 0.7 },
+      "test": "lawka-01"
+    },
+    {
+      "id": "dla_siebie",
+      "nazwa": "Obrażenia dla siebie",
+      "nazwa_en": "Self damage (drawback)",
+      "ikona": "💥",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "wada": true,
+      "pola": {
+        "ile": [10, 20, 30, 40, 50]
+      },
+      "domyslne": { "ile": 20 },
+      "moc": { "za10": -0.4 },
+      "test": "siebie-01"
+    },
+    {
+      "id": "dobierz_atak",
+      "nazwa": "Dobierz karty",
+      "nazwa_en": "Draw cards",
+      "ikona": "🃏",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [1, 2, 3]
+      },
+      "domyslne": { "ile": 2 },
+      "moc": { "za1": 1.1 },
+      "test": "dobierz-a-01"
+    },
+    {
+      "id": "wylecz_siebie",
+      "nazwa": "Wylecz siebie",
+      "nazwa_en": "Heal self",
+      "ikona": "💚",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [20, 30, 40, 50, 60]
+      },
+      "domyslne": { "ile": 30 },
+      "moc": { "za10": 0.35 },
+      "test": "wylecz-01"
+    },
+    {
+      "id": "odrzuc_energie",
+      "nazwa": "Odrzuć Energię",
+      "nazwa_en": "Discard Energy (drawback)",
+      "ikona": "🔥",
+      "gdzie": ["atak"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "wada": true,
+      "pola": {
+        "ile": [1, 2]
+      },
+      "domyslne": { "ile": 1 },
+      "moc": { "za1": -1.4 },
+      "test": "odrzuc-e-01"
+    },
+    {
+      "id": "mniej_obrazen",
+      "nazwa": "Mniej obrażeń",
+      "nazwa_en": "Reduce damage taken",
+      "ikona": "🛡️",
+      "gdzie": ["zdolnosc"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [10, 20, 30]
+      },
+      "domyslne": { "ile": 20 },
+      "moc": { "za10": 1.0 },
+      "test": "mniej-01"
+    },
+    {
+      "id": "kolce",
+      "nazwa": "Kolce: oddaje obrażenia",
+      "nazwa_en": "Spikes: retaliate counters",
+      "ikona": "🌵",
+      "gdzie": ["zdolnosc"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [1, 2, 3]
+      },
+      "domyslne": { "ile": 2 },
+      "moc": { "za1": 1.2 },
+      "test": "kolce-01"
+    },
+    {
+      "id": "przetrwa",
+      "nazwa": "Przetrwa z 10 PŻ",
+      "nazwa_en": "Survive KO with 10 HP",
+      "ikona": "⭐",
+      "gdzie": ["zdolnosc"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": { "stale": 2.5 },
+      "test": "przetrwa-01"
+    },
+    {
+      "id": "drozsze_wycofanie",
+      "nazwa": "Rywal drożej się wycofuje",
+      "nazwa_en": "Opponent retreat cost +",
+      "ikona": "⚓",
+      "gdzie": ["zdolnosc"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [1, 2]
+      },
+      "domyslne": { "ile": 1 },
+      "moc": { "za1": 1.3 },
+      "test": "wycof-01"
+    },
+    {
+      "id": "leczenie_trener",
+      "nazwa": "Leczenie",
+      "nazwa_en": "Heal a Pokémon",
+      "ikona": "💚",
+      "gdzie": ["trener", "item", "supporter"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [30, 40, 60, 80]
+      },
+      "domyslne": { "ile": 40 },
+      "moc": { "za10": 0.45 },
+      "test": "lecz-t-01"
+    },
+    {
+      "id": "dobierz_trener",
+      "nazwa": "Dobierz karty",
+      "nazwa_en": "Draw cards",
+      "ikona": "🃏",
+      "gdzie": ["trener", "supporter", "item"],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [2, 3, 4]
+      },
+      "domyslne": { "ile": 3 },
+      "moc": { "za1": 1.6 },
+      "test": "dobierz-t-01"
+    }
+  ]
+}

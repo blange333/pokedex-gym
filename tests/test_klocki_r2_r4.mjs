@@ -1,0 +1,99 @@
+// Test M2-R2 & R4: 14 klocków startowych (walidacja, EN/PL, round-trip w silniku 09c/CF11, budżet siły, hash z `il`) + R4 (fanDodaj, limit 4 po nazwie, auto-podmiana w taliach, brakująca karta).
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import * as KL from "../src/klocki.js";
+
+const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const catalog = JSON.parse(fs.readFileSync(path.join(R, "data/klocki.json"), "utf8"));
+
+let bad = 0, all = 0;
+const T = (name, ok, info) => { all++; if (!ok) bad++; console.log(`  ${ok ? "ok  " : "BŁĄD"} ${name}${ok ? "" : "  → " + JSON.stringify(info)}`); };
+
+console.log("A. Katalog 14 klocków (R2)");
+T("dokładnie 14 klocków startowych", catalog.klocki.length === 14, catalog.klocki.length);
+T("wszystkie klocki w M2 mają droga === 'B'", catalog.klocki.every(k => k.droga === "B"));
+
+for (const spec of catalog.klocki) {
+  const errs = KL.validateBlock(spec, spec.domyslne || {});
+  const en = KL.renderBlockEn(spec, spec.domyslne || {});
+  const pl = KL.renderBlockPl(spec, spec.domyslne || {});
+  T(`klocek ${spec.id}: walidacja + EN + PL`, errs.length === 0 && en.length > 8 && pl.length > 8, { errs, en, pl });
+}
+
+// Negatywna walidacja
+T("walidator odrzuca nieznany stan", KL.validateBlock(KL.byId(catalog).get("stan"), { stan: "Frozen", moneta: true }).length > 0);
+T("walidator odrzuca niepoprawne ile w lawka", KL.validateBlock(KL.byId(catalog).get("lawka"), { ile: 999 }).length > 0);
+
+// Hash zawiera `il` (Plan v2 pkt 2) i pomija `k`, `ver`, `moc`, `autor`
+const baseCard = { typ: "pokemon", n: "Tosia's Sparky", autor: "Tosia", hp: 90, t: "Lightning", rc: 1, at: [{ n: "Zap", cost: ["Lightning"], d: "40", klocki: [] }], il: { rodzaj: "biblioteka", id: "elec-3", kadr: [0.5, 0.5, 1] } };
+const h1 = KL.fanCardHash({ ...baseCard, ver: 1, autor: "Tosia" });
+const h2 = KL.fanCardHash({ ...baseCard, ver: 9, autor: "Kuba", k: "fan-old", moc: { punkty: 5, budzet: 10, mocna: false } });
+const h3 = KL.fanCardHash({ ...baseCard, il: { rodzaj: "biblioteka", id: "fire-3", kadr: [0.5, 0.5, 1] } });
+T("fanCardHash ignoruje ver/autor/k/moc", h1 === h2 && /^fan-[0-9a-f]{12}$/.test(h1), { h1, h2 });
+T("fanCardHash zmienia się przy zmianie il (obrazek/kadr)", h1 !== h3, { h1, h3 });
+
+// Budżet siły + wady oddają punkty
+const pNormal = KL.calcPower(baseCard, catalog);
+const pStrong = KL.calcPower({ ...baseCard, hp: 220, at: [{ n: "Boom", cost: ["Lightning"], d: "180", klocki: [{ id: "stan", stan: "Paralyzed", moneta: false }] }] }, catalog);
+const pDrawback = KL.calcPower({ ...baseCard, at: [{ n: "Zap", cost: ["Lightning"], d: "40", klocki: [{ id: "dla_siebie", ile: 30 }] }] }, catalog);
+T("budżet siły: normalna mieści się, przepakowana = mocna, wada odejmuje punkty", !pNormal.mocna && pStrong.mocna && pDrawback.punkty < pNormal.punkty, { pNormal, pStrong, pDrawback });
+
+console.log("B. Round-trip 14 klocków w silniku (cardToFlow / atkFx / _S) + R4 (fanDodaj)");
+process.env.SITE = process.env.SITE || R;
+const require = createRequire(import.meta.url);
+const { loadPage, ev, ready } = require("./flow-node.js");
+const homelabPath = path.join(R, "dist/homelab/index.html");
+const P = loadPage(homelabPath);
+await ready(P);
+// flow-node.js uruchamia tylko najdłuższy blok <script> (JS2); dociągamy blok JS4 z buildu (20b-fan-rejestr.js).
+const js4 = [...fs.readFileSync(homelabPath, "utf8").matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes("FAN_REG"));
+if (js4) ev(P, js4);
+
+const engRes = JSON.parse(ev(P, `JSON.stringify((()=>{
+  const out = [];
+  const ok = (n, c, d) => out.push([n, !!c, c ? "" : d]);
+  const cat = ${JSON.stringify(catalog)};
+  const enMap = ${JSON.stringify(Object.fromEntries(catalog.klocki.map(k => [k.id, KL.renderBlockEn(k, k.domyslne || {})])))};
+
+  // Sprawdź czy silnik rozpoznaje zdania z Drogi B (atkFx / cardToFlow / _S)
+  for (const k of cat.klocki) {
+    const en = enMap[k.id];
+    if (k.gdzie.includes("atak")) {
+      const c = { k: "fan-rt-" + k.id, n: "Test " + k.id, c: "P", sub: "Basic", stage: "Basic", hp: 90, t: ["Lightning"], rc: 1, ab: [], at: [{ n: "Move", cost: ["Lightning"], d: "30", e: en }] };
+      const fx = typeof atkFx === "function" ? atkFx(c.at[0]) : {};
+      const fl = typeof cardToFlow === "function" ? cardToFlow(c) : null;
+      const compiled = fl && fl.effects[0] ? fxCompile(c, fxPre(fl.effects[0]), "t").ok : false;
+      ok("round-trip atak " + k.id, Object.keys(fx || {}).length > 0 || compiled, { en, fxKeys: Object.keys(fx || {}), compiled });
+    } else if (k.gdzie.includes("zdolnosc")) {
+      const c = { k: "fan-rt-" + k.id, n: "Test " + k.id, c: "P", sub: "Basic", stage: "Basic", hp: 90, t: ["Lightning"], rc: 1, ab: [{ ty: "Ability", n: "Ab", e: en }], at: [{ n: "Hit", cost: ["Colorless"], d: "20", e: "" }] };
+      const fl = typeof cardToFlow === "function" ? cardToFlow(c) : null;
+      const ro = FLOWX && FLOWX.ruleOf ? FLOWX.ruleOf(c) : null;
+      ok("round-trip zdolność " + k.id, !!(fl && fl.effects.length) || !!(ro && ro.ok), { en, ro: ro && ro.ok });
+    } else {
+      const sub = k.id === "dobierz_trener" ? "Supporter" : "Item";
+      const c = { k: "fan-rt-" + k.id, n: "Test " + k.id, c: "T", sub, s: sub, e: en };
+      const fl = typeof cardToFlow === "function" ? cardToFlow(c) : null;
+      const compiled = fl && fl.effects[0] ? fxCompile(c, fxPre(fl.effects[0]), "t").ok : false;
+      ok("round-trip trener " + k.id, compiled, { en, compiled });
+    }
+  }
+
+  // R4: fanDodaj + BYKEY/PRINTS/CARDS + fanPodmienWTaliach + fanSprawdzBrakujace
+  ok("FAN_REG obecny w homelab", !!window.FAN_REG && typeof window.FAN_REG.fanDodaj === "function");
+  const c1 = window.FAN_REG.fanDodaj({ k: "fan-111111111111", typ: "pokemon", n: "Pikachu", hp: 80, t: "Lightning", rc: 1, at: [{ n: "Zap", cost: ["Lightning"], d: "30", e: "" }] }, "data:image/webp;base64,AA==");
+  ok("fanDodaj rejestruje w BYKEY/PRINTS/CARDS", !!(c1 && BYKEY["fan-111111111111"] && PRINTS["fan-111111111111"] && CARDS.some(x => x.k === "fan-111111111111")));
+  window.FAN_REG.fanDodaj({ k: "fan-222222222222", typ: "pokemon", n: "Pikachu", hp: 90, t: "Lightning", rc: 1, at: [{ n: "Zap", cost: ["Lightning"], d: "40", e: "" }] }, "");
+  const d = newDeck("Test Fan");
+  d.cards["fan-111111111111"] = 2;
+  const swapped = window.FAN_REG.fanPodmienWTaliach("fan-111111111111", "fan-222222222222");
+  ok("fanPodmienWTaliach podmienia stary klucz na nowy", swapped >= 1 && d.cards["fan-222222222222"] === 2 && !d.cards["fan-111111111111"], { swapped, cards: d.cards });
+  const miss = window.FAN_REG.fanSprawdzBrakujace({ cards: { "fan-nieistnieje00": 1 } });
+  ok("fanSprawdzBrakujace wykrywa brakującą kartę bez wyjątku", miss.length === 1 && /Brakuje karty fanowskiej/.test(miss[0].msg), miss);
+  return out;
+})())`));
+for (const [n, c, d] of engRes) T(n, c, d);
+
+console.log(`\ntest_klocki_r2_r4: ${all - bad}/${all} OK${bad ? ` (${bad} BŁĘDÓW)` : ""}`);
+process.exit(bad ? 1 : 0);
