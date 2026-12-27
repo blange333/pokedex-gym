@@ -13,7 +13,7 @@ const T = (name, ok, info) => { all++; if (!ok) bad++; console.log(`  ${ok ? "ok
 
 console.log("A. Katalog 14 klocków (R2)");
 T("dokładnie 14 klocków startowych", catalog.klocki.length === 14, catalog.klocki.length);
-T("wszystkie klocki w M2 mają droga === 'B'", catalog.klocki.every(k => k.droga === "B"));
+T("po R3: ataki/trenerzy mają droga === 'A', zdolności 'B'", catalog.klocki.every(k => k.gdzie.includes("zdolnosc") ? k.droga === "B" : k.droga === "A"));
 
 for (const spec of catalog.klocki) {
   const errs = KL.validateBlock(spec, spec.domyslne || {});
