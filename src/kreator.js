@@ -10,7 +10,7 @@ const LIB_PO = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting
 
 const TXT = {
   pl: {
-    steps: ["1 Rodzaj", "2 Obrazek", "3 Liczby", "4 Moc", "5 Gotowe"],
+    steps: ["Rodzaj", "Obrazek", "Liczby", "Moc", "Gotowe"],
     tapZoom: "Dotknij kartę, aby powiększyć",
     undo: "Cofnij",
     back: "Wstecz",
@@ -44,12 +44,14 @@ const TXT = {
     authorName: "Autor / Trener",
     dlPng: "Pobierz PNG",
     dlWebp: "Pobierz WebP",
+    dlPrintA4: "Plik do druku (A4 · 63×88 mm)",
+    printNow: "Drukuj (63×88 mm)",
     savedDraft: "Szkic zapisany automatycznie",
     imgSaved: "Zdjęcie zapisane bez EXIF",
     errImg: "Błąd obrazka: "
   },
   en: {
-    steps: ["1 Type", "2 Artwork", "3 Numbers", "4 Power", "5 Finish"],
+    steps: ["Type", "Artwork", "Numbers", "Power", "Finish"],
     tapZoom: "Tap card to enlarge",
     undo: "Undo",
     back: "Back",
@@ -83,6 +85,8 @@ const TXT = {
     authorName: "Author / Trainer",
     dlPng: "Download PNG",
     dlWebp: "Download WebP",
+    dlPrintA4: "Print sheet (A4 · 63×88 mm)",
+    printNow: "Print (63×88 mm)",
     savedDraft: "Draft auto-saved",
     imgSaved: "Photo saved without EXIF",
     errImg: "Image error: "
@@ -189,6 +193,46 @@ export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", ba
   const out = await new Promise(r => c.toBlob(r, mime, mime === "image/webp" ? 0.9 : undefined));
   if (!out) throw new Error("Canvas export failed");
   return out;
+}
+
+// Eksport arkusza A4 do druku (300 DPI: 2480×3508 px, 4 kopie po 63×88 mm = 744×1039 px ze znacznikami cięcia).
+export async function exportPrintSheetBlob(card, imgDataUrlMap, copies = 4, basePath = "./tools/karty/") {
+  const cardBlob = await exportCardBlob(card, imgDataUrlMap, "image/png", basePath);
+  const url = URL.createObjectURL(cardBlob);
+  try {
+    const img = await KF.loadImgElement(url);
+    const W = 2480, H = 3508, CW = 744, CH = 1039, GAP = 90;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.fillStyle = "#ffffff";
+    g.fillRect(0, 0, W, H);
+    const cols = 2, rows = Math.ceil(Math.min(4, Math.max(1, copies)) / 2);
+    const startX = Math.round((W - (cols * CW + (cols - 1) * GAP)) / 2);
+    const startY = Math.round((H - (rows * CH + (rows - 1) * GAP)) / 2);
+    g.strokeStyle = "#666666";
+    g.lineWidth = 2;
+    const mark = (x, y) => {
+      const m = 24, o = 8;
+      // 4 narożniki cięcia
+      for (const [cx, cy, sx, sy] of [[x, y, -1, -1], [x + CW, y, 1, -1], [x, y + CH, -1, 1], [x + CW, y + CH, 1, 1]]) {
+        g.beginPath(); g.moveTo(cx + sx * o, cy); g.lineTo(cx + sx * (o + m), cy); g.stroke();
+        g.beginPath(); g.moveTo(cx, cy + sy * o); g.lineTo(cx, cy + sy * (o + m)); g.stroke();
+      }
+    };
+    const n = Math.min(4, Math.max(1, copies));
+    for (let i = 0; i < n; i++) {
+      const x = startX + (i % 2) * (CW + GAP);
+      const y = startY + Math.floor(i / 2) * (CH + GAP);
+      g.drawImage(img, x, y, CW, CH);
+      mark(x, y);
+    }
+    const out = await new Promise(r => c.toBlob(r, "image/png"));
+    if (!out) throw new Error("Print sheet export failed");
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 export function mount(rootEl, opts = {}) {
@@ -319,6 +363,8 @@ export function mount(rootEl, opts = {}) {
       <div class="kr-row">
         <button type="button" class="kr-btn pri" id="krDlPng">${escH(L.dlPng)}</button>
         <button type="button" class="kr-btn" id="krDlWebp">${escH(L.dlWebp)}</button>
+        <button type="button" class="kr-btn" id="krDlA4">🖨️ ${escH(L.dlPrintA4)}</button>
+        <button type="button" class="kr-btn" id="krPrintNow">${escH(L.printNow)}</button>
       </div>
       <div id="krFinishExtra"></div>
       <p class="hint" style="margin:0">${escH(statusMsg || L.savedDraft)}</p>`;
@@ -364,7 +410,7 @@ export function mount(rootEl, opts = {}) {
         <div class="kr-prevmeta"><span>${escH(L.tapZoom)}</span><button type="button" class="kr-btn" id="krUndo" ${undoStack.length ? "" : "disabled"}>${escH(L.undo)}</button></div>
       </div>
       <div class="kr-main">
-        <div class="kr-steps" role="tablist">${L.steps.map((s, i) => `<button type="button" role="tab" aria-selected="${i === step}" class="kr-step${i === step ? " on" : ""}" data-krstep="${i}">${escH(s)}</button>`).join("")}</div>
+        <div class="kr-steps" role="tablist">${L.steps.map((s, i) => `<button type="button" role="tab" aria-selected="${i === step}" class="kr-step${i === step ? " on" : ""}" data-krstep="${i}"><b class="kr-sn">${i + 1}</b><span>${escH(s)}</span></button>`).join("")}</div>
         <div class="kr-body">${renderStepBody(L)}</div>
         <div class="kr-nav">
           <button type="button" class="kr-btn" id="krBack" ${step === 0 ? "disabled" : ""}>${escH(L.back)}</button>
@@ -479,9 +525,31 @@ export function mount(rootEl, opts = {}) {
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       } catch (e) { statusMsg = String(e.message || e); render(); }
     };
-    const bPng = rootEl.querySelector("#krDlPng"), bWebp = rootEl.querySelector("#krDlWebp");
+    const bPng = rootEl.querySelector("#krDlPng"), bWebp = rootEl.querySelector("#krDlWebp"), bA4 = rootEl.querySelector("#krDlA4"), bPr = rootEl.querySelector("#krPrintNow");
     if (bPng) bPng.addEventListener("click", () => doDl("image/png", "png"));
     if (bWebp) bWebp.addEventListener("click", () => doDl("image/webp", "webp"));
+    if (bA4) bA4.addEventListener("click", async () => {
+      try {
+        await ensurePhotoLoaded();
+        const blob = await exportPrintSheetBlob(state, imgUrlCache, 4, basePath);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (state.n || "fancard").replace(/[^a-z0-9_-]+/gi, "-").toLowerCase() + "-a4-druk.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      } catch (e) { statusMsg = String(e.message || e); render(); }
+    });
+    if (bPr) bPr.addEventListener("click", async () => {
+      try {
+        await ensurePhotoLoaded();
+        const blob = await exportCardBlob(state, imgUrlCache, "image/png", basePath);
+        const dataUrl = await KF.blobToDataUrl(blob);
+        const w = window.open("", "_blank");
+        if (!w) { statusMsg = "Zezwól na okno drukowania w przeglądarce."; render(); return; }
+        w.document.write(`<!doctype html><title>${escH(state.n || "Karta")} – druk 63×88 mm</title><style>@page{size:A4;margin:10mm}body{margin:0;display:flex;flex-wrap:wrap;gap:6mm;justify-content:center;background:#fff}img{width:63mm;height:88mm;border:0.2mm dashed #888;display:block}</style>${`<img src="${dataUrl}">`.repeat(4)}<script>window.onload=()=>setTimeout(()=>window.print(),150)</script>`);
+        w.document.close();
+      } catch (e) { statusMsg = String(e.message || e); render(); }
+    });
     if (step === 4 && typeof window.KREATOR_FINISH_HOOK === "function") {
       window.KREATOR_FINISH_HOOK(rootEl.querySelector("#krFinishExtra"), { state, imgUrlCache, saveDraft, render, uiLang });
     }

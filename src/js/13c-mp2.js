@@ -308,6 +308,56 @@ function gymMpHtml(){
                 : `<li class="mp-pl free"><span class="mp-pn">Wolne miejsce</span><small>Czekamy na drugiego gracza</small><span class="mp-chip">…</span></li>`;
     }).join("");
     const two = (rm.players||[]).length===2;
+/* @if kreator */
+    const mpFanCards = (()=>{
+      const out = [], seen = new Set();
+      const scanDeckObj = (cardsObj) => {
+        if(!cardsObj) return;
+        for(const pid of Object.keys(cardsObj)){
+          const c = (typeof BYKEY!=="undefined" && BYKEY[pid]) || (typeof PRINTS!=="undefined" && PRINTS[pid] && BYKEY[PRINTS[pid].k]);
+          if((c && c.fan) || String(pid).startsWith("fan-")){
+            const k = (c && c.k) || pid;
+            if(!seen.has(k)){ seen.add(k); out.push({ k, n: (c && c.n) || pid, mocna: !!(c && c.mocna) }); }
+          }
+        }
+      };
+      for(const pl of (rm.players||[])) scanDeckObj(pl.deck_cards || pl.cards || (pl.deck && pl.deck.cards));
+      if(MP.deck && MP.deck.startsWith("my:") && DECKS[MP.deck.slice(3)]) scanDeckObj(DECKS[MP.deck.slice(3)].cards);
+      return out;
+    })();
+    MP.fanOk = MP.fanOk || {};
+    const fanOkOf = seat => {
+      const pl = (rm.players||[]).find(x=>x.seat===seat);
+      return !!(pl && pl.fan_ok) || !!MP.fanOk[rm.id + ":" + seat];
+    };
+    const fanNeed = mpFanCards.length > 0;
+    const fanBothOk = !fanNeed || (two && fanOkOf(0) && fanOkOf(1));
+    const fanBox = fanNeed ? `<div class="mp-fanbox" role="region" aria-label="Zgoda na karty fanowskie">
+      <b>✨ Karty fanowskie w lobby (${mpFanCards.length}) — wymagana zgoda obu graczy</b>
+      <div class="mp-fanstrip">${mpFanCards.map(fc=>`<span class="mp-fanchip">${esc(fc.n)}${fc.mocna?' <span class="kr-badge-strong">MOCNA</span>':""}</span>`).join("")}</div>
+      <div class="kr-row" style="font-size:12px">
+        <span>Gracz 1: ${fanOkOf(0)?"✓ Zgoda":"⏳ Czeka"}</span> · <span>Gracz 2: ${two?(fanOkOf(1)?"✓ Zgoda":"⏳ Czeka"):"brak"}</span>
+      </div>
+      <div class="kr-row">
+        <button type="button" class="btn primary" onclick="MP.fanOk=MP.fanOk||{};MP.fanOk['${esc(rm.id)}:'+MP.seat]=true;renderGym()">${fanOkOf(MP.seat)?"✓ Zgodziłeś się":"Zgadzam się"}</button>
+        <button type="button" class="btn" onclick="MP.fanOk=MP.fanOk||{};MP.fanOk['${esc(rm.id)}:'+MP.seat]=false;toast('Poproszono o zwykłą talię bez kart fanowskich.');renderGym()">Poproś o zwykłą talię</button>
+      </div>
+    </div>` : "";
+    const hint = fanNeed && !fanBothOk
+      ? "Obaj gracze muszą kliknąć „Zgadzam się” na karty fanowskie, zanim uruchomicie grę."
+      : (!two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”."));
+    return `<section class="dksec mp-lobby">
+      ${mpNetHtml()}
+      <div class="mp-card">
+        <h3 class="mp-h3">${esc(mpName(rm.id))}</h3>
+        <ul class="mp-pls">${pHtml}</ul>
+        ${fanBox}
+        <p class="mp-hint">${hint}</p>
+        <button type="button" class="btn mp-go${meP&&meP.ready?" on":""}" ${fanNeed&&!fanBothOk?"disabled":""} onclick="mpToggleReady()">${meP&&meP.ready?"✓ Gotowy (kliknij, by cofnąć)":"Jestem gotowy ✓"}</button>
+        <button type="button" class="btn mp-out" onclick="mpLeave()">Wyjdź z pokoju</button>
+      </div>
+    </section>`;
+/* @else */
     const hint = !two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”.");
     return `<section class="dksec mp-lobby">
       ${mpNetHtml()}
@@ -319,6 +369,7 @@ function gymMpHtml(){
         <button type="button" class="btn mp-out" onclick="mpLeave()">Wyjdź z pokoju</button>
       </div>
     </section>`;
+/* @endif */
   }
   const st = {empty:["Wolny","ok"], waiting:["Czeka 1 gracz","ok"], lobby:["Pełny, zaraz zaczną","busy"], setup:["Zaczynają grę","busy"], playing:["Trwa gra","busy"], finished:["Gra skończona","ok"]};
   const cards = (MP.rooms||[]).map(rm=>{

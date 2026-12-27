@@ -1,6 +1,16 @@
-/* Kreator kart fanowskich (M1-K1/K2, M2-K3/K4) – 360px mobile-first + 1280px 2-kolumnowy; motywy zmieniają tylko UI wokół karty */
-body.kreator-mode .top,body.kreator-mode #app,body.kreator-mode #gym,body.kreator-mode #flow,body.kreator-mode #lab,body.kreator-mode footer,body.kreator-mode .bnav{display:none!important}
-body.kreator-mode #kreator{display:block!important;max-width:1240px;margin:0 auto;padding:8px 10px 76px;color:var(--fg)}
+/* Kreator kart fanowskich jako podstrona w #flow (Karty) z wyróżnieniem jak Przygoda */
+#flowTabs button[data-ftab="kreator"]{background:linear-gradient(180deg,#ffd35c,#f2a71b);color:#3a2400;box-shadow:inset 0 0 0 2px #c97f00;font-weight:700}
+#flowTabs button[data-ftab="kreator"] .ui-ico{width:17px;height:17px}
+#flowTabs button[data-ftab="kreator"][aria-selected="true"]{background:linear-gradient(180deg,#f2a71b,#d98a00);color:#2a1900;box-shadow:inset 0 0 0 3px var(--fg)}
+:root[data-skin="gb"] #flowTabs button[data-ftab="kreator"]{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 3px var(--fg)}
+:root[data-skin="gb"] #flowTabs button[data-ftab="kreator"][aria-selected="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+#kreatorMain{padding:6px 0 76px;color:var(--fg)}
+.camp-fan-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.camp-fan-tog{min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 12px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.camp-fan-tog[aria-pressed="true"]{background:var(--accent,#2563eb);color:#fff;border-color:transparent}
+.mp-fanbox{margin:8px 0;padding:10px;border-radius:12px;border:2px solid #f2a71b;background:color-mix(in srgb,#ffd35c 12%,var(--surface));display:flex;flex-direction:column;gap:8px}
+.mp-fanstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.mp-fanchip{flex:0 0 auto;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:12px;display:inline-flex;align-items:center;gap:5px}
 .kr-wrap{display:flex;flex-direction:column;gap:10px}
 .kr-prevbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:padding .15s}
 .kr-prevbar.slim{padding:4px 0}
@@ -8,7 +18,9 @@ body.kreator-mode #kreator{display:block!important;max-width:1240px;margin:0 aut
 .kr-stage{width:min(210px,42vw);max-height:32vh;aspect-ratio:822/1150;cursor:zoom-in;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.28);background:var(--surface-2);overflow:hidden;touch-action:manipulation}
 .kr-prevmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted)}
 .kr-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}
-.kr-step{min-height:44px;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:600 11.5px/1.15 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.kr-step{min-height:46px;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:600 10.5px/1.1 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;overflow:hidden}
+.kr-step .kr-sn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--fg) 12%,transparent);font:700 11px/1 inherit}
+.kr-step.on .kr-sn{background:rgba(255,255,255,.26);color:#fff}
 .kr-step.on{background:var(--accent,#2563eb);color:#fff;border-color:transparent}
 .kr-body{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
 .kr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

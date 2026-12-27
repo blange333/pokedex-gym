@@ -1048,7 +1048,16 @@ async function campStartStep(groupId, stepIdx){
   const A = await campSideFor(myDeckId);
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
-  const bossK = await campBossKarta(st.id, CAMP.diff); if(bossK) for(const x of bossK) campBossDoTalii(B, x);
+/* @if kreator */
+  if(localStorage.getItem("ptcg-camp-fan-me")==="0" && A.list && A.list.some(c=>c&&(c.fan||String(c.k||"").startsWith("fan-")))){
+    toast("Wyłączyłeś własne karty gracza w Przygodzie — włącz przełącznik albo wybierz zwykłą talię.");
+    return;
+  }
+  const bossK = localStorage.getItem("ptcg-camp-fan-bot")==="0" ? null : await campBossKarta(st.id, CAMP.diff);
+/* @else */
+  const bossK = await campBossKarta(st.id, CAMP.diff);
+/* @endif */
+  if(bossK) for(const x of bossK) campBossDoTalii(B, x);
   const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
   GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null; GP.rec=null; /* bez nagrania poprzedniej partii (robotnik bota liczyłby tamtą) */
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;
