@@ -282,6 +282,19 @@ export async function exportPrintSheetBlob(card, imgDataUrlMap, copies = 4, base
   }
 }
 
+// Jeden nasłuch przewijania na całą stronę; czyta stan bieżącego mount() przez `live` (nie z pierwszego otwarcia).
+let live = null, scrollBound = false;
+function bindScroll() {
+  if (scrollBound) return;
+  scrollBound = true;
+  window.addEventListener("scroll", () => {
+    const L = live;
+    if (!L || innerWidth >= 960 || L.slimManual() || L.step() < 1) return;
+    if (Date.now() - L.lastBlur() < 900) return; // tuż po utracie fokusu nie ruszaj układu (pierwsze dotknięcie „Zapisz” ma trafić)
+    L.setSlim(window.scrollY > 90);
+  }, { passive: true });
+}
+
 export function mount(rootEl, opts = {}) {
   if (!rootEl) return;
   const basePath = opts.basePath || "./tools/karty/";
@@ -293,7 +306,16 @@ export function mount(rootEl, opts = {}) {
   let cropSrcImg = null, cropRawUrl = null, cropState = [0.5, 0.5, 1];
   let dexOpen = false, dexQ = "";
   let previewSlim = false, slimManual = false;
-  let statusMsg = "";
+  let statusMsg = "", lastBlurAt = 0;
+  const setSlim = want => {
+    if (want === previewSlim) return;
+    previewSlim = want;
+    rootEl.querySelector("#krPrevBar")?.classList.toggle("slim", previewSlim);
+    const b = rootEl.querySelector("#krSlimTog");
+    if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
+  };
+  live = { slimManual: () => slimManual, step: () => step, lastBlur: () => lastBlurAt, setSlim };
+  bindScroll();
   let powerHook = opts.powerHook || window.KREATOR_POWER_HOOK || null;
 
   function loadDraft() {
@@ -314,20 +336,6 @@ export function mount(rootEl, opts = {}) {
     if (!undoStack.length) return;
     state = JSON.parse(undoStack.pop());
     saveDraft();
-    if (!window.__krScrollBound) {
-    window.__krScrollBound = true;
-    window.addEventListener("scroll", () => {
-      if (innerWidth >= 960 || slimManual || step < 1) return;
-      const want = window.scrollY > 90;
-      if (want !== previewSlim) {
-        previewSlim = want;
-        const bar = rootEl.querySelector("#krPrevBar");
-        if (bar) bar.classList.toggle("slim", previewSlim);
-        const b = rootEl.querySelector("#krSlimTog");
-        if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
-      }
-    }, { passive: true });
-  }
 
   render();
   }
@@ -560,19 +568,20 @@ export function mount(rootEl, opts = {}) {
       const b = rootEl.querySelector("#krSlimTog"); if (b) b.textContent = previewSlim ? L.slimOn : L.slimOff;
     });
     rootEl.querySelector("#krUndo").addEventListener("click", doUndo);
-    rootEl.querySelector("#krBack").addEventListener("click", () => { if (step > 0) { step--; slimManual = false; render(); } });
-    rootEl.querySelector("#krNext")?.addEventListener("click", () => { if (step < 4) { step++; slimManual = false; render(); } });
+    rootEl.querySelector("#krBack").addEventListener("click", () => { if (step > 0) { step--; slimManual = false; previewSlim = false; render(); } });
+    rootEl.querySelector("#krNext")?.addEventListener("click", () => { if (step < 4) { step++; slimManual = false; previewSlim = false; render(); } });
     rootEl.querySelector("#krNavSave")?.addEventListener("click", () => {
       const btn = rootEl.querySelector("#krSaveFan");
       if (btn) btn.click();
       else { saveDraft(); statusMsg = L.savedDraft; render(); }
     });
-    rootEl.querySelectorAll("[data-krstep]").forEach(b => b.addEventListener("click", () => { step = +b.dataset.krstep; slimManual = false; render(); }));
+    rootEl.querySelectorAll("[data-krstep]").forEach(b => b.addEventListener("click", () => { step = +b.dataset.krstep; slimManual = false; previewSlim = false; render(); }));
 
     // Zwijanie podglądu przy focusie pola tekstowego na telefonie (<= 959px)
     rootEl.querySelectorAll("input[type=text],input:not([type]),textarea").forEach(inp => {
-      inp.addEventListener("focus", () => { if (innerWidth < 960) rootEl.querySelector("#krPrevBar")?.classList.add("slim"); });
-      inp.addEventListener("blur", () => { rootEl.querySelector("#krPrevBar")?.classList.remove("slim"); });
+      // Podgląd zwija się przy focusie i NIE rozwija przy blur: wysokość nie zmienia się między dotknięciem a kliknięciem.
+      inp.addEventListener("focus", () => { if (innerWidth < 960) setSlim(true); });
+      inp.addEventListener("blur", () => { lastBlurAt = Date.now(); });
     });
 
     // Krok 1
@@ -613,20 +622,6 @@ export function mount(rootEl, opts = {}) {
         cropSrcImg = await KF.loadImgElement(cropRawUrl);
         cropState = [0.5, 0.5, 1];
         statusMsg = "";
-        if (!window.__krScrollBound) {
-    window.__krScrollBound = true;
-    window.addEventListener("scroll", () => {
-      if (innerWidth >= 960 || slimManual || step < 1) return;
-      const want = window.scrollY > 90;
-      if (want !== previewSlim) {
-        previewSlim = want;
-        const bar = rootEl.querySelector("#krPrevBar");
-        if (bar) bar.classList.toggle("slim", previewSlim);
-        const b = rootEl.querySelector("#krSlimTog");
-        if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
-      }
-    }, { passive: true });
-  }
 
   render();
       } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
@@ -644,20 +639,6 @@ export function mount(rootEl, opts = {}) {
         saveDraft();
         statusMsg = `${L.imgSaved} (${Math.round(blob.size / 1024)} KB)`;
         cropSrcImg = null;
-        if (!window.__krScrollBound) {
-    window.__krScrollBound = true;
-    window.addEventListener("scroll", () => {
-      if (innerWidth >= 960 || slimManual || step < 1) return;
-      const want = window.scrollY > 90;
-      if (want !== previewSlim) {
-        previewSlim = want;
-        const bar = rootEl.querySelector("#krPrevBar");
-        if (bar) bar.classList.toggle("slim", previewSlim);
-        const b = rootEl.querySelector("#krSlimTog");
-        if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
-      }
-    }, { passive: true });
-  }
 
   render();
       } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
@@ -669,20 +650,6 @@ export function mount(rootEl, opts = {}) {
         const p = typeof PRINTS !== "undefined" && PRINTS[b.dataset.krdex];
         if (!p) return;
         statusMsg = L.dexLoading;
-        if (!window.__krScrollBound) {
-    window.__krScrollBound = true;
-    window.addEventListener("scroll", () => {
-      if (innerWidth >= 960 || slimManual || step < 1) return;
-      const want = window.scrollY > 90;
-      if (want !== previewSlim) {
-        previewSlim = want;
-        const bar = rootEl.querySelector("#krPrevBar");
-        if (bar) bar.classList.toggle("slim", previewSlim);
-        const b = rootEl.querySelector("#krSlimTog");
-        if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
-      }
-    }, { passive: true });
-  }
 
   render();
         try {
@@ -700,20 +667,6 @@ export function mount(rootEl, opts = {}) {
           saveDraft();
           dexOpen = false;
           statusMsg = `${L.dexApplied} (${Math.round(blob.size / 1024)} KB)`;
-          if (!window.__krScrollBound) {
-    window.__krScrollBound = true;
-    window.addEventListener("scroll", () => {
-      if (innerWidth >= 960 || slimManual || step < 1) return;
-      const want = window.scrollY > 90;
-      if (want !== previewSlim) {
-        previewSlim = want;
-        const bar = rootEl.querySelector("#krPrevBar");
-        if (bar) bar.classList.toggle("slim", previewSlim);
-        const b = rootEl.querySelector("#krSlimTog");
-        if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
-      }
-    }, { passive: true });
-  }
 
   render();
         } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
@@ -840,20 +793,6 @@ export function mount(rootEl, opts = {}) {
     updatePreview();
   }
 
-  if (!window.__krScrollBound) {
-    window.__krScrollBound = true;
-    window.addEventListener("scroll", () => {
-      if (innerWidth >= 960 || slimManual || step < 1) return;
-      const want = window.scrollY > 90;
-      if (want !== previewSlim) {
-        previewSlim = want;
-        const bar = rootEl.querySelector("#krPrevBar");
-        if (bar) bar.classList.toggle("slim", previewSlim);
-        const b = rootEl.querySelector("#krSlimTog");
-        if (b) { const L0 = TXT[uiLang()]; b.textContent = previewSlim ? L0.slimOn : L0.slimOff; }
-      }
-    }, { passive: true });
-  }
 
   render();
   return { getState: () => state, setState: s => { pushUndo(); state = s; saveDraft(); render(); }, render, exportCardBlob: (m) => exportCardBlob(state, imgUrlCache, m, basePath) };

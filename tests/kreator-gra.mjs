@@ -155,6 +155,32 @@ try {
     ok("3: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
+  if (chce(4)) {
+    const { pg, errs, ctx } = await nowaStrona("#kreator");
+    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
+    await pg.waitForFunction(() => !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw"), null, { timeout: 20000 });
+    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("#krSaveFan", { timeout: 10000 });
+    const wys = () => pg.evaluate(() => Math.round(document.querySelector("#krPrevBar").getBoundingClientRect().height));
+    await pg.locator("#krName").scrollIntoViewIfNeeded();
+    await pg.tap("#krName"); await pg.fill("#krName", "Pierwszy tap"); await pg.waitForTimeout(500);
+    const hFokus = await wys();
+    await pg.locator("#krSaveFan").scrollIntoViewIfNeeded(); await pg.waitForTimeout(600);
+    const poz0 = await pg.evaluate(() => Math.round(document.querySelector("#krSaveFan").getBoundingClientRect().top));
+    await pg.tap("#krSaveFan"); // pierwsze dotknięcie po utracie fokusu pola
+    await pg.waitForTimeout(2500);
+    const hPo = await wys();
+    const poz1 = await pg.evaluate(() => Math.round(document.querySelector("#krSaveFan").getBoundingClientRect().top));
+    const n = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).length);
+    ok("4: wysokość podglądu nie zmienia się po utracie fokusu (>= 360 px: stały pasek)", Math.abs(hFokus - hPo) <= 2 && Math.abs(poz0 - poz1) <= 2, { hFokus, hPo, poz0, poz1 });
+    ok("4: pierwsze dotknięcie „Zapisz” zapisuje kartę", n === 1, { n });
+    // nasłuch scroll czyta bieżący stan: po przejściu na krok 1 (step<1) przewijanie nie zwija podglądu
+    const sc = await pg.evaluate(async () => { const el = document.querySelector('[data-krstep="0"]'); el && el.click(); await new Promise(r => setTimeout(r, 400)); window.scrollTo(0, 400); await new Promise(r => setTimeout(r, 400)); return { slim: document.querySelector("#krPrevBar").classList.contains("slim") }; });
+    ok("4: przewijanie na kroku 1 nie zwija podglądu (aktualny step)", !sc.slim, sc);
+    const src = await (await fetch(URL0 + "src/kreator.js")).text();
+    ok("4: jeden nasłuch scroll w kreator.js", (src.match(/addEventListener\("scroll"/g) || []).length === 1, (src.match(/addEventListener\("scroll"/g) || []).length);
+    ok("4: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();
