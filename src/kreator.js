@@ -1,0 +1,494 @@
+// M1-K1 & K2: Kreator kart fanowskich (5 kroków, mobile-first 360px + 1280px 2-kolumnowy, PL/EN, Jasny/Ciemny/Retro).
+// Moduł ładowany leniwie przez 20-kreator-boot.js; korzysta ze wspólnego src/karta-widok.js i src/kreator-foto.js.
+import * as KV from "./karta-widok.js";
+import * as KF from "./kreator-foto.js";
+import "./kreator-moc.js";
+
+const DRAFT_KEY = "ptcg-kreator-draft-v1";
+const LIB_IL = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1", "johto-2", "johto-3"];
+const LIB_PO = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "johto-1"];
+
+const TXT = {
+  pl: {
+    steps: ["1 Rodzaj", "2 Obrazek", "3 Liczby", "4 Moc", "5 Gotowe"],
+    tapZoom: "Dotknij kartę, aby powiększyć",
+    undo: "Cofnij",
+    back: "Wstecz",
+    next: "Dalej",
+    pickKind: "Wybierz rodzaj karty (gotowy szablon startowy):",
+    kinds: {
+      pokemon: ["Pokémon Basic", "HP, typ, słabość, koszt ucieczki i ataki"],
+      supporter: ["Trener (Supporter)", "Jednorazowe wsparcie na turę"],
+      item: ["Trener (Item)", "Przedmiot – dowolna liczba na turę"],
+      tool: ["Narzędzie (Tool)", "Dołączane do Pokémona"],
+      stadium: ["Stadion (Stadium)", "Wspólna arena dla obu graczy"]
+    },
+    pickImg: "Wybierz grafikę z biblioteki albo wgraj własne zdjęcie:",
+    uploadBtn: "Aparat / Galeria",
+    cropHint: "Przesuń i powiększ w ramce 690×430 (EXIF/GPS usuwane automatycznie, ≤ 100 KB).",
+    applyCrop: "Zapisz kadr",
+    zoomLbl: "Powiększenie",
+    portraitLbl: "Portret w medalionie:",
+    hpLbl: "Punkty życia (HP)",
+    typeLbl: "Typ Pokémona",
+    weakLbl: "Słabość (×2)",
+    none: "Brak",
+    rcLbl: "Koszt wycofania",
+    atkName: "Nazwa ataku",
+    atkDmg: "Obrażenia ataku",
+    atkCost: "Koszt Energii (kliknij, aby dodać; kliknij poniżej, aby usunąć)",
+    clearCost: "Wyczyść koszt",
+    powerSlot: "Krok 4 (Moc i klocki efektów) — aktywny po podpięciu katalogu klocków (K3).",
+    atkText: "Opis efektu (EN na karcie):",
+    cardName: "Nazwa karty",
+    authorName: "Autor / Trener",
+    dlPng: "Pobierz PNG",
+    dlWebp: "Pobierz WebP",
+    savedDraft: "Szkic zapisany automatycznie",
+    imgSaved: "Zdjęcie zapisane bez EXIF",
+    errImg: "Błąd obrazka: "
+  },
+  en: {
+    steps: ["1 Type", "2 Artwork", "3 Numbers", "4 Power", "5 Finish"],
+    tapZoom: "Tap card to enlarge",
+    undo: "Undo",
+    back: "Back",
+    next: "Next",
+    pickKind: "Choose card type (starter template):",
+    kinds: {
+      pokemon: ["Basic Pokémon", "HP, type, weakness, retreat cost & attacks"],
+      supporter: ["Trainer (Supporter)", "One per turn support effect"],
+      item: ["Trainer (Item)", "Play any number per turn"],
+      tool: ["Pokémon Tool", "Attach to one of your Pokémon"],
+      stadium: ["Stadium", "Shared arena for both players"]
+    },
+    pickImg: "Pick from library or upload your own photo:",
+    uploadBtn: "Camera / Gallery",
+    cropHint: "Drag and zoom inside the 690×430 frame (EXIF/GPS stripped automatically, ≤ 100 KB).",
+    applyCrop: "Apply crop",
+    zoomLbl: "Zoom",
+    portraitLbl: "Medallion portrait:",
+    hpLbl: "Hit Points (HP)",
+    typeLbl: "Pokémon Type",
+    weakLbl: "Weakness (×2)",
+    none: "None",
+    rcLbl: "Retreat Cost",
+    atkName: "Attack name",
+    atkDmg: "Attack damage",
+    atkCost: "Energy cost (tap to add; tap chips below to remove)",
+    clearCost: "Clear cost",
+    powerSlot: "Step 4 (Power & effect blocks) — enabled with the blocks catalog (K3).",
+    atkText: "Effect text (EN on card):",
+    cardName: "Card name",
+    authorName: "Author / Trainer",
+    dlPng: "Download PNG",
+    dlWebp: "Download WebP",
+    savedDraft: "Draft auto-saved",
+    imgSaved: "Photo saved without EXIF",
+    errImg: "Image error: "
+  }
+};
+
+function uiLang() {
+  const l = (document.documentElement.lang || localStorage.getItem("ptcg-ui-lang") || "pl").toLowerCase();
+  return l.startsWith("en") ? "en" : "pl";
+}
+
+export function starterTemplate(typ = "pokemon") {
+  if (typ === "supporter") return { schema: "fancard/v1", typ: "supporter", n: "Tosia's Cheer", autor: "Tosia", e: "Draw 3 cards.", il: { rodzaj: "biblioteka", id: "league-1", kadr: [0.5, 0.5, 1] }, klocki: [] };
+  if (typ === "item") return { schema: "fancard/v1", typ: "item", n: "Super Snack", autor: "Tosia", e: "Heal 40 damage from 1 of your Pokémon.", il: { rodzaj: "biblioteka", id: "grass-3", kadr: [0.5, 0.5, 1] }, klocki: [] };
+  if (typ === "tool") return { schema: "fancard/v1", typ: "tool", n: "Lucky Scarf", autor: "Tosia", e: "The Pokémon this card is attached to gets +30 HP.", il: { rodzaj: "biblioteka", id: "water-3", kadr: [0.5, 0.5, 1] }, klocki: [] };
+  if (typ === "stadium") return { schema: "fancard/v1", typ: "stadium", n: "Tosia's Arena", autor: "Tosia", t: "Fire", e: "Attacks used by Fire Pokémon do 20 more damage.", il: { rodzaj: "biblioteka", id: "fire-3", kadr: [0.5, 0.5, 1] }, klocki: [] };
+  return {
+    schema: "fancard/v1", typ: "pokemon", n: "Tosia's Sparky", autor: "Tosia",
+    etap: "Basic", odmiana: null, ewolucja: null,
+    hp: 90, t: "Lightning", w: "Fighting", rc: 1,
+    ab: [],
+    at: [{ n: "Spark Jump", cost: ["Lightning", "Colorless"], d: "40", e: "", klocki: [] }],
+    il: { rodzaj: "biblioteka", id: "elec-3", kadr: [0.5, 0.5, 1] },
+    portret: "elec-3"
+  };
+}
+
+export function toRenderModel(card, extra = {}) {
+  const base = {
+    typ: card.typ || "pokemon",
+    n: card.n || "Fan Card",
+    boss: false,
+    lv: (card.moc && card.moc.mocna ? "MOCNA · " : "") + "Fan-made",
+    il: card.il && card.il.id ? card.il.id : "fire-3"
+  };
+  if (base.typ !== "pokemon") {
+    return { ...base, t: card.t || undefined, e: card.e || "Draw 2 cards.", ...extra };
+  }
+  return {
+    ...base,
+    etap: card.etap || "Basic",
+    odmiana: card.odmiana || undefined,
+    ewolucja: card.ewolucja || undefined,
+    trener: card.autor || "",
+    hp: Number(card.hp) || 70,
+    t: card.t || "Lightning",
+    w: card.w || undefined,
+    rc: Number.isInteger(card.rc) ? card.rc : 1,
+    ab: Array.isArray(card.ab) ? card.ab : [],
+    at: Array.isArray(card.at) ? card.at : [],
+    portret: card.portret || "elec-3",
+    ...extra
+  };
+}
+
+const escH = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+// Eksport karty do PNG lub WebP (750×1049) z pełnym osadzeniem zasobów (data URL) przez SVG foreignObject -> Canvas.
+export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", basePath = "./tools/karty/") {
+  const cache = new Map();
+  const fetchDataUrl = async (url) => {
+    if (cache.has(url)) return cache.get(url);
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + url);
+    const b = await r.blob();
+    const u = await KF.blobToDataUrl(b);
+    cache.set(url, u);
+    return u;
+  };
+  const rm = toRenderModel(card);
+  const needFiles = new Set();
+  const T0 = { stadium: "Stadium", supporter: "Supporter", item: "Item", tool: "Tool", tm: "Item", ace: "AceSpec", energy: "Energy" }[rm.typ];
+  needFiles.add("plyty/" + (T0 || rm.t) + ".webp");
+  if (rm.ab && rm.ab.length) needFiles.add("ability.webp");
+  for (const [, f] of KV.KROJE) needFiles.add("font/" + f);
+  for (const ty of KV.TYPY) needFiles.add("energie/" + ty + (ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"));
+  await Promise.all([...needFiles].map(p => fetchDataUrl(basePath + p).catch(() => "")));
+
+  const resolveOb = async (kat, id) => {
+    if (kat === "ilustracje" && card.il && card.il.rodzaj === "zdjecie" && imgDataUrlMap.has(id)) return imgDataUrlMap.get(id);
+    return await fetchDataUrl(`${basePath}${kat}/${id}.webp`);
+  };
+  const ilUrl = await resolveOb("ilustracje", rm.il);
+  const poUrl = rm.typ === "pokemon" ? await resolveOb("portrety", rm.portret || "elec-3") : "";
+
+  const zasInline = {
+    plik: p => cache.get(basePath + p) || (basePath + p),
+    obraz: (kat) => kat === "ilustracje" ? ilUrl : poUrl
+  };
+  const bodyHtml = KV.html(rm, zasInline);
+  const tmp = document.createElement("div");
+  tmp.innerHTML = bodyHtml;
+  const xhtml = new XMLSerializer().serializeToString(tmp.firstElementChild);
+  const styleText = KV.krojeCss(zasInline) + KV.CSS;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${KV.SZER}" height="${KV.WYS}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${styleText}]]></style>${xhtml}</div></foreignObject></svg>`;
+  const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const img = await KF.loadImgElement(svgUrl);
+  const c = document.createElement("canvas");
+  c.width = 750; c.height = Math.round(KV.WYS * 750 / KV.SZER);
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const out = await new Promise(r => c.toBlob(r, mime, mime === "image/webp" ? 0.9 : undefined));
+  if (!out) throw new Error("Canvas export failed");
+  return out;
+}
+
+export function mount(rootEl, opts = {}) {
+  if (!rootEl) return;
+  const basePath = opts.basePath || "./tools/karty/";
+  const imgUrlCache = new Map(); // id -> dataURL
+  let step = 0;
+  let undoStack = [];
+  let state = loadDraft();
+  let cropSrcImg = null, cropRawUrl = null, cropState = [0.5, 0.5, 1];
+  let statusMsg = "";
+  let powerHook = opts.powerHook || window.KREATOR_POWER_HOOK || null;
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) { const d = JSON.parse(raw); if (d && d.typ) return d; }
+    } catch {}
+    return starterTemplate("pokemon");
+  }
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch {}
+  }
+  function pushUndo() {
+    undoStack.push(JSON.stringify(state));
+    if (undoStack.length > 25) undoStack.shift();
+  }
+  function doUndo() {
+    if (!undoStack.length) return;
+    state = JSON.parse(undoStack.pop());
+    saveDraft();
+    render();
+  }
+
+  async function ensurePhotoLoaded() {
+    if (state.il && state.il.rodzaj === "zdjecie" && state.il.id && !imgUrlCache.has(state.il.id)) {
+      try {
+        const rec = await KF.loadImage(state.il.id);
+        if (rec && rec.blob) imgUrlCache.set(state.il.id, await KF.blobToDataUrl(rec.blob));
+      } catch {}
+    }
+  }
+
+  const zas = {
+    plik: p => basePath + p,
+    obraz: (kat, id) => {
+      if (kat === "ilustracje" && state.il && state.il.rodzaj === "zdjecie" && imgUrlCache.has(id)) return imgUrlCache.get(id);
+      return `${basePath}${kat}/${id}.webp`;
+    }
+  };
+
+  async function updatePreview() {
+    await ensurePhotoLoaded();
+    const stg = rootEl.querySelector(".kr-stage");
+    if (!stg) return;
+    try {
+      await KV.wstaw(stg, toRenderModel(state), zas);
+    } catch (e) {
+      stg.textContent = String(e && e.message || e);
+    }
+  }
+
+  function openFullscreen() {
+    const ov = document.createElement("div");
+    ov.className = "kr-zoomov";
+    ov.innerHTML = `<div class="kr-zcard"></div>`;
+    ov.addEventListener("click", () => ov.remove());
+    document.body.appendChild(ov);
+    KV.wstaw(ov.querySelector(".kr-zcard"), toRenderModel(state), zas).catch(() => {});
+  }
+
+  function renderStepBody(L) {
+    if (step === 0) {
+      const kinds = ["pokemon", "supporter", "item", "tool", "stadium"];
+      return `<p style="margin:0;font-weight:600">${escH(L.pickKind)}</p>
+        <div class="kr-grid">${kinds.map(k => `<button type="button" class="kr-tile${state.typ === k ? " on" : ""}" data-krkind="${k}"><span>${escH(L.kinds[k][0])}</span><small>${escH(L.kinds[k][1])}</small></button>`).join("")}</div>`;
+    }
+    if (step === 1) {
+      const cropUi = cropSrcImg ? `
+        <p class="hint" style="margin:0">${escH(L.cropHint)}</p>
+        <div class="kr-cropbox" id="krCropBox"><img id="krCropImg" src="${cropRawUrl}" alt=""></div>
+        <div class="kr-slider"><span>${escH(L.zoomLbl)}</span><input type="range" id="krZoom" min="1" max="4" step="0.05" value="${cropState[2]}"><span class="kr-val">${Math.round(cropState[2] * 100)}%</span></div>
+        <div class="kr-row"><button type="button" class="kr-btn pri" id="krApplyCrop">${escH(L.applyCrop)}</button></div>` : "";
+      const portUi = state.typ === "pokemon" ? `
+        <p style="margin:4px 0 0;font-weight:600">${escH(L.portraitLbl)}</p>
+        <div class="kr-thumbs">${LIB_PO.map(id => `<button type="button" class="kr-thumb${state.portret === id ? " on" : ""}" data-krpo="${id}" aria-label="${id}"><img src="${basePath}portrety/${id}.webp" alt=""></button>`).join("")}</div>` : "";
+      return `<p style="margin:0;font-weight:600">${escH(L.pickImg)}</p>
+        <div class="kr-row">
+          <label class="kr-btn pri" style="cursor:pointer">${escH(L.uploadBtn)}<input type="file" id="krFile" accept="image/*" hidden></label>
+          ${statusMsg ? `<span class="hint">${escH(statusMsg)}</span>` : ""}
+        </div>
+        ${cropUi}
+        <div class="kr-thumbs">${LIB_IL.map(id => `<button type="button" class="kr-thumb${state.il && state.il.rodzaj === "biblioteka" && state.il.id === id ? " on" : ""}" data-kril="${id}" aria-label="${id}"><img src="${basePath}ilustracje/${id}.webp" alt=""></button>`).join("")}</div>
+        ${portUi}`;
+    }
+    if (step === 2) {
+      if (state.typ !== "pokemon") {
+        return `<label style="font-weight:600">${escH(L.atkText)}<textarea class="kr-inp" id="krTrainerE" rows="3">${escH(state.e || "")}</textarea></label>`;
+      }
+      const a0 = (state.at && state.at[0]) || { n: "Spark Jump", cost: ["Lightning"], d: "40", e: "", klocki: [] };
+      const dmgNum = parseInt(a0.d, 10) || 0;
+      const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${ty}" title="${ty}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
+      return `
+        <div><b>${escH(L.hpLbl)}</b>
+          <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="340" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
+        </div>
+        <div><b>${escH(L.typeLbl)}</b><div class="kr-egrid">${KV.TYPY.map(ty => eBtn(ty, "data-krtype", state.t === ty)).join("")}</div></div>
+        <div><b>${escH(L.weakLbl)}</b><div class="kr-egrid"><button type="button" class="kr-btn${!state.w ? " pri" : ""}" data-krweak="">${escH(L.none)}</button>${KV.TYPY.filter(x => x !== "Colorless").map(ty => eBtn(ty, "data-krweak", state.w === ty)).join("")}</div></div>
+        <div><b>${escH(L.rcLbl)}</b><div class="kr-row">${[0, 1, 2, 3, 4].map(n => `<button type="button" class="kr-btn${state.rc === n ? " pri" : ""}" data-krrc="${n}">${n}</button>`).join("")}</div></div>
+        <div><b>${escH(L.atkName)}</b><input class="kr-inp" id="krAtkN" value="${escH(a0.n)}"></div>
+        <div><b>${escH(L.atkDmg)}</b>
+          <div class="kr-slider"><button type="button" class="kr-btn" data-krdmg="-10">−</button><input type="range" id="krDmg" min="0" max="260" step="10" value="${dmgNum}"><button type="button" class="kr-btn" data-krdmg="10">+</button><span class="kr-val">${dmgNum}</span></div>
+        </div>
+        <div><b>${escH(L.atkCost)}</b>
+          <div class="kr-egrid">${KV.TYPY.map(ty => eBtn(ty, "data-kraddc", false)).join("")}</div>
+          <div class="kr-row" style="margin-top:6px">${(a0.cost || []).map((ty, i) => `<button type="button" class="kr-btn" data-krdelc="${i}" title="Usuń">${escH(ty)} ✕</button>`).join("")}${(a0.cost || []).length ? `<button type="button" class="kr-btn" data-krclrc="1">${escH(L.clearCost)}</button>` : ""}</div>
+        </div>`;
+    }
+    if (step === 3) {
+      if (typeof powerHook === "function") return `<div id="krPowerSlot"></div>`;
+      const curE = state.typ === "pokemon" ? ((state.at && state.at[0] && state.at[0].e) || "") : (state.e || "");
+      return `<p class="hint" style="margin:0">${escH(L.powerSlot)}</p>
+        <label style="font-weight:600">${escH(L.atkText)}<textarea class="kr-inp" id="krEffText" rows="3">${escH(curE)}</textarea></label>`;
+    }
+    return `
+      <label style="font-weight:600">${escH(L.cardName)}<input class="kr-inp" id="krName" value="${escH(state.n || "")}"></label>
+      <label style="font-weight:600">${escH(L.authorName)}<input class="kr-inp" id="krAuthor" value="${escH(state.autor || "")}"></label>
+      <div class="kr-row">
+        <button type="button" class="kr-btn pri" id="krDlPng">${escH(L.dlPng)}</button>
+        <button type="button" class="kr-btn" id="krDlWebp">${escH(L.dlWebp)}</button>
+      </div>
+      <div id="krFinishExtra"></div>
+      <p class="hint" style="margin:0">${escH(statusMsg || L.savedDraft)}</p>`;
+  }
+
+  function updateCropTransform() {
+    const box = rootEl.querySelector("#krCropBox"), img = rootEl.querySelector("#krCropImg");
+    if (!box || !img || !cropSrcImg) return;
+    const bw = box.clientWidth || 300, bh = box.clientHeight || (bw * KF.CROP_H / KF.CROP_W);
+    const nw = cropSrcImg.naturalWidth, nh = cropSrcImg.naturalHeight;
+    const scaleCover = Math.max(bw / nw, bh / nh) * cropState[2];
+    const dw = nw * scaleCover, dh = nh * scaleCover;
+    const dx = -cropState[0] * Math.max(0, dw - bw), dy = -cropState[1] * Math.max(0, dh - bh);
+    img.style.width = dw + "px"; img.style.height = dh + "px";
+    img.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+
+  function wireCropDrag() {
+    const box = rootEl.querySelector("#krCropBox");
+    if (!box || !cropSrcImg) return;
+    updateCropTransform();
+    let drag = null;
+    box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox: cropState[0], oy: cropState[1] }; });
+    box.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const bw = box.clientWidth || 300, bh = box.clientHeight || 180;
+      const dx = (e.clientX - drag.x) / bw, dy = (e.clientY - drag.y) / bh;
+      cropState[0] = Math.max(0, Math.min(1, drag.ox - dx));
+      cropState[1] = Math.max(0, Math.min(1, drag.oy - dy));
+      updateCropTransform();
+    });
+    box.addEventListener("pointerup", () => { drag = null; });
+    const z = rootEl.querySelector("#krZoom");
+    if (z) z.addEventListener("input", () => { cropState[2] = parseFloat(z.value) || 1; const v = z.nextElementSibling; if (v) v.textContent = Math.round(cropState[2] * 100) + "%"; updateCropTransform(); });
+  }
+
+  function render() {
+    const L = TXT[uiLang()];
+    powerHook = opts.powerHook || window.KREATOR_POWER_HOOK || null;
+    rootEl.innerHTML = `<div class="kr-wrap">
+      <div class="kr-prevbar" id="krPrevBar">
+        <div class="kr-stage" title="${escH(L.tapZoom)}" role="button" tabindex="0" aria-label="${escH(L.tapZoom)}"></div>
+        <div class="kr-prevmeta"><span>${escH(L.tapZoom)}</span><button type="button" class="kr-btn" id="krUndo" ${undoStack.length ? "" : "disabled"}>${escH(L.undo)}</button></div>
+      </div>
+      <div class="kr-main">
+        <div class="kr-steps" role="tablist">${L.steps.map((s, i) => `<button type="button" role="tab" aria-selected="${i === step}" class="kr-step${i === step ? " on" : ""}" data-krstep="${i}">${escH(s)}</button>`).join("")}</div>
+        <div class="kr-body">${renderStepBody(L)}</div>
+        <div class="kr-nav">
+          <button type="button" class="kr-btn" id="krBack" ${step === 0 ? "disabled" : ""}>${escH(L.back)}</button>
+          <span>${step + 1} / 5</span>
+          <button type="button" class="kr-btn pri" id="krNext" ${step === 4 ? "disabled" : ""}>${escH(L.next)}</button>
+        </div>
+      </div>
+    </div>`;
+
+    rootEl.querySelector(".kr-stage").addEventListener("click", openFullscreen);
+    rootEl.querySelector("#krUndo").addEventListener("click", doUndo);
+    rootEl.querySelector("#krBack").addEventListener("click", () => { if (step > 0) { step--; render(); } });
+    rootEl.querySelector("#krNext").addEventListener("click", () => { if (step < 4) { step++; render(); } });
+    rootEl.querySelectorAll("[data-krstep]").forEach(b => b.addEventListener("click", () => { step = +b.dataset.krstep; render(); }));
+
+    // Zwijanie podglądu przy focusie pola tekstowego na telefonie (<= 959px)
+    rootEl.querySelectorAll("input[type=text],input:not([type]),textarea").forEach(inp => {
+      inp.addEventListener("focus", () => { if (innerWidth < 960) rootEl.querySelector("#krPrevBar")?.classList.add("slim"); });
+      inp.addEventListener("blur", () => { rootEl.querySelector("#krPrevBar")?.classList.remove("slim"); });
+    });
+
+    // Krok 1
+    rootEl.querySelectorAll("[data-krkind]").forEach(b => b.addEventListener("click", () => {
+      pushUndo(); state = starterTemplate(b.dataset.krkind); saveDraft(); render();
+    }));
+    // Krok 2
+    rootEl.querySelectorAll("[data-kril]").forEach(b => b.addEventListener("click", () => {
+      pushUndo(); state.il = { rodzaj: "biblioteka", id: b.dataset.kril, kadr: [0.5, 0.5, 1] }; saveDraft(); render();
+    }));
+    rootEl.querySelectorAll("[data-krpo]").forEach(b => b.addEventListener("click", () => {
+      pushUndo(); state.portret = b.dataset.krpo; saveDraft(); render();
+    }));
+    const fi = rootEl.querySelector("#krFile");
+    if (fi) fi.addEventListener("change", async () => {
+      const f = fi.files && fi.files[0]; if (!f) return;
+      try {
+        if (cropRawUrl) URL.revokeObjectURL(cropRawUrl);
+        cropRawUrl = URL.createObjectURL(f);
+        cropSrcImg = await KF.loadImgElement(cropRawUrl);
+        cropState = [0.5, 0.5, 1];
+        statusMsg = "";
+        render();
+      } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
+    });
+    const apCrop = rootEl.querySelector("#krApplyCrop");
+    if (apCrop) apCrop.addEventListener("click", async () => {
+      if (!cropSrcImg) return;
+      try {
+        const blob = await KF.cropAndStripExif(cropSrcImg, cropState);
+        const id = KF.genImageId();
+        await KF.saveImage(id, blob, { kadr: cropState.slice() });
+        imgUrlCache.set(id, await KF.blobToDataUrl(blob));
+        pushUndo();
+        state.il = { rodzaj: "zdjecie", id, kadr: cropState.slice() };
+        saveDraft();
+        statusMsg = `${L.imgSaved} (${Math.round(blob.size / 1024)} KB)`;
+        cropSrcImg = null;
+        render();
+      } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
+    });
+    wireCropDrag();
+
+    // Krok 3
+    const setHp = v => { pushUndo(); state.hp = Math.max(30, Math.min(340, Math.round(v / 10) * 10)); saveDraft(); render(); };
+    const hpR = rootEl.querySelector("#krHp");
+    if (hpR) hpR.addEventListener("input", () => { state.hp = +hpR.value; hpR.nextElementSibling.nextElementSibling.textContent = state.hp; saveDraft(); updatePreview(); });
+    rootEl.querySelectorAll("[data-krhp]").forEach(b => b.addEventListener("click", () => setHp(state.hp + (+b.dataset.krhp))));
+    rootEl.querySelectorAll("[data-krtype]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.t = b.dataset.krtype; saveDraft(); render(); }));
+    rootEl.querySelectorAll("[data-krweak]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.w = b.dataset.krweak || null; saveDraft(); render(); }));
+    rootEl.querySelectorAll("[data-krrc]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.rc = +b.dataset.krrc; saveDraft(); render(); }));
+    const a0 = state.typ === "pokemon" && state.at && state.at[0];
+    const an = rootEl.querySelector("#krAtkN");
+    if (an && a0) an.addEventListener("input", () => { a0.n = an.value; saveDraft(); updatePreview(); });
+    const dr = rootEl.querySelector("#krDmg");
+    if (dr && a0) dr.addEventListener("input", () => { a0.d = String(+dr.value); dr.nextElementSibling.nextElementSibling.textContent = a0.d; saveDraft(); updatePreview(); });
+    rootEl.querySelectorAll("[data-krdmg]").forEach(b => b.addEventListener("click", () => {
+      if (!a0) return; pushUndo(); a0.d = String(Math.max(0, Math.min(260, (parseInt(a0.d, 10) || 0) + (+b.dataset.krdmg)))); saveDraft(); render();
+    }));
+    rootEl.querySelectorAll("[data-kraddc]").forEach(b => b.addEventListener("click", () => {
+      if (!a0 || (a0.cost || []).length >= 5) return; pushUndo(); a0.cost = [...(a0.cost || []), b.dataset.kraddc]; saveDraft(); render();
+    }));
+    rootEl.querySelectorAll("[data-krdelc]").forEach(b => b.addEventListener("click", () => {
+      if (!a0) return; pushUndo(); a0.cost.splice(+b.dataset.krdelc, 1); saveDraft(); render();
+    }));
+    rootEl.querySelectorAll("[data-krclrc]").forEach(b => b.addEventListener("click", () => {
+      if (!a0) return; pushUndo(); a0.cost = []; saveDraft(); render();
+    }));
+    const te = rootEl.querySelector("#krTrainerE");
+    if (te) te.addEventListener("input", () => { state.e = te.value; saveDraft(); updatePreview(); });
+
+    // Krok 4
+    if (step === 3 && typeof powerHook === "function") {
+      powerHook(rootEl.querySelector("#krPowerSlot"), { state, pushUndo, saveDraft, render, updatePreview, uiLang });
+    } else {
+      const ef = rootEl.querySelector("#krEffText");
+      if (ef) ef.addEventListener("input", () => { if (state.typ === "pokemon" && state.at && state.at[0]) state.at[0].e = ef.value; else state.e = ef.value; saveDraft(); updatePreview(); });
+    }
+
+    // Krok 5
+    const nmI = rootEl.querySelector("#krName");
+    if (nmI) nmI.addEventListener("input", () => { state.n = nmI.value; saveDraft(); updatePreview(); });
+    const auI = rootEl.querySelector("#krAuthor");
+    if (auI) auI.addEventListener("input", () => { state.autor = auI.value; saveDraft(); updatePreview(); });
+    const doDl = async (mime, ext) => {
+      try {
+        await ensurePhotoLoaded();
+        const blob = await exportCardBlob(state, imgUrlCache, mime, basePath);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (state.n || "fancard").replace(/[^a-z0-9_-]+/gi, "-").toLowerCase() + "." + ext;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      } catch (e) { statusMsg = String(e.message || e); render(); }
+    };
+    const bPng = rootEl.querySelector("#krDlPng"), bWebp = rootEl.querySelector("#krDlWebp");
+    if (bPng) bPng.addEventListener("click", () => doDl("image/png", "png"));
+    if (bWebp) bWebp.addEventListener("click", () => doDl("image/webp", "webp"));
+    if (step === 4 && typeof window.KREATOR_FINISH_HOOK === "function") {
+      window.KREATOR_FINISH_HOOK(rootEl.querySelector("#krFinishExtra"), { state, imgUrlCache, saveDraft, render, uiLang });
+    }
+
+    updatePreview();
+  }
+
+  render();
+  return { getState: () => state, setState: s => { pushUndo(); state = s; saveDraft(); render(); }, render, exportCardBlob: (m) => exportCardBlob(state, imgUrlCache, m, basePath) };
+}

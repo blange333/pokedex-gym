@@ -1,0 +1,206 @@
+// M2-K3 & K4: Krok 4 (kafelki 14 klocków, zdania EN/PL, pasek siły, znaczek MOCNA) + Krok 5 (Zapisz, Moje karty, Dodaj do talii, Wypróbuj).
+import * as KL from "./klocki.js";
+import * as KF from "./kreator-foto.js";
+
+let catP = null;
+export function loadCatalog(url = "./data/klocki.json") {
+  if (!catP) catP = fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).catch(e => { catP = null; throw e; });
+  return catP;
+}
+
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+function syncCardFromBlocks(state, catalog) {
+  const texts = KL.renderCardTexts(state, catalog);
+  if ((state.typ || "pokemon") === "pokemon") {
+    state.at = texts.at;
+    state.ab = texts.ab;
+  } else {
+    state.e = texts.e;
+    state.epl = texts.epl;
+  }
+  state.moc = KL.calcPower(state, catalog);
+}
+
+export async function renderPowerStep(slotEl, api) {
+  if (!slotEl) return;
+  const { state, pushUndo, saveDraft, render, updatePreview, uiLang } = api;
+  const en = uiLang() === "en";
+  let catalog;
+  try { catalog = await loadCatalog(); } catch (e) { slotEl.innerHTML = `<p class="hint">Błąd katalogu klocków: ${esc(e.message)}</p>`; return; }
+  syncCardFromBlocks(state, catalog);
+  const map = KL.byId(catalog);
+  const isP = (state.typ || "pokemon") === "pokemon";
+  const where = isP ? "atak" : (state.typ || "item");
+  const eligible = catalog.klocki.filter(k => k.gdzie.includes(where) || (!isP && k.gdzie.includes("trener")));
+  const targetArr = isP ? ((state.at && state.at[0] && (state.at[0].klocki || (state.at[0].klocki = []))) || []) : (state.klocki || (state.klocki = []));
+  const abEligible = isP ? catalog.klocki.filter(k => k.gdzie.includes("zdolnosc")) : [];
+  const abArr = isP && state.ab && state.ab[0] ? (state.ab[0].klocki || []) : [];
+
+  const moc = state.moc || KL.calcPower(state, catalog);
+  const pct = Math.min(100, Math.round((moc.punkty / Math.max(1, moc.budzet)) * 100));
+  const plPrev = isP ? ((state.at && state.at[0] && state.at[0].epl) || "") : (state.epl || "");
+  const abPlPrev = isP && state.ab && state.ab[0] ? (state.ab[0].epl || "") : "";
+
+  const paramControls = (spec, inst, scope, idx) => {
+    const pola = spec.pola || {};
+    return Object.entries(pola).map(([pk, def]) => {
+      const val = inst[pk];
+      if (def === "bool") {
+        return `<label class="kr-row" style="font-size:13px"><input type="checkbox" data-kp="${scope}:${idx}:${pk}" ${val ? "checked" : ""}> ${en ? "Coin flip" : "Rzut monetą"}</label>`;
+      }
+      if (Array.isArray(def)) {
+        return `<div class="kr-row" style="font-size:13px"><span>${esc(pk)}:</span>${def.map(opt => `<button type="button" class="kr-btn${val === opt ? " pri" : ""}" style="min-height:36px;padding:4px 8px;font-size:12px" data-kpv="${scope}:${idx}:${pk}:${esc(opt)}">${esc(opt)}</button>`).join("")}</div>`;
+      }
+      return "";
+    }).join("");
+  };
+
+  slotEl.innerHTML = `
+    <div class="kr-row" style="justify-content:space-between">
+      <b>${en ? "Power budget" : "Siła karty"}: ${moc.punkty} / ${moc.budzet}</b>
+      ${moc.mocna ? `<span class="kr-badge-strong">MOCNA</span>` : `<span class="hint">${en ? "Balanced ✓" : "W budżecie ✓"}</span>`}
+    </div>
+    <div class="kr-pbar${moc.mocna ? " over" : ""}"><i style="width:${pct}%"></i></div>
+    <p style="margin:4px 0 0;font-weight:600">${isP ? (en ? "Attack blocks (max 2):" : "Klocki ataku (maks. 2):") : (en ? "Card effect blocks (max 2):" : "Klocki efektu (maks. 2):")}</p>
+    <div class="kr-grid">${eligible.map(k => {
+      const on = targetArr.some(x => x.id === k.id);
+      return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="main:${k.id}"><span>${k.ikona || ""} ${esc(en ? k.nazwa_en : k.nazwa)}</span><small>${k.wada ? (en ? "Drawback (−pts)" : "Wada (−pkt)") : (en ? "Effect" : "Efekt")}</small></button>`;
+    }).join("")}</div>
+    ${targetArr.map((inst, i) => {
+      const sp = map.get(inst.id); if (!sp) return "";
+      return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px"><b>${sp.ikona || ""} ${esc(en ? sp.nazwa_en : sp.nazwa)}</b>${paramControls(sp, inst, "main", i)}</div>`;
+    }).join("")}
+    ${plPrev ? `<p style="margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px">„${esc(plPrev)}”</p>` : ""}
+    ${isP ? `
+      <p style="margin:6px 0 0;font-weight:600">${en ? "Optional Ability (max 1):" : "Opcjonalna Zdolność (maks. 1):"}</p>
+      <div class="kr-grid">${abEligible.map(k => {
+        const on = abArr.some(x => x.id === k.id);
+        return `<button type="button" class="kr-tile${on ? " on" : ""}" data-ktog="ab:${k.id}"><span>${k.ikona || ""} ${esc(en ? k.nazwa_en : k.nazwa)}</span><small>${en ? "Passive Ability" : "Zdolność pasywna"}</small></button>`;
+      }).join("")}</div>
+      ${abArr.map((inst, i) => {
+        const sp = map.get(inst.id); if (!sp) return "";
+        return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px"><b>${sp.ikona || ""} ${esc(en ? sp.nazwa_en : sp.nazwa)}</b>${paramControls(sp, inst, "ab", i)}</div>`;
+      }).join("")}
+      ${abPlPrev ? `<p style="margin:0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13.5px">„${esc(abPlPrev)}”</p>` : ""}
+    ` : ""}`;
+
+  slotEl.querySelectorAll("[data-ktog]").forEach(b => b.addEventListener("click", () => {
+    const [scope, id] = b.dataset.ktog.split(":");
+    const sp = map.get(id); if (!sp) return;
+    pushUndo();
+    if (scope === "main") {
+      const ix = targetArr.findIndex(x => x.id === id);
+      if (ix >= 0) targetArr.splice(ix, 1);
+      else if (targetArr.length < 2) targetArr.push({ id, ...(sp.domyslne || {}) });
+    } else {
+      const cur = state.ab && state.ab[0] && state.ab[0].klocki && state.ab[0].klocki[0];
+      if (cur && cur.id === id) state.ab = [];
+      else state.ab = [{ n: sp.nazwa_en || "Ability", klocki: [{ id, ...(sp.domyslne || {}) }], e: "", epl: "" }];
+    }
+    syncCardFromBlocks(state, catalog);
+    saveDraft();
+    render();
+  }));
+
+  slotEl.querySelectorAll("[data-kp]").forEach(cb => cb.addEventListener("change", () => {
+    const [scope, idxS, pk] = cb.dataset.kp.split(":");
+    const arr = scope === "ab" ? (state.ab[0]?.klocki || []) : targetArr;
+    if (!arr[+idxS]) return;
+    pushUndo(); arr[+idxS][pk] = !!cb.checked;
+    syncCardFromBlocks(state, catalog); saveDraft(); render();
+  }));
+
+  slotEl.querySelectorAll("[data-kpv]").forEach(btn => btn.addEventListener("click", () => {
+    const [scope, idxS, pk, rawV] = btn.dataset.kpv.split(":");
+    const arr = scope === "ab" ? (state.ab[0]?.klocki || []) : targetArr;
+    if (!arr[+idxS]) return;
+    const sp = map.get(arr[+idxS].id);
+    const def = sp && sp.pola && sp.pola[pk];
+    const parsed = Array.isArray(def) && typeof def[0] === "number" ? Number(rawV) : rawV;
+    pushUndo(); arr[+idxS][pk] = parsed;
+    syncCardFromBlocks(state, catalog); saveDraft(); render();
+  }));
+
+  updatePreview();
+}
+
+export async function renderFinishExtra(slotEl, api) {
+  if (!slotEl) return;
+  const { state, imgUrlCache, saveDraft, render, uiLang } = api;
+  const en = uiLang() === "en";
+  let catalog = null;
+  try { catalog = await loadCatalog(); syncCardFromBlocks(state, catalog); } catch {}
+  const saved = await KF.listFanCards().catch(() => []);
+
+  slotEl.innerHTML = `
+    <div class="kr-row" style="margin-top:4px">
+      <button type="button" class="kr-btn pri" id="krSaveFan">${en ? "Save to My Cards" : "Zapisz w Moich kartach"}</button>
+      <button type="button" class="kr-btn" id="krAddDeck">${en ? "Add to Deck" : "Dodaj do talii"}</button>
+      <button type="button" class="kr-btn" id="krTryCard">${en ? "Try in Gym" : "Wypróbuj"}</button>
+    </div>
+    <p class="hint" id="krK4Msg" style="margin:4px 0 0"></p>
+    ${saved.length ? `<div style="margin-top:8px"><b>${en ? "My fan cards" : "Moje karty"} (${saved.length}):</b>
+      <div class="kr-grid" style="margin-top:6px">${saved.slice(0, 12).map(fc => `
+        <div class="kr-tile" style="cursor:default">
+          <span>${esc(fc.n)}${fc.moc && fc.moc.mocna ? ' <span class="kr-badge-strong">MOCNA</span>' : ""}</span>
+          <small>${esc(fc.k)}</small>
+          <div class="kr-row" style="margin-top:4px">
+            <button type="button" class="kr-btn" style="min-height:36px;padding:4px 8px;font-size:12px" data-kredit="${esc(fc.k)}">${en ? "Edit" : "Edytuj"}</button>
+            <button type="button" class="kr-btn" style="min-height:36px;padding:4px 8px;font-size:12px" data-kraddk="${esc(fc.k)}">+1</button>
+            <button type="button" class="kr-btn" style="min-height:36px;padding:4px 8px;font-size:12px" data-krdelk="${esc(fc.k)}">✕</button>
+          </div>
+        </div>`).join("")}</div></div>` : ""}`;
+
+  const msg = t => { const el = slotEl.querySelector("#krK4Msg"); if (el) el.textContent = t; };
+  const doSave = async () => {
+    const oldK = state.k || null;
+    if (catalog) syncCardFromBlocks(state, catalog);
+    const newK = KL.fanCardHash(state);
+    state.k = newK;
+    state.ver = (state.ver || 0) + 1;
+    let imgUrl = "";
+    if (state.il && state.il.rodzaj === "zdjecie" && imgUrlCache.has(state.il.id)) imgUrl = imgUrlCache.get(state.il.id);
+    if (oldK && oldK !== newK) {
+      await KF.deleteFanCard(oldK).catch(() => {});
+      if (window.FAN_REG) window.FAN_REG.fanUsun(oldK);
+    }
+    await KF.saveFanCard(state);
+    if (window.FAN_REG) {
+      window.FAN_REG.fanDodaj(state, imgUrl);
+      if (oldK && oldK !== newK) window.FAN_REG.fanPodmienWTaliach(oldK, newK);
+    }
+    saveDraft();
+    msg(en ? `Saved (${newK})` : `Zapisano (${newK})`);
+    return newK;
+  };
+
+  slotEl.querySelector("#krSaveFan")?.addEventListener("click", async () => { await doSave(); render(); });
+  slotEl.querySelector("#krAddDeck")?.addEventListener("click", async () => {
+    const k = await doSave();
+    if (typeof window.addCard === "function") window.addCard(k, 1);
+    else msg(`Zarejestrowano ${k}`);
+  });
+  slotEl.querySelector("#krTryCard")?.addEventListener("click", async () => {
+    await doSave();
+    location.hash = "#gym";
+  });
+  slotEl.querySelectorAll("[data-kredit]").forEach(b => b.addEventListener("click", () => {
+    const fc = saved.find(x => x.k === b.dataset.kredit);
+    if (!fc) return;
+    Object.assign(state, JSON.parse(JSON.stringify(fc)));
+    saveDraft(); render();
+  }));
+  slotEl.querySelectorAll("[data-kraddk]").forEach(b => b.addEventListener("click", () => {
+    if (typeof window.addCard === "function") window.addCard(b.dataset.kraddk, 1);
+  }));
+  slotEl.querySelectorAll("[data-krdelk]").forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.krdelk;
+    await KF.deleteFanCard(k).catch(() => {});
+    if (window.FAN_REG) window.FAN_REG.fanUsun(k);
+    render();
+  }));
+}
+
+window.KREATOR_POWER_HOOK = renderPowerStep;
+window.KREATOR_FINISH_HOOK = renderFinishExtra;

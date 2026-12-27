@@ -14,6 +14,7 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
+   "kreator": false,
    "przygoda2": true,
    "kolekcja_lokalna": true
   },
@@ -30,6 +31,7 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
+   "kreator": false,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -46,6 +48,7 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
+   "kreator": false,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -62,6 +65,7 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": true,
+   "kreator": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -78,6 +82,7 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
+   "kreator": false,
    "przygoda2": false,
    "kolekcja_lokalna": false
   }
@@ -223,6 +228,12 @@
     "flags": [
      "mp2"
     ]
+   },
+   {
+    "path": "css/44-kreator.css",
+    "flags": [
+     "kreator"
+    ]
    }
   ],
   "JS4": [
@@ -249,6 +260,18 @@
     "path": "js/19-konta-2b.js",
     "flags": [
      "kolekcja_lokalna"
+    ]
+   },
+   {
+    "path": "js/20b-fan-rejestr.js",
+    "flags": [
+     "kreator"
+    ]
+   },
+   {
+    "path": "js/20-kreator-boot.js",
+    "flags": [
+     "kreator"
     ]
    }
   ]

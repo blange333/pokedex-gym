@@ -277,4 +277,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("change",e=>{ const b=e.target.closest&&e.target.closest("#flowEd4e select[data-e4]"); if(!b||!document.body.classList.contains("flow-mode")) return; e4Act(b,"change"); });
 document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains("e4d")&&FLOW.sel){ const st=E4.ST[FLOW.sel]; if(st) st.open=d.open; } },true);
 window.CF4E={fs:k=>fsSt(k),select:k=>{ FLOW.sel=k; flowDetail(); },card:k=>CARDS.find(c=>c.k===k),build:e4Build,validate:e4Validate,state:e4St,cur:e4Cur,paint:e4Paint,items:e4Items};
+/* M3 (E1/E2/E3): leniwe podpięcie src/edytor-m3.js do panelu edytora 4E (tylko przy fladze edytor4e) */
+{ const p0=e4Paint; let m3p=null;
+  e4Paint=function(){ p0(); const k=FLOW.sel, box=document.getElementById("flowEd4e"); if(!k||!box) return;
+    const st=e4St(k), it=e4Cur(k), s=e4Sd(k), c=CARDS.find(x=>x.k===k); if(!it||!s.data||!c) return;
+    const effMeta=s.data.effects&&s.data.effects[st.sel]; if(!effMeta) return;
+    let h=document.getElementById("flowEdM3"); if(!h){ h=document.createElement("div"); h.id="flowEdM3"; box.prepend(h); }
+    (m3p||(m3p=import("./src/edytor-m3.js").catch(()=>{ m3p=null; return null; }))).then(m=>{ if(m&&FLOW.sel===k) m.renderM3Panel(h,c,effMeta,s.data,it.cur); }); }; }
 /* flow-cf11-edytor4e-end */
