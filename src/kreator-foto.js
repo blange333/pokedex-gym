@@ -80,6 +80,7 @@ export async function deleteFanCard(k) {
 export function loadImgElement(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error("Nie udało się wczytać obrazka"));
     img.src = src;

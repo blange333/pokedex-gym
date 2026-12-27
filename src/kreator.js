@@ -23,8 +23,13 @@ const TXT = {
       tool: ["Narzędzie (Tool)", "Dołączane do Pokémona"],
       stadium: ["Stadion (Stadium)", "Wspólna arena dla obu graczy"]
     },
-    pickImg: "Wybierz grafikę z biblioteki albo wgraj własne zdjęcie:",
+    pickImg: "Wybierz grafikę z biblioteki, z Pokédexu albo wgraj własne zdjęcie:",
     uploadBtn: "Aparat / Galeria",
+    dexBtn: "Z karty w Pokédexie",
+    dexPh: "Szukaj karty (np. Pikachu, Charizard, Iono)...",
+    dexEmpty: "Brak pasujących kart w Pokédexie.",
+    dexLoading: "Wczytuję grafikę karty...",
+    dexApplied: "Wczytano grafikę z Pokédexu — możesz dopasować kadr poniżej",
     cropHint: "Przesuń i powiększ w ramce 690×430 (EXIF/GPS usuwane automatycznie, ≤ 100 KB).",
     applyCrop: "Zapisz kadr",
     zoomLbl: "Powiększenie",
@@ -67,8 +72,13 @@ const TXT = {
       tool: ["Pokémon Tool", "Attach to one of your Pokémon"],
       stadium: ["Stadium", "Shared arena for both players"]
     },
-    pickImg: "Pick from library or upload your own photo:",
+    pickImg: "Pick from library, Pokédex card, or upload your own photo:",
     uploadBtn: "Camera / Gallery",
+    dexBtn: "From Pokédex card",
+    dexPh: "Search card (e.g. Pikachu, Charizard, Iono)...",
+    dexEmpty: "No matching cards in Pokédex.",
+    dexLoading: "Loading card artwork...",
+    dexApplied: "Loaded Pokédex artwork — you can adjust the crop below",
     cropHint: "Drag and zoom inside the 690×430 frame (EXIF/GPS stripped automatically, ≤ 100 KB).",
     applyCrop: "Apply crop",
     zoomLbl: "Zoom",
@@ -250,6 +260,7 @@ export function mount(rootEl, opts = {}) {
   let undoStack = [];
   let state = loadDraft();
   let cropSrcImg = null, cropRawUrl = null, cropState = [0.5, 0.5, 1];
+  let dexOpen = false, dexQ = "";
   let statusMsg = "";
   let powerHook = opts.powerHook || window.KREATOR_POWER_HOOK || null;
 
@@ -323,14 +334,18 @@ export function mount(rootEl, opts = {}) {
         <div class="kr-cropbox" id="krCropBox"><img id="krCropImg" src="${cropRawUrl}" alt=""></div>
         <div class="kr-slider"><span>${escH(L.zoomLbl)}</span><input type="range" id="krZoom" min="1" max="4" step="0.05" value="${cropState[2]}"><span class="kr-val">${Math.round(cropState[2] * 100)}%</span></div>
         <div class="kr-row"><button type="button" class="kr-btn pri" id="krApplyCrop">${escH(L.applyCrop)}</button></div>` : "";
+      const hasDex = typeof CARDS !== "undefined" && Array.isArray(CARDS) && CARDS.length > 0 && typeof PRINTS !== "undefined";
+      const dexPicker = hasDex && dexOpen ? renderDexPicker(L) : "";
       const portUi = state.typ === "pokemon" ? `
         <p style="margin:4px 0 0;font-weight:600">${escH(L.portraitLbl)}</p>
         <div class="kr-thumbs">${LIB_PO.map(id => `<button type="button" class="kr-thumb${state.portret === id ? " on" : ""}" data-krpo="${id}" aria-label="${id}"><img src="${basePath}portrety/${id}.webp" alt=""></button>`).join("")}</div>` : "";
       return `<p style="margin:0;font-weight:600">${escH(L.pickImg)}</p>
         <div class="kr-row">
           <label class="kr-btn pri" style="cursor:pointer">${escH(L.uploadBtn)}<input type="file" id="krFile" accept="image/*" hidden></label>
+          ${hasDex ? `<button type="button" class="kr-btn${dexOpen ? " pri" : ""}" id="krDexToggle">📚 ${escH(L.dexBtn)}</button>` : ""}
           ${statusMsg ? `<span class="hint">${escH(statusMsg)}</span>` : ""}
         </div>
+        ${dexPicker}
         ${cropUi}
         <div class="kr-thumbs">${LIB_IL.map(id => `<button type="button" class="kr-thumb${state.il && state.il.rodzaj === "biblioteka" && state.il.id === id ? " on" : ""}" data-kril="${id}" aria-label="${id}"><img src="${basePath}ilustracje/${id}.webp" alt=""></button>`).join("")}</div>
         ${portUi}`;
@@ -382,6 +397,62 @@ export function mount(rootEl, opts = {}) {
       </div>
       <div id="krFinishExtra"></div>
       <p class="hint" style="margin:0">${escH(statusMsg || L.savedDraft)}</p>`;
+  }
+
+  function dexCardsList() {
+    if (typeof CARDS === "undefined" || !Array.isArray(CARDS) || typeof PRINTS === "undefined") return [];
+    const q = dexQ.trim().toLowerCase();
+    const out = [];
+    for (const c of CARDS) {
+      if (!c || c.fan || !c.p || !c.p.length) continue;
+      if (q && !(c.n || "").toLowerCase().includes(q)) continue;
+      const pid = c.p.find(id => PRINTS[id] && (PRINTS[id].im || PRINTS[id].art));
+      if (!pid) continue;
+      out.push({ c, p: PRINTS[pid] });
+      if (out.length >= 18) break;
+    }
+    return out;
+  }
+
+  function renderDexGrid(L) {
+    const items = dexCardsList();
+    if (!items.length) return `<p class="hint" style="margin:4px 0">${escH(L.dexEmpty)}</p>`;
+    return `<div class="kr-thumbs" style="grid-template-columns:repeat(auto-fill,minmax(76px,1fr))">${items.map(({ c, p }) => {
+      const st = typeof bg === "function" ? bg(p, "t") : "";
+      return `<button type="button" class="kr-thumb" data-krdex="${escH(p.id)}" title="${escH(c.n)}" aria-label="${escH(c.n)}" style="aspect-ratio:63/88;position:relative;${st}"><span style="position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.68);color:#fff;font-size:10px;line-height:1.15;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(c.n)}</span></button>`;
+    }).join("")}</div>`;
+  }
+
+  function renderDexPicker(L) {
+    return `<div id="krDexBox" style="display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#151822)">
+      <input type="search" class="kr-inp" id="krDexSearch" value="${escH(dexQ)}" placeholder="${escH(L.dexPh)}" autocomplete="off">
+      <div id="krDexResults">${renderDexGrid(L)}</div>
+    </div>`;
+  }
+
+  async function loadDexCardImage(p) {
+    const tcgdexUrl = () => {
+      const s = (p.s || "").slice(0, 2) === "me" || p.s === "30th" ? "me" : "sv";
+      return `https://assets.tcgdex.net/en/${s}/${p.s}/${p.n}/high.webp`;
+    };
+    if (p.art) return await KF.loadImgElement(p.art);
+    if (typeof PAGES !== "undefined" && PAGES && typeof pgImg === "function") {
+      return await KF.loadImgElement(pgImg(p, "l"));
+    }
+    if (p.im && Array.isArray(p.im[1])) {
+      try {
+        const [sh, idx] = p.im[1];
+        const sheet = await KF.loadImgElement(`img/l${sh}.webp`);
+        const tw = sheet.naturalWidth / 4, th = sheet.naturalHeight / 3;
+        const col = idx % 4, row = Math.floor(idx / 4);
+        const c = document.createElement("canvas");
+        c.width = Math.round(tw); c.height = Math.round(th);
+        c.getContext("2d").drawImage(sheet, col * tw, row * th, tw, th, 0, 0, c.width, c.height);
+        const url = c.toDataURL("image/png");
+        return await KF.loadImgElement(url);
+      } catch {}
+    }
+    return await KF.loadImgElement(tcgdexUrl());
   }
 
   function updateCropTransform() {
@@ -485,6 +556,42 @@ export function mount(rootEl, opts = {}) {
         render();
       } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
     });
+    const dexTgl = rootEl.querySelector("#krDexToggle");
+    if (dexTgl) dexTgl.addEventListener("click", () => { dexOpen = !dexOpen; render(); });
+    const wireDexClicks = () => {
+      rootEl.querySelectorAll("[data-krdex]").forEach(b => b.addEventListener("click", async () => {
+        const p = typeof PRINTS !== "undefined" && PRINTS[b.dataset.krdex];
+        if (!p) return;
+        statusMsg = L.dexLoading;
+        render();
+        try {
+          const img = await loadDexCardImage(p);
+          if (cropRawUrl && cropRawUrl.startsWith("blob:")) URL.revokeObjectURL(cropRawUrl);
+          cropSrcImg = img;
+          cropRawUrl = img.src;
+          cropState = [0.5, 0.20, 1.18];
+          const blob = await KF.cropAndStripExif(img, cropState);
+          const id = KF.genImageId();
+          await KF.saveImage(id, blob, { kadr: cropState.slice(), dex: p.id });
+          imgUrlCache.set(id, await KF.blobToDataUrl(blob));
+          pushUndo();
+          state.il = { rodzaj: "zdjecie", id, kadr: cropState.slice() };
+          saveDraft();
+          dexOpen = false;
+          statusMsg = `${L.dexApplied} (${Math.round(blob.size / 1024)} KB)`;
+          render();
+        } catch (e) { statusMsg = L.errImg + (e.message || e); render(); }
+      }));
+    };
+    const dexIn = rootEl.querySelector("#krDexSearch");
+    if (dexIn) {
+      dexIn.addEventListener("input", () => {
+        dexQ = dexIn.value;
+        const box = rootEl.querySelector("#krDexResults");
+        if (box) { box.innerHTML = renderDexGrid(L); wireDexClicks(); }
+      });
+    }
+    wireDexClicks();
     wireCropDrag();
 
     // Krok 3
