@@ -49,8 +49,9 @@ const TXT = {
     atkDmg: "Obrażenia ataku",
     atkCost: "Koszt Energii (kliknij, aby dodać; kliknij poniżej, aby usunąć)",
     clearCost: "Wyczyść koszt",
-    addAtk2: "+ Dodaj 2. atak",
-    delAtk2: "Usuń 2. atak",
+    layoutLbl: "Układ Pokémona (Zdolność albo 2. atak)",
+    layout1: "1 atak + Zdolność",
+    layout2: "2 ataki (bez Zdolności)",
     atkTab: "Atak",
     powerSlot: "Krok 4 (Moc i klocki efektów) — aktywny po podpięciu katalogu klocków (K3).",
     atkText: "Opis efektu (EN na karcie):",
@@ -104,8 +105,9 @@ const TXT = {
     atkDmg: "Attack damage",
     atkCost: "Energy cost (tap to add; tap chips below to remove)",
     clearCost: "Clear cost",
-    addAtk2: "+ Add 2nd attack",
-    delAtk2: "Remove 2nd attack",
+    layoutLbl: "Pokémon layout (Ability or 2nd attack)",
+    layout1: "1 Attack + Ability",
+    layout2: "2 Attacks (no Ability)",
     atkTab: "Attack",
     powerSlot: "Step 4 (Power & effect blocks) — enabled with the blocks catalog (K3).",
     atkText: "Effect text (EN on card):",
@@ -391,14 +393,20 @@ export function mount(rootEl, opts = {}) {
       const a0 = state.at[atkIdx];
       const dmgNum = parseInt(a0.d, 10) || 0;
       const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${ty}" title="${ty}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
-      const atkBar = `<div class="kr-row" style="padding-top:4px;border-top:1px solid var(--line)">
+      const has2 = state.at.length >= 2;
+      const atkBar = has2 ? `<div class="kr-row" style="padding-top:4px;border-top:1px solid var(--line)">
         ${state.at.map((a, i) => `<button type="button" class="kr-btn${i === atkIdx ? " pri" : ""}" data-kratk="${i}">${escH(L.atkTab)} ${i + 1}: ${escH(a.n || ("#" + (i + 1)))}</button>`).join("")}
-        ${state.at.length < 2 ? `<button type="button" class="kr-btn" id="krAddAtk2">${escH(L.addAtk2)}</button>` : `<button type="button" class="kr-btn" id="krDelAtk2">✕ ${escH(L.delAtk2)}</button>`}
-      </div>`;
+      </div>` : "";
       const curOdm = state.odmiana || "";
       return `
         <div><b>${escH(L.prizeLbl)}</b>
           <div class="kr-row">${L.prizes.map(([val, lbl]) => `<button type="button" class="kr-btn${curOdm === val ? " pri" : ""}" data-krodm="${val}">${escH(lbl)}</button>`).join("")}</div>
+        </div>
+        <div><b>${escH(L.layoutLbl)}</b>
+          <div class="kr-row">
+            <button type="button" class="kr-btn${!has2 ? " pri" : ""}" data-krlay="1">${escH(L.layout1)}</button>
+            <button type="button" class="kr-btn${has2 ? " pri" : ""}" data-krlay="2">${escH(L.layout2)}</button>
+          </div>
         </div>
         <div><b>${escH(L.hpLbl)}</b>
           <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="380" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
@@ -714,22 +722,27 @@ export function mount(rootEl, opts = {}) {
     rootEl.querySelectorAll("[data-krweak]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.w = b.dataset.krweak || null; saveDraft(); render(); }));
     rootEl.querySelectorAll("[data-krrc]").forEach(b => b.addEventListener("click", () => { pushUndo(); state.rc = +b.dataset.krrc; saveDraft(); render(); }));
     const a0 = state.typ === "pokemon" && state.at && state.at[atkIdx];
+    const setLayout = two => {
+      if (state.typ !== "pokemon") return;
+      if (two) {
+        if (state.at.length >= 2 && !(state.ab && state.ab.length)) return;
+        pushUndo();
+        state.ab = [];
+        if (state.at.length < 2) {
+          const ty = state.t || "Colorless";
+          state.at.push({ n: "Power Strike", cost: [ty, ty, "Colorless"], d: "80", e: "", klocki: [] });
+        }
+        atkIdx = 1;
+      } else {
+        if (state.at.length <= 1) return;
+        pushUndo();
+        state.at = state.at.slice(0, 1);
+        atkIdx = 0;
+      }
+      saveDraft(); render();
+    };
+    rootEl.querySelectorAll("[data-krlay]").forEach(b => b.addEventListener("click", () => setLayout(b.dataset.krlay === "2")));
     rootEl.querySelectorAll("[data-kratk]").forEach(b => b.addEventListener("click", () => { atkIdx = +b.dataset.kratk; render(); }));
-    rootEl.querySelector("#krAddAtk2")?.addEventListener("click", () => {
-      if (!Array.isArray(state.at) || state.at.length >= 2) return;
-      pushUndo();
-      const ty = state.t || "Colorless";
-      state.at.push({ n: "Power Strike", cost: [ty, ty, "Colorless"], d: "80", e: "", klocki: [] });
-      atkIdx = 1;
-      saveDraft(); render();
-    });
-    rootEl.querySelector("#krDelAtk2")?.addEventListener("click", () => {
-      if (!Array.isArray(state.at) || state.at.length < 2) return;
-      pushUndo();
-      state.at.splice(1, 1);
-      atkIdx = 0;
-      saveDraft(); render();
-    });
     const an = rootEl.querySelector("#krAtkN");
     if (an && a0) an.addEventListener("input", () => { a0.n = an.value; saveDraft(); updatePreview(); });
     const dr = rootEl.querySelector("#krDmg");
@@ -751,7 +764,7 @@ export function mount(rootEl, opts = {}) {
 
     // Krok 4
     if (step === 3 && typeof powerHook === "function") {
-      powerHook(rootEl.querySelector("#krPowerSlot"), { state, atkIdx, setAtkIdx: i => { atkIdx = i; render(); }, pushUndo, saveDraft, render, updatePreview, uiLang });
+      powerHook(rootEl.querySelector("#krPowerSlot"), { state, atkIdx, setAtkIdx: i => { atkIdx = i; render(); }, setLayout, pushUndo, saveDraft, render, updatePreview, uiLang });
     } else {
       const ef = rootEl.querySelector("#krEffText");
       if (ef) ef.addEventListener("input", () => { if (state.typ === "pokemon" && state.at && state.at[0]) state.at[0].e = ef.value; else state.e = ef.value; saveDraft(); updatePreview(); });
