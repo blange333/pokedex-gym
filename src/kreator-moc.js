@@ -258,7 +258,8 @@ export async function renderFinishExtra(slotEl, api) {
     else msg(`Zarejestrowano ${k}`);
   });
   slotEl.querySelector("#krTryCard")?.addEventListener("click", async () => {
-    await doSave();
+    const k = await doSave();
+    if (window.FAN_REG && window.FAN_REG.wyprobuj(k)) return;
     location.hash = "#gym";
   });
   slotEl.querySelectorAll("[data-kredit]").forEach(b => b.addEventListener("click", () => {

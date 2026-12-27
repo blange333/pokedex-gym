@@ -157,6 +157,55 @@
     [/^Brakuje własnych kart w talii „(.+)”: (\d+)\. Są na innym urządzeniu albo zostały usunięte\. Usuń je z talii w panelu talii albo wybierz inną talię\.$/, "Custom cards missing in deck “$1”: $2. They are on another device or were deleted. Remove them from the deck in the deck panel or pick another deck."]
   ]);
 
+  // „Wypróbuj”: partia z botem (łatwy) talią zastępczą w pamięci: 4 kopie karty + pasująca Energia, karta na ręce startowej.
+  // Talia nie trafia do DECKS (ani do localStorage); strona gry zna ją jako "fan:try".
+  let PROBA_K = null;
+  const jestBasic = x => x && x.c === "P" && (x.stage || x.sub) === "Basic";
+  function probaSide() {
+    const c = PROBA_K && BYKEY[PROBA_K];
+    const base = typeof tdDeck === "function" ? tdDeck(0) : null;
+    if (!c || !base) return null;
+    const cardOf = pid => PRINTS[pid] && BYKEY[PRINTS[pid].k];
+    const cards = {}; let total = 0;
+    const add = (pid, q) => { if (q > 0) { cards[pid] = (cards[pid] || 0) + q; total += q; } };
+    add(c.p[0], 4);
+    const types = [];
+    if (c.c === "P") {
+      for (const a of c.at || []) for (const t of a.cost || []) if (t !== "Colorless" && !types.includes(t)) types.push(t);
+      if (!types.length) types.push((c.t && c.t[0] && c.t[0] !== "Colorless") ? c.t[0] : "Fire");
+      types.forEach((t, i) => { const e = CARDS.find(x => x.c === "E" && x.basicE && (x.t || [])[0] === t); if (e) add(bestPrint(e), Math.floor(14 / types.length) + (i < 14 % types.length ? 1 : 0)); });
+      for (const [pid, q] of Object.entries(base.cards)) { const bc = cardOf(pid); if (bc && bc.c !== "E") add(pid, Math.min(q, 60 - total)); if (total >= 60) break; }
+    } else {
+      let zdejmij = 4; // jak w tests/test_kreator_k3_k4_k5.mjs: 4 Trenerów z talii bazowej zastąpionych kartą
+      for (const [pid, q] of Object.entries(base.cards)) { const bc = cardOf(pid); let n = q; if (bc && bc.c === "T" && zdejmij > 0) { const z = Math.min(n, zdejmij); n -= z; zdejmij -= z; } add(pid, Math.min(n, 60 - total)); }
+    }
+    for (const t of types) { if (total >= 60) break; const e = CARDS.find(x => x.c === "E" && x.basicE && (x.t || [])[0] === t); if (e) add(bestPrint(e), 60 - total); }
+    const A = duelSide({ id: "fan-try", name: "Próba: " + c.n, cards });
+    // kolejność listy = kolejność talii przy opt.noShuffle: 7 kart ręki, 6 nagród, reszta potasowana
+    const rnd = rng32(Math.floor(Math.random() * 1e9));
+    const L = shuffleArr(A.list.slice(), rnd);
+    const bierz = f => { const i = L.findIndex(f); return i >= 0 ? L.splice(i, 1)[0] : null; };
+    const jestFan = x => x && x.k === c.k, matchE = x => x && x.c === "E" && (!types.length || types.includes((x.t || [])[0]));
+    const reka = [bierz(jestFan)];
+    if (c.c === "P") { reka.push(jestBasic(c) ? bierz(jestFan) : bierz(x => jestBasic(x) && !jestFan(x)), bierz(matchE), bierz(matchE), bierz(matchE)); }
+    else { reka.push(bierz(x => jestBasic(x)), bierz(x => jestBasic(x)), bierz(x => x && x.c === "E"), bierz(x => x && x.c === "E")); }
+    if (!reka.some(jestBasic)) reka.push(bierz(x => jestBasic(x) && !jestFan(x)));
+    while (reka.filter(Boolean).length < 7) { const x = bierz(y => y && !jestFan(y)); if (!x) break; reka.push(x); }
+    const reka7 = reka.filter(Boolean).slice(0, 7);
+    const nagrody = []; while (nagrody.length < 6) { const x = bierz(y => y && !jestFan(y)); if (!x) break; nagrody.push(x); }
+    A.list = [...reka7, ...nagrody, ...L];
+    return A;
+  }
+  function wyprobuj(k) {
+    if (!k || !BYKEY[k] || typeof GP === "undefined") return false;
+    if (typeof tdDeck !== "function" || !tdDeck(0)) { try { toast("Nie udało się przygotować talii zastępczej (brak talii rywala)."); } catch (e) {} return false; }
+    PROBA_K = k; GP.me = "fan:try"; GP.opp = "td0"; GP.lvl = "latwy"; GP.msg = "";
+    try { if (typeof GYM !== "undefined") GYM.tab = "play"; } catch (e) {}
+    location.hash = "#gym";
+    setTimeout(() => { try { gpStart(); } catch (e) { console.error(e); } }, 0);
+    return true;
+  }
+
   // Karta zapisana przed wprowadzeniem obrazu: generuje go raz (po kolei, w tle) i dopisuje do IndexedDB.
   async function dorobObrazy(KF, lista) {
     if (!lista.length) return;
@@ -202,7 +251,7 @@
     } catch (e) { return 0; }
   }
 
-  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie, initFromIdb, list: () => [...REGISTERED.values()] };
+  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie, probaSide, wyprobuj, initFromIdb, list: () => [...REGISTERED.values()] };
   // Wczytanie robi boot() (17-boot-events.js) po zbudowaniu BYKEY/PRINTS; tu tylko zabezpieczenie, gdyby boot był szybszy niż ten plik.
   if (typeof READY !== "undefined" && READY) initFromIdb();
 })();

@@ -67,6 +67,9 @@ let READY=false; const GYM={tab:"play",me:"",opp:"td0",n:300,res:null,busy:0,log
 const gymOn=()=>location.hash.startsWith("#gym");
 function gymSide(v){ if(!v) return null; if(v.startsWith("td")) return duelSide(tdDeck(+v.slice(2))); const d=DECKS[v.slice(3)]; return d?duelSide(d):null; }
 const gymName=v=>v.startsWith("td")?(TDECKS[+v.slice(2)]||{}).name:(DECKS[v.slice(3)]||{}).name;
+/* @if kreator */
+{ const gs0=gymSide; gymSide=v=>v==="fan:try"?(window.FAN_REG?FAN_REG.probaSide():null):gs0(v); }
+/* @endif */
 function dkRefreshAll(){ if(!$("#decksModal").hidden) renderDecks(); if(gymOn()) renderGym(); }
 function gymRun(){ const A=gymSide(GYM.me), B=gymSide(GYM.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } if(!A.star||!B.star){ toast("Obie talie potrzebują gwiazdy (Pokémona, który atakuje)."); return; }
   const job=++GYM.busy, n=GYM.n, R={n:0,w:0,l:0,d:0,T:0,why:{},st:[0,0],sc:[0,0],me:GYM.me,opp:GYM.opp}; GYM.res=R; GYM.log=null; renderGym(); let i=0;

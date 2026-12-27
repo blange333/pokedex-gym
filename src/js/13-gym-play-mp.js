@@ -33,6 +33,9 @@ function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSid
 /* @endif */
   GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
+/* @if kreator */
+  if(GP.me==="fan:try"){ opt.noShuffle=1; shuffleArr(B.list,rng32(seed)); } /* „Wypróbuj”: ręka startowa z kartą; talię rywala tasujemy sami */
+/* @endif */
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
   if(G.over){ GP.msg="W talii prawie nie ma Pokémonów Basic – nie da się zacząć."; renderGym(); return; }

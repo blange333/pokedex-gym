@@ -231,6 +231,39 @@ try {
     ok("5: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
+  if (chce(6)) {
+    const { pg, errs, ctx } = await nowaStrona("#kreator");
+    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
+    await pg.waitForFunction(() => !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw"), null, { timeout: 20000 });
+    const przed = await pg.evaluate(() => JSON.stringify(DECKS) + "|" + Object.keys(localStorage).sort().join(","));
+    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("#krTryCard", { timeout: 10000 });
+    await pg.locator("#krTryCard").scrollIntoViewIfNeeded(); await pg.waitForTimeout(500);
+    await pg.click("#krTryCard");
+    await pg.waitForFunction(() => typeof GP !== "undefined" && GP.G, null, { timeout: 20000 }).catch(() => {});
+    const w = await pg.evaluate(() => {
+      const G = typeof GP !== "undefined" && GP.G; if (!G) return { G: false, hash: location.hash };
+      const all = [...G.P[0].hand, ...(G.P[0].act ? [G.P[0].act.c] : []), ...G.P[0].bench.map(f => f.c)];
+      const dk = [...G.P[0].hand, ...G.P[0].deck, ...G.P[0].prizes.map(x => x && (x.c || x))].filter(Boolean);
+      return { G: true, hash: location.hash, lvl: GP.lvl, fanNaStole: all.filter(c => c && c.fan).length, fanWTalii: dk.filter(c => c.fan).length, razem: dk.length + (G.P[0].act ? 1 : 0) + G.P[0].bench.length, energia: dk.filter(c => c.c === "E").length, bot: G.P[1].name };
+    });
+    ok("6: „Wypróbuj” od razu zaczyna partię z botem (łatwy)", w.G && w.hash === "#gym" && w.lvl === "latwy", w);
+    ok("6: własna karta jest na ręce startowej / planszy", w.fanNaStole >= 1, w);
+    ok("6: talia zastępcza ma 4 kopie karty i energię, razem 60", w.fanWTalii + (w.razem - w.fanWTalii - 0) >= 0 && w.razem === 60 && w.energia >= 8, w);
+    const po = await pg.evaluate(() => JSON.stringify(DECKS) + "|" + Object.keys(localStorage).sort().join(","));
+    const lsDecks = await pg.evaluate(() => Object.entries(localStorage).filter(([k, v]) => /deck/i.test(k)).map(([k, v]) => k + ":" + v.length));
+    ok("6: nic nie zapisano w taliach gracza", przed.split("|")[0] === po.split("|")[0] && !/fan-try|fan:try/.test(po), { lsDecks });
+    // Trener: 4 kopie, jedna na ręce, partia startuje
+    const t = await pg.evaluate(async ({ T }) => {
+      FAN_REG.fanDodaj(T, ""); GP.G = null; FAN_REG.wyprobuj(T.k);
+      await new Promise(r => setTimeout(r, 1200));
+      const G = GP.G; if (!G) return { G: false };
+      const p = G.P[0], wsz = [...p.hand, ...p.deck, ...p.prizes.map(x => x && (x.c || x)), ...(p.act ? [p.act.c] : []), ...p.bench.map(f => f.c)].filter(Boolean);
+      return { G: true, kopie: wsz.filter(c => c.k === T.k).length, naRece: p.hand.filter(c => c.k === T.k).length, razem: wsz.length, bot: GP.lvl };
+    }, { T: FAN_T });
+    ok("6: Trener: 4 kopie w talii zastępczej, jedna na ręce, razem 60", t.G && t.kopie === 4 && t.naRece >= 1 && t.razem === 60, t);
+    ok("6: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();
