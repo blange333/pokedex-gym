@@ -201,7 +201,7 @@ export async function renderPowerStep(slotEl, api) {
 
 export async function renderFinishExtra(slotEl, api) {
   if (!slotEl) return;
-  const { state, imgUrlCache, saveDraft, render, uiLang } = api;
+  const { state, imgUrlCache, saveDraft, render, uiLang, cardImageDataUrl } = api;
   const en = uiLang() === "en";
   let catalog = null;
   try { catalog = await loadCatalog(); syncCardFromBlocks(state, catalog); } catch {}
@@ -239,6 +239,8 @@ export async function renderFinishExtra(slotEl, api) {
       await KF.deleteFanCard(oldK).catch(() => {});
       if (window.FAN_REG) window.FAN_REG.fanUsun(oldK);
     }
+    // Gotowy obraz całej karty do gry (bg() w grze czyta pr.art): bez niego karta w ręce i na planszy jest pusta.
+    try { state.cardImgDataUrl = await cardImageDataUrl(state, imgUrlCache); } catch { state.cardImgDataUrl = ""; }
     await KF.saveFanCard(state);
     if (window.FAN_REG) {
       window.FAN_REG.fanDodaj(state, imgUrl);

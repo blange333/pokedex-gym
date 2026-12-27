@@ -180,7 +180,7 @@ const escH = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 const svgIco = name => (typeof window !== "undefined" && typeof window.uiIcon === "function") ? window.uiIcon(name) : "";
 
 // Eksport karty do PNG lub WebP (750×1049) z pełnym osadzeniem zasobów (data URL) przez SVG foreignObject -> Canvas.
-export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", basePath = "./tools/karty/") {
+export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", basePath = "./tools/karty/", opt = {}) {
   const cache = new Map();
   const fetchDataUrl = async (url) => {
     if (cache.has(url)) return cache.get(url);
@@ -221,14 +221,25 @@ export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", ba
   const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   const img = await KF.loadImgElement(svgUrl);
   const c = document.createElement("canvas");
-  c.width = 750; c.height = Math.round(KV.WYS * 750 / KV.SZER);
+  const outW = opt.w || 750;
+  c.width = outW; c.height = Math.round(KV.WYS * outW / KV.SZER);
   const g = c.getContext("2d");
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = "high";
   g.drawImage(img, 0, 0, c.width, c.height);
-  const out = await new Promise(r => c.toBlob(r, mime, mime === "image/webp" ? 0.9 : undefined));
+  const out = await new Promise(r => c.toBlob(r, mime, mime === "image/webp" ? (opt.q || 0.9) : undefined));
   if (!out) throw new Error("Canvas export failed");
   return out;
+}
+
+// Obraz całej karty do gry (plansza, ręka, powiększenie): WebP, schodzi z wielkością i jakością aż zmieści się w limicie.
+export async function cardImageDataUrl(card, imgDataUrlMap, basePath = "./tools/karty/", maxBytes = 120 * 1024) {
+  let last = null;
+  for (const [w, q] of [[600, 0.8], [500, 0.7], [420, 0.6], [360, 0.5], [300, 0.4]]) {
+    last = await exportCardBlob(card, imgDataUrlMap, "image/webp", basePath, { w, q });
+    if (last.size <= maxBytes) break;
+  }
+  return KF.blobToDataUrl(last);
 }
 
 // Eksport arkusza A4 do druku (300 DPI: 2480×3508 px, 4 kopie po 63×88 mm = 744×1039 px ze znacznikami cięcia).
@@ -823,7 +834,7 @@ export function mount(rootEl, opts = {}) {
       } catch (e) { statusMsg = String(e.message || e); render(); }
     });
     if (step === 4 && typeof window.KREATOR_FINISH_HOOK === "function") {
-      window.KREATOR_FINISH_HOOK(rootEl.querySelector("#krFinishExtra"), { state, imgUrlCache, saveDraft, render, uiLang });
+      window.KREATOR_FINISH_HOOK(rootEl.querySelector("#krFinishExtra"), { state, imgUrlCache, saveDraft, render, uiLang, cardImageDataUrl });
     }
 
     updatePreview();

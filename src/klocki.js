@@ -254,7 +254,7 @@ function canon(v) {
 
 export function fanCardHash(card) {
   const clean = { ...(card || {}) };
-  delete clean.k; delete clean.ver; delete clean.moc; delete clean.autor; delete clean.updated;
+  delete clean.k; delete clean.ver; delete clean.moc; delete clean.autor; delete clean.updated; delete clean.cardImgDataUrl;
   const str = canon(clean);
   // FNV-1a 64-bit split w 2×32-bit hex (działa synchronicznie w Node i przeglądarce bez crypto.subtle)
   let h1 = 0x811c9dc5 >>> 0, h2 = 0x01000193 >>> 0;

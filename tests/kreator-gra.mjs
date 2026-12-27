@@ -77,6 +77,60 @@ try {
     ok("1: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
+  if (chce(2)) {
+    // a) zapis z kreatora: obraz całej karty w IndexedDB (WebP, <= 120 KB) i art w druku
+    const { pg, errs, ctx } = await nowaStrona("#kreator");
+    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
+    await pg.waitForFunction(() => !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw"), null, { timeout: 20000 });
+    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("#krSaveFan", { timeout: 10000 });
+    await pg.evaluate(() => { const i = document.querySelector("#krName"); if (i) { i.value = "Obrazmon"; i.dispatchEvent(new Event("input", { bubbles: true })); } document.activeElement && document.activeElement.blur(); });
+    await pg.waitForTimeout(500);
+    await pg.locator("#krSaveFan").scrollIntoViewIfNeeded(); await pg.waitForTimeout(500);
+    await pg.click("#krSaveFan"); await pg.waitForTimeout(2500);
+    const sv = await pg.evaluate(async () => {
+      const KF = await import("/src/kreator-foto.js"); const l = await KF.listFanCards(); const c = l[0];
+      const k = c && c.k; const p = k && PRINTS[k];
+      return { n: l.length, mime: c && String(c.cardImgDataUrl || "").slice(0, 22), kb: c && Math.round(String(c.cardImgDataUrl || "").length * 0.75 / 1024), art: p && String(p.art || "").slice(0, 22), bg: p ? bg(p, "l").slice(0, 40) : "" };
+    });
+    ok("2: zapis z kreatora daje cardImgDataUrl (WebP <= 120 KB) i pr.art", sv.n === 1 && sv.mime === "data:image/webp;base64," .slice(0, 22) && sv.kb > 3 && sv.kb <= 120 && sv.art === sv.mime && /background-image:url\(data:image\/webp/.test(sv.bg), sv);
+    ok("2: 0 błędów JS (zapis)", errs.length === 0, errs);
+    await ctx.close();
+
+    // b) karta zapisana wcześniej (bez obrazu, z ilustracją z biblioteki i ze zdjęciem): obraz powstaje raz przy wczytaniu
+    const b = await nowaStrona("");
+    const ref = await b.pg.evaluate(async ({ P, T }) => {
+      const KF = await import("/src/kreator-foto.js"); const K = await import("/src/kreator.js");
+      const st = K.starterTemplate("pokemon");
+      const cv = document.createElement("canvas"); cv.width = 800; cv.height = 600; const g = cv.getContext("2d"); g.fillStyle = "#3a7"; g.fillRect(0, 0, 800, 600); g.fillStyle = "#e33"; g.fillRect(200, 150, 400, 300);
+      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.8)); await KF.saveImage("img-legacy", blob);
+      await KF.saveFanCard({ ...st, k: "fan-legacy00lib1", n: "Stara Biblioteka", ver: 1 });
+      await KF.saveFanCard({ ...st, k: "fan-legacy00foto", n: "Stare Zdjecie", ver: 1, il: { rodzaj: "zdjecie", id: "img-legacy", kadr: [0.5, 0.5, 1] } });
+      return true;
+    }, { P: FAN_P, T: FAN_T });
+    await b.pg.reload({ waitUntil: "domcontentloaded" });
+    await b.pg.waitForFunction(() => typeof READY !== "undefined" && READY === true, null, { timeout: 30000 });
+    await b.pg.waitForFunction(() => ["fan-legacy00lib1", "fan-legacy00foto"].every(k => PRINTS[k] && /^data:image\/webp/.test(PRINTS[k].art || "")), null, { timeout: 40000 }).catch(() => {});
+    const lg = await b.pg.evaluate(async () => {
+      const KF = await import("/src/kreator-foto.js"); const l = await KF.listFanCards();
+      return Object.fromEntries(["fan-legacy00lib1", "fan-legacy00foto"].map(k => { const p = PRINTS[k], c = l.find(x => x.k === k); return [k, { art: !!(p && /^data:image\/webp/.test(p.art || "")), db: !!(c && /^data:image\/webp/.test(c.cardImgDataUrl || "")) }]; }));
+    });
+    ok("2: starsze karty (biblioteka i zdjęcie) dostają obraz przy wczytaniu i zapisują go", Object.values(lg).every(x => x.art && x.db), lg);
+    // c) obraz widać w: lista talii, powiększenie, ręka w partii
+    const w = await b.pg.evaluate(async () => {
+      const out = {};
+      addCard("fan-legacy00lib1", 4); addCard("fan-legacy00foto", 1);
+      out.lista = [...document.querySelectorAll("#deck .dline .pic, #deck .dline [style*=background]")].some(e => /data:image\/webp/.test(e.getAttribute("style") || ""));
+      openCard("fan-legacy00foto"); out.zoom = /data:image\/webp/.test((document.querySelector("#cardModal .big") || {}).getAttribute?.("style") || "");
+      const id = DECK.id; GP.me = "my:" + id; GP.opp = "td0"; location.hash = "#gym"; gpStart();
+      await new Promise(r => setTimeout(r, 1500));
+      out.gra = [...document.querySelectorAll("#gymMain [style]")].filter(e => /data:image\/webp/.test(e.getAttribute("style") || "")).length;
+      return out;
+    });
+    ok("2: obraz karty widać na liście talii i w powiększeniu", w.lista && w.zoom, w);
+    ok("2: obraz karty widać w partii (ręka/plansza)", w.gra > 0, w);
+    ok("2: 0 błędów JS (wczytanie)", b.errs.length === 0, b.errs);
+    await b.ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();

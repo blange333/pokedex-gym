@@ -27,7 +27,7 @@
     };
     // Druk w kształcie zwykłego druku (s/n/no/r/im), żeby talia, szczegóły i eksporty nie wywracały się na SETS[p.s].
     const num = k.replace(/^fan-/, "").slice(0, 6);
-    const pr = { id: pid, k, s: "FAN", n: num, no: parseInt(num, 10) || 0, r: "Fan", m: "", im: "", art: imgUrl || "", fan: true };
+    const pr = { id: pid, k, s: "FAN", n: num, no: parseInt(num, 10) || 0, r: "Fan", m: "", im: "", art: fan.cardImgDataUrl || imgUrl || "", fan: true };
     c.prints = [pr];
     return { c, pr, pid };
   }
@@ -117,12 +117,33 @@
     return missing;
   }
 
+  // Karta zapisana przed wprowadzeniem obrazu: generuje go raz (po kolei, w tle) i dopisuje do IndexedDB.
+  async function dorobObrazy(KF, lista) {
+    if (!lista.length) return;
+    let K = null, ostatni = false;
+    try { K = await import("./src/kreator.js"); } catch (e) { return; }
+    for (const { fan, rec } of lista) {
+      try {
+        const mapa = new Map();
+        if (fan.il && fan.il.rodzaj === "zdjecie" && fan.il.id) { const r = await KF.loadImage(fan.il.id); if (r && r.blob) mapa.set(fan.il.id, await KF.blobToDataUrl(r.blob)); }
+        if (fan.portret && String(fan.portret).startsWith("po-")) { const r = await KF.loadImage(fan.portret); if (r && r.blob) mapa.set(fan.portret, await KF.blobToDataUrl(r.blob)); }
+        const url = await K.cardImageDataUrl(fan, mapa);
+        if (!url) continue;
+        fan.cardImgDataUrl = url;
+        await KF.saveFanCard(fan);
+        if (rec && rec.pr) rec.pr.art = url;
+        ostatni = true;
+      } catch (e) { /* brak obrazu = karta bez grafiki, bez blokowania reszty */ }
+    }
+    if (ostatni && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+  }
+
   async function initFromIdb() {
     if (typeof indexedDB === "undefined") return 0;
     try {
       const KF = await import("./src/kreator-foto.js");
       const list = await KF.listFanCards();
-      let n = 0;
+      let n = 0; const dorob = [];
       for (const fan of list) {
         if (!fan || !fan.k) continue;
         let url = "";
@@ -132,9 +153,11 @@
           if (rec && rec.blob) url = await KF.blobToDataUrl(rec.blob);
         }
         fanDodaj(fan, url);
+        if (!fan.cardImgDataUrl) dorob.push({ fan, rec: REGISTERED.get(fan.k) });
         n++;
       }
       if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+      dorobObrazy(KF, dorob);
       return n;
     } catch (e) { return 0; }
   }
