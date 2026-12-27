@@ -25,7 +25,10 @@
       e: fan.e || "", epl: fan.epl || "",
       p: [pid], fan: true, mocna: !!(fan.moc && fan.moc.mocna), autor: fan.autor || ""
     };
-    const pr = { id: pid, k, set: "FAN", num: k.slice(4, 10), img: imgUrl || "", fan: true };
+    // Druk w kształcie zwykłego druku (s/n/no/r/im), żeby talia, szczegóły i eksporty nie wywracały się na SETS[p.s].
+    const num = k.replace(/^fan-/, "").slice(0, 6);
+    const pr = { id: pid, k, s: "FAN", n: num, no: parseInt(num, 10) || 0, r: "Fan", m: "", im: "", art: imgUrl || "", fan: true };
+    c.prints = [pr];
     return { c, pr, pid };
   }
 
@@ -52,6 +55,13 @@
     } catch (e) { if (!c._S) c._S = {}; }
   }
 
+  // Dodatek „Własne karty” istnieje tylko, gdy jest choć jedna własna karta (filtry i statystyki nie widzą go wcześniej).
+  function ensureSet() {
+    if (typeof SETS === "undefined" || !SETS) return;
+    if (REGISTERED.size && !SETS.FAN) SETS.FAN = { c: "FAN", n: "Własne karty", d: "0000-00-00", o: 0 };
+    else if (!REGISTERED.size && SETS.FAN) delete SETS.FAN;
+  }
+
   function fanDodaj(fan, imgUrl) {
     if (!fan || typeof fan !== "object" || !fan.k) return null;
     const { c, pr, pid } = toEngineCard(fan, imgUrl);
@@ -63,6 +73,7 @@
     }
     prepFanCard(c);
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
+    ensureSet();
     return c;
   }
 
@@ -75,6 +86,7 @@
       if (ix >= 0) CARDS.splice(ix, 1);
     }
     REGISTERED.delete(k);
+    ensureSet();
     return !!rec;
   }
 
