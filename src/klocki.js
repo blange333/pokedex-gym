@@ -252,6 +252,10 @@ function canon(v) {
   return JSON.stringify(v);
 }
 
+// Nazwy typów Energii w interfejsie PL (jak TYPE_PL w 00-env.js); w EN zostają angielskie klucze.
+export const TYP_PL = { Grass: "Trawiasty", Fire: "Ognisty", Water: "Wodny", Lightning: "Elektryczny", Psychic: "Psychiczny", Fighting: "Walczący", Darkness: "Mroczny", Metal: "Metalowy", Dragon: "Smoczy", Colorless: "Bezbarwny" };
+export const typNazwa = (ty, en) => (en ? ty : (TYP_PL[ty] || ty));
+
 export function fanCardHash(card) {
   const clean = { ...(card || {}) };
   delete clean.k; delete clean.ver; delete clean.moc; delete clean.autor; delete clean.updated; delete clean.cardImgDataUrl;

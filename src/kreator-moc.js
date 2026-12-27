@@ -66,7 +66,7 @@ export async function renderPowerStep(slotEl, api) {
         return `<label class="kr-row" style="font-size:13px"><input type="checkbox" data-kp="${scope}:${idx}:${pk}" ${val ? "checked" : ""}> ${en ? "Coin flip" : "Rzut monetą"}</label>`;
       }
       if (Array.isArray(def)) {
-        return `<div class="kr-row" style="font-size:13px"><span>${esc(pk)}:</span>${def.map(opt => `<button type="button" class="kr-btn${val === opt ? " pri" : ""}" style="min-height:36px;padding:4px 8px;font-size:12px" data-kpv="${scope}:${idx}:${pk}:${esc(opt)}">${esc(opt)}</button>`).join("")}</div>`;
+        return `<div class="kr-row" style="font-size:13px"><span>${esc(pk)}:</span>${def.map(opt => `<button type="button" class="kr-btn${val === opt ? " pri" : ""}" style="padding:4px 8px;font-size:12px" data-kpv="${scope}:${idx}:${pk}:${esc(opt)}">${esc(opt)}</button>`).join("")}</div>`;
       }
       return "";
     }).join("");
@@ -75,7 +75,7 @@ export async function renderPowerStep(slotEl, api) {
   const has2Atks = isP && Array.isArray(state.at) && state.at.length >= 2;
   const curAtk = isP && state.at && state.at[curAtkIdx] ? state.at[curAtkIdx] : null;
   const dmgNum = curAtk ? (parseInt(curAtk.d, 10) || 0) : 0;
-  const eBtn = ty => `<button type="button" class="kr-ebtn" data-kpaddc="${ty}" aria-label="${ty}" title="${ty}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
+  const eBtn = ty => `<button type="button" class="kr-ebtn" data-kpaddc="${ty}" aria-label="${KL.typNazwa(ty, en)}" title="${KL.typNazwa(ty, en)}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
   const atkEditorHtml = curAtk ? `
     <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
       <div><b>${en ? "Attack name" : "Nazwa ataku"} (${curAtkIdx + 1})</b><input class="kr-inp" id="kpAtkN" value="${esc(curAtk.n || "")}"></div>
@@ -84,7 +84,7 @@ export async function renderPowerStep(slotEl, api) {
       </div>
       <div><b>${en ? "Energy cost" : "Koszt Energii"}</b>
         <div class="kr-egrid" style="margin-top:4px">${typy.map(eBtn).join("")}</div>
-        <div class="kr-row" style="margin-top:6px">${(curAtk.cost || []).map((ty, i) => `<button type="button" class="kr-btn" data-kpdelc="${i}">${esc(ty)} ✕</button>`).join("")}${(curAtk.cost || []).length ? `<button type="button" class="kr-btn" data-kpclrc="1">${en ? "Clear" : "Wyczyść"}</button>` : ""}</div>
+        <div class="kr-row" style="margin-top:6px">${(curAtk.cost || []).map((ty, i) => `<button type="button" class="kr-btn" data-kpdelc="${i}">${esc(KL.typNazwa(ty, en))} ✕</button>`).join("")}${(curAtk.cost || []).length ? `<button type="button" class="kr-btn" data-kpclrc="1">${en ? "Clear" : "Wyczyść"}</button>` : ""}</div>
       </div>
     </div>` : "";
   slotEl.innerHTML = `
@@ -220,9 +220,9 @@ export async function renderFinishExtra(slotEl, api) {
           <span>${esc(fc.n)}${fc.moc && fc.moc.mocna ? ' <span class="kr-badge-strong">MOCNA</span>' : ""}</span>
           <small>${esc(fc.k)}</small>
           <div class="kr-row" style="margin-top:4px">
-            <button type="button" class="kr-btn" style="min-height:36px;padding:4px 8px;font-size:12px" data-kredit="${esc(fc.k)}">${en ? "Edit" : "Edytuj"}</button>
-            <button type="button" class="kr-btn" style="min-height:36px;padding:4px 8px;font-size:12px" data-kraddk="${esc(fc.k)}">+1</button>
-            <button type="button" class="kr-btn" style="min-height:36px;padding:4px 8px;font-size:12px" data-krdelk="${esc(fc.k)}">✕</button>
+            <button type="button" class="kr-btn" style="padding:4px 8px;font-size:12px" data-kredit="${esc(fc.k)}">${en ? "Edit" : "Edytuj"}</button>
+            <button type="button" class="kr-btn" style="padding:4px 8px;font-size:12px" data-kraddk="${esc(fc.k)}">+1</button>
+            <button type="button" class="kr-btn" style="padding:4px 8px;font-size:12px" data-krdelk="${esc(fc.k)}">✕</button>
           </div>
         </div>`).join("")}</div></div>` : ""}`;
 

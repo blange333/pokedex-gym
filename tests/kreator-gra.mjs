@@ -154,6 +154,14 @@ try {
     ok("3: dodatek FAN jest w filtrze, gdy są własne karty", st.flt, st);
     ok("3: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
+    // wejście wprost na #kreator: sekcja ma zostać widoczna także po wczytaniu danych (3 razy, bo to był wyścig)
+    let niewidoczny = 0;
+    for (let i = 0; i < 3; i++) {
+      const k = await nowaStrona("#kreator"); await k.pg.waitForTimeout(1200);
+      if (!(await k.pg.evaluate(() => { const s = document.querySelector(".kr-stage"); return !!s && s.getBoundingClientRect().height > 0; }))) niewidoczny++;
+      await k.ctx.close();
+    }
+    ok("3: #kreator wprost: kreator widoczny po READY (3/3)", niewidoczny === 0, niewidoczny);
   }
   if (chce(4)) {
     const { pg, errs, ctx } = await nowaStrona("#kreator");
@@ -326,6 +334,31 @@ try {
     ok("8: lobby z własną kartą: komunikat, brak okna zgody, gotowość zablokowana", r.lobbyKomunikat && r.bezZgody && r.readyOff && r.readyFan === 0, r);
     ok("8: lobby ze zwykłą talią: gotowość działa", r.readyOn && r.readyZwykla === 1, r);
     ok("8: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
+  if (chce(9)) {
+    const { pg, errs, ctx } = await nowaStrona("#kreator");
+    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
+    await pg.evaluate(async () => { const KF = await import("/src/kreator-foto.js"); await KF.saveFanCard({ k: "fan-drobne0000001", n: "Drobna", typ: "pokemon", etap: "Basic", hp: 60, t: "Fire", at: [{ n: "A", cost: ["Fire"], d: "10" }], cardImgDataUrl: "" }); });
+    // krok 3 (typ Pokémona i słabość) w PL i EN
+    await pg.tap('[data-krstep="2"]'); await pg.waitForSelector('[data-krtype="Fire"]', { timeout: 10000 });
+    const pl3 = await pg.evaluate(() => ({ t: document.querySelector('[data-krtype="Fire"]').getAttribute("aria-label"), ti: document.querySelector('[data-krtype="Fire"]').title, w: document.querySelector('[data-krweak="Water"]').getAttribute("aria-label") }));
+    ok("9: PL: typy Energii w kroku 3 mają polskie nazwy (nie Fire/Water)", pl3.t === "Ognisty" && pl3.ti === "Ognisty" && pl3.w === "Wodny", pl3);
+    // krok 4 (koszt ataku) w PL
+    await pg.tap('[data-krstep="3"]'); await pg.waitForSelector('[data-kpaddc="Fire"]', { timeout: 10000 }).catch(() => {});
+    const pl4 = await pg.evaluate(() => { const b = document.querySelector('[data-kpaddc="Fire"]'); return { t: b && b.getAttribute("aria-label"), chip: (document.querySelector("[data-kpdelc]") || {}).textContent || "" }; });
+    ok("9: PL: przyciski kosztu ataku i znaczniki kosztu mają polskie nazwy", pl4.t === "Ognisty" && !/Lightning|Colorless|Fire/.test(pl4.chip), pl4);
+    // EN zostaje po angielsku
+    await pg.evaluate(() => { document.documentElement.lang = "en"; });
+    await pg.tap('[data-krstep="2"]'); await pg.waitForSelector('[data-krtype="Fire"]');
+    const en3 = await pg.evaluate(() => document.querySelector('[data-krtype="Fire"]').getAttribute("aria-label"));
+    ok("9: EN: nazwy typów po angielsku", en3 === "Fire", en3);
+    await pg.evaluate(() => { document.documentElement.lang = "pl"; });
+    // przyciski w „Moich kartach” >= 44 px
+    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("[data-krdelk]", { timeout: 10000 });
+    const bt = await pg.evaluate(() => [...document.querySelectorAll("[data-kredit],[data-kraddk],[data-krdelk]")].map(b => { const r = b.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); }));
+    ok("9: przyciski w „Moich kartach” mają >= 44 px", bt.length >= 3 && bt.every(x => { const [w, h] = x.split("x").map(Number); return w >= 44 && h >= 44; }), bt);
+    ok("9: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
 } finally {

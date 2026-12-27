@@ -2,6 +2,7 @@
 // Moduł ładowany leniwie przez 20-kreator-boot.js; korzysta ze wspólnego src/karta-widok.js i src/kreator-foto.js.
 import * as KV from "./karta-widok.js";
 import * as KF from "./kreator-foto.js";
+import * as KL from "./klocki.js";
 import "./kreator-moc.js";
 
 const DRAFT_KEY = "ptcg-kreator-draft-v1";
@@ -423,7 +424,7 @@ export function mount(rootEl, opts = {}) {
       if (state.typ !== "pokemon") {
         return `<label style="font-weight:600">${escH(L.atkText)}<textarea class="kr-inp" id="krTrainerE" rows="3">${escH(state.e || "")}</textarea></label>`;
       }
-      const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${ty}" title="${ty}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
+      const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${KL.typNazwa(ty, uiLang() === "en")}" title="${KL.typNazwa(ty, uiLang() === "en")}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
       const curOdm = state.odmiana || "";
       return `
         <div><b>${escH(L.prizeLbl)}</b>
