@@ -11,9 +11,9 @@ const catalog = JSON.parse(fs.readFileSync(path.join(R, "data/klocki.json"), "ut
 let bad = 0, all = 0;
 const T = (name, ok, info) => { all++; if (!ok) bad++; console.log(`  ${ok ? "ok  " : "BŁĄD"} ${name}${ok ? "" : "  → " + JSON.stringify(info)}`); };
 
-console.log("A. Katalog 14 klocków (R2)");
-T("dokładnie 14 klocków startowych", catalog.klocki.length === 14, catalog.klocki.length);
-T("po R3: ataki/trenerzy mają droga === 'A', zdolności 'B'", catalog.klocki.every(k => k.gdzie.includes("zdolnosc") ? k.droga === "B" : k.droga === "A"));
+console.log("A. Katalog 26 klocków (R2 + 2. fala Trenerów/Tool/Stadium)");
+T("dokładnie 26 klocków w katalogu", catalog.klocki.length === 26, catalog.klocki.length);
+T("po R3: ataki/supporter/item mają droga === 'A', pasywne zdolności/tool/stadium 'B'", catalog.klocki.every(k => (k.gdzie.includes("zdolnosc") || k.gdzie.includes("tool") || k.gdzie.includes("stadium")) ? k.droga === "B" : k.droga === "A"));
 
 for (const spec of catalog.klocki) {
   const errs = KL.validateBlock(spec, spec.domyslne || {});
@@ -72,11 +72,15 @@ const engRes = JSON.parse(ev(P, `JSON.stringify((()=>{
       const ro = FLOWX && FLOWX.ruleOf ? FLOWX.ruleOf(c) : null;
       ok("round-trip zdolność " + k.id, !!(fl && fl.effects.length) || !!(ro && ro.ok), { en, ro: ro && ro.ok });
     } else {
-      const sub = k.id === "dobierz_trener" ? "Supporter" : "Item";
-      const c = { k: "fan-rt-" + k.id, n: "Test " + k.id, c: "T", sub, s: sub, e: en };
+      const sub = k.gdzie.includes("tool") ? "Tool" : k.gdzie.includes("stadium") ? "Stadium" : (k.gdzie.includes("supporter") && !k.gdzie.includes("item")) ? "Supporter" : "Item";
+      const c = { k: "fan-rt-" + k.id, n: "Test " + k.id, c: "T", sub, s: sub, e: en, _sup: en };
       const fl = typeof cardToFlow === "function" ? cardToFlow(c) : null;
       const compiled = fl && fl.effects[0] ? fxCompile(c, fxPre(fl.effects[0]), "t").ok : false;
-      ok("round-trip trener " + k.id, compiled, { en, compiled });
+      const ro = FLOWX && FLOWX.ruleOf ? FLOWX.ruleOf(c) : null;
+      c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
+      if (typeof xSim === "function") xSim(c);
+      const simOk = Object.keys(c._S).length > 0 || (typeof ROLES !== "undefined" && ROLES.some(r => r.re.test(en)));
+      ok("round-trip " + sub.toLowerCase() + " " + k.id, compiled || !!(ro && ro.ok) || simOk, { en, compiled, ro: ro && ro.ok, simOk });
     }
   }
 

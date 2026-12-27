@@ -32,7 +32,7 @@ export async function renderPowerStep(slotEl, api) {
   const map = KL.byId(catalog);
   const isP = (state.typ || "pokemon") === "pokemon";
   const where = isP ? "atak" : (state.typ || "item");
-  const eligible = catalog.klocki.filter(k => k.gdzie.includes(where) || (!isP && k.gdzie.includes("trener")));
+  const eligible = catalog.klocki.filter(k => k.gdzie.includes(where));
   const targetArr = isP ? ((state.at && state.at[0] && (state.at[0].klocki || (state.at[0].klocki = []))) || []) : (state.klocki || (state.klocki = []));
   const abEligible = isP ? catalog.klocki.filter(k => k.gdzie.includes("zdolnosc")) : [];
   const abArr = isP && state.ab && state.ab[0] ? (state.ab[0].klocki || []) : [];

@@ -65,6 +65,36 @@ export function renderBlockEn(spec, inst) {
       return `Heal ${v.ile} damage from 1 of your Pokémon.`;
     case "dobierz_trener":
       return `Draw ${v.ile} cards.`;
+    case "szukaj_pokemon":
+      return v.ile === 1
+        ? `Search your deck for a ${v.rodzaj}, reveal it, and put it into your hand. Then, shuffle your deck.`
+        : `Search your deck for up to ${v.ile} ${v.rodzaj}, reveal them, and put them into your hand. Then, shuffle your deck.`;
+    case "gust_trener":
+      return "Switch in 1 of your opponent's Benched Pokémon to the Active Spot.";
+    case "zamien_aktywnego":
+      return "Switch your Active Pokémon with 1 of your Benched Pokémon.";
+    case "odrzuc_reke_dobierz":
+      return `Discard your hand and draw ${v.ile} cards.`;
+    case "odrzuc_energie_rywala":
+      return v.moneta
+        ? "Flip a coin. If heads, discard an Energy from 1 of your opponent's Pokémon."
+        : "Discard an Energy from 1 of your opponent's Pokémon.";
+    case "dolacz_energie_odrzuc":
+      return v.ile === 1
+        ? "Attach a Basic Energy card from your discard pile to 1 of your Benched Pokémon."
+        : `Attach up to ${v.ile} Basic Energy cards from your discard pile to 1 of your Benched Pokémon.`;
+    case "obrona_trener":
+      return `During your opponent's next turn, all of your Pokémon take ${v.ile} less damage from attacks from your opponent's Pokémon (after applying Weakness and Resistance).`;
+    case "tool_hp":
+      return `The Pokémon this card is attached to gets +${v.ile} HP.`;
+    case "tool_ucieczka":
+      return `The Retreat Cost of the Pokémon this card is attached to is ${"{C}".repeat(v.ile)} less.`;
+    case "tool_obrazenia":
+      return `Attacks used by the Pokémon this card is attached to do ${v.ile} more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).`;
+    case "stadion_hp_stage2":
+      return `Each Stage 2 Pokémon in play (both yours and your opponent's) gets -${v.ile} HP.`;
+    case "stadion_bez_tooli":
+      return "Pokémon Tools attached to each Pokémon (both yours and your opponent's) have no effect.";
     default:
       return "";
   }
@@ -104,6 +134,34 @@ export function renderBlockPl(spec, inst) {
       return `Wylecz ${v.ile} obrażeń z 1 swojego Pokémona.`;
     case "dobierz_trener":
       return `Dobierz ${v.ile} karty.`;
+    case "szukaj_pokemon":
+      return v.ile === 1
+        ? `Wyszukaj w talii 1 kartę (${v.rodzaj}), pokaż ją i weź na rękę. Następnie przetasuj talię.`
+        : `Wyszukaj w talii do ${v.ile} kart (${v.rodzaj}), pokaż je i weź na rękę. Następnie przetasuj talię.`;
+    case "gust_trener":
+      return "Wystaw 1 Pokémona z Ławki rywala na jego miejsce Aktywne.";
+    case "zamien_aktywnego":
+      return "Zamień swojego Aktywnego Pokémona z 1 Pokémonem ze swojej Ławki.";
+    case "odrzuc_reke_dobierz":
+      return `Odrzuć całą swoją rękę i dobierz ${v.ile} kart.`;
+    case "odrzuc_energie_rywala":
+      return `${v.moneta ? "Rzuć monetą. Jeśli wypadnie orzeł, o" : "O"}drzuć 1 Energię z wybranego Pokémona rywala.`;
+    case "dolacz_energie_odrzuc":
+      return v.ile === 1
+        ? "Dołącz 1 Podstawową Energię ze stosu odrzuconych do 1 Pokémona na swojej Ławce."
+        : `Dołącz do ${v.ile} Podstawowych Energii ze stosu odrzuconych do 1 Pokémona na swojej Ławce.`;
+    case "obrona_trener":
+      return `W następnej turze rywala wszystkie Twoje Pokémony otrzymują o ${v.ile} mniej obrażeń od ataków.`;
+    case "tool_hp":
+      return `Pokémon, do którego ta karta jest dołączona, ma +${v.ile} PŻ.`;
+    case "tool_ucieczka":
+      return `Koszt wycofania Pokémona z tą kartą jest mniejszy o ${v.ile}.`;
+    case "tool_obrazenia":
+      return `Ataki Pokémona z tą kartą zadają o ${v.ile} więcej obrażeń Aktywnemu Pokémonowi rywala.`;
+    case "stadion_hp_stage2":
+      return `Każdy Pokémon Stage 2 w grze (Twój i rywala) ma o ${v.ile} mniej PŻ.`;
+    case "stadion_bez_tooli":
+      return "Narzędzia Pokémon (Tools) dołączone do wszystkich Pokémonów w grze nie działają.";
     default:
       return "";
   }
@@ -119,6 +177,7 @@ export function blockPower(spec, inst) {
   }
   if (spec.id === "wiecej_za") return (m.baza || 1) + ((v.ile || 10) / 10) * (m.za10 || 0.8);
   if (spec.id === "monety_x") return ((v.rzuty || 2) * (v.za || 20) * 0.5 / 10) * (m.za10sr || 0.45);
+  if (spec.id === "odrzuc_energie_rywala") return (m.stale || 3.5) * (v.moneta ? (m.moneta || 0.55) : 1);
   if (m.za10 !== undefined) return ((v.ile || 0) / 10) * m.za10;
   if (m.za1 !== undefined) return (v.ile || 0) * m.za1;
   if (m.stale !== undefined) return m.stale;
