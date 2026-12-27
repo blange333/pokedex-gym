@@ -5,7 +5,7 @@ import * as KF from "./kreator-foto.js";
 import "./kreator-moc.js";
 
 const DRAFT_KEY = "ptcg-kreator-draft-v1";
-const LIB_IL = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1", "johto-2", "johto-3"];
+const LIB_IL = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1"];
 const LIB_PO = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "johto-1"];
 
 const TXT = {
