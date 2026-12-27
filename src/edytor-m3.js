@@ -157,13 +157,26 @@ export function wordDiff(origText, genText) {
   return { equal: same === n && same === m, matchPct, tokens, html };
 }
 
-/* ===== E3: Twarda bramka porównania w silniku (ta sama partia przed i po zmianie) ===== */
+/* ===== E3: Twarda bramka porównania w silniku (ta sama partia przed i po zmianie) =====
+   Wynik ma status: "pass" (przepływ bez zmian i efekt użyty), "diff" (zmiana dociera do silnika, są różnice),
+   "unchecked" (NIE SPRAWDZONO: karta nie użyła efektu w żadnej partii albo zmiana nie zmieniła przebiegu), "error".
+   „PASS” nigdy nie oznacza, że zmianę pominięto. */
 export function compareInEngine(card, origFlow, draftFlow, opts = {}) {
   const nGames = opts.nGames || 10;
   const seedBase = opts.seedBase || 2026;
   const env = opts.env || (typeof window !== "undefined" ? window : globalThis);
   const { tdDeck, duelSide, duelGame, botLvlW, FLOWX } = env;
   if (!tdDeck || !duelSide || !duelGame || !FLOWX) throw new Error("Brak funkcji silnika (tdDeck/duelSide/duelGame/FLOWX)");
+
+  // które efekty różnią się między przepływami (to je trzeba zobaczyć w logu partii)
+  const effKey = e => (e && e.kind || "") + "|" + (e && e.name || "");
+  const jo = new Map(((origFlow && origFlow.effects) || []).map(e => [effKey(e), JSON.stringify(e)]));
+  const zmienione = ((draftFlow && draftFlow.effects) || []).filter(e => jo.get(effKey(e)) !== JSON.stringify(e));
+  const changed = zmienione.length > 0 || ((origFlow && origFlow.effects) || []).length !== ((draftFlow && draftFlow.effects) || []).length;
+  // Adapter potrafi nazwać efekt nazwą karty, więc ataki bierzemy z samej karty, a nie z nazwy efektu.
+  const atakuje = zmienione.some(e => e && e.kind === "attack");
+  const nazwyAtakow = [...new Set([...(card.at || []).map(a => a.n), ...zmienione.filter(e => e && e.kind === "attack").map(e => e.name)])].filter(Boolean);
+  const uzyty = (log) => atakuje ? nazwyAtakow.some(n => log.includes("„" + n + "”")) : log.includes(card.n);
 
   const dA = tdDeck(0), dB = tdDeck(1);
   const mkList = (d) => {
@@ -190,10 +203,11 @@ export function compareInEngine(card, origFlow, draftFlow, opts = {}) {
         const lg = [];
         try {
           const ov = duelGame(sA, sB, seedBase + i * 13, lg);
-          results.push({ seed: seedBase + i * 13, w: ov && ov.w, T: ov && ov.T, why: ov && ov.why, logLen: lg.length, logTail: lg.slice(-3).join(" | ") });
+          const txt = lg.join("\n");
+          results.push({ seed: seedBase + i * 13, w: ov && ov.w, T: ov && ov.T, why: ov && ov.why, logLen: lg.length, log: txt, used: uzyty(txt) });
         } catch (e) {
           errors.push({ seed: seedBase + i * 13, err: String(e && e.message || e) });
-          results.push({ seed: seedBase + i * 13, err: String(e && e.message || e) });
+          results.push({ seed: seedBase + i * 13, err: String(e && e.message || e), log: "", used: false });
         }
       }
     }, FLOWX);
@@ -203,14 +217,22 @@ export function compareInEngine(card, origFlow, draftFlow, opts = {}) {
   const before = runBatch(origFlow);
   const after = runBatch(draftFlow);
   const diffs = [];
+  let used = 0;
   for (let i = 0; i < nGames; i++) {
     const a = before.results[i], b = after.results[i];
-    if (a.w !== b.w || a.T !== b.T || a.why !== b.why || a.logLen !== b.logLen || a.err !== b.err) {
-      diffs.push({ seed: a.seed, before: a, after: b });
+    if (a.used || b.used) used++;
+    if (a.w !== b.w || a.T !== b.T || a.why !== b.why || a.logLen !== b.logLen || a.err !== b.err || a.log !== b.log) {
+      diffs.push({ seed: a.seed, before: { ...a, log: undefined }, after: { ...b, log: undefined } });
     }
   }
   const errors = [...before.errors, ...after.errors];
-  return { pass: diffs.length === 0 && errors.length === 0, nGames, identical: nGames - diffs.length, diffs, errors };
+  let status, reason = "";
+  if (errors.length) { status = "error"; reason = "silnik zgłosił błąd w " + errors.length + " partiach"; }
+  else if (diffs.length) { status = "diff"; }
+  else if (!used) { status = "unchecked"; reason = `karta ${card.n} nie użyła tego efektu w żadnej z ${nGames} partii (np. była na ławce albo nie wylosowana)`; }
+  else if (changed) { status = "unchecked"; reason = "efekt był użyty, ale zmiana nie zmieniła przebiegu żadnej partii (jej warunek mógł nie wystąpić albo zmiana nie dociera do silnika)"; }
+  else { status = "pass"; }
+  return { status, reason, pass: status === "pass", nGames, used, changed, identical: nGames - diffs.length, diffs, errors };
 }
 
 /* ===== Widok 3-strefowy (1280px) / 3-zakładkowy (360px) dla Edytora CardFlow ===== */
@@ -243,10 +265,14 @@ export async function renderM3Panel(hostEl, card, effMeta, origFlow, v2Obj) {
     const draftFlow = JSON.parse(JSON.stringify(origFlow || { effects: [] }));
     const ix = (draftFlow.effects || []).findIndex(e => e && e.name === effMeta.name && e.kind === effMeta.kind);
     if (ix >= 0) draftFlow.effects[ix] = rec.effect; else draftFlow.effects.push(rec.effect);
-    const r = compareInEngine(card, origFlow, draftFlow, { nGames: 8 });
-    out.textContent = r.pass
-      ? `E3 PASS: ${r.identical}/${r.nGames} identycznych partii (0 różnic, 0 błędów).`
-      : `E3 WYKRYŁ RÓŻNICE: ${r.diffs.length}/${r.nGames} partii zmienionych, błędy=${r.errors.length}.`;
+    const r = compareInEngine(card, origFlow, draftFlow, { nGames: 16 });
+    out.textContent = r.status === "pass"
+      ? `E3 PASS: ${r.identical}/${r.nGames} identycznych partii (efekt użyty w ${r.used}, 0 różnic, 0 błędów).`
+      : r.status === "diff"
+        ? `E3 WYKRYŁ RÓŻNICE: ${r.diffs.length}/${r.nGames} partii zmienionych, błędy=${r.errors.length}.`
+        : r.status === "error"
+          ? `E3 BŁĄD: ${r.reason}.`
+          : `E3 NIE SPRAWDZONO: ${r.reason}.`;
   });
   return { rec, diff };
 }

@@ -264,6 +264,37 @@ try {
     ok("6: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
+  if (chce(7)) {
+    // E3: zmiana obrażeń +30 w kartach z talii turniejowej: nigdy „PASS”, gdy karta nie zagrała lub zmiana nie zmieniła przebiegu
+    const { pg, errs, ctx } = await nowaStrona("");
+    const r = await pg.evaluate(async () => {
+      const M3 = await import("/src/edytor-m3.js");
+      const flows = await (await fetch("/data/card-flows.json")).json();
+      const arr = Array.isArray(flows.flows) ? flows.flows : Object.values(flows.flows);
+      const ad = await M3.loadAdapter(); const out = [];
+      for (const fl of arr) {
+        if (!fl || !fl.cardKey || !BYKEY[fl.cardKey] || BYKEY[fl.cardKey].c !== "P" || BYKEY[fl.cardKey].stage !== "Basic") continue;
+        const eff = (fl.effects || []).find(e => e.kind === "attack" && e.v2 && e.v2.effects && e.v2.effects.some(x => x.action === "damage" && x.n > 0));
+        if (!eff) continue;
+        const card = BYKEY[fl.cardKey];
+        const bad = JSON.parse(JSON.stringify(eff.v2)); bad.effects.find(x => x.action === "damage").n += 30;
+        const rec = M3.recalcDraft(ad, card, eff, bad); if (!rec.ok) continue;
+        const dflow = JSON.parse(JSON.stringify(fl)); const ix = dflow.effects.findIndex(e => e.name === eff.name && e.kind === eff.kind); dflow.effects[ix] = rec.effect;
+        const res = M3.compareInEngine(card, fl, dflow, { nGames: 8 });
+        const neutral = M3.compareInEngine(card, fl, JSON.parse(JSON.stringify(fl)), { nGames: 8 });
+        out.push({ card: card.n, atk: eff.name, status: res.status, pass: res.pass, used: res.used, reason: res.reason && res.reason.slice(0, 80), neutral: neutral.status, neutralUsed: neutral.used });
+        if (out.length >= 8) break;
+      }
+      return out;
+    });
+    ok("7: są badane karty", r.length >= 3, r.length);
+    ok("7: żadna zmiana +30 obrażeń nie daje „PASS”", r.every(x => x.status !== "pass" && !x.pass), r);
+    ok("7: karta, która nie zagrała, daje NIE SPRAWDZONO z powodem", r.some(x => x.status === "unchecked" && x.used === 0 && x.reason), r);
+    ok("7: zmiana, która dociera do silnika, daje różnice", r.some(x => x.status === "diff" && x.used > 0), r.map(x => x.card + ":" + x.status + ":" + x.used));
+    ok("7: zmiana neutralna (ten sam przepływ) nie daje różnic", r.every(x => x.neutral !== "diff"), r);
+    ok("7: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();
