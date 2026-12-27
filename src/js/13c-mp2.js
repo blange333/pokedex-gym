@@ -157,6 +157,9 @@ async function mpJoin(rid){
     const dv = MP.deck || GP.me || "td0";
     const dobj = gpDeckObj(dv);
     if(!dobj){ MP.err = "Najpierw wybierz talię."; renderGym(); return; }
+/* @if kreator */
+    if(window.FAN_REG&&FAN_REG.deckMaFan(dobj)){ MP.err = FAN_MP_MSG; renderGym(); return; }
+/* @endif */
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
     const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
     if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
@@ -169,6 +172,9 @@ async function mpToggleReady(){
   try{
     const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
     const next = !(meP&&meP.ready);
+/* @if kreator */
+    if(next && window.FAN_REG && FAN_REG.deckMaFan(gpDeckObj(MP.deck||GP.me||"td0"))){ MP.err = FAN_MP_MSG; toast(FAN_MP_MSG); renderGym(); return; }
+/* @endif */
     MP.gotowy = next; /* gdyby serwer zgubił kliknięcie, odpytywanie je ponowi */
     const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
     if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
@@ -289,6 +295,9 @@ function mpDeckBox(){
 /* strona publiczna: Multiplayer tylko z działającym kodem gracza */
 function mpBezKodu(){ const k = pgKod(); return `<section class="dksec mp-lobby"><div class="mp-card"><h3 class="mp-h3">Multiplayer działa z kodem gracza</h3><p class="mp-hint">${k?"Sprawdzam Twój kod. Jeśli to trwa długo, kod jest błędny albo nie ma internetu.":"Dzięki kodowi rywal widzi, z kim gra, a Ty wracasz do swojej gry po awarii."}</p><button type="button" class="btn mp-go" data-pgkod>${k?"Zmień kod":"Wpisz kod"}</button></div></section>`; }
 /* @endif */
+/* @if kreator */
+const FAN_MP_MSG = "Własnymi kartami nie można jeszcze grać w multi. Wybierz inną talię.";
+/* @endif */
 function gymMpHtml(){
 /* @if pages */
   if(!pgRepOk()){ if(!MP.czeka){ MP.czeka = setInterval(()=>{ if(pgRepOk()||GYM.tab!=="mp"){ clearInterval(MP.czeka); MP.czeka = 0; if(GYM.tab==="mp" && !document.querySelector("#gymMain .mp-field")) renderGym(); } },700); } return mpBezKodu(); }
@@ -325,26 +334,15 @@ function gymMpHtml(){
       if(MP.deck && MP.deck.startsWith("my:") && DECKS[MP.deck.slice(3)]) scanDeckObj(DECKS[MP.deck.slice(3)].cards);
       return out;
     })();
-    MP.fanOk = MP.fanOk || {};
-    const fanOkOf = seat => {
-      const pl = (rm.players||[]).find(x=>x.seat===seat);
-      return !!(pl && pl.fan_ok) || !!MP.fanOk[rm.id + ":" + seat];
-    };
+    /* K7 (zgoda obu graczy) jeszcze nie istnieje: do tego czasu własne karty nie grają w multi */
     const fanNeed = mpFanCards.length > 0;
-    const fanBothOk = !fanNeed || (two && fanOkOf(0) && fanOkOf(1));
-    const fanBox = fanNeed ? `<div class="mp-fanbox" role="region" aria-label="Zgoda na karty fanowskie">
-      <b>✨ Karty fanowskie w lobby (${mpFanCards.length}) — wymagana zgoda obu graczy</b>
+    const fanBothOk = !fanNeed;
+    const fanBox = fanNeed ? `<div class="mp-fanbox" role="alert">
+      <b>${FAN_MP_MSG}</b>
       <div class="mp-fanstrip">${mpFanCards.map(fc=>`<span class="mp-fanchip">${esc(fc.n)}${fc.mocna?' <span class="kr-badge-strong">MOCNA</span>':""}</span>`).join("")}</div>
-      <div class="kr-row" style="font-size:12px">
-        <span>Gracz 1: ${fanOkOf(0)?"✓ Zgoda":"⏳ Czeka"}</span> · <span>Gracz 2: ${two?(fanOkOf(1)?"✓ Zgoda":"⏳ Czeka"):"brak"}</span>
-      </div>
-      <div class="kr-row">
-        <button type="button" class="btn primary" onclick="MP.fanOk=MP.fanOk||{};MP.fanOk['${esc(rm.id)}:'+MP.seat]=true;renderGym()">${fanOkOf(MP.seat)?"✓ Zgodziłeś się":"Zgadzam się"}</button>
-        <button type="button" class="btn" onclick="MP.fanOk=MP.fanOk||{};MP.fanOk['${esc(rm.id)}:'+MP.seat]=false;toast('Poproszono o zwykłą talię bez kart fanowskich.');renderGym()">Poproś o zwykłą talię</button>
-      </div>
     </div>` : "";
     const hint = fanNeed && !fanBothOk
-      ? "Obaj gracze muszą kliknąć „Zgadzam się” na karty fanowskie, zanim uruchomicie grę."
+      ? FAN_MP_MSG
       : (!two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”."));
     return `<section class="dksec mp-lobby">
       ${mpNetHtml()}
@@ -389,6 +387,9 @@ function gymMpHtml(){
     </div>
     <div class="mp-rhead"><h3 class="mp-h3">Pokoje</h3><button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button></div>
     ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
+/* @if kreator */
+    ${window.FAN_REG&&FAN_REG.deckMaFan(gpDeckObj(MP.deck||GP.me||"td0"))?`<p class="mp-err" role="alert">${FAN_MP_MSG}</p>`:""}
+/* @endif */
     ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">${MP.fails>0?"Nie mogę pobrać pokoi. Sprawdź internet.":"Nie ma pokoi do pokazania."}</p>`}
   </section>`;
 }

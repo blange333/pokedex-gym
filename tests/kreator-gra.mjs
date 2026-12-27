@@ -295,6 +295,39 @@ try {
     ok("7: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
+  if (chce(8)) {
+    const { pg, errs, ctx } = await nowaStrona("");
+    const r = await pg.evaluate(async ({ P }) => {
+      const out = {}; let calls = []; window.mpApi = async (path, method) => { calls.push(method + " " + path); return { ok: false, status: 0, data: {} }; };
+      const MSG = "Własnymi kartami nie można jeszcze grać w multi. Wybierz inną talię.";
+      FAN_REG.fanDodaj(P, "");
+      const bp = Object.values(BYKEY).find(c => c.c === "P" && c.stage === "Basic").p[0];
+      newDeck("Z fanem"); addCard(bp, 1); addCard(P.k, 1); const idFan = DECK.id;
+      newDeck("Zwykla"); addCard(bp, 1); const idPlain = DECK.id;
+      // lista pokoi
+      MP.rid = null; MP.room = null; MP.rooms = [{ id: "r1", status: "empty", players: [] }]; MP.fails = 0; MP.spr = true; MP.deck = "my:" + idFan;
+      let h = gymMpHtml(); out.listaKomunikat = h.includes(MSG);
+      await mpJoin("r1"); out.joinFan = calls.length; out.err = MP.err;
+      calls = []; MP.deck = "my:" + idPlain; MP.err = ""; h = gymMpHtml(); out.listaZwykla = !h.includes(MSG);
+      await mpJoin("r1"); out.joinZwykla = calls.length;
+      // lobby
+      calls = [];
+      const room = { id: "r1", status: "lobby", players: [{ seat: 0, nick: "A", deck_name: "x", ready: false }, { seat: 1, nick: "B", deck_name: "y", ready: false }] };
+      MP.rid = "r1"; MP.seat = 0; MP.token = "t"; MP.room = room; MP.busy = false;
+      MP.deck = "my:" + idFan; h = gymMpHtml();
+      out.lobbyKomunikat = h.includes(MSG); out.bezZgody = !/Zgadzam się|fanOk/.test(h); out.readyOff = /class="btn mp-go[^"]*"\s+disabled/.test(h);
+      await mpToggleReady(); out.readyFan = calls.length;
+      MP.deck = "my:" + idPlain; h = gymMpHtml(); out.readyOn = !/class="btn mp-go[^"]*"\s+disabled/.test(h) && !h.includes(MSG);
+      calls = []; MP.busy = false; await mpToggleReady(); out.readyZwykla = calls.length;
+      return out;
+    }, { P: FAN_P });
+    ok("8: lista pokoi z talią z własną kartą pokazuje komunikat, a dołączenie jest zablokowane", r.listaKomunikat && r.joinFan === 0 && /multi/.test(r.err || ""), r);
+    ok("8: zwykła talia działa jak dotąd (bez komunikatu, dołączenie woła serwer)", r.listaZwykla && r.joinZwykla === 1, r);
+    ok("8: lobby z własną kartą: komunikat, brak okna zgody, gotowość zablokowana", r.lobbyKomunikat && r.bezZgody && r.readyOff && r.readyFan === 0, r);
+    ok("8: lobby ze zwykłą talią: gotowość działa", r.readyOn && r.readyZwykla === 1, r);
+    ok("8: 0 błędów JS", errs.length === 0, errs);
+    await ctx.close();
+  }
 } finally {
   await br.close();
   srv.close();

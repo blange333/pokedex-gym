@@ -117,6 +117,15 @@
     return missing;
   }
 
+  // Czy talia (obiekt {cards:{pid:qty}}) ma własną kartę? Multi jeszcze nie umie zgody na takie karty (K7).
+  function deckMaFan(d) {
+    if (!d || !d.cards) return false;
+    return Object.keys(d.cards).some(pid => String(pid).startsWith("fan-") || (typeof BYKEY !== "undefined" && PRINTS[pid] && BYKEY[PRINTS[pid].k] && BYKEY[PRINTS[pid].k].fan));
+  }
+  if (typeof window.I18N_ADD === "function") window.I18N_ADD({
+    "Własnymi kartami nie można jeszcze grać w multi. Wybierz inną talię.": "Custom cards can’t be used in multiplayer yet. Pick another deck."
+  });
+
   // Panel talii: ostrzeżenie o własnych kartach, których nie ma na tym urządzeniu (inne urządzenie albo usunięte).
   function brakujaceHtml(deck) {
     const m = fanSprawdzBrakujace(deck);
@@ -251,7 +260,7 @@
     } catch (e) { return 0; }
   }
 
-  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie, probaSide, wyprobuj, initFromIdb, list: () => [...REGISTERED.values()] };
+  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie, probaSide, wyprobuj, deckMaFan, initFromIdb, list: () => [...REGISTERED.values()] };
   // Wczytanie robi boot() (17-boot-events.js) po zbudowaniu BYKEY/PRINTS; tu tylko zabezpieczenie, gdyby boot był szybszy niż ten plik.
   if (typeof READY !== "undefined" && READY) initFromIdb();
 })();
