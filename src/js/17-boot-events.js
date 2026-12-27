@@ -91,5 +91,8 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
 /* @endif */
     $("#totalInfo").textContent=`${CARDS.length} kart · ${Object.keys(PRINTS).length} druków`;
     $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route(); try{if(typeof applyI18n==="function")applyI18n();}catch(e){}
+/* @if kreator */
+    try{ if(location.hash==="#kreator"&&window.KREATOR_BOOT) KREATOR_BOOT.open(); }catch(e){} /* route() po wczytaniu danych chowa sekcję otwartą wcześniej z #kreator */
+/* @endif */
   }catch(e){ console.error(e); const L=$("#loading"); if(L) L.textContent="Nie udało się wczytać danych kart. Odśwież stronę."; else toast("Ups, coś poszło nie tak: "+e.message); }
 })();
