@@ -36,7 +36,8 @@ const TXT = {
     cropHint: "Przesuń i powiększ w ramce 690×430 (EXIF/GPS usuwane automatycznie, ≤ 100 KB).",
     applyCrop: "Zapisz kadr",
     zoomLbl: "Powiększenie",
-    portraitLbl: "Portret w medalionie:",
+    portraitLbl: "Ikonka właściciela karty (tylko Pokémon, opcjonalnie):",
+    portraitNone: "Bez ikonki",
     prizeLbl: "Nagrody za znokautowanie (wariant)",
     prizes: [["", "1 nagroda · Zwykły"], ["ex", "2 nagrody · ex"], ["mega", "3 nagrody · Mega ex"]],
     hpLbl: "Punkty życia (HP)",
@@ -90,7 +91,8 @@ const TXT = {
     cropHint: "Drag and zoom inside the 690×430 frame (EXIF/GPS stripped automatically, ≤ 100 KB).",
     applyCrop: "Apply crop",
     zoomLbl: "Zoom",
-    portraitLbl: "Medallion portrait:",
+    portraitLbl: "Card owner icon (Pokémon only, optional):",
+    portraitNone: "No icon",
     prizeLbl: "Prizes on KO (card tier)",
     prizes: [["", "1 Prize · Regular"], ["ex", "2 Prizes · ex"], ["mega", "3 Prizes · Mega ex"]],
     hpLbl: "Hit Points (HP)",
@@ -136,7 +138,7 @@ export function starterTemplate(typ = "pokemon") {
     ab: [],
     at: [{ n: "Spark Jump", cost: ["Lightning", "Colorless"], d: "40", e: "", klocki: [] }],
     il: { rodzaj: "biblioteka", id: "elec-3", kadr: [0.5, 0.5, 1] },
-    portret: "elec-3"
+    portret: ""
   };
 }
 
@@ -163,7 +165,7 @@ export function toRenderModel(card, extra = {}) {
     rc: Number.isInteger(card.rc) ? card.rc : 1,
     ab: Array.isArray(card.ab) ? card.ab : [],
     at: Array.isArray(card.at) ? card.at : [],
-    portret: card.portret || "elec-3",
+    portret: card.portret || "",
     ...extra
   };
 }
@@ -197,7 +199,7 @@ export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", ba
     return await fetchDataUrl(`${basePath}${kat}/${id}.webp`);
   };
   const ilUrl = await resolveOb("ilustracje", rm.il);
-  const poUrl = rm.typ === "pokemon" && rm.boss !== false ? await resolveOb("portrety", rm.portret || "elec-3") : "";
+  const poUrl = rm.typ === "pokemon" && rm.portret ? await resolveOb("portrety", rm.portret) : "";
 
   const zasInline = {
     plik: p => cache.get(basePath + p) || (basePath + p),
@@ -363,6 +365,12 @@ export function mount(rootEl, opts = {}) {
         <div class="kr-row"><button type="button" class="kr-btn pri" id="krApplyCrop">${escH(L.applyCrop)}</button></div>` : "";
       const hasDex = typeof CARDS !== "undefined" && Array.isArray(CARDS) && CARDS.length > 0 && typeof PRINTS !== "undefined";
       const dexPicker = hasDex && dexOpen ? renderDexPicker(L) : "";
+      const portUi = state.typ === "pokemon" ? `
+        <p style="margin:6px 0 0;font-weight:600">${escH(L.portraitLbl)}</p>
+        <div class="kr-thumbs">
+          <button type="button" class="kr-thumb${!state.portret ? " on" : ""}" data-krpo="" aria-label="${escH(L.portraitNone)}" style="display:flex;align-items:center;justify-content:center;font:600 12px/1.1 inherit;color:var(--fg);padding:4px;text-align:center">${escH(L.portraitNone)}</button>
+          ${LIB_PO.map(id => `<button type="button" class="kr-thumb${state.portret === id ? " on" : ""}" data-krpo="${id}" aria-label="${id}"><img src="${basePath}portrety/${id}.webp" alt=""></button>`).join("")}
+        </div>` : "";
       return `<p style="margin:0;font-weight:600">${escH(L.pickImg)}</p>
         <div class="kr-row">
           <label class="kr-btn pri" style="cursor:pointer">${escH(L.uploadBtn)}<input type="file" id="krFile" accept="image/*" hidden></label>
@@ -371,7 +379,8 @@ export function mount(rootEl, opts = {}) {
         </div>
         ${dexPicker}
         ${cropUi}
-        <div class="kr-thumbs">${LIB_IL.map(id => `<button type="button" class="kr-thumb${state.il && state.il.rodzaj === "biblioteka" && state.il.id === id ? " on" : ""}" data-kril="${id}" aria-label="${id}"><img src="${basePath}ilustracje/${id}.webp" alt=""></button>`).join("")}</div>`;
+        <div class="kr-thumbs">${LIB_IL.map(id => `<button type="button" class="kr-thumb${state.il && state.il.rodzaj === "biblioteka" && state.il.id === id ? " on" : ""}" data-kril="${id}" aria-label="${id}"><img src="${basePath}ilustracje/${id}.webp" alt=""></button>`).join("")}</div>
+        ${portUi}`;
     }
     if (step === 2) {
       if (state.typ !== "pokemon") {
