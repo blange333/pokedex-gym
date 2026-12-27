@@ -28,6 +28,29 @@
     return { c, pr, pid };
   }
 
+  function prepFanCard(c) {
+    try {
+      if (typeof NAME2C !== "undefined") {
+        NAME2C[c.n] = (NAME2C[c.n] || []).filter(x => x && x.k !== c.k);
+        NAME2C[c.n].push(c);
+      }
+      const ab = (c.ab || []).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
+      c._tx = [c.e || "", ab, at].join(" ");
+      c._sup = c.c === "P" ? ab : (c.e || "");
+      c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
+      if (typeof xSim === "function") xSim(c);
+      c._roles = typeof ROLES !== "undefined" ? ROLES.filter(r => r.re.test(c._sup)).map(r => r.id) : [];
+      c._atks = typeof parseAtk === "function" ? (c.at || []).map(parseAtk) : [];
+      c._dmg = Math.max(0, ...c._atks.map(a => a.eff || 0));
+      const best = c._atks.slice().sort((a, b) => ((b.eff || 0) - 15 * (b.cost || 0)) - ((a.eff || 0) - 15 * (a.cost || 0)) || (b.eff || 0) - (a.eff || 0))[0];
+      c._best = best || null; c._need = best ? best.need : {}; c._cost = best ? best.cost : 0; c._atk = best ? best.n : "";
+      c._acond = best ? best.cond : ""; c._abase = best ? best.base : 0;
+      const o = (c.n || "").match(/^(.+?'s) /); c._owner = o ? o[1] : "";
+      if (c.c === "E" && typeof eProv === "function") eProv(c);
+      c._prizes = c.mega ? 3 : (c.ex ? 2 : 1);
+    } catch (e) { if (!c._S) c._S = {}; }
+  }
+
   function fanDodaj(fan, imgUrl) {
     if (!fan || typeof fan !== "object" || !fan.k) return null;
     const { c, pr, pid } = toEngineCard(fan, imgUrl);
@@ -37,7 +60,7 @@
       const ix = CARDS.findIndex(x => x && x.k === c.k);
       if (ix >= 0) CARDS[ix] = c; else CARDS.push(c);
     }
-    if (typeof prepCard === "function") { try { prepCard(c); } catch (e) {} }
+    prepFanCard(c);
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
     return c;
   }
