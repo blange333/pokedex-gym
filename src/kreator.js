@@ -43,6 +43,9 @@ const TXT = {
     portraitSaved: "Własna ikonka zapisana",
     prizeLbl: "Nagrody za znokautowanie (wariant)",
     prizes: [["", "1 nagroda · Zwykły"], ["ex", "2 nagrody · ex"], ["mega", "3 nagrody · Mega ex"]],
+    stageLbl: "Etap ewolucji",
+    evolvesLbl: "Ewoluuje z (nazwa poprzedniego Pokémona)",
+    evolvesPh: "np. Pikachu",
     hpLbl: "Punkty życia (HP)",
     typeLbl: "Typ Pokémona",
     weakLbl: "Słabość (×2)",
@@ -101,6 +104,9 @@ const TXT = {
     portraitSaved: "Custom icon saved",
     prizeLbl: "Prizes on KO (card tier)",
     prizes: [["", "1 Prize · Regular"], ["ex", "2 Prizes · ex"], ["mega", "3 Prizes · Mega ex"]],
+    stageLbl: "Evolution stage",
+    evolvesLbl: "Evolves from (previous Pokémon name)",
+    evolvesPh: "e.g. Pikachu",
     hpLbl: "Hit Points (HP)",
     typeLbl: "Pokémon Type",
     weakLbl: "Weakness (×2)",
@@ -426,10 +432,15 @@ export function mount(rootEl, opts = {}) {
       }
       const eBtn = (ty, attr, active) => `<button type="button" class="kr-ebtn${active ? " on" : ""}" ${attr}="${ty}" aria-label="${KL.typNazwa(ty, uiLang() === "en")}" title="${KL.typNazwa(ty, uiLang() === "en")}"><img src="${basePath}energie/${ty}${ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"}" alt=""></button>`;
       const curOdm = state.odmiana || "";
+      const curEtap = state.etap || "Basic";
       return `
         <div><b>${escH(L.prizeLbl)}</b>
           <div class="kr-row">${L.prizes.map(([val, lbl]) => `<button type="button" class="kr-btn${curOdm === val ? " pri" : ""}" data-krodm="${val}">${escH(lbl)}</button>`).join("")}</div>
         </div>
+        <div><b>${escH(L.stageLbl)}</b>
+          <div class="kr-row">${["Basic", "Stage 1", "Stage 2"].map(st => `<button type="button" class="kr-btn${curEtap === st ? " pri" : ""}" data-kretap="${st}">${escH(st)}</button>`).join("")}</div>
+        </div>
+        ${curEtap !== "Basic" ? `<div><b>${escH(L.evolvesLbl)}</b><input class="kr-inp" id="krEvoFrom" value="${escH(state.ewolucja || "")}" placeholder="${escH(L.evolvesPh)}"></div>` : ""}
         <div><b>${escH(L.hpLbl)}</b>
           <div class="kr-slider"><button type="button" class="kr-btn" data-krhp="-10">−</button><input type="range" id="krHp" min="30" max="380" step="10" value="${state.hp}"><button type="button" class="kr-btn" data-krhp="10">+</button><span class="kr-val">${state.hp}</span></div>
         </div>
@@ -691,6 +702,15 @@ export function mount(rootEl, opts = {}) {
       state.odmiana = b.dataset.krodm || null;
       saveDraft(); render();
     }));
+    rootEl.querySelectorAll("[data-kretap]").forEach(b => b.addEventListener("click", () => {
+      pushUndo();
+      state.etap = b.dataset.kretap || "Basic";
+      if (state.etap === "Basic") state.ewolucja = null;
+      else if (!state.ewolucja) state.ewolucja = "Pikachu";
+      saveDraft(); render();
+    }));
+    const evoI = rootEl.querySelector("#krEvoFrom");
+    if (evoI) evoI.addEventListener("input", () => { state.ewolucja = evoI.value.trim() || null; saveDraft(); updatePreview(); });
     const hpR = rootEl.querySelector("#krHp");
     if (hpR) hpR.addEventListener("input", () => { state.hp = +hpR.value; hpR.nextElementSibling.nextElementSibling.textContent = state.hp; saveDraft(); updatePreview(); });
     rootEl.querySelectorAll("[data-krhp]").forEach(b => b.addEventListener("click", () => setHp(state.hp + (+b.dataset.krhp))));

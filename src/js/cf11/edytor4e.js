@@ -152,6 +152,14 @@ function e4Css(){ if(E4.CSS||typeof document==="undefined") return; E4.CSS=true;
 #flowEd4e .sp-qgrid{display:flex;flex-wrap:wrap;gap:6px}
 #flowEd4e .sp-qbtn{min-height:36px;padding:5px 12px;border-radius:10px;border:none;background:var(--cc);color:#fff;font:700 12.5px/1.2 inherit;box-shadow:0 2px 0 rgba(0,0,0,.28)}
 #flowEd4e .e4-eng{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--lens);font-size:12.5px;overflow-wrap:anywhere}
+#flowEd4e .sp-mtabs{display:none;gap:4px;margin-bottom:4px}
+#flowEd4e .sp-mtabs button{flex:1;min-height:38px;font-size:12px;padding:4px 6px}
+@media (max-width:759px){
+  #flowEd4e .sp-mtabs{display:flex}
+  #flowEd4e .e4[data-mtab="blocks"] .sp-z-text,#flowEd4e .e4[data-mtab="blocks"] .sp-z-test{display:none}
+  #flowEd4e .e4[data-mtab="text"] .sp-z-blocks,#flowEd4e .e4[data-mtab="text"] .sp-z-test{display:none}
+  #flowEd4e .e4[data-mtab="test"] .sp-z-blocks,#flowEd4e .e4[data-mtab="test"] .sp-z-text{display:none}
+}
 #flowEd4e .e4-v{display:flex;flex-direction:column;gap:4px;font-size:12.5px}#flowEd4e .e4-v .err{color:var(--bad)}#flowEd4e .e4-v .warn{color:var(--warn)}#flowEd4e .e4-v .ok{color:#16a34a;font-weight:700}
 #flowEd4e .e4-msg{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 `; (document.head||document.documentElement).appendChild(st); }
@@ -201,19 +209,41 @@ function e4Engine(c,k,idx,it,issues){
   else t="Zatwierdzony opis; czy silnik go obsłuży – niezweryfikowane dla tego rodzaju karty.";
   if(s.data.effects[idx].v2stale&&!dirty) t+=" (opis edytowany po przeliczeniu – czeka na ponowne przeliczenie)";
   return t; }
+function e4MakeEmptyV2(k){
+  const c=CARDS.find(x=>x.k===k); if(!c) return false;
+  const s=e4Sd(k);
+  if(!s.data){
+    const base=typeof flowIrOf==="function"?flowIrOf(c):{schema:"cardflow/v1.1",cardKey:c.k,cardName:c.n,source:"manual",effects:[]};
+    if(!base.effects||!base.effects.length){
+      const srcTx=c.e||(c.at&&c.at[0]&&c.at[0].e)||(c.ab&&c.ab[0]&&c.ab[0].e)||"";
+      base.effects=[{id:"e0",kind:c.c==="P"?"attack":"trainer",name:(c.at&&c.at[0]&&c.at[0].n)||c.n,srcText:srcTx,nodes:[],edges:[]}];
+    }
+    s.data=base; s.loaded=true;
+  }
+  let any=false;
+  for(const e of (s.data.effects||[])){
+    if(!e.v2||!Array.isArray(e.v2.effects)){
+      e.v2={card:c.n,kind:e.kind||"attack",sentences:e.srcText?[e.srcText]:[],when:{type:"on_use"},effects:[{i:0,sentence:0,target:"opp_active",action:"damage",n:10,op:"+"}]};
+      any=true;
+    }
+  }
+  delete E4.ST[k];
+  return any;
+}
 function e4Render(k){
   const c=CARDS.find(x=>x.k===k), s=e4Sd(k); const st=e4St(k); const it=e4Cur(k);
-  if(!it) return `<details class="e4d" open><summary>${e4Ico("edit")} Edytor klocków</summary><div class="e4-msg">Ta karta nie ma jeszcze opisu v2 w zapisie na serwerze – nie ma co edytować.</div></details>`;
+  if(!it) return `<details class="e4d" open><summary>${e4Ico("edit")} Edytor klocków (LEGO SPIKE)</summary><div class="e4-msg">Ta karta nie ma jeszcze opisu v2 — możesz utworzyć pusty szkic i zbudować klocki od zera.</div><div class="e4-bar" style="margin-top:6px"><button type="button" class="e4-pri" data-e4="mknew">${e4Ico("plus")} Utwórz opis v2</button></div></details>`;
   const idx=st.sel, e=s.data.effects[idx], v=it.cur, issues=e4Validate(v), errs=issues.filter(i=>i.l==="err"), dirty=it.dirtyNow(), ap=s.data.approved===true;
   const eff=e4Items(k); const L=Array.isArray(v.effects)?v.effects:[];
-  const palCat=st.palCat||"combat";
+  const palCat=st.palCat||"combat", mtab=st.mtab||"blocks";
   const fl=v.flip, flN=fl&&e4obj(fl)?fl.n:null, w=v.when||{};
-  let h=`<details class="e4d"${st.open!==false?" open":""}><summary>${e4Ico("edit")} Edytor klocków (LEGO SPIKE)</summary><div class="e4">`;
-  h+=`<div class="e4-src" aria-label="Tekst karty"><b>Oryginalny tekst karty</b>${e4esc(e.srcText||v.sentences&&v.sentences.join(" ")||"")}</div>`;
+  let h=`<details class="e4d"${st.open!==false?" open":""}><summary>${e4Ico("edit")} Edytor klocków (LEGO SPIKE)</summary><div class="e4" data-mtab="${e4esc(mtab)}">`;
+  h+=`<div class="sp-mtabs" role="tablist"><button type="button" data-e4="mtab" data-f="blocks" aria-pressed="${mtab==="blocks"}">Klocki</button><button type="button" data-e4="mtab" data-f="text" aria-pressed="${mtab==="text"}">Tekst i diff</button><button type="button" data-e4="mtab" data-f="test" aria-pressed="${mtab==="test"}">Karta i test</button></div>`;
+  h+=`<div class="e4-src sp-z-text" aria-label="Tekst karty"><b>Oryginalny tekst karty</b>${e4esc(e.srcText||v.sentences&&v.sentences.join(" ")||"")}</div>`;
   if(eff.length>1) h+=`<div class="e4-tabs" role="group" aria-label="Efekt karty">${eff.map(i=>`<button type="button" data-e4="tab" data-ei="${i}" aria-pressed="${i===idx}">${e4esc(s.data.effects[i].name||("Efekt "+(i+1)))}</button>`).join("")}</div>`;
-  h+=`<div class="e4-eng" role="status">${e4Ico(errs.length?"ban":"check")} <span>${e4esc(e4Engine(c,k,idx,it,issues))}</span></div>`;
+  h+=`<div class="e4-eng sp-z-test" role="status">${e4Ico(errs.length?"ban":"check")} <span>${e4esc(e4Engine(c,k,idx,it,issues))}</span></div>`;
   /* Plansza SPIKE: żółty klocek startowy (Hat) + zapięty stos kolorowych klocków */
-  h+=`<div class="sp-canvas">`;
+  h+=`<div class="sp-canvas sp-z-blocks">`;
   h+=`<div class="sp-hat"><div class="sp-row"><span class="sp-lbl" style="font-size:13.5px">${e4Ico("play")} Kiedy</span>${e4sel(`data-e4="when"`,Object.keys(E4_WT),w.type||"on_use",t=>E4_WT[t]||t,"Moment działania")}${w.type==="lasting"?e4sel(`data-e4="window"`,Object.keys(E4_WIN),w.window,t=>E4_WIN[t]||t,"Czas trwania"):""}`;
   if(fl&&e4obj(fl)){
     h+=`<span class="sp-lbl">· Rzut:</span>${Number.isInteger(flN)?e4num(`data-e4="flipn"`,flN,"Liczba rzutów",1):`<span class="sp-lock">${e4esc(flN)}</span>`}<button type="button" class="sp-mini" data-e4="flipuntil" aria-pressed="${flN==="until_tails"}">do reszki</button><button type="button" class="sp-mini" data-e4="flipoff" aria-label="Usuń rzut">✕</button>`;
@@ -229,14 +259,14 @@ function e4Render(k){
   h+=L.map((x,i)=>e4Block(v,x,i,L.length)).join("")||`<div class="e4-msg" style="padding:10px 4px">Brak klocków — dodaj pierwszy klocek z palety poniżej.</div>`;
   h+=`</div>`;
   /* Paleta klocków LEGO SPIKE */
-  h+=`<div class="sp-pal"><div class="sp-cats">${Object.entries(E4_CAT).map(([cid,cat])=>`<button type="button" class="sp-cat${palCat===cid?" on":""}" style="--cc:${cat.col}" data-e4="pcat" data-f="${cid}">${e4esc(cat.name)}</button>`).join("")}</div>`;
+  h+=`<div class="sp-pal sp-z-blocks"><div class="sp-cats">${Object.entries(E4_CAT).map(([cid,cat])=>`<button type="button" class="sp-cat${palCat===cid?" on":""}" style="--cc:${cat.col}" data-e4="pcat" data-f="${cid}">${e4esc(cat.name)}</button>`).join("")}</div>`;
   const qList=E4_QUICK[palCat]||[]; const curC=E4_CAT[palCat]||E4_CAT.combat;
   h+=`<div class="sp-qgrid">${qList.map(q=>`<button type="button" class="sp-qbtn" style="--cc:${curC.col}" data-e4="eaddq" data-f="${q[0]}" data-sc="${q[2]==null?"":q[2]}" data-gp="${q[3]||""}">+ ${e4esc(q[1])}</button>`).join("")}</div></div>`;
   /* Zablokowane pola opisu (tylko jeśli istnieją) */
   const known=["id","card","kind","sentences","flip","requires","when","condition","mode","effects","approved","source"]; const lk=Object.keys(v).filter(x=>!known.includes(x));
-  if(lk.length||(v.restrictions&&v.restrictions.length)) h+=`<div class="e4-bar">${(v.restrictions&&v.restrictions.length?[e4lock("restrictions",v.restrictions)]:[]).concat(lk.filter(x=>x!=="restrictions").map(x=>e4lock(x,v[x]))).join("")}</div>`;
-  h+=`<div class="e4-v" role="status" aria-live="polite">${issues.length?issues.map(i=>`<div class="${i.l}">${e4esc(i.m)}</div>`).join(""):`<div class="ok">${e4Ico("check")} Opis jest poprawny.</div>`}</div>`;
-  h+=`<div class="e4-bar"><button type="button" data-e4="undo"${it.undo.length?"":" disabled"}>${e4Ico("undo")} Cofnij</button><button type="button" data-e4="reset"${dirty?"":" disabled"}>${e4Ico("refresh")} Oryginał</button><button type="button" data-e4="try">${e4Ico("play")} Wypróbuj</button><button type="button" class="e4-pri" data-e4="save"${dirty&&!errs.length&&!st.busy?"":" disabled"}>${e4Ico("check")} Zapisz szkic</button></div>`;
+  if(lk.length||(v.restrictions&&v.restrictions.length)) h+=`<div class="e4-bar sp-z-blocks">${(v.restrictions&&v.restrictions.length?[e4lock("restrictions",v.restrictions)]:[]).concat(lk.filter(x=>x!=="restrictions").map(x=>e4lock(x,v[x]))).join("")}</div>`;
+  h+=`<div class="e4-v sp-z-test" role="status" aria-live="polite">${issues.length?issues.map(i=>`<div class="${i.l}">${e4esc(i.m)}</div>`).join(""):`<div class="ok">${e4Ico("check")} Opis jest poprawny.</div>`}</div>`;
+  h+=`<div class="e4-bar"><button type="button" data-e4="undo"${it.undo.length?"":" disabled"}>${e4Ico("undo")} Cofnij</button><button type="button" data-e4="reset"${dirty?"":" disabled"}>${e4Ico("refresh")} Oryginał</button><button type="button" data-e4="try">${e4Ico("play")} Wypróbuj${dirty?" (szkic)":""}</button><button type="button" class="e4-pri" data-e4="save"${dirty&&!errs.length&&!st.busy?"":" disabled"}>${e4Ico("check")} Zapisz szkic</button></div>`;
   h+=`<div class="e4-msg" id="e4Msg" role="status">${e4esc(st.msg||(dirty?"Są niezapisane zmiany.":"Gotowy do edycji."))}</div>`;
   return h+`</div></details>`; }
 /* ---------- montaż ---------- */
@@ -246,7 +276,7 @@ function e4Paint(){
     if(!host||host.dataset.k!==k||!body.contains(host)){ if(host) host.remove(); host=document.createElement("section"); host.id="flowEd4e"; host.dataset.k=k; const sb=document.getElementById("flowSandboxBtn"), sv=document.getElementById("flowSave"); if(sb&&sb.parentNode) sb.parentNode.insertBefore(host,sb.nextSibling); else if(sv&&sv.parentNode) sv.parentNode.insertBefore(host,sv); else body.appendChild(host); }
     { const sb2=document.getElementById("flowSandboxBtn"); if(sb2&&sb2.parentNode&&sb2.nextSibling!==host) sb2.parentNode.insertBefore(host,sb2.nextSibling); }
     if(!s.loaded){ host.innerHTML=`<details class="e4d" open><summary>✏️ Edytor klocków</summary><div class="e4-msg">Sprawdzam zapis karty…</div></details>`; return; }
-    if(!s.data){ host.innerHTML=`<details class="e4d" open><summary>✏️ Edytor klocków</summary><div class="e4-msg">Ta karta nie ma zapisu na serwerze – edytor działa na zapisanych opisach v2.</div></details>`; return; }
+    if(!s.data){ host.innerHTML=`<details class="e4d" open><summary>${e4Ico("edit")} Edytor klocków (LEGO SPIKE)</summary><div class="e4-msg">Ta karta nie ma jeszcze zapisu na serwerze — możesz utworzyć szkic v2 od zera.</div><div class="e4-bar" style="margin-top:6px"><button type="button" class="e4-pri" data-e4="mknew">${e4Ico("plus")} Utwórz opis v2</button></div></details>`; return; }
     const act=document.activeElement, fid=act&&host.contains(act)?e4Fid(act):null; const sy=window.scrollY; host.innerHTML=e4Render(k); e4Restore(host,fid); if(fid&&window.scrollY!==sy) window.scrollTo(window.scrollX,sy);
   }catch(e){ console.error("edytor4e",e); } }
 function e4Fid(el){ const a=el.dataset||{}; return el.tagName+"|"+["e4","ei","f","sc","gp","d"].map(x=>a[x]||"").join("|"); }
@@ -276,7 +306,9 @@ async function e4Save(k){
 function e4Groot(v,sc){ if(sc==="requires") return v.requires; if(sc==="condition") return v.condition; const x=v.effects[+sc.slice(1)]; return x?x.condition:null; }
 function e4Gref(v,sc,path){ let g=e4Groot(v,sc); for(const p of path){ if(!g) return null; const a=Array.isArray(g.args)?g.args:(g.arg?[g.arg]:[]); g=a[p]; } return g; }
 function e4Act(el,ev){
-  const k=FLOW.sel; if(!k) return; const st=e4St(k), it=e4Cur(k); const a=el.dataset.e4; if(!it) return; const v=it.cur;
+  const k=FLOW.sel; if(!k) return; const a=el.dataset.e4;
+  if(a==="mknew"){ if(e4MakeEmptyV2(k)) e4Paint(); return; }
+  const st=e4St(k), it=e4Cur(k); if(!it) return; const v=it.cur;
   const ei=el.dataset.ei!==undefined?+el.dataset.ei:null, x=ei!=null?v.effects[ei]:null, f=el.dataset.f;
   const val=ev==="change"?el.value:null; const d=el.dataset.d?+el.dataset.d:0;
   const numStep=(o,key,min,max,step)=>{ const n=(typeof o[key]==="number"?o[key]:0)+d*step; return Math.max(min,Math.min(max,n)); };
@@ -284,9 +316,27 @@ function e4Act(el,ev){
   let ch=true;
   switch(a){
     case "tab": st.sel=ei; ch=false; break;
+    case "mtab": st.mtab=f||"blocks"; ch=false; break;
     case "undo": if(it.undo.length){ it.cur=JSON.parse(it.undo.pop()); st.msg=""; } else ch=false; break;
     case "reset": if(it.dirtyNow()){ e4Push(it); it.cur=e4cl(it.orig); st.msg="Przywrócono oryginał."; } break;
-    case "try": try{ if(typeof window.cfSandboxStart==="function") window.cfSandboxStart(k); }catch(e){ console.error(e); } ch=false; break;
+    case "try": (async()=>{ try{
+      if(typeof window.cfSandboxStart!=="function") return;
+      if(it.dirtyNow()){
+        const m=await import("./src/edytor-m3.js").catch(()=>null);
+        const ad=m&&await m.loadAdapter().catch(()=>null);
+        const c=CARDS.find(x=>x.k===k), s0=e4Sd(k), effM=s0.data&&s0.data.effects&&s0.data.effects[st.sel];
+        if(m&&ad&&c&&effM){
+          const rec=m.recalcDraft(ad,c,effM,it.cur);
+          if(rec&&rec.ok&&rec.eff){
+            const draftFlow=Object.assign({},s0.data,{approved:true,effects:s0.data.effects.map((x,i)=>i===st.sel?rec.eff:x)});
+            if(typeof FLOWX!=="undefined"&&FLOWX.saved) FLOWX.saved.set(k,draftFlow);
+            window.cfSandboxStart(k);
+            return;
+          }
+        }
+      }
+      window.cfSandboxStart(k);
+    }catch(e){ console.error(e); } })(); ch=false; break;
     case "save": e4Save(k); return;
     case "flipon": e4Push(it); v.flip={n:1}; break;
     case "flipoff": e4Push(it); v.flip=null; break;

@@ -23261,7 +23261,9 @@ async function mpJoin(rid){
     const dobj = gpDeckObj(dv);
     if(!dobj){ MP.err = "Najpierw wybierz talię."; renderGym(); return; }
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
-    const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
+    const joinBody = {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj};
+    if(typeof fanPayload !== "undefined" && fanPayload) joinBody.fan_cards = fanPayload;
+    const r = await mpApi("/"+rid+"/join", "POST", joinBody);
     if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
     MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; MP.zyl = Date.now(); MP.gotowy = false; MP.setupCall = null; mpZapamietaj();
     renderGym(); mpSchedulePoll();
