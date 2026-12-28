@@ -21,11 +21,17 @@ export function starterTemplate(typ = "pokemon") {
   };
 }
 
+export const mnozy = a => (a.klocki || []).find(b => b.id === "za_energie" || b.id === "monety_x");
+/* Efekty, które ustawiają albo zwiększają obrażenia: silnik liczy tylko jeden taki na atak. */
+const DMG = ["wiecej_za", "wiecej_gdy", "monety_x", "za_energie"];
+/* Zamiana z Ławką: kolce po ataku znikają po zejściu z Aktywnego, a obrażenia na Ławkę to drugi wybór naraz, którego silnik nie obsłuży. */
+export const gryzaSie = (x, y) => x !== y && (DMG.includes(x) && DMG.includes(y) || ["kolce_atak,zamiana_atak", "lawka,zamiana_atak"].includes([x, y].sort().join()));
 /* Teksty EN/PL i siła karty wynikają z klocków. */
 export function syncCardFromBlocks(state, catalog) {
   const texts = KL.renderCardTexts(state, catalog);
   if ((state.typ || "pokemon") === "pokemon") {
-    state.at = texts.at;
+    // „za każdą Energię” i rzuty monetą zastępują obrażenia ataku: na karcie jest wtedy np. 60×
+    state.at = texts.at.map(a => { const z = mnozy(a), d = String(a.d ?? ""); return z ? { ...a, d: (z.id === "monety_x" ? z.za : z.ile) + "×" } : d.includes("×") ? { ...a, d: d.replace("×", "") } : a; });
     state.ab = texts.ab;
   } else {
     state.e = texts.e;
@@ -91,8 +97,8 @@ export function powerParts(card, catalog) {
 export function advice(card, catalog, max = 4) {
   const teraz = KL.calcPower(card, catalog).punkty, L = [], P = (o, fn) => { const c = cl(card); if (fn(c) === false) return; const v = Math.round((KL.calcPower(c, catalog).punkty - teraz) * 10) / 10; if (v < 0) L.push({ ...o, v, fn }); };
   if ((card.typ || "pokemon") === "pokemon") {
-    const at = card.at || [], dm = a => parseInt(a.d, 10) || 0, j = at.reduce((b, a, i) => dm(a) > dm(at[b]) ? i : b, 0);
-    if (at[j]) { P({ typ: "obrazenia", z: dm(at[j]), na: Math.max(0, dm(at[j]) - 20) }, c => { c.at[j].d = String(Math.max(0, dm(at[j]) - 20)); }); P({ typ: "koszt" }, c => { if ((c.at[j].cost || []).length > 4) return false; c.at[j].cost = [...(c.at[j].cost || []), "Colorless"]; }); }
+    const at = card.at || [], dm = a => mnozy(a) ? -1 : parseInt(a.d, 10) || 0, j = at.reduce((b, a, i) => dm(a) > dm(at[b]) ? i : b, 0);
+    if (at[j]) { if (dm(at[j]) > 0) P({ typ: "obrazenia", z: dm(at[j]), na: Math.max(0, dm(at[j]) - 20) }, c => { c.at[j].d = String(Math.max(0, dm(at[j]) - 20)); }); P({ typ: "koszt" }, c => { if ((c.at[j].cost || []).length > 4) return false; c.at[j].cost = [...(c.at[j].cost || []), "Colorless"]; }); }
     P({ typ: "zycie", z: +card.hp, na: Math.max(30, card.hp - 20) }, c => { c.hp = Math.max(30, c.hp - 20); });
     at.forEach((a, i) => (a.klocki || []).forEach((b, n) => { if (b.id === "stan" && !b.moneta) P({ typ: "moneta", stan: b.stan }, c => { c.at[i].klocki[n].moneta = true; }); }));
     at.forEach((a, i) => (a.klocki || []).forEach((b, n) => P({ typ: "bez", id: b.id }, c => { usunKlocek(c, i, n); })));

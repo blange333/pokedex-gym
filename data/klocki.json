@@ -115,14 +115,24 @@
           20,
           30,
           40,
-          50
+          50,
+          60,
+          80,
+          100,
+          120
+        ],
+        "cel": [
+          "dowolny",
+          "zraniony"
         ]
       },
       "domyslne": {
-        "ile": 20
+        "ile": 20,
+        "cel": "dowolny"
       },
       "moc": {
-        "za10": 0.7
+        "za10": 0.7,
+        "zraniony": 0.6
       },
       "test": "lawka-01"
     },
@@ -230,6 +240,131 @@
         "za1": -1.4
       },
       "test": "odrzuc-e-01"
+    },
+    {
+      "id": "wiecej_gdy",
+      "nazwa": "Więcej obrażeń, gdy…",
+      "nazwa_en": "More damage if…",
+      "ikona": "➕",
+      "gdzie": [
+        "atak"
+      ],
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {
+        "war": [
+          "rywal_ranny",
+          "rywal_ex",
+          "pusta_reka"
+        ],
+        "ile": [
+          20,
+          30,
+          40,
+          60,
+          80,
+          100,
+          120,
+          160
+        ]
+      },
+      "domyslne": {
+        "war": "rywal_ranny",
+        "ile": 40
+      },
+      "moc": {
+        "za10": 0.67,
+        "rywal_ranny": 0.6,
+        "rywal_ex": 0.5,
+        "pusta_reka": 0.35
+      },
+      "test": "wiecej-gdy-01"
+    },
+    {
+      "id": "za_energie",
+      "nazwa": "Obrażenia za każdą Energię",
+      "nazwa_en": "Damage per Energy",
+      "ikona": "⚡",
+      "gdzie": [
+        "atak"
+      ],
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {
+        "ile": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60
+        ],
+        "typ": [
+          "dowolna",
+          "Grass",
+          "Fire",
+          "Water",
+          "Lightning",
+          "Psychic",
+          "Fighting",
+          "Darkness",
+          "Metal"
+        ]
+      },
+      "domyslne": {
+        "ile": 30,
+        "typ": "dowolna"
+      },
+      "moc": {
+        "za10": 0.45,
+        "typ": 0.9
+      },
+      "test": "za-energie-01"
+    },
+    {
+      "id": "kolce_atak",
+      "nazwa": "Kolce po ataku",
+      "nazwa_en": "Spikes after attacking",
+      "ikona": "🌵",
+      "gdzie": [
+        "atak"
+      ],
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {
+        "ile": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "domyslne": {
+        "ile": 4
+      },
+      "moc": {
+        "za1": 0.25
+      },
+      "test": "kolce-atak-01"
+    },
+    {
+      "id": "zamiana_atak",
+      "nazwa": "Zamień się z Ławką",
+      "nazwa_en": "Switch with your Bench",
+      "ikona": "🔁",
+      "gdzie": [
+        "atak"
+      ],
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 0.6
+      },
+      "test": "zamiana-atak-01"
     },
     {
       "id": "mniej_obrazen",

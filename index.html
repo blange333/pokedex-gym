@@ -14817,7 +14817,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     else if(fx.seek){ x=30; if(p&&p.W&&p.W.skV&&o){ const tv=seekTopV(p,o); if(tv>=0) x=tv>=1000?tv%1000+0:tv; else if(p.W.skD&&p.acad!==T&&(STAD&&STAD.c.n==="Academy at Night"||p.hand.some(c=>c&&c.n==="Academy at Night"))&&f){ let bv=0; for(const c of p.hand){ if(!c||c.c!=="P") continue; const v=seekV(p,o,f,c); if(v>bv) bv=v; } if(bv>0) x=bv>=1000?bv%1000:bv; } } } /* E8 skD: Academy at Night w tej turze */
     else if(fx.copy==="@tera"){ x=0; if(o&&o.act&&o.act.c.tera) for(const b of atks(o.act)) if(!atkFx(b).copy) x=Math.max(x,b.times?b.base*2:b.base+(b.cond==="each"?b.bonus:0)); } /* seria 60 */
     else if(fx.copy){ x=0; for(const g of p.bench) if(fx.copy==="*"||g.c.n.startsWith(fx.copy+" ")) for(const b of atks(g)) x=Math.max(x,b.times?b.base*2:b.base+(b.cond==="each"?b.bonus:0)); }
-    else if(a.times&&!fx.bolt){ x=fx.perNm?a.base*all(p).filter(g=>fx.perNm.includes(g.c.n)).length:fx.perToolAll?a.base*[...all(p),...(o?all(o):[])].filter(g=>g.tool).length:fx.perOBE?a.base*(o?o.discard.filter(c=>c&&c.basicE).length:0):fx.perCynB?a.base*p.bench.filter(g=>g.c.n.startsWith("Cynthia's ")).reduce((k,g)=>k+Math.floor(g.dmg/10),0):fx.perTRS?a.base*p.discard.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.feath?a.base*p.hand.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.perBasic?a.base*all(p).filter(g=>g.c.stage==="Basic").length:fx.perNamed?a.base*all(p).filter(g=>g.c.n.includes(fx.perNamed.name)&&(!fx.perNamed.hurt||g.dmg>0)).length:fx.perE?a.base*f.e.length:fx.perB?a.base*p.bench.length:fx.perD?a.base*Math.floor(f.dmg/10):fx.perPz?a.base*o.taken:fx.perOppEx?a.base*all(o).filter(g=>g.c.ex||g.c.mega).length:fx.coinX?a.base:(k=>k!=null?a.base*k:a.base*2)(eachCnt(String(a.e||"").replace(/does (\d+) damage for each/i,"does $1 more damage for each"),p,o,f)) /* seria 40 */; }
+    else if(a.times&&!fx.bolt){ x=fx.perNm?a.base*all(p).filter(g=>fx.perNm.includes(g.c.n)).length:fx.perToolAll?a.base*[...all(p),...(o?all(o):[])].filter(g=>g.tool).length:fx.perOBE?a.base*(o?o.discard.filter(c=>c&&c.basicE).length:0):fx.perCynB?a.base*p.bench.filter(g=>g.c.n.startsWith("Cynthia's ")).reduce((k,g)=>k+Math.floor(g.dmg/10),0):fx.perTRS?a.base*p.discard.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.feath?a.base*p.hand.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.perBasic?a.base*all(p).filter(g=>g.c.stage==="Basic").length:fx.perNamed?a.base*all(p).filter(g=>g.c.n.includes(fx.perNamed.name)&&(!fx.perNamed.hurt||g.dmg>0)).length:fx.perE?a.base*(fx.perETy?f.e.filter(u=>unitFits(u,fx.perETy)).length:f.e.length):fx.perB?a.base*p.bench.length:fx.perD?a.base*Math.floor(f.dmg/10):fx.perPz?a.base*o.taken:fx.perOppEx?a.base*all(o).filter(g=>g.c.ex||g.c.mega).length:fx.coinX?a.base:(k=>k!=null?a.base*k:a.base*2)(eachCnt(String(a.e||"").replace(/does (\d+) damage for each/i,"does $1 more damage for each"),p,o,f)) /* seria 40 */; }
     else if(fx.hugeB&&d&&d.dmg>0) x=fx.hugeB; /* seria 47 */
     if(f&&f.focE&&f.focE.T===T&&a.n===f.focE.n) x=f.focE.d; /* seria 127: Focus Energy */
     else if(fx.lessD) x=Math.max(0,a.base-fx.lessD*Math.floor(f.dmg/10)); /* seria 43 */
@@ -32067,18 +32067,41 @@ document.body.classList.add("knt-lok");
   const MAX_CARD_JSON_BYTES = 8 * 1024;
   const SUB_MAP = { supporter: "Supporter", item: "Item", tool: "Tool", stadium: "Stadium", tm: "Tool", ace: "Item", energy: "Special" };
 
+  /* Silnik poznaje po zapisie obrażeń, że atak coś dolicza („50+”) albo mnoży („30×”); kreator trzyma samą liczbę. */
+  function dmgZapis(a) {
+    const K = a.klocki || [], x = K.find(b => b.id === "za_energie" || b.id === "monety_x"), d = String(a.d || "");
+    if (x) return (x.id === "monety_x" ? x.za : x.ile) + "×";
+    return /^\d+$/.test(d) && K.some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? d + "+" : d;
+  }
+  /* Dwa efekty na jednym ataku: wiele wzorców silnika działa tylko na początku tekstu, więc każdy efekt czytamy osobno i łączymy wyniki. */
+  const FAN_ZDANIA = new Map(), FAN_FX = new WeakMap(), SY = { G: "Grass", R: "Fire", W: "Water", L: "Lightning", P: "Psychic", F: "Fighting", D: "Darkness", M: "Metal" };
+  function zdania(e) {
+    const L = [];
+    for (const z of String(e || "").split(/(?<=[.)])\s+/)) if (L.length && (/^\(/.test(z) || /^Flip (a|\d+) coins?\.$/.test(L[L.length - 1]))) L[L.length - 1] += " " + z; else if (z) L.push(z);
+    return L;
+  }
+  if (typeof atkFx === "function") {
+    const _fx = atkFx;
+    atkFx = function (a) {
+      const Z = a && a.e && FAN_ZDANIA.get(a.e); if (!Z) return _fx(a);
+      if (FAN_FX.has(a)) return FAN_FX.get(a);
+      const o = {}; for (const e of Z) { const swoj = !a.ctext || e === a.ctext, f = _fx({ ...a, e, bonus: swoj ? a.bonus : 0, cond: swoj ? a.cond : "", ctext: swoj ? a.ctext : "" }); for (const [k, v] of Object.entries(f)) if (o[k] == null || o[k] === false) o[k] = v; const m = /^This attack does \d+ damage for each \{([A-Z])\} Energy attached to this/.exec(e); if (m) o.perETy = SY[m[1]]; }
+      FAN_FX.set(a, o); return o;
+    };
+  }
+
   function toEngineCard(fan, imgUrl) {
     const typ = fan.typ || "pokemon";
     const k = fan.k || ("fan-" + Date.now().toString(36));
     const pid = k;
     const isP = typ === "pokemon";
     const c = isP ? {
-      k, n: fan.n || "Fan Card", c: "P", sub: fan.etap || "Basic", stage: fan.etap || "Basic",
+      k, n: fan.n || "Fan Card", c: "P", sub: fan.etap || "Basic", stage: fan.etap || "Basic", ev: (fan.etap || "Basic") !== "Basic" && fan.ewolucja ? String(fan.ewolucja).trim() : undefined,
       hp: Number(fan.hp) || 70, t: [fan.t || "Colorless"],
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
       r: [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
       ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
-      at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: String(a.d || ""), e: a.e || "", epl: a.epl || "" })),
+      at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: dmgZapis(a), e: a.e || "", epl: a.epl || "" })),
       ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
       mega: fan.odmiana === "mega" ? 1 : 0,
       tera: fan.odmiana === "tera" ? 1 : 0,
@@ -32108,7 +32131,7 @@ document.body.classList.add("knt-lok");
       c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
       if (typeof xSim === "function") xSim(c);
       c._roles = typeof ROLES !== "undefined" ? ROLES.filter(r => r.re.test(c._sup)).map(r => r.id) : [];
-      c._atks = typeof parseAtk === "function" ? (c.at || []).map(parseAtk) : [];
+      c._atks = typeof parseAtk === "function" ? (c.at || []).map(a => { const z = c.fan ? zdania(a.e).find(x => /does \d+ more damage/i.test(x)) : ""; return z ? { ...parseAtk({ ...a, e: z }), e: a.e } : parseAtk(a); }) : [];
       c._dmg = Math.max(0, ...c._atks.map(a => a.eff || 0));
       const best = c._atks.slice().sort((a, b) => ((b.eff || 0) - 15 * (b.cost || 0)) - ((a.eff || 0) - 15 * (a.cost || 0)) || (b.eff || 0) - (a.eff || 0))[0];
       c._best = best || null; c._need = best ? best.need : {}; c._cost = best ? best.cost : 0; c._atk = best ? best.n : "";
@@ -32135,6 +32158,7 @@ document.body.classList.add("knt-lok");
       const ix = CARDS.findIndex(x => x && x.k === c.k);
       if (ix >= 0) CARDS[ix] = c; else CARDS.push(c);
     }
+    for (const a of c.at || []) if (a.e) FAN_ZDANIA.set(a.e, zdania(a.e));
     prepFanCard(c);
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
     ensureSet();
@@ -32242,6 +32266,10 @@ document.body.classList.add("knt-lok");
     const cards = {}; let total = 0;
     const add = (pid, q) => { if (q > 0) { cards[pid] = (cards[pid] || 0) + q; total += q; } };
     add(c.p[0], 4);
+    // Stage 1 i Stage 2: cała linia ewolucji w talii i na ręce startowej, inaczej karty nie dałoby się zagrać
+    const linia = [];
+    for (let x = c; x && x.ev && linia.length < 2;) { x = CARDS.find(y => y !== c && y.c === "P" && y.n === x.ev && !y.fan) || CARDS.find(y => y !== c && y.c === "P" && y.n === x.ev); if (x) linia.push(x); }
+    for (const x of linia) add(x.fan ? x.p[0] : bestPrint(x), 4);
     const types = [];
     if (c.c === "P") {
       for (const a of c.at || []) for (const t of a.cost || []) if (t !== "Colorless" && !types.includes(t)) types.push(t);
@@ -32260,7 +32288,7 @@ document.body.classList.add("knt-lok");
     const bierz = f => { const i = L.findIndex(f); return i >= 0 ? L.splice(i, 1)[0] : null; };
     const jestFan = x => x && x.k === c.k, matchE = x => x && x.c === "E" && (!types.length || types.includes((x.t || [])[0]));
     const reka = [bierz(jestFan)];
-    if (c.c === "P") { reka.push(jestBasic(c) ? bierz(jestFan) : bierz(x => jestBasic(x) && !jestFan(x)), bierz(matchE), bierz(matchE), bierz(matchE)); }
+    if (c.c === "P") { for (const l of linia) reka.push(bierz(x => x && x.k === l.k)); reka.push(jestBasic(c) ? bierz(jestFan) : linia.some(jestBasic) ? null : bierz(x => jestBasic(x) && !jestFan(x)), bierz(matchE), bierz(matchE), bierz(matchE)); }
     else { reka.push(bierz(x => jestBasic(x)), bierz(x => jestBasic(x)), bierz(x => x && x.c === "E"), bierz(x => x && x.c === "E")); }
     if (!reka.some(jestBasic)) reka.push(bierz(x => jestBasic(x) && !jestFan(x)));
     while (reka.filter(Boolean).length < 7) { const x = bierz(y => y && !jestFan(y)); if (!x) break; reka.push(x); }

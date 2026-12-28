@@ -24,7 +24,7 @@ export function toRenderModel(card, extra = {}) {
     w: card.w || undefined,
     rc: Number.isInteger(card.rc) ? card.rc : 1,
     ab: Array.isArray(card.ab) ? card.ab : [],
-    at: Array.isArray(card.at) ? card.at : [],
+    at: (Array.isArray(card.at) ? card.at : []).map(a => /^\d+$/.test(a.d) && (a.klocki || []).some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? { ...a, d: a.d + "+" } : a),
     portret: card.portret || "",
     ...extra
   };
