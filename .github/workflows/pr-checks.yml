@@ -286,6 +286,9 @@ jobs:
       - name: Build homelab target from src/ (build.py)
         run: python3 build.py --target homelab
 
+      - name: Kreator – stan, cofnij i ponów, bezpieczny zapis
+        run: node tests/kreator-stan.mjs
+
       - name: Kreator kart – UI, kadrowanie, regresje i LEGO SPIKE Edytor
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-k1-k2.mjs
 

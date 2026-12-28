@@ -94,6 +94,14 @@ try {
     });
     ok("2: zapis z kreatora daje cardImgDataUrl (WebP <= 120 KB) i pr.art", sv.n === 1 && sv.mime === "data:image/webp;base64," .slice(0, 22) && sv.kb > 3 && sv.kb <= 120 && sv.art === sv.mime && /background-image:url\(data:image\/webp/.test(sv.bg), sv);
     ok("2: 0 błędów JS (zapis)", errs.length === 0, errs);
+    // wymuszony błąd zapisu (brak miejsca): stara wersja zostaje w bazie i w grze, widać komunikat; potem zapis działa
+    const przed = await pg.evaluate(() => { const k = FAN_REG.list()[0].fan.k; window.__put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { throw new DOMException("pełno", "QuotaExceededError"); }; return k; });
+    await pg.fill("#krName", "Po bledzie"); await pg.click("#krSaveFan"); await pg.waitForFunction(() => /Nie udało się zapisać|wasn't saved/.test(document.querySelector("#krK4Msg")?.textContent || ""), null, { timeout: 30000 });
+    const po = await pg.evaluate(async () => { const KF = await import("/src/kreator-foto.js"); return { baza: (await KF.listFanCards()).map(c => c.k), gra: FAN_REG.list().map(x => x.fan.k) }; });
+    ok("2: błąd zapisu nie gubi karty (baza i gra mają starą wersję)", po.baza.join() === przed && po.gra.join() === przed, { przed, po });
+    await pg.evaluate(() => { IDBObjectStore.prototype.put = window.__put; }); await pg.click("#krSaveFan"); await pg.waitForFunction(k => { const L = FAN_REG.list(); return L.length === 1 && L[0].fan.k !== k; }, przed, { timeout: 30000 });
+    const nk = await pg.evaluate(async () => { const KF = await import("/src/kreator-foto.js"); const l = await KF.listFanCards(); return { n: l.length, nazwa: l[0].n, ta: FAN_REG.list()[0].fan.k === l[0].k }; });
+    ok("2: ponowny zapis podmienia starą wersję na nową", nk.n === 1 && nk.nazwa === "Po bledzie" && nk.ta, nk);
     await ctx.close();
 
     // b) karta zapisana wcześniej (bez obrazu, z ilustracją z biblioteki i ze zdjęciem): obraz powstaje raz przy wczytaniu

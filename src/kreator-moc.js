@@ -1,6 +1,7 @@
 // M2-K3 & K4: Krok 4 (kafelki 14 klocków, zdania EN/PL, pasek siły, znaczek MOCNA) + Krok 5 (Zapisz, Moje karty, Dodaj do talii, Wypróbuj).
 import * as KL from "./klocki.js";
 import * as KF from "./kreator-foto.js";
+import { saveCard } from "./kreator-stan.js";
 
 let catP = null;
 export function loadCatalog(url = "./data/klocki.json") {
@@ -230,32 +231,13 @@ export async function renderFinishExtra(slotEl, api) {
 
   const msg = t => { const el = slotEl.querySelector("#krK4Msg"); if (el) el.textContent = t; };
   const doSave = async () => {
-    const oldK = state.k || null;
     if (catalog) syncCardFromBlocks(state, catalog);
-    const newK = KL.fanCardHash(state);
-    state.k = newK;
-    state.ver = (state.ver || 0) + 1;
-    let imgUrl = "";
-    if (state.il && state.il.rodzaj === "zdjecie" && imgUrlCache.has(state.il.id)) imgUrl = imgUrlCache.get(state.il.id);
-    if (oldK && oldK !== newK) {
-      await KF.deleteFanCard(oldK).catch(() => {});
-      if (window.FAN_REG) window.FAN_REG.fanUsun(oldK);
-    }
-    // Gotowy obraz całej karty do gry (bg() w grze czyta pr.art): bez niego karta w ręce i na planszy jest pusta.
-    try { state.cardImgDataUrl = await cardImageDataUrl(state, imgUrlCache); } catch { state.cardImgDataUrl = ""; }
-    await KF.saveFanCard(state);
-    if (window.FAN_REG) {
-      window.FAN_REG.fanDodaj(state, imgUrl);
-      if (oldK && oldK !== newK) window.FAN_REG.fanPodmienWTaliach(oldK, newK);
-      if (typeof window.FAN_REG.syncZapisz === "function") {
-        let imgBlob = null;
-        if (state.il && state.il.rodzaj === "zdjecie" && state.il.id) {
-          const rec = await KF.loadImage(state.il.id).catch(() => null);
-          if (rec && rec.blob) imgBlob = rec.blob;
-        }
-        window.FAN_REG.syncZapisz(state, imgBlob).catch(() => {});
-      }
-    }
+    const photoUrl = state.il && state.il.rodzaj === "zdjecie" && imgUrlCache.has(state.il.id) ? imgUrlCache.get(state.il.id) : "";
+    let next;
+    try { next = await saveCard(state, { image: c => cardImageDataUrl(c, imgUrlCache), photoUrl, reg: window.FAN_REG }); }
+    catch (e) { console.error(e); msg(en ? "The card wasn't saved. Your previous version is safe. Free up some space on this device and try again." : "Nie udało się zapisać karty. Poprzednia wersja jest bezpieczna. Zwolnij miejsce na urządzeniu i spróbuj ponownie."); return null; }
+    Object.assign(state, next);
+    const newK = next.k;
     saveDraft();
     msg(en ? `Saved (${newK})` : `Zapisano (${newK})`);
     return newK;
@@ -264,14 +246,14 @@ export async function renderFinishExtra(slotEl, api) {
   slotEl.querySelector("#krSyncImg")?.addEventListener("change", e => {
     if (window.FAN_REG && typeof window.FAN_REG.syncImgUstaw === "function") window.FAN_REG.syncImgUstaw(!!e.target.checked);
   });
-  slotEl.querySelector("#krSaveFan")?.addEventListener("click", async () => { await doSave(); render(); });
+  slotEl.querySelector("#krSaveFan")?.addEventListener("click", async () => { if (await doSave()) render(); });
   slotEl.querySelector("#krAddDeck")?.addEventListener("click", async () => {
-    const k = await doSave();
+    const k = await doSave(); if (!k) return;
     if (typeof window.addCard === "function") window.addCard(k, 1);
     else msg(`Zarejestrowano ${k}`);
   });
   slotEl.querySelector("#krTryCard")?.addEventListener("click", async () => {
-    const k = await doSave();
+    const k = await doSave(); if (!k) return;
     if (window.FAN_REG && window.FAN_REG.wyprobuj(k)) return;
     location.hash = "#gym";
   });
