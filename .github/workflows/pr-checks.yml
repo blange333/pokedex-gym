@@ -291,3 +291,6 @@ jobs:
 
       - name: Kreator w grze – własne karty, talia, Wypróbuj, multi, i18n
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-gra.mjs
+
+      - name: Edytor CardFlow v2 (przeglądarka)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5.mjs
