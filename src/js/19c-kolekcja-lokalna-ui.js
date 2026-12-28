@@ -48,7 +48,11 @@ async function lokOsierocone(){ if(!READY||lokTaliOk===null||lokTaliOk!==(pgKod(
   if(ch){ await loadAll(); KT.ix=null; redraw(); if(typeof rerenderGrid==="function") rerenderGrid(); } }
 // ---- Cloudflare /kolekcja (wzór: 16-trial-archive-album.js); każdy błąd sieci = praca tylko w przeglądarce ----
 const LOK_BASE="ptcg-kolekcja";
+/* @if konta_pin */
+const lokKluczDla=kod=>{ if(!kod) return LOK_BASE; if(kod===pgKod()&&pgKonto()) return LOK_BASE+pgKonto().suf; let h=0; for(const ch of kod) h=(h*31+ch.charCodeAt(0))|0; return LOK_BASE+"-"+(h>>>0).toString(36); };   // jak pgKodSuf(), ale dla podanego kodu
+/* @else */
 const lokKluczDla=kod=>{ if(!kod) return LOK_BASE; let h=0; for(const ch of kod) h=(h*31+ch.charCodeAt(0))|0; return LOK_BASE+"-"+(h>>>0).toString(36); };   // jak pgKodSuf(), ale dla podanego kodu
+/* @endif */
 const lokMkPobierz=kod=>async function(){ const r=await fetch(pgBase()+"/kolekcja",{cache:"no-store",headers:{"X-Kod":kod}}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; };   // kod zapamiętany przy wczytaniu danych, nie czytany przy wysyłce
 const lokMkZapisz=kod=>async function(doc){ const r=await fetch(pgBase()+"/kolekcja",{method:"PUT",cache:"no-store",headers:{"Content-Type":"application/json","X-Kod":kod},body:JSON.stringify(doc)}); let d=null; try{ d=await r.json(); }catch(e){} return {status:r.status,data:d}; };   // błąd sieci = odrzucona obietnica = offline
 const lokStan=()=>{ try{ return LK.stan()||{}; }catch(e){ return {}; } };

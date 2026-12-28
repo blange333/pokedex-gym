@@ -16,6 +16,7 @@
    "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
+   "konta_pin": false,
    "kreator": true,
    "kreator2": true,
    "przygoda2": true,
@@ -36,6 +37,7 @@
    "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
+   "konta_pin": false,
    "kreator": true,
    "kreator2": true,
    "przygoda2": true,
@@ -56,6 +58,7 @@
    "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
+   "konta_pin": false,
    "kreator": false,
    "kreator2": false,
    "przygoda2": true,
@@ -76,6 +79,7 @@
    "edytor4e": true,
    "edytor5": true,
    "strona_testowa": false,
+   "konta_pin": false,
    "kreator": true,
    "kreator2": true,
    "przygoda2": true,
@@ -96,6 +100,7 @@
    "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
+   "konta_pin": false,
    "kreator": false,
    "kreator2": false,
    "przygoda2": false,
@@ -165,6 +170,12 @@
    "js/01a-platform-shim.js",
    "js/02-pokedex-core.js",
    "js/01b-platform-shim.js",
+   {
+    "path": "js/01c-konta-pin.js",
+    "flags": [
+     "konta_pin"
+    ]
+   },
    "js/03-decks-store.js",
    "js/04-deck-brain.js",
    "js/05-solo-sim.js",
