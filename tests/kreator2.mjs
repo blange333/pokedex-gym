@@ -18,7 +18,7 @@ try {
   const shot = async n => { if (SHOT) await pg.screenshot({ path: path.join(SHOT, "k2t-" + n + ".png") }); };
   const start = async () => { await pg.waitForSelector("#kr2 .r-zo, #kr2 .r-ek h1", { timeout: 60000 }); await pg.evaluate(async () => { const M = await import("/src/kreator2.js"); window.K2 = await M.mount(document.getElementById("kr2")); window.KL = await import("/src/klocki.js"); window.ST = await import("/src/kreator-stan.js"); window.KF = await import("/src/kreator-foto.js"); }); await stoi(); };
   const nav = async c => { await pg.evaluate(() => { const b = document.querySelector('#kr2 [aria-label="Schowaj panel"]'); if (b) b.click(); }); await pg.tap(`#kr2 [data-c=${c}]`); };
-  const stoi = async () => { let w = -1; for (let i = 0; i < 60; i++) { await pg.waitForTimeout(120); const n = await pg.evaluate(() => K2.wersja()); if (n === w) return; w = n; } };
+  const stoi = async () => { let w = -1; for (let i = 0; i < 60; i++) { await pg.waitForTimeout(120); const n = await pg.evaluate(() => (K2.rysuje() ? -2 : K2.wersja())); if (n === w && n !== -2) return; w = n; } };
   const k = () => pg.evaluate(() => JSON.parse(JSON.stringify(K2.store.get()))), z = c => pg.tap(`#kr2 [data-z="${c}"]`), txt = s => pg.textContent("#kr2 " + s), P = s => pg.tap("#kr2 .r-pn " + s), kartaTxt = () => pg.evaluate(() => document.querySelector("#kr2 .r-kt .r-k").shadowRoot.querySelector(".kw").innerText.replace(/\s+/g, " "));
   await pg.goto(URL0 + "#kreator", { waitUntil: "domcontentloaded" }); await start(); await shot("1-karta");
 
@@ -49,7 +49,7 @@ try {
 
   // E. wszystkie klocki przez panele, każda opcja; karta się rysuje, siła = calcPower, porady naprawdę osłabiają
   const E = await pg.evaluate(async () => {
-    const cat = K2.catalog(), q = s => document.querySelector("#kr2 " + s), bad = [], byly = new Set(); let opcji = 0, porad = 0; const stoi = async () => { let w; do { w = K2.wersja(); await new Promise(r => setTimeout(r, 60)); } while (w !== K2.wersja()); };
+    const cat = K2.catalog(), q = s => document.querySelector("#kr2 " + s), bad = [], byly = new Set(); let opcji = 0, porad = 0; const stoi = async () => { let w; do { w = K2.wersja(); await new Promise(r => setTimeout(r, 60)); } while (K2.rysuje() || w !== K2.wersja()); };
     const spr = (co, k = K2.store.get()) => { const s = Math.max(0, Math.round(ST.powerParts(k, cat).reduce((a, c) => a + c.v, 0) * 10) / 10), m = KL.calcPower(k, cat); if (Math.abs(s - m.punkty) > 0.05) bad.push(co + ": siła " + s + "≠" + m.punkty); for (const r of ST.advice(k, cat, 20)) { porad++; const c = JSON.parse(JSON.stringify(k)); r.fn(c); if (!(KL.calcPower(c, cat).punkty < m.punkty)) bad.push(co + ": porada " + r.typ); } };
     for (const [typ, gdzie] of [["pokemon", "atak"], ["pokemon", "zdolnosc"], ["supporter"], ["item"], ["tool"], ["stadium"]]) for (const x of cat.klocki.filter(x => x.gdzie.includes(gdzie || typ))) {
       const base = ST.starterTemplate(typ); if (typ !== "pokemon") { base.klocki = []; base.e = base.epl = ""; } K2.store.replace(base); K2.show(); byly.add(x.id);

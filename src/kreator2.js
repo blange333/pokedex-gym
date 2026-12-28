@@ -179,7 +179,7 @@ function widok(root) {
   let ryje = false, brudna = false;
   async function karta() {
     if (ryje) { brudna = true; return; } ryje = true;
-    do { brudna = false; const k = cl(K()); try { await wczytajFoto(k); await KV.wstaw(kh, model(k), zas); if (przec && przec.live) kadrNaZywo(); } catch (e) { console.error(e); } strefy(); } while (brudna);
+    do { brudna = false; const k = cl(K()); try { await wczytajFoto(k); await KV.wstaw(kh, model(k), zas); if (przec && przec.live) kadrNaZywo(); strefy(); } catch (e) { console.error(e); } } while (brudna);
     ryje = false; wer++;
   }
   const czesci = () => (isP() ? ["nazwa", "zycie", "obraz", "zdolnosc", "atak", "slabosc"] : ["nazwa", "obraz", "atak"]);
@@ -354,5 +354,5 @@ function widok(root) {
   function rysuj() { root.lang = en() ? "en" : "pl"; const e = ekran === "edytor"; edEl.hidden = !e; ek.hidden = e; if (e) { if (!panel && !waski()) panel = "atak"; pasuj(); ai = isP() ? Math.min(ai, K().at.length - 1) : 0; odswiez(); uklad(); } else { ek.scrollTop = 0; ekran === "start" ? start() : koniec(); } }
 
   const ready = loadCatalog().then(c => { kat = c; map = KL.byId(c); });
-  return { ready, show() { document.title = t("Kreator kart", "Card maker"); if (ekran === "gotowe") { ekran = "edytor"; panel = ""; } rozmiar(); rysuj(); }, hide() {}, store: S, wersja: () => wer, catalog: () => kat, zdjecie: nowyObraz, ed };
+  return { ready, show() { document.title = t("Kreator kart", "Card maker"); if (ekran === "gotowe") { ekran = "edytor"; panel = ""; } rozmiar(); rysuj(); }, hide() {}, store: S, wersja: () => wer, rysuje: () => ryje, catalog: () => kat, zdjecie: nowyObraz, ed };
 }
