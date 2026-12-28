@@ -14,7 +14,10 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
-   "kreator": false,
+   "edytor5": false,
+   "strona_testowa": false,
+   "kreator": true,
+   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": true
   },
@@ -31,7 +34,10 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
+   "edytor5": false,
+   "strona_testowa": false,
    "kreator": true,
+   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -48,7 +54,10 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
+   "edytor5": false,
+   "strona_testowa": false,
    "kreator": false,
+   "kreator2": false,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -65,7 +74,10 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": true,
+   "edytor5": true,
+   "strona_testowa": false,
    "kreator": true,
+   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -82,7 +94,10 @@
    "fix_karty2": false,
    "mp2": false,
    "edytor4e": false,
+   "edytor5": false,
+   "strona_testowa": false,
    "kreator": false,
+   "kreator2": false,
    "przygoda2": false,
    "kolekcja_lokalna": false
   }
@@ -129,6 +144,12 @@
   ],
   "JS2": [
    "js/00-env.js",
+   {
+    "path": "js/00a-tylko-odczyt.js",
+    "flags": [
+     "strona_testowa"
+    ]
+   },
    "js/00b-ui-icons.js",
    "js/00c-i18n.js",
    "js/00c-i18n-dex.js",
@@ -271,7 +292,20 @@
    {
     "path": "js/20-kreator-boot.js",
     "flags": [
-     "kreator"
+     "kreator",
+     "!kreator2"
+    ]
+   },
+   {
+    "path": "js/22-kreator2-boot.js",
+    "flags": [
+     "kreator2"
+    ]
+   },
+   {
+    "path": "js/21-edytor5-boot.js",
+    "flags": [
+     "edytor5"
     ]
    }
   ]

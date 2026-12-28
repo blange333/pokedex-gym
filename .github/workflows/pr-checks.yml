@@ -199,6 +199,7 @@ jobs:
         run: |
           node tests/test_klocki_r2_r4.mjs
           node tests/test_edytor_e1_e2_e3.mjs
+          node tests/test_cardflow_zdania.mjs
           node tests/test_i18n_en.mjs
 
       - name: CardFlow CF11 tests (cards, effects, bots; modules from src/js/cf11, page dist/homelab-live)
@@ -282,11 +283,53 @@ jobs:
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
 
+  kreator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.66.1-${{ runner.os }}
+
+      - name: Install Playwright (chromium)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
       - name: Build homelab target from src/ (build.py)
         run: python3 build.py --target homelab
+
+      - name: Kreator – stan, cofnij i ponów, bezpieczny zapis
+        run: node tests/kreator-stan.mjs
+
+      - name: Nowy kreator kart (cel homelab, flaga kreator2)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
+
+      - name: Nowy kreator na budowie strony publicznej
+        run: python3 build.py --target pages-live && CEL=pages-live PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
+
+      - name: Zbuduj homelab ze starym kreatorem (testy starego widoku)
+        run: python3 build.py --target homelab --flaga kreator2=0
 
       - name: Kreator kart – UI, kadrowanie, regresje i LEGO SPIKE Edytor
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-k1-k2.mjs
 
       - name: Kreator w grze – własne karty, talia, Wypróbuj, multi, i18n
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-gra.mjs
+
+      - name: Zbuduj homelab z nowym widokiem
+        run: python3 build.py --target homelab
+
+      - name: Edytor CardFlow v2 (przeglądarka)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5.mjs
+
+      - name: Edytor CardFlow v2 – silnik, zapis, strona testowa bez zapisów
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5-silnik.mjs

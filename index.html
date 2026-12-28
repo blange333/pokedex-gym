@@ -2277,7 +2277,9 @@ body.dkfull #app .qty b{min-width:26px;font-size:16px}
 <section id="flow" hidden aria-label="Karty – podgląd działania (CardFlow)">
   <header class="gtop"><span class="labbadge hb hb-flow" aria-hidden="true"><i></i><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg></span><h1>Karty <small>podgląd działania (CardFlow)</small></h1><span class="sp"></span>
     <span class="gset"><button class="btn" type="button" data-gymlang aria-pressed="false" title="Język: PL / EN" aria-label="Język: PL / EN" data-no-i18n>PL</button><button class="btn" type="button" data-gymtheme aria-pressed="false" title="Dzień / Noc" aria-label="Dzień / noc">☀︎/☾</button><button class="btn ustbtn" type="button" data-ust aria-haspopup="dialog" aria-label="Ustawienia" title="Ustawienia"><svg class="ui-ico" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.47L6.90 1.59L9.10 1.59L9.25 3.47L10.32 3.91L11.75 2.69L13.31 4.25L12.09 5.68L12.53 6.75L14.41 6.90L14.41 9.10L12.53 9.25L12.09 10.32L13.31 11.75L11.75 13.31L10.32 12.09L9.25 12.53L9.10 14.41L6.90 14.41L6.75 12.53L5.68 12.09L4.25 13.31L2.69 11.75L3.91 10.32L3.47 9.25L1.59 9.10L1.59 6.90L3.47 6.75L3.91 5.68L2.69 4.25L4.25 2.69L5.68 3.91Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></header>
+  <nav class="gtabs" id="flowTabs" role="tablist" aria-label="Karty"><button type="button" role="tab" data-ftab="cf" aria-selected="true"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M6.5 4.75h3M8 7v2.5"/></svg> CardFlow</button><button type="button" role="tab" data-ftab="kreator" aria-selected="false"><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.6"/><path d="M8 5.5v5M5.5 8h5"/></svg> Kreator kart</button></nav>
   <div id="flowMain"><p class="hint">Ładuję karty…</p></div>
+  <div id="kreatorMain" hidden><p class="hint">Ładuję kreator kart…</p></div>
 </section>
 <section id="lab" hidden aria-label="Deck Lab – ulepszanie talii">
   <header class="gtop"><span class="labbadge hb hb-lab" aria-hidden="true"><i></i><svg class="ui-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h4M7 2v4l-3.5 6A1.5 1.5 0 0 0 4.8 14h6.4a1.5 1.5 0 0 0 1.3-2L9 6V2"/></svg></span><h1>Deck Lab <small>ulepszanie talii symulacjami</small></h1><span class="sp"></span>
@@ -7373,6 +7375,7 @@ function renderDeck(){
   <div class="dcount${st.n>60?" over":""}"><b>${st.n}</b>/60<span class="bar"><i style="width:${Math.min(100,st.n/60*100)}%"></i></span></div>
   <div class="dsplit"><span>Pokémon ${st.P}</span><span>Trener ${st.T}</span><span>Energia ${st.E}</span></div>
   <div class="issues">${st.issues.length?st.issues.map(i=>`<span class="bad">• ${esc(i)}</span>`).join(""):`<span class="ok">✓ Talia spełnia zasady Standardu</span>`}</div>${qaHtml()}</div><div class="dlist">`;
+  if(window.FAN_REG) h+=FAN_REG.brakujaceHtml(DECK);
   const groups={P:[],T:[],E:[]};
   for(const [pid,q] of Object.entries(DECK.cards)){ const p=PRINTS[pid]; if(!p) continue; groups[BYKEY[p.k].c].push([p,q]); }
   const lbl={P:"Pokémon",T:"Trener",E:"Energia"};
@@ -8369,7 +8372,7 @@ function evoLines(D,mode){
   return {html,fix:Object.entries(fix).filter(x=>x[1]>0)};
 }
 function atkPickHtml(D,multi){
-  const st=D.star, base=BYKEY[st.k]; if(!base._atks||base._atks.length<(multi?2:1)) return "";
+  const st=D.star, base=BYKEY[st.k]; if(!base||!base._atks||base._atks.length<(multi?2:1)) return ""; /* gwiazda mogła być usuniętą własną kartą */
   const row=a=>{ const on=a.n===st._atk; const extra=a.bonus?(COND_PL[a.cond]?` · <b>${a.eff}</b> ${COND_PL[a.cond]}, inaczej ${a.base}`:` · +${a.bonus} tylko w szczególnej sytuacji`):"";
     return `<button type="button" class="atkopt" data-watk="${esc(a.n)}" aria-pressed="${on}"><span class="ac">${(base.at.find(x=>x.n===a.n).cost||[]).map(eIcon).join("")||"–"}</span><span class="an2"><b>${esc(a.n)}</b><small>${a.times?a.base+"× (zależy od opisu)":a.base||a.bonus?(a.base||0)+(a.bonus?"+":""):"obrażenia zależą od opisu"}${extra}</small></span>${on?'<span class="okc">główny ✓</span>':""}</button>`; };
   return `<div class="stage"><div class="sth"><b>Główny atak gwiazdy</b><span class="hint">kliknij, żeby zmienić</span></div>${base._atks.map(row).join("")}${COND_PL[st._acond]?`<p class="hint" style="margin:6px 0 0">Ten atak ma warunek: działa najmocniej ${COND_PL[st._acond]}. Symulacja próbuje go spełnić – np. zagrywa wszystkie karty z ręki, zanim zaatakuje.</p>`:""}</div>`;
@@ -18117,6 +18120,7 @@ let READY=false; const GYM={tab:"play",me:"",opp:"td0",n:300,res:null,busy:0,log
 const gymOn=()=>location.hash.startsWith("#gym");
 function gymSide(v){ if(!v) return null; if(v.startsWith("td")) return duelSide(tdDeck(+v.slice(2))); const d=DECKS[v.slice(3)]; return d?duelSide(d):null; }
 const gymName=v=>v.startsWith("td")?(TDECKS[+v.slice(2)]||{}).name:(DECKS[v.slice(3)]||{}).name;
+{ const gs0=gymSide; gymSide=v=>v==="fan:try"?(window.FAN_REG?FAN_REG.probaSide():null):gs0(v); }
 function dkRefreshAll(){ if(!$("#decksModal").hidden) renderDecks(); if(gymOn()) renderGym(); }
 function gymRun(){ const A=gymSide(GYM.me), B=gymSide(GYM.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } if(!A.star||!B.star){ toast("Obie talie potrzebują gwiazdy (Pokémona, który atakuje)."); return; }
   const job=++GYM.busy, n=GYM.n, R={n:0,w:0,l:0,d:0,T:0,why:{},st:[0,0],sc:[0,0],me:GYM.me,opp:GYM.opp}; GYM.res=R; GYM.log=null; renderGym(); let i=0;
@@ -22269,8 +22273,10 @@ function gpRecWrap(G,rec){ GP.rec=rec; for(const n of GP_REC){ const f=G[n]; G[n
     const x=n==="setupSide"?[G.P.indexOf(a[0]),a[1]?a[0].hand.indexOf(a[1]):-1].concat(a[2]?[a[2].map(c=>a[0].hand.indexOf(c))]:[]):a; rec.calls.push([n,x,k]); return f(...a); }; } }
 function gpRecRun(G,c){ const [n,x,k]=c; G.rngTo(k); if(n==="setupSide"){ const p=G.P[x[0]]; return G.setupSide(p,x[1]>=0?p.hand[x[1]]:undefined,x[2]?x[2].map(i=>p.hand[i]):undefined); } return G[n](...x); }
 function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(true).then(async ok=>{ if(ok){ await initStore(); await albLoad(); } gpStart(); }); return; } try{ labLoadEff(); }catch(e){} GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
+  if(window.FAN_REG&&FAN_REG.brakujaceWStarcie()) return; /* talia z własną kartą, której nie ma na tym urządzeniu: komunikat zamiast okrojonej talii */
   GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
+  if(GP.me==="fan:try"){ opt.noShuffle=1; shuffleArr(B.list,rng32(seed)); } /* „Wypróbuj”: ręka startowa z kartą; talię rywala tasujemy sami */
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
   if(G.over){ GP.msg="W talii prawie nie ma Pokémonów Basic – nie da się zacząć."; renderGym(); return; }
@@ -22343,6 +22349,7 @@ function gpSetupHtml(){ setTimeout(gpTrainWhy,0); const my=Object.values(DECKS).
    <div class="gvs" aria-hidden="true">VS</div>
    <label class="gside"><span>Talia rywala</span><select id="gpOpp"><optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt2("td"+i,d.name)).join("")}</optgroup><optgroup label="Talie z Pokédexa">${my.map(d=>opt2("my:"+d.id,d.name)).join("")}</optgroup></select></label></div>
    <p class="labml">Poziom bota</p>${botLvlHtml()}
+   ${GP.msg&&!GP.G?`<p class="hmsg bad" role="alert">${esc(GP.msg)}</p>`:""}
    <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
    <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>${pgKodHtml()}`; }
 
@@ -23085,7 +23092,12 @@ async function campStartStep(groupId, stepIdx){
   const A = await campSideFor(myDeckId);
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
-  const bossK = await campBossKarta(st.id, CAMP.diff);
+  { const d=String(myDeckId||"").startsWith("my:")?DECKS[myDeckId.slice(3)]:null, m=d&&window.FAN_REG?FAN_REG.fanSprawdzBrakujace(d):[]; if(m.length){ toast(`Brakuje własnych kart: ${m.length}. Partia nie ruszy z okrojoną talią.`); return; } } /* jak w gpStart */
+  if(localStorage.getItem("ptcg-camp-fan-me")==="0" && A.list && A.list.some(c=>c&&(c.fan||String(c.k||"").startsWith("fan-")))){
+    toast("Wyłączyłeś własne karty gracza w Przygodzie — włącz przełącznik albo wybierz zwykłą talię.");
+    return;
+  }
+  const bossK = localStorage.getItem("ptcg-camp-fan-bot")==="0" ? null : await campBossKarta(st.id, CAMP.diff);
   if(bossK) for(const x of bossK) campBossDoTalii(B, x);
   const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
   GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null; GP.rec=null; /* bez nagrania poprzedniej partii (robotnik bota liczyłby tamtą) */
@@ -23260,6 +23272,19 @@ async function mpJoin(rid){
     const dv = MP.deck || GP.me || "td0";
     const dobj = gpDeckObj(dv);
     if(!dobj){ MP.err = "Najpierw wybierz talię."; renderGym(); return; }
+    let fanPayload = null;
+    if(window.FAN_REG&&FAN_REG.deckMaFan(dobj)){
+      const rmInfo = (MP.rooms||[]).find(x=>x.id===rid);
+      if(!rmInfo || rmInfo.fan_supported !== true){ MP.err = FAN_MP_MSG; renderGym(); return; }
+      const ex = FAN_REG.eksportDoPokoju(dobj);
+      if(!ex.ok){
+        MP.err = ex.reason === "photo_limit"
+          ? `Limit: najwyżej ${ex.max} własnych zdjęć na pokój (masz ${ex.photos}).`
+          : "Brakuje części własnych kart na tym urządzeniu — usuń je z talii lub zsynchronizuj konto.";
+        renderGym(); return;
+      }
+      fanPayload = ex.fan_cards;
+    }
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
     const joinBody = {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj};
     if(typeof fanPayload !== "undefined" && fanPayload) joinBody.fan_cards = fanPayload;
@@ -23274,6 +23299,12 @@ async function mpToggleReady(){
   try{
     const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
     const next = !(meP&&meP.ready);
+    if(next && window.FAN_REG && FAN_REG.deckMaFan(gpDeckObj(MP.deck||GP.me||"td0"))){
+      const rm0 = MP.room;
+      const sup = !!(rm0 && rm0.fan_supported === true);
+      const bothOk = sup && (rm0.players||[]).length===2 && (rm0.players||[]).every(p=>p.fan_ok===true);
+      if(!bothOk){ MP.err = sup ? "Obaj gracze muszą najpierw kliknąć „Zgadzam się” na własne karty." : FAN_MP_MSG; toast(MP.err); renderGym(); return; }
+    }
     MP.gotowy = next; /* gdyby serwer zgubił kliknięcie, odpytywanie je ponowi */
     const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
     if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
@@ -23285,6 +23316,7 @@ async function mpLeave(cicho){ /* cicho = gracz jest w innej części aplikacji:
   const rid = MP.rid, token = MP.token;
   MP.gen++; MP.polling = false; if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } MP.sending = null; mpStopPoll();
   MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.fails=0; GP.pvp=null; GP.G=null;
+  if(window.FAN_REG && typeof FAN_REG.wyczyscZPokoju === "function") FAN_REG.wyczyscZPokoju();
   MP.sig=""; MP.poza=0; mpZapamietaj();
   if(!cicho){ GYM.tab="mp"; renderGym(); }
   if(rid && token) mpApi("/"+rid+"/leave", "POST", {}, token); // bez czekania: wyjście ma być natychmiast
@@ -23392,6 +23424,16 @@ function mpDeckBox(){
 }
 /* strona publiczna: Multiplayer tylko z działającym kodem gracza */
 function mpBezKodu(){ const k = pgKod(); return `<section class="dksec mp-lobby"><div class="mp-card"><h3 class="mp-h3">Multiplayer działa z kodem gracza</h3><p class="mp-hint">${k?"Sprawdzam Twój kod. Jeśli to trwa długo, kod jest błędny albo nie ma internetu.":"Dzięki kodowi rywal widzi, z kim gra, a Ty wracasz do swojej gry po awarii."}</p><button type="button" class="btn mp-go" data-pgkod>${k?"Zmień kod":"Wpisz kod"}</button></div></section>`; }
+async function mpFanConsent(ok){
+  if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
+  try{
+    const r = await mpApi("/"+MP.rid+"/fan-consent", "POST", {ok: !!ok});
+    if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
+    else toast(mpErrTxt(r));
+    renderGym(); mpSchedulePoll();
+  } finally { MP.busy = false; }
+}
+const FAN_MP_MSG = "Własnymi kartami nie można jeszcze grać w multi. Wybierz inną talię.";
 function gymMpHtml(){
   if(!pgRepOk()){ if(!MP.czeka){ MP.czeka = setInterval(()=>{ if(pgRepOk()||GYM.tab!=="mp"){ clearInterval(MP.czeka); MP.czeka = 0; if(GYM.tab==="mp" && !document.querySelector("#gymMain .mp-field")) renderGym(); } },700); } return mpBezKodu(); }
   if(MP.nick==="Gracz") MP.nick = ustImie(pgKod());
@@ -23409,14 +23451,49 @@ function gymMpHtml(){
                 : `<li class="mp-pl free"><span class="mp-pn">Wolne miejsce</span><small>Czekamy na drugiego gracza</small><span class="mp-chip">…</span></li>`;
     }).join("");
     const two = (rm.players||[]).length===2;
-    const hint = !two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”.");
+    const mpFanCards = (()=>{
+      const out = [], seen = new Set();
+      const scanDeckObj = (cardsObj) => {
+        if(!cardsObj) return;
+        for(const pid of Object.keys(cardsObj)){
+          const c = (typeof BYKEY!=="undefined" && BYKEY[pid]) || (typeof PRINTS!=="undefined" && PRINTS[pid] && BYKEY[PRINTS[pid].k]);
+          if((c && c.fan) || String(pid).startsWith("fan-")){
+            const k = (c && c.k) || pid;
+            if(!seen.has(k)){ seen.add(k); out.push({ k, n: (c && c.n) || pid, mocna: !!(c && c.mocna) }); }
+          }
+        }
+      };
+      for(const pl of (rm.players||[])) scanDeckObj(pl.deck_cards || pl.cards || (pl.deck && pl.deck.cards));
+      if(MP.deck && MP.deck.startsWith("my:") && DECKS[MP.deck.slice(3)]) scanDeckObj(DECKS[MP.deck.slice(3)].cards);
+      return out;
+    })();
+    const fanSup = rm.fan_supported === true;
+    if(fanSup && rm.fan_cards && window.FAN_REG && typeof FAN_REG.wczytajZPokoju === "function") FAN_REG.wczytajZPokoju(rm.fan_cards);
+    const fanNeed = mpFanCards.length > 0;
+    const fanMeOk = !!(meP && meP.fan_ok === true);
+    const fanBothOk = !fanNeed || (fanSup && two && (rm.players||[]).every(p => p.fan_ok === true));
+    const fanBox = fanNeed ? (fanSup ? `<div class="mp-fanbox" role="region" aria-label="Zgoda na własne karty">
+      <b>W pokoju są własne karty (${mpFanCards.length}) — obaj gracze muszą się zgodzić:</b>
+      <div class="mp-fanstrip">${mpFanCards.map(fc=>`<span class="mp-fanchip">${esc(fc.n)}${fc.mocna?' <span class="kr-badge-strong">MOCNA</span>':""}</span>`).join("")}</div>
+      <div class="kr-row">
+        <button type="button" class="btn${fanMeOk?" primary":""}" onclick="mpFanConsent(true)">${fanMeOk?"✓ Zgodziłeś się":"Zgadzam się"}</button>
+        <button type="button" class="btn" onclick="mpFanConsent(false)">Poproś o zwykłą talię</button>
+      </div>
+    </div>` : `<div class="mp-fanbox" role="alert">
+      <b>${FAN_MP_MSG}</b>
+      <div class="mp-fanstrip">${mpFanCards.map(fc=>`<span class="mp-fanchip">${esc(fc.n)}${fc.mocna?' <span class="kr-badge-strong">MOCNA</span>':""}</span>`).join("")}</div>
+    </div>`) : "";
+    const hint = fanNeed && !fanBothOk
+      ? (fanSup ? "Kliknij „Zgadzam się” (obaj gracze muszą zaakceptować własne karty przed startem)." : FAN_MP_MSG)
+      : (!two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”."));
     return `<section class="dksec mp-lobby">
       ${mpNetHtml()}
       <div class="mp-card">
         <h3 class="mp-h3">${esc(mpName(rm.id))}</h3>
         <ul class="mp-pls">${pHtml}</ul>
+        ${fanBox}
         <p class="mp-hint">${hint}</p>
-        <button type="button" class="btn mp-go${meP&&meP.ready?" on":""}" onclick="mpToggleReady()">${meP&&meP.ready?"✓ Gotowy (kliknij, by cofnąć)":"Jestem gotowy ✓"}</button>
+        <button type="button" class="btn mp-go${meP&&meP.ready?" on":""}" ${fanNeed&&!fanBothOk?"disabled":""} onclick="mpToggleReady()">${meP&&meP.ready?"✓ Gotowy (kliknij, by cofnąć)":"Jestem gotowy ✓"}</button>
         <button type="button" class="btn mp-out" onclick="mpLeave()">Wyjdź z pokoju</button>
       </div>
     </section>`;
@@ -23439,6 +23516,7 @@ function gymMpHtml(){
     </div>
     <div class="mp-rhead"><h3 class="mp-h3">Pokoje</h3><button type="button" class="btn" onclick="mpRefreshRooms()">↻ Odśwież</button></div>
     ${MP.err?`<p class="mp-err">${esc(MP.err)}</p>`:""}
+    ${window.FAN_REG&&FAN_REG.deckMaFan(gpDeckObj(MP.deck||GP.me||"td0"))?`<p class="mp-err" role="alert">${FAN_MP_MSG}</p>`:""}
     ${cards?`<div class="mp-rooms">${cards}</div>`:`<p class="mp-empty">${MP.fails>0?"Nie mogę pobrać pokoi. Sprawdź internet.":"Nie ma pokoi do pokazania."}</p>`}
   </section>`;
 }
@@ -24996,6 +25074,10 @@ function gymCampHtml(){
         <div class="camp-diff" role="group" aria-label="Poziom trudności Przygody">
           <button type="button" class="btn${CAMP.diff==='junior'?' is-junior':''}" aria-pressed="${CAMP.diff==='junior'}" onclick="CAMP.diff='junior';campPersist();renderGym()">${CAMP_TRYB.junior}</button>
           <button type="button" class="btn${CAMP.diff==='pro'?' is-pro':''}" aria-pressed="${CAMP.diff==='pro'}" onclick="CAMP.diff='pro';campPersist();renderGym()">${CAMP_TRYB.pro}</button>
+        </div>
+        <div class="camp-fan-row" role="group" aria-label="Karty custom w Przygodzie">
+          <button type="button" class="camp-fan-tog" aria-pressed="${localStorage.getItem('ptcg-camp-fan-me')!=='0'}" onclick="localStorage.setItem('ptcg-camp-fan-me',localStorage.getItem('ptcg-camp-fan-me')==='0'?'1':'0');renderGym()">${typeof uiIcon==="function"?uiIcon("spark"):""} Własne karty gracza: ${localStorage.getItem('ptcg-camp-fan-me')!=='0'?'WŁ':'WYŁ'}</button>
+          <button type="button" class="camp-fan-tog" aria-pressed="${localStorage.getItem('ptcg-camp-fan-bot')!=='0'}" onclick="localStorage.setItem('ptcg-camp-fan-bot',localStorage.getItem('ptcg-camp-fan-bot')==='0'?'1':'0');renderGym()">${typeof uiIcon==="function"?uiIcon("bot"):""} Custom karty botów: ${localStorage.getItem('ptcg-camp-fan-bot')!=='0'?'WŁ':'WYŁ'}</button>
         </div>
       </div>
       <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
@@ -26630,8 +26712,10 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
     if(d.marks&&d.marks.length){ const m=d.marks; $("#dataMarks").textContent="ze znakiem "+(m.length>1?m.slice(0,-1).join(", ")+" lub "+m[m.length-1]:m[0]); }
     for(const c of CARDS){ BYKEY[c.k]=c; c.p=c.prints.map(p=>{p.k=c.k;p.no=parseInt(p.n,10)||0;PRINTS[p.id]=p;return p.id;}); }
     prepBrain();
+    try{ if(window.FAN_REG&&FAN_REG.initFromIdb) await Promise.race([FAN_REG.initFromIdb(),new Promise(r=>setTimeout(r,4000))]); }catch(e){ console.warn("Własne karty: nie wczytano",e); }
     $("#totalInfo").textContent=`${CARDS.length} kart · ${Object.keys(PRINTS).length} druków`;
     $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route(); try{if(typeof applyI18n==="function")applyI18n();}catch(e){}
+    try{ if(location.hash==="#kreator"&&window.KREATOR_BOOT) KREATOR_BOOT.open(); }catch(e){} /* route() po wczytaniu danych chowa sekcję otwartą wcześniej z #kreator */
   }catch(e){ console.error(e); const L=$("#loading"); if(L) L.textContent="Nie udało się wczytać danych kart. Odśwież stronę."; else toast("Ups, coś poszło nie tak: "+e.message); }
 })();
 /* ===== Ustawienia (zębatka w nagłówku każdej zakładki): wygląd Retro, kod gracza i propozycja zmiany ===== */
@@ -30402,6 +30486,73 @@ body:not(.adv) .grid .tile .thart {
 :root[data-skin="gb"] .mp-go,:root[data-skin="gb"] .mp-go.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 :root[data-skin="gb"] .mp-th{border-radius:2px}
 @media (max-width:380px){.mp-room{flex-wrap:wrap}.mp-join{width:100%}}
+/* Kreator kart fanowskich jako podstrona w #flow (Karty) z wyróżnieniem jak Przygoda */
+#flowTabs button[data-ftab="kreator"]{background:linear-gradient(180deg,#ffd35c,#f2a71b);color:#3a2400;box-shadow:inset 0 0 0 2px #c97f00;font-weight:700}
+#flowTabs button[data-ftab="kreator"] .ui-ico{width:17px;height:17px}
+#flowTabs button[data-ftab="kreator"][aria-selected="true"]{background:linear-gradient(180deg,#f2a71b,#d98a00);color:#2a1900;box-shadow:inset 0 0 0 3px var(--fg)}
+:root[data-skin="gb"] #flowTabs button[data-ftab="kreator"]{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 3px var(--fg)}
+:root[data-skin="gb"] #flowTabs button[data-ftab="kreator"][aria-selected="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+#kreatorMain{padding:6px 0 76px;color:var(--fg)}
+.camp-fan-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.camp-fan-tog{min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 12px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s,color .15s,border-color .15s}
+.camp-fan-tog[aria-pressed="true"]{background:#16a34a;color:#fff;border-color:#15803d}
+.mp-fanbox{margin:8px 0;padding:10px;border-radius:12px;border:2px solid #f2a71b;background:color-mix(in srgb,#ffd35c 12%,var(--surface));display:flex;flex-direction:column;gap:8px}
+.mp-fanstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.mp-fanchip{flex:0 0 auto;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.kr-wrap{display:flex;flex-direction:column;gap:10px}
+.kr-prevbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:padding .15s}
+.kr-prevbar.slim{flex-direction:row;justify-content:space-between;padding:4px 10px;gap:10px}
+.kr-prevbar.slim .kr-stage{width:44px!important;max-height:none;flex:0 0 auto;border-radius:6px}
+.kr-prevbar.slim .kr-prevmeta{justify-content:flex-end;flex:1}
+.kr-prevbar.slim .kr-prevhint{display:none}
+.kr-slim-btn{display:inline-flex}
+.kr-stage{width:min(210px,42vw);max-height:32vh;aspect-ratio:822/1150;cursor:zoom-in;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.28);background:var(--surface-2);overflow:hidden;touch-action:manipulation}
+.kr-prevmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted)}
+.kr-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}
+.kr-step{min-height:46px;padding:4px 1px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:600 10px/1.1 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;overflow:hidden}
+.kr-step .kr-sn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--fg) 12%,transparent);font:700 11px/1 inherit}
+.kr-step.on .kr-sn{background:rgba(255,255,255,.26);color:#fff}
+.kr-step.on{background:var(--accent,#2563eb);color:#fff;border-color:transparent}
+.kr-body{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.kr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kr-tile{min-height:56px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--surface-2,var(--bg));color:var(--fg);font:600 14px/1.2 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.kr-tile.on{border-color:var(--accent,#2563eb);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#2563eb) 28%,transparent)}
+.kr-tile small{font-weight:400;font-size:12px;color:var(--muted)}
+.kr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kr-btn{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--bg));color:var(--fg);font:600 14px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.kr-btn.pri{background:var(--accent,#2563eb);color:#fff;border-color:transparent}
+.kr-btn[disabled]{opacity:.45;cursor:not-allowed}
+.kr-slider{display:flex;align-items:center;gap:8px;width:100%}
+.kr-slider input[type=range]{flex:1;min-height:44px;accent-color:var(--accent,#2563eb)}
+.kr-val{min-width:52px;text-align:center;font:700 16px/1 inherit}
+.kr-egrid{display:flex;flex-wrap:wrap;gap:6px}
+.kr-ebtn{width:44px;height:44px;padding:4px;border:2px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.kr-ebtn.on{border-color:var(--accent,#2563eb);transform:scale(1.06)}
+.kr-ebtn img{width:28px;height:28px;pointer-events:none}
+.kr-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;max-height:220px;overflow:auto}
+.kr-thumb{aspect-ratio:690/430;border:2px solid var(--line);border-radius:8px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer}
+.kr-thumb.on{border-color:var(--accent,#2563eb)}
+.kr-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.kr-cropbox{position:relative;width:100%;max-width:460px;aspect-ratio:690/430;border:2px dashed var(--accent,#2563eb);border-radius:10px;overflow:hidden;background:#111;touch-action:none;cursor:grab;margin:0 auto}
+.kr-cropbox img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;pointer-events:none;max-width:none}
+.kr-inp{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:500 15px/1.2 inherit;box-sizing:border-box}
+.kr-nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kr-zoomov{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.kr-zoomov .kr-zcard{width:min(88vw,calc(88vh * 822 / 1150),460px);aspect-ratio:822/1150}
+.kr-pbar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;flex:1;min-width:120px}
+.kr-pbar>i{display:block;height:100%;background:#16a34a;transition:width .2s,background .2s}
+.kr-pbar.over>i{background:#dc2626}
+.kr-badge-ok{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#16a34a 18%,transparent);color:#16a34a;font:700 11px/1.4 inherit}
+.kr-badge-strong{display:inline-block;padding:2px 8px;border-radius:999px;background:#dc2626;color:#fff;font:700 11px/1.4 inherit;letter-spacing:.4px}
+@media (min-width:960px){
+  .kr-wrap{display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start;gap:20px}
+  .kr-prevbar{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+  .kr-prevbar.slim{flex-direction:column;padding:14px}
+  .kr-prevbar.slim .kr-stage{width:310px!important}
+  .kr-slim-btn{display:none!important}
+  .kr-stage{width:310px;max-height:none}
+  .kr-nav{position:static;border:1px solid var(--line);border-radius:12px;margin-top:4px}
+}
 </style>
 
 <script>
@@ -31906,6 +32057,403 @@ document.body.classList.add("knt-lok");
   for(let i=0;i<600&&!(typeof READY!=="undefined"&&READY);i++) await new Promise(r=>setTimeout(r,100));   // karty i talie wczytują się po starcie strony
   await lokStart();
   { const nm=$$("#dkfBar .dkfnm"); if(nm&&!$$("#kntDkIc")){ const i=document.createElement("span"); i.id="kntDkIc"; i.className="kt-dkic"; i.hidden=true; i.title="Talia z moich kart"; i.innerHTML=ic("box","s")+'<span class="kt-sr">Talia z moich kart</span>'; nm.before(i); } } })();
+})();
+/* M2-R4: Rejestr kart fanowskich — fanDodaj(karta), rejestracja w CARDS/PRINTS/BYKEY, auto-podmiana klucza w taliach i obsługa brakujących kart. */
+(function(){
+  const REGISTERED = new Map(); // k -> { card, pid, imgUrl }
+  const ROOM_TEMP = new Set();  // tymczasowe klucze kart rywala z pokoju Multi (K7)
+  const SYNC_IMG_KEY = "ptcg-fan-sync-img";
+  const MAX_ROOM_PHOTOS = 15;
+  const MAX_CARD_JSON_BYTES = 8 * 1024;
+  const SUB_MAP = { supporter: "Supporter", item: "Item", tool: "Tool", stadium: "Stadium", tm: "Tool", ace: "Item", energy: "Special" };
+
+  function toEngineCard(fan, imgUrl) {
+    const typ = fan.typ || "pokemon";
+    const k = fan.k || ("fan-" + Date.now().toString(36));
+    const pid = k;
+    const isP = typ === "pokemon";
+    const c = isP ? {
+      k, n: fan.n || "Fan Card", c: "P", sub: fan.etap || "Basic", stage: fan.etap || "Basic",
+      hp: Number(fan.hp) || 70, t: [fan.t || "Colorless"],
+      w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
+      r: [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
+      ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
+      at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: String(a.d || ""), e: a.e || "", epl: a.epl || "" })),
+      ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
+      mega: fan.odmiana === "mega" ? 1 : 0,
+      tera: fan.odmiana === "tera" ? 1 : 0,
+      p: [pid], fan: true, mocna: !!(fan.moc && fan.moc.mocna), autor: fan.autor || ""
+    } : {
+      k, n: fan.n || "Fan Trainer", c: typ === "energy" ? "E" : "T",
+      sub: SUB_MAP[typ] || "Item", s: SUB_MAP[typ] || "Item",
+      e: fan.e || "", epl: fan.epl || "",
+      p: [pid], fan: true, mocna: !!(fan.moc && fan.moc.mocna), autor: fan.autor || ""
+    };
+    // Druk w kształcie zwykłego druku (s/n/no/r/im), żeby talia, szczegóły i eksporty nie wywracały się na SETS[p.s].
+    const num = k.replace(/^fan-/, "").slice(0, 6);
+    const pr = { id: pid, k, s: "FAN", n: num, no: parseInt(num, 10) || 0, r: "Fan", m: "", im: "", art: fan.cardImgDataUrl || imgUrl || "", fan: true };
+    c.prints = [pr];
+    return { c, pr, pid };
+  }
+
+  function prepFanCard(c) {
+    try {
+      if (typeof NAME2C !== "undefined") {
+        NAME2C[c.n] = (NAME2C[c.n] || []).filter(x => x && x.k !== c.k);
+        NAME2C[c.n].push(c);
+      }
+      const ab = (c.ab || []).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
+      c._tx = [c.e || "", ab, at].join(" ");
+      c._sup = c.c === "P" ? ab : (c.e || "");
+      c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
+      if (typeof xSim === "function") xSim(c);
+      c._roles = typeof ROLES !== "undefined" ? ROLES.filter(r => r.re.test(c._sup)).map(r => r.id) : [];
+      c._atks = typeof parseAtk === "function" ? (c.at || []).map(parseAtk) : [];
+      c._dmg = Math.max(0, ...c._atks.map(a => a.eff || 0));
+      const best = c._atks.slice().sort((a, b) => ((b.eff || 0) - 15 * (b.cost || 0)) - ((a.eff || 0) - 15 * (a.cost || 0)) || (b.eff || 0) - (a.eff || 0))[0];
+      c._best = best || null; c._need = best ? best.need : {}; c._cost = best ? best.cost : 0; c._atk = best ? best.n : "";
+      c._acond = best ? best.cond : ""; c._abase = best ? best.base : 0;
+      const o = (c.n || "").match(/^(.+?'s) /); c._owner = o ? o[1] : "";
+      if (c.c === "E" && typeof eProv === "function") eProv(c);
+      c._prizes = c.mega ? 3 : (c.ex ? 2 : 1);
+    } catch (e) { if (!c._S) c._S = {}; }
+  }
+
+  // Dodatek „Własne karty” istnieje tylko, gdy jest choć jedna własna karta (filtry i statystyki nie widzą go wcześniej).
+  function ensureSet() {
+    if (typeof SETS === "undefined" || !SETS) return;
+    if (REGISTERED.size && !SETS.FAN) SETS.FAN = { c: "FAN", n: "Własne karty", d: "0000-00-00", o: 0 };
+    else if (!REGISTERED.size && SETS.FAN) delete SETS.FAN;
+  }
+
+  function fanDodaj(fan, imgUrl) {
+    if (!fan || typeof fan !== "object" || !fan.k) return null;
+    const { c, pr, pid } = toEngineCard(fan, imgUrl);
+    if (typeof BYKEY !== "undefined") BYKEY[c.k] = c;
+    if (typeof PRINTS !== "undefined") PRINTS[pid] = pr;
+    if (typeof CARDS !== "undefined" && Array.isArray(CARDS)) {
+      const ix = CARDS.findIndex(x => x && x.k === c.k);
+      if (ix >= 0) CARDS[ix] = c; else CARDS.push(c);
+    }
+    prepFanCard(c);
+    REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
+    ensureSet();
+    return c;
+  }
+
+  function fanUsun(k) {
+    const rec = REGISTERED.get(k);
+    if (typeof BYKEY !== "undefined") delete BYKEY[k];
+    if (typeof PRINTS !== "undefined") delete PRINTS[k];
+    if (typeof CARDS !== "undefined" && Array.isArray(CARDS)) {
+      const ix = CARDS.findIndex(x => x && x.k === k);
+      if (ix >= 0) CARDS.splice(ix, 1);
+    }
+    REGISTERED.delete(k);
+    ensureSet();
+    return !!rec;
+  }
+
+  // Plan v2 pkt 2: przy edycji istniejącej karty podmienia stary klucz k na nowy we wszystkich lokalnych taliach autora.
+  function fanPodmienWTaliach(oldK, newK) {
+    if (!oldK || !newK || oldK === newK || typeof DECKS === "undefined") return 0;
+    let changed = 0;
+    for (const d of Object.values(DECKS)) {
+      if (!d || !d.cards || !d.cards[oldK]) continue;
+      d.cards[newK] = (d.cards[newK] || 0) + d.cards[oldK];
+      delete d.cards[oldK];
+      changed++;
+      if (typeof persist === "function") { try { persist(d); } catch (e) {} }
+    }
+    if (changed && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+    return changed;
+  }
+
+  // Obsługa brakującej karty fanowskiej w talii: czytelna lista zamiast wyjątku.
+  function fanSprawdzBrakujace(deck) {
+    const missing = [];
+    if (!deck || !deck.cards) return missing;
+    for (const pid of Object.keys(deck.cards)) {
+      if (pid.startsWith("fan-") && (typeof PRINTS === "undefined" || !PRINTS[pid])) {
+        missing.push({ k: pid, qty: deck.cards[pid], msg: `Brakuje karty fanowskiej (${pid}) — wgraj ją ponownie lub usuń z talii.` });
+      }
+    }
+    return missing;
+  }
+
+  // Czy talia (obiekt {cards:{pid:qty}}) ma własną kartę? Multi jeszcze nie umie zgody na takie karty (K7).
+  function deckMaFan(d) {
+    if (!d || !d.cards) return false;
+    return Object.keys(d.cards).some(pid => String(pid).startsWith("fan-") || (typeof BYKEY !== "undefined" && PRINTS[pid] && BYKEY[PRINTS[pid].k] && BYKEY[PRINTS[pid].k].fan));
+  }
+  if (typeof window.I18N_ADD === "function") window.I18N_ADD({
+    "Własnymi kartami nie można jeszcze grać w multi. Wybierz inną talię.": "Custom cards can’t be used in multiplayer yet. Pick another deck."
+  });
+
+  // Panel talii: ostrzeżenie o własnych kartach, których nie ma na tym urządzeniu (inne urządzenie albo usunięte).
+  function brakujaceHtml(deck) {
+    const m = fanSprawdzBrakujace(deck);
+    if (!m.length) return "";
+    return `<div class="fanmiss" role="alert" style="margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:8px"><b>Brakuje własnych kart: ${m.length}.</b> <span>Są na innym urządzeniu albo zostały usunięte.</span><div style="margin-top:6px"><button class="btn" type="button" data-fanmiss-del style="min-height:44px">Usuń z talii</button></div></div>`;
+  }
+  function brakujaceUsun() {
+    if (typeof DECK === "undefined" || !DECK) return 0;
+    const m = fanSprawdzBrakujace(DECK);
+    if (!m.length) return 0;
+    try { if (typeof snap === "function") snap("usunięcie brakujących własnych kart"); } catch (e) {}
+    for (const x of m) delete DECK.cards[x.k];
+    try { if (typeof persist === "function") persist(DECK); } catch (e) {}
+    try { if (typeof afterDeckChange === "function") afterDeckChange([]); else renderDeck(); } catch (e) {}
+    return m.length;
+  }
+  // Start partii: talia z brakującą własną kartą nie może ruszyć okrojona.
+  function brakujaceWStarcie() {
+    if (typeof GP === "undefined" || typeof DECKS === "undefined") return false;
+    for (const v of [GP.me, GP.opp]) {
+      const d = v && String(v).startsWith("my:") ? DECKS[String(v).slice(3)] : null;
+      const m = d ? fanSprawdzBrakujace(d) : [];
+      if (m.length) {
+        GP.msg = `Brakuje własnych kart w talii „${d.name}”: ${m.length}. Są na innym urządzeniu albo zostały usunięte. Usuń je z talii w panelu talii albo wybierz inną talię.`;
+        try { if (typeof toast === "function") toast(`Brakuje własnych kart: ${m.length}. Partia nie ruszy z okrojoną talią.`); } catch (e) {}
+        try { renderGym(); } catch (e) {}
+        return true;
+      }
+    }
+    return false;
+  }
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-fanmiss-del]")) brakujaceUsun(); });
+  if (typeof window.I18N_ADD === "function") window.I18N_ADD({
+    "Są na innym urządzeniu albo zostały usunięte.": "They are on another device or were deleted.",
+    "Usuń z talii": "Remove from deck"
+  }, [
+    [/^Brakuje własnych kart: (\d+)\.$/, "Custom cards missing: $1."],
+    [/^Brakuje własnych kart w talii „(.+)”: (\d+)\. Są na innym urządzeniu albo zostały usunięte\. Usuń je z talii w panelu talii albo wybierz inną talię\.$/, "Custom cards missing in deck “$1”: $2. They are on another device or were deleted. Remove them from the deck in the deck panel or pick another deck."]
+  ]);
+
+  // „Wypróbuj”: partia z botem (łatwy) talią zastępczą w pamięci: 4 kopie karty + pasująca Energia, karta na ręce startowej.
+  // Talia nie trafia do DECKS (ani do localStorage); strona gry zna ją jako "fan:try".
+  let PROBA_K = null;
+  const jestBasic = x => x && x.c === "P" && (x.stage || x.sub) === "Basic";
+  function probaSide() {
+    const c = PROBA_K && BYKEY[PROBA_K];
+    const base = typeof tdDeck === "function" ? tdDeck(0) : null;
+    if (!c || !base) return null;
+    const cardOf = pid => PRINTS[pid] && BYKEY[PRINTS[pid].k];
+    const cards = {}; let total = 0;
+    const add = (pid, q) => { if (q > 0) { cards[pid] = (cards[pid] || 0) + q; total += q; } };
+    add(c.p[0], 4);
+    const types = [];
+    if (c.c === "P") {
+      for (const a of c.at || []) for (const t of a.cost || []) if (t !== "Colorless" && !types.includes(t)) types.push(t);
+      if (!types.length) types.push((c.t && c.t[0] && c.t[0] !== "Colorless") ? c.t[0] : "Fire");
+      types.forEach((t, i) => { const e = CARDS.find(x => x.c === "E" && x.basicE && (x.t || [])[0] === t); if (e) add(bestPrint(e), Math.floor(14 / types.length) + (i < 14 % types.length ? 1 : 0)); });
+      for (const [pid, q] of Object.entries(base.cards)) { const bc = cardOf(pid); if (bc && bc.c !== "E") add(pid, Math.min(q, 60 - total)); if (total >= 60) break; }
+    } else {
+      let zdejmij = 4; // jak w tests/test_kreator_k3_k4_k5.mjs: 4 Trenerów z talii bazowej zastąpionych kartą
+      for (const [pid, q] of Object.entries(base.cards)) { const bc = cardOf(pid); let n = q; if (bc && bc.c === "T" && zdejmij > 0) { const z = Math.min(n, zdejmij); n -= z; zdejmij -= z; } add(pid, Math.min(n, 60 - total)); }
+    }
+    for (const t of types) { if (total >= 60) break; const e = CARDS.find(x => x.c === "E" && x.basicE && (x.t || [])[0] === t); if (e) add(bestPrint(e), 60 - total); }
+    const A = duelSide({ id: "fan-try", name: "Próba: " + c.n, cards });
+    // kolejność listy = kolejność talii przy opt.noShuffle: 7 kart ręki, 6 nagród, reszta potasowana
+    const rnd = rng32(Math.floor(Math.random() * 1e9));
+    const L = shuffleArr(A.list.slice(), rnd);
+    const bierz = f => { const i = L.findIndex(f); return i >= 0 ? L.splice(i, 1)[0] : null; };
+    const jestFan = x => x && x.k === c.k, matchE = x => x && x.c === "E" && (!types.length || types.includes((x.t || [])[0]));
+    const reka = [bierz(jestFan)];
+    if (c.c === "P") { reka.push(jestBasic(c) ? bierz(jestFan) : bierz(x => jestBasic(x) && !jestFan(x)), bierz(matchE), bierz(matchE), bierz(matchE)); }
+    else { reka.push(bierz(x => jestBasic(x)), bierz(x => jestBasic(x)), bierz(x => x && x.c === "E"), bierz(x => x && x.c === "E")); }
+    if (!reka.some(jestBasic)) reka.push(bierz(x => jestBasic(x) && !jestFan(x)));
+    while (reka.filter(Boolean).length < 7) { const x = bierz(y => y && !jestFan(y)); if (!x) break; reka.push(x); }
+    const reka7 = reka.filter(Boolean).slice(0, 7);
+    const nagrody = []; while (nagrody.length < 6) { const x = bierz(y => y && !jestFan(y)); if (!x) break; nagrody.push(x); }
+    A.list = [...reka7, ...nagrody, ...L];
+    return A;
+  }
+  function wyprobuj(k) {
+    if (!k || !BYKEY[k] || typeof GP === "undefined") return false;
+    if (typeof tdDeck !== "function" || !tdDeck(0)) { try { toast("Nie udało się przygotować talii zastępczej (brak talii rywala)."); } catch (e) {} return false; }
+    PROBA_K = k; GP.me = "fan:try"; GP.opp = "td0"; GP.lvl = "latwy"; GP.msg = "";
+    try { if (typeof GYM !== "undefined") GYM.tab = "play"; } catch (e) {}
+    location.hash = "#gym";
+    setTimeout(() => { try { gpStart(); } catch (e) { console.error(e); } }, 0);
+    return true;
+  }
+
+  // Karta zapisana przed wprowadzeniem obrazu: generuje go raz (po kolei, w tle) i dopisuje do IndexedDB.
+  async function dorobObrazy(KF, lista) {
+    if (!lista.length) return;
+    let K = null, ostatni = false;
+    try { K = await import("./src/kreator.js"); } catch (e) { return; }
+    for (const { fan, rec } of lista) {
+      try {
+        const mapa = new Map();
+        if (fan.il && fan.il.rodzaj === "zdjecie" && fan.il.id) { const r = await KF.loadImage(fan.il.id); if (r && r.blob) mapa.set(fan.il.id, await KF.blobToDataUrl(r.blob)); }
+        if (fan.portret && String(fan.portret).startsWith("po-")) { const r = await KF.loadImage(fan.portret); if (r && r.blob) mapa.set(fan.portret, await KF.blobToDataUrl(r.blob)); }
+        const url = await K.cardImageDataUrl(fan, mapa);
+        if (!url) continue;
+        fan.cardImgDataUrl = url;
+        await KF.saveFanCard(fan);
+        if (rec && rec.pr) rec.pr.art = url;
+        ostatni = true;
+      } catch (e) { /* brak obrazu = karta bez grafiki, bez blokowania reszty */ }
+    }
+    if (ostatni && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+  }
+
+  async function initFromIdb() {
+    if (typeof indexedDB === "undefined") return 0;
+    try {
+      const KF = await import("./src/kreator-foto.js");
+      const list = await KF.listFanCards();
+      let n = 0; const dorob = [];
+      for (const fan of list) {
+        if (!fan || !fan.k) continue;
+        let url = "";
+        if (fan.cardImgDataUrl) url = fan.cardImgDataUrl;
+        else if (fan.il && fan.il.rodzaj === "zdjecie" && fan.il.id) {
+          const rec = await KF.loadImage(fan.il.id);
+          if (rec && rec.blob) url = await KF.blobToDataUrl(rec.blob);
+        }
+        fanDodaj(fan, url);
+        if (!fan.cardImgDataUrl) dorob.push({ fan, rec: REGISTERED.get(fan.k) });
+        n++;
+      }
+      if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+      dorobObrazy(KF, dorob);
+      return n;
+    } catch (e) { return 0; }
+  }
+
+  // M4-K6: synchronizacja kart fanowskich z kontem (D1 /fankarty + R2 /fanobrazy; graceful no-op przed wdrożeniem Workera).
+  const syncImgWlaczone = () => { try { return localStorage.getItem(SYNC_IMG_KEY) !== "0"; } catch (e) { return true; } };
+  const syncImgUstaw = on => { try { localStorage.setItem(SYNC_IMG_KEY, on ? "1" : "0"); } catch (e) {} };
+  function syncCfg() {
+    if (typeof PAGES !== "undefined" && PAGES) {
+      if (typeof pgAcc !== "function" || !pgAcc()) return null;
+      return { base: pgBase(), headers: { "X-Kod": pgKod() } };
+    }
+    return null;
+  }
+  function stripLocal(fan) {
+    const o = { ...fan };
+    delete o.cardImgDataUrl;
+    return o;
+  }
+  async function syncZapisz(fan, imgBlob) {
+    const cfg = syncCfg();
+    if (!cfg || !fan || !fan.k) return { ok: false, skipped: true };
+    try {
+      const clean = stripLocal(fan);
+      const body = JSON.stringify(clean);
+      if (body.length > MAX_CARD_JSON_BYTES) return { ok: false, reason: "too_large" };
+      if (imgBlob && syncImgWlaczone() && clean.il && clean.il.rodzaj === "zdjecie" && clean.il.id && imgBlob.size <= 102400) {
+        await fetch(cfg.base + "/fanobrazy/" + encodeURIComponent(clean.il.id), {
+          method: "PUT", headers: { ...cfg.headers, "Content-Type": imgBlob.type || "image/webp" }, body: imgBlob
+        }).catch(() => {});
+      }
+      const r = await fetch(cfg.base + "/fankarty/" + encodeURIComponent(clean.k), {
+        method: "PUT", headers: { ...cfg.headers, "Content-Type": "application/json" }, body
+      });
+      return { ok: r.ok, status: r.status };
+    } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
+  }
+  async function syncUsun(k) {
+    const cfg = syncCfg();
+    if (!cfg || !k) return { ok: false, skipped: true };
+    try {
+      const r = await fetch(cfg.base + "/fankarty/" + encodeURIComponent(k), { method: "DELETE", headers: cfg.headers });
+      return { ok: r.ok, status: r.status };
+    } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
+  }
+  async function syncPobierz() {
+    const cfg = syncCfg();
+    if (!cfg) return { ok: false, skipped: true, count: 0 };
+    try {
+      const r = await fetch(cfg.base + "/fankarty", { cache: "no-store", headers: cfg.headers });
+      if (!r.ok) return { ok: false, status: r.status, count: 0 };
+      const j = await r.json().catch(() => ({}));
+      const list = Array.isArray(j.cards) ? j.cards : (Array.isArray(j) ? j : []);
+      let n = 0;
+      let KF = null;
+      try { if (typeof indexedDB !== "undefined") KF = await import("./src/kreator-foto.js"); } catch (e) {}
+      for (const item of list) {
+        const fan = typeof item.json === "string" ? JSON.parse(item.json) : (item.json || item);
+        if (!fan || !fan.k) continue;
+        const imgUrl = item.img_url || "";
+        fanDodaj(fan, imgUrl);
+        if (KF) { try { await KF.saveFanCard(fan); } catch (e) {} }
+        n++;
+      }
+      if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+      return { ok: true, count: n };
+    } catch (e) { return { ok: false, err: String(e && e.message || e), count: 0 }; }
+  }
+
+  // M4-K7: eksport kart fanowskich z talii do pokoju Multi (limit 15 własnych zdjęć) + tymczasowe wczytanie kart rywala.
+  function eksportDoPokoju(deckObj) {
+    const out = [], missing = [];
+    let photos = 0;
+    if (!deckObj || !deckObj.cards) return { ok: true, fan_cards: out, photos: 0, missing };
+    for (const pid of Object.keys(deckObj.cards)) {
+      if (!String(pid).startsWith("fan-")) continue;
+      const rec = REGISTERED.get(pid);
+      if (!rec || !rec.fan) { missing.push(pid); continue; }
+      const f = stripLocal(rec.fan);
+      if (f.il && f.il.rodzaj === "zdjecie") photos++;
+      out.push(f);
+    }
+    if (missing.length) return { ok: false, reason: "missing", missing, fan_cards: out, photos };
+    if (photos > MAX_ROOM_PHOTOS) return { ok: false, reason: "photo_limit", max: MAX_ROOM_PHOTOS, fan_cards: out, photos };
+    return { ok: true, fan_cards: out, photos, missing };
+  }
+  function wczytajZPokoju(fanCards) {
+    if (!Array.isArray(fanCards) || !fanCards.length) return 0;
+    let n = 0;
+    for (const f of fanCards) {
+      if (!f || !f.k || REGISTERED.has(f.k)) continue;
+      fanDodaj(f, f.img_url || "");
+      ROOM_TEMP.add(f.k);
+      n++;
+    }
+    return n;
+  }
+  function wyczyscZPokoju() {
+    let n = 0;
+    for (const k of [...ROOM_TEMP]) {
+      fanUsun(k);
+      ROOM_TEMP.delete(k);
+      n++;
+    }
+    return n;
+  }
+
+  window.FAN_REG = {
+    fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie,
+    probaSide, wyprobuj, deckMaFan, initFromIdb,
+    syncPobierz, syncZapisz, syncUsun, syncImgWlaczone, syncImgUstaw,
+    eksportDoPokoju, wczytajZPokoju, wyczyscZPokoju,
+    list: () => [...REGISTERED.values()]
+  };
+  // Wczytanie robi boot() (17-boot-events.js) po zbudowaniu BYKEY/PRINTS; tu tylko zabezpieczenie, gdyby boot był szybszy niż ten plik.
+  if (typeof READY !== "undefined" && READY) initFromIdb().then(() => syncPobierz());
+})();
+/* Nowy kreator kart (flaga kreator2): #kreator jako osobna warstwa, leniwy import src/kreator2.js. */
+(function(){
+  let mod=null;
+  /* Aplikacja ma na telefonie skalę 75%. Edytor i kreator są zaprojektowane na 360 px, więc na czas otwarcia dostają 100% (przyciski 44 px, a nie 33). */
+  const skala=()=>setTimeout(()=>{ const v=document.getElementById("vp"); if(!v||typeof VP0==="undefined"||!/initial-scale=0\./.test(VP0)) return; const on=document.body.matches(".ed5-on,.kr2-on"), pelna="width=device-width,initial-scale=1";
+    if(on){ v.content=pelna; return; } if(v.content!==pelna) return;
+    const sc=VP0.match(/initial-scale=([\d.]+)/)[1]; v.content=VP0+",maximum-scale="+sc; /* bez tego przeglądarka zostaje przy 100% */ setTimeout(()=>{ if(!document.body.matches(".ed5-on,.kr2-on")&&v.content===VP0+",maximum-scale="+sc) v.content=VP0; },400); },0);
+  async function sync(){
+    const on=location.hash==="#kreator"; document.body.classList.toggle("kr2-on",on); skala();
+    if(!on){ if(mod) mod.hide(); return; }
+    if(typeof READY==="undefined"||!READY) return void setTimeout(sync,150);
+    let el=document.getElementById("kr2"); if(!el){ el=document.createElement("section"); el.id="kr2"; document.body.append(el); }
+    try{ mod=mod||await import("./src/kreator2.js"); await mod.mount(el); }catch(e){ console.error(e); el.textContent="Nie udało się wczytać kreatora. Odśwież stronę. / The card maker didn't load. Reload the page."; }
+  }
+  window.addEventListener("hashchange",sync);
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#flowTabs [data-ftab]"); if(b&&b.dataset.ftab==="kreator") location.hash="#kreator"; },true);
+  if(location.hash==="#kreator") sync();
 })();
 </script>
 

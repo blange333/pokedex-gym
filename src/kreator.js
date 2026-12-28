@@ -4,8 +4,11 @@ import * as KV from "./karta-widok.js";
 import * as KF from "./kreator-foto.js";
 import * as KL from "./klocki.js";
 import "./kreator-moc.js";
+import { DRAFT_KEY, starterTemplate } from "./kreator-stan.js";
+import { toRenderModel, exportCardBlob, cardImageDataUrl, exportPrintSheetBlob } from "./kreator-eksport.js";
+import { dexCardsList, loadDexCardImage } from "./kreator-dex.js";
+export { starterTemplate, toRenderModel, exportCardBlob, cardImageDataUrl, exportPrintSheetBlob };
 
-const DRAFT_KEY = "ptcg-kreator-draft-v1";
 const LIB_IL = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1", "johto-2", "johto-3"];
 const LIB_PO = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "johto-1"];
 
@@ -139,155 +142,8 @@ function uiLang() {
   return l.startsWith("en") ? "en" : "pl";
 }
 
-export function starterTemplate(typ = "pokemon") {
-  if (typ === "supporter") return { schema: "fancard/v1", typ: "supporter", n: "Tosia's Cheer", autor: "Tosia", e: "Draw 3 cards.", epl: "Dobierz 3 karty.", il: { rodzaj: "biblioteka", id: "league-1", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "dobierz_trener", ile: 3 }] };
-  if (typ === "item") return { schema: "fancard/v1", typ: "item", n: "Super Snack", autor: "Tosia", e: "Heal 40 damage from 1 of your Pokémon.", epl: "Wylecz 40 obrażeń z 1 swojego Pokémona.", il: { rodzaj: "biblioteka", id: "grass-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "leczenie_trener", ile: 40 }] };
-  if (typ === "tool") return { schema: "fancard/v1", typ: "tool", n: "Lucky Scarf", autor: "Tosia", e: "The Pokémon this card is attached to gets +30 HP.", epl: "Pokémon z tym narzędziem ma +30 PŻ.", il: { rodzaj: "biblioteka", id: "water-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "tool_hp", ile: 30 }] };
-  if (typ === "stadium") return { schema: "fancard/v1", typ: "stadium", n: "Tosia's Arena", autor: "Tosia", t: "Fire", e: "Each Stage 2 Pokémon in play (both yours and your opponent's) gets -30 HP.", epl: "Każdy Pokémon Stage 2 w grze ma o 30 PŻ mniej.", il: { rodzaj: "biblioteka", id: "fire-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "stadion_hp_stage2", ile: 30 }] };
-  return {
-    schema: "fancard/v1", typ: "pokemon", n: "Tosia's Sparky", autor: "Tosia",
-    etap: "Basic", odmiana: null, ewolucja: null,
-    hp: 90, t: "Lightning", w: "Fighting", rc: 1,
-    ab: [],
-    at: [{ n: "Spark Jump", cost: ["Lightning", "Colorless"], d: "40", e: "", klocki: [] }],
-    il: { rodzaj: "biblioteka", id: "elec-3", kadr: [0.5, 0.5, 1] },
-    portret: ""
-  };
-}
-
-export function toRenderModel(card, extra = {}) {
-  const base = {
-    typ: card.typ || "pokemon",
-    n: card.n || "Fan Card",
-    boss: false,
-    lv: (card.moc && card.moc.mocna ? "MOCNA · " : "") + "Fan-made",
-    il: card.il && card.il.id ? card.il.id : "fire-3"
-  };
-  if (base.typ !== "pokemon") {
-    return { ...base, t: card.t || undefined, e: card.e || "Draw 2 cards.", ...extra };
-  }
-  return {
-    ...base,
-    etap: card.etap || "Basic",
-    odmiana: card.odmiana || undefined,
-    ewolucja: card.ewolucja || undefined,
-    trener: card.autor || "",
-    hp: Number(card.hp) || 70,
-    t: card.t || "Lightning",
-    w: card.w || undefined,
-    rc: Number.isInteger(card.rc) ? card.rc : 1,
-    ab: Array.isArray(card.ab) ? card.ab : [],
-    at: Array.isArray(card.at) ? card.at : [],
-    portret: card.portret || "",
-    ...extra
-  };
-}
-
 const escH = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const svgIco = name => (typeof window !== "undefined" && typeof window.uiIcon === "function") ? window.uiIcon(name) : "";
-
-// Eksport karty do PNG lub WebP (750×1049) z pełnym osadzeniem zasobów (data URL) przez SVG foreignObject -> Canvas.
-export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", basePath = "./tools/karty/", opt = {}) {
-  const cache = new Map();
-  const fetchDataUrl = async (url) => {
-    if (cache.has(url)) return cache.get(url);
-    const r = await fetch(url);
-    if (!r.ok) throw new Error("HTTP " + r.status + " " + url);
-    const b = await r.blob();
-    const u = await KF.blobToDataUrl(b);
-    cache.set(url, u);
-    return u;
-  };
-  const rm = toRenderModel(card);
-  const needFiles = new Set();
-  const T0 = { stadium: "Stadium", supporter: "Supporter", item: "Item", tool: "Tool", tm: "Item", ace: "AceSpec", energy: "Energy" }[rm.typ];
-  needFiles.add("plyty/" + (T0 || rm.t) + ".webp");
-  if (rm.ab && rm.ab.length) needFiles.add("ability.webp");
-  for (const [, f] of KV.KROJE) needFiles.add("font/" + f);
-  for (const ty of KV.TYPY) needFiles.add("energie/" + ty + (ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"));
-  await Promise.all([...needFiles].map(p => fetchDataUrl(basePath + p).catch(() => "")));
-
-  const resolveOb = async (kat, id) => {
-    if (kat === "ilustracje" && card.il && card.il.rodzaj === "zdjecie" && imgDataUrlMap.has(id)) return imgDataUrlMap.get(id);
-    if (kat === "portrety" && id && imgDataUrlMap.has(id)) return imgDataUrlMap.get(id);
-    return await fetchDataUrl(`${basePath}${kat}/${id}.webp`);
-  };
-  const ilUrl = await resolveOb("ilustracje", rm.il);
-  const poUrl = rm.typ === "pokemon" && rm.portret ? await resolveOb("portrety", rm.portret) : "";
-
-  const zasInline = {
-    plik: p => cache.get(basePath + p) || (basePath + p),
-    obraz: (kat) => kat === "ilustracje" ? ilUrl : poUrl
-  };
-  const bodyHtml = KV.html(rm, zasInline);
-  const tmp = document.createElement("div");
-  tmp.innerHTML = bodyHtml;
-  const xhtml = new XMLSerializer().serializeToString(tmp.firstElementChild);
-  const styleText = KV.krojeCss(zasInline) + KV.CSS;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${KV.SZER}" height="${KV.WYS}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${styleText}]]></style>${xhtml}</div></foreignObject></svg>`;
-  const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  const img = await KF.loadImgElement(svgUrl);
-  const c = document.createElement("canvas");
-  const outW = opt.w || 750;
-  c.width = outW; c.height = Math.round(KV.WYS * outW / KV.SZER);
-  const g = c.getContext("2d");
-  g.imageSmoothingEnabled = true;
-  g.imageSmoothingQuality = "high";
-  g.drawImage(img, 0, 0, c.width, c.height);
-  const out = await new Promise(r => c.toBlob(r, mime, mime === "image/webp" ? (opt.q || 0.9) : undefined));
-  if (!out) throw new Error("Canvas export failed");
-  return out;
-}
-
-// Obraz całej karty do gry (plansza, ręka, powiększenie): WebP, schodzi z wielkością i jakością aż zmieści się w limicie.
-export async function cardImageDataUrl(card, imgDataUrlMap, basePath = "./tools/karty/", maxBytes = 120 * 1024) {
-  let last = null;
-  for (const [w, q] of [[600, 0.8], [500, 0.7], [420, 0.6], [360, 0.5], [300, 0.4]]) {
-    last = await exportCardBlob(card, imgDataUrlMap, "image/webp", basePath, { w, q });
-    if (last.size <= maxBytes) break;
-  }
-  return KF.blobToDataUrl(last);
-}
-
-// Eksport arkusza A4 do druku (300 DPI: 2480×3508 px, 4 kopie po 63×88 mm = 744×1039 px ze znacznikami cięcia).
-export async function exportPrintSheetBlob(card, imgDataUrlMap, copies = 4, basePath = "./tools/karty/") {
-  const cardBlob = await exportCardBlob(card, imgDataUrlMap, "image/png", basePath);
-  const url = URL.createObjectURL(cardBlob);
-  try {
-    const img = await KF.loadImgElement(url);
-    const W = 2480, H = 3508, CW = 744, CH = 1039, GAP = 90;
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    g.fillStyle = "#ffffff";
-    g.fillRect(0, 0, W, H);
-    const cols = 2, rows = Math.ceil(Math.min(4, Math.max(1, copies)) / 2);
-    const startX = Math.round((W - (cols * CW + (cols - 1) * GAP)) / 2);
-    const startY = Math.round((H - (rows * CH + (rows - 1) * GAP)) / 2);
-    g.strokeStyle = "#666666";
-    g.lineWidth = 2;
-    const mark = (x, y) => {
-      const m = 24, o = 8;
-      // 4 narożniki cięcia
-      for (const [cx, cy, sx, sy] of [[x, y, -1, -1], [x + CW, y, 1, -1], [x, y + CH, -1, 1], [x + CW, y + CH, 1, 1]]) {
-        g.beginPath(); g.moveTo(cx + sx * o, cy); g.lineTo(cx + sx * (o + m), cy); g.stroke();
-        g.beginPath(); g.moveTo(cx, cy + sy * o); g.lineTo(cx, cy + sy * (o + m)); g.stroke();
-      }
-    };
-    const n = Math.min(4, Math.max(1, copies));
-    for (let i = 0; i < n; i++) {
-      const x = startX + (i % 2) * (CW + GAP);
-      const y = startY + Math.floor(i / 2) * (CH + GAP);
-      g.drawImage(img, x, y, CW, CH);
-      mark(x, y);
-    }
-    const out = await new Promise(r => c.toBlob(r, "image/png"));
-    if (!out) throw new Error("Print sheet export failed");
-    return out;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 // Jeden nasłuch przewijania na całą stronę; czyta stan bieżącego mount() przez `live` (nie z pierwszego otwarcia).
 let live = null, scrollBound = false;
@@ -467,23 +323,8 @@ export function mount(rootEl, opts = {}) {
       <p class="hint" style="margin:0">${escH(statusMsg || L.savedDraft)}</p>`;
   }
 
-  function dexCardsList() {
-    if (typeof CARDS === "undefined" || !Array.isArray(CARDS) || typeof PRINTS === "undefined") return [];
-    const q = dexQ.trim().toLowerCase();
-    const out = [];
-    for (const c of CARDS) {
-      if (!c || c.fan || !c.p || !c.p.length) continue;
-      if (q && !(c.n || "").toLowerCase().includes(q)) continue;
-      const pid = c.p.find(id => PRINTS[id] && (PRINTS[id].im || PRINTS[id].art));
-      if (!pid) continue;
-      out.push({ c, p: PRINTS[pid] });
-      if (out.length >= 18) break;
-    }
-    return out;
-  }
-
   function renderDexGrid(L) {
-    const items = dexCardsList();
+    const items = dexCardsList(dexQ);
     if (!items.length) return `<p class="hint" style="margin:4px 0">${escH(L.dexEmpty)}</p>`;
     return `<div class="kr-thumbs" style="grid-template-columns:repeat(auto-fill,minmax(76px,1fr))">${items.map(({ c, p }) => {
       const st = typeof bg === "function" ? bg(p, "t") : "";
@@ -496,31 +337,6 @@ export function mount(rootEl, opts = {}) {
       <input type="search" class="kr-inp" id="krDexSearch" value="${escH(dexQ)}" placeholder="${escH(L.dexPh)}" autocomplete="off">
       <div id="krDexResults">${renderDexGrid(L)}</div>
     </div>`;
-  }
-
-  async function loadDexCardImage(p) {
-    const tcgdexUrl = () => {
-      const s = (p.s || "").slice(0, 2) === "me" || p.s === "30th" ? "me" : "sv";
-      return `https://assets.tcgdex.net/en/${s}/${p.s}/${p.n}/high.webp`;
-    };
-    if (p.art) return await KF.loadImgElement(p.art);
-    if (typeof PAGES !== "undefined" && PAGES && typeof pgImg === "function") {
-      return await KF.loadImgElement(pgImg(p, "l"));
-    }
-    if (p.im && Array.isArray(p.im[1])) {
-      try {
-        const [sh, idx] = p.im[1];
-        const sheet = await KF.loadImgElement(`img/l${sh}.webp`);
-        const tw = sheet.naturalWidth / 4, th = sheet.naturalHeight / 3;
-        const col = idx % 4, row = Math.floor(idx / 4);
-        const c = document.createElement("canvas");
-        c.width = Math.round(tw); c.height = Math.round(th);
-        c.getContext("2d").drawImage(sheet, col * tw, row * th, tw, th, 0, 0, c.width, c.height);
-        const url = c.toDataURL("image/png");
-        return await KF.loadImgElement(url);
-      } catch {}
-    }
-    return await KF.loadImgElement(tcgdexUrl());
   }
 
   function updateCropTransform() {

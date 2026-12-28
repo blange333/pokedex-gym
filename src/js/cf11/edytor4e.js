@@ -327,10 +327,9 @@ function e4Act(el,ev){
         const c=CARDS.find(x=>x.k===k), s0=e4Sd(k), effM=s0.data&&s0.data.effects&&s0.data.effects[st.sel];
         if(m&&ad&&c&&effM){
           const rec=m.recalcDraft(ad,c,effM,it.cur);
-          if(rec&&rec.ok&&rec.eff){
-            const draftFlow=Object.assign({},s0.data,{approved:true,effects:s0.data.effects.map((x,i)=>i===st.sel?rec.eff:x)});
-            if(typeof FLOWX!=="undefined"&&FLOWX.saved) FLOWX.saved.set(k,draftFlow);
-            window.cfSandboxStart(k);
+          if(rec&&rec.ok&&rec.effect){
+            const draftFlow=Object.assign({},s0.data,{approved:true,effects:s0.data.effects.map((x,i)=>i===st.sel?rec.effect:x)});
+            m.sandboxWithDraft(k,draftFlow);
             return;
           }
         }
