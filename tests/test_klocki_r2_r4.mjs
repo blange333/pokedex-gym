@@ -11,8 +11,8 @@ const catalog = JSON.parse(fs.readFileSync(path.join(R, "data/klocki.json"), "ut
 let bad = 0, all = 0;
 const T = (name, ok, info) => { all++; if (!ok) bad++; console.log(`  ${ok ? "ok  " : "BŁĄD"} ${name}${ok ? "" : "  → " + JSON.stringify(info)}`); };
 
-console.log("A. Katalog 26 klocków (R2 + 2. fala Trenerów/Tool/Stadium)");
-T("dokładnie 26 klocków w katalogu", catalog.klocki.length === 26, catalog.klocki.length);
+console.log("A. Katalog 30 klocków (R2 + 2. fala Trenerów/Tool/Stadium)");
+T("dokładnie 30 klocków w katalogu", catalog.klocki.length === 30, catalog.klocki.length);
 T("po R3: ataki/supporter/item mają droga === 'A', pasywne zdolności/tool/stadium 'B'", catalog.klocki.every(k => (k.gdzie.includes("zdolnosc") || k.gdzie.includes("tool") || k.gdzie.includes("stadium")) ? k.droga === "B" : k.droga === "A"));
 
 for (const spec of catalog.klocki) {
@@ -46,6 +46,15 @@ T("lawka: stara karta bez pola cel = „dowolny”", KL.renderBlockEn(LW, { ile:
 T("lawka: zraniony ma tekst jak na prawdziwej karcie i tańszą siłę", KL.renderBlockEn(LW, { ile: 120, cel: "zraniony" }) === "This attack also does 120 damage to 1 of your opponent's Benched Pokémon that has any damage counters on it. (Don't apply Weakness and Resistance for Benched Pokémon.)" && /znaczniki obrażeń/.test(KL.renderBlockPl(LW, { ile: 120, cel: "zraniony" })) && mL({ ile: 120, cel: "zraniony" }) === 5.04 && mL({ ile: 120, cel: "dowolny" }) === 8.4);
 const MEOW = { typ: "pokemon", etap: "Stage 2", odmiana: "ex", hp: 320, rc: 2, at: [{ cost: ["Grass", "Grass"], d: "120", klocki: [{ id: "lawka", ile: 120, cel: "zraniony" }] }] };
 T("Meowscarada ex z Delta Reign da się odtworzyć i mieści się w budżecie", !KL.calcPower(MEOW, catalog).mocna, KL.calcPower(MEOW, catalog));
+
+// Prawdziwe karty z Pitch Black: teksty co do znaku
+const TX = (id, o, t) => { const e = KL.renderBlockEn(KL.byId(catalog).get(id), o); T("tekst jak na karcie: " + id, e === t, e); };
+TX("wiecej_gdy", { war: "pusta_reka", ile: 160 }, "If you have no cards in your hand, this attack does 160 more damage.");
+TX("kolce_atak", { ile: 12 }, "During your opponent's next turn, if this Pokémon is damaged by an attack (even if this Pokémon is Knocked Out), place 12 damage counters on the Attacking Pokémon.");
+TX("zamiana_atak", {}, "Switch this Pokémon with 1 of your Benched Pokémon.");
+TX("za_energie", { ile: 60, typ: "Lightning" }, "This attack does 60 damage for each {L} Energy attached to this Pokémon.");
+const PBL = { slowbro: { typ: "pokemon", etap: "Stage 1", hp: 130, rc: 3, at: [{ cost: ["Psychic"], d: "50", klocki: [{ id: "wiecej_gdy", war: "pusta_reka", ile: 160 }] }, { cost: ["Colorless", "Colorless", "Colorless"], d: "110", klocki: [] }] }, megaSlowbro: { typ: "pokemon", etap: "Stage 1", odmiana: "mega", hp: 330, rc: 3, at: [{ cost: ["Psychic", "Psychic", "Psychic"], d: "180", klocki: [{ id: "kolce_atak", ile: 12 }] }] }, megaZeraora: { typ: "pokemon", etap: "Basic", odmiana: "mega", hp: 270, rc: 1, at: [{ cost: ["Lightning"], d: "60×", klocki: [{ id: "za_energie", ile: 60, typ: "Lightning" }] }, { cost: ["Lightning", "Lightning", "Lightning"], d: "150", klocki: [{ id: "zamiana_atak" }] }] } };
+for (const [n, c] of Object.entries(PBL)) console.log("       siła " + n + ": " + JSON.stringify(KL.calcPower(c, catalog)));
 
 console.log("B. Round-trip 14 klocków w silniku (cardToFlow / atkFx / _S) + R4 (fanDodaj)");
 process.env.SITE = process.env.SITE || R;

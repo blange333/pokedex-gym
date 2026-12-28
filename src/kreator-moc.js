@@ -13,7 +13,7 @@ const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 const BLOCK_ICO = {
   stan: "energy", wiecej_za: "plus", monety_x: "coin", lawka: "target", dla_siebie: "flame",
   dobierz_atak: "cards", wylecz_siebie: "heart", odrzuc_energie: "flame",
-  mniej_obrazen: "shield", kolce: "swords", przetrwa: "star", drozsze_wycofanie: "anchor",
+  mniej_obrazen: "shield", wiecej_gdy: "plus", za_energie: "energy", kolce_atak: "swords", zamiana_atak: "swap", kolce: "swords", przetrwa: "star", drozsze_wycofanie: "anchor",
   leczenie_trener: "heart", dobierz_trener: "cards", szukaj_pokemon: "search",
   gust_trener: "target", zamien_aktywnego: "swap", odrzuc_reke_dobierz: "refresh",
   odrzuc_energie_rywala: "ban", dolacz_energie_odrzuc: "energy", obrona_trener: "shield",

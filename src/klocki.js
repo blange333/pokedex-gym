@@ -7,6 +7,8 @@ const STAN_PL = {
   Poisoned: "zatruty"
 };
 
+const SYM_E = { Grass: "G", Fire: "R", Water: "W", Lightning: "L", Psychic: "P", Fighting: "F", Darkness: "D", Metal: "M" };
+
 export function byId(catalog) {
   const m = new Map();
   for (const k of (catalog && catalog.klocki) || []) m.set(k.id, k);
@@ -43,6 +45,14 @@ export function renderBlockEn(spec, inst) {
       return `This attack does ${v.ile} more damage for each Energy attached to this Pokémon.`;
     case "monety_x":
       return `Flip ${v.rzuty} coins. This attack does ${v.za} damage for each heads.`;
+    case "wiecej_gdy":
+      return `If ${v.war === "pusta_reka" ? "you have no cards in your hand" : v.war === "rywal_ex" ? "your opponent's Active Pokémon is a Pokémon ex" : "your opponent's Active Pokémon already has any damage counters on it"}, this attack does ${v.ile} more damage.`;
+    case "za_energie":
+      return `This attack does ${v.ile} damage for each ${SYM_E[v.typ] ? `{${SYM_E[v.typ]}} ` : ""}Energy attached to this Pokémon.`;
+    case "kolce_atak":
+      return `During your opponent's next turn, if this Pokémon is damaged by an attack (even if this Pokémon is Knocked Out), place ${v.ile} damage counters on the Attacking Pokémon.`;
+    case "zamiana_atak":
+      return "Switch this Pokémon with 1 of your Benched Pokémon.";
     case "lawka":
       return `This attack also does ${v.ile} damage to 1 of your opponent's Benched Pokémon${v.cel === "zraniony" ? " that has any damage counters on it" : ""}. (Don't apply Weakness and Resistance for Benched Pokémon.)`;
     case "dla_siebie":
@@ -112,6 +122,14 @@ export function renderBlockPl(spec, inst) {
       return `Ten atak zadaje o ${v.ile} więcej obrażeń za każdą Energię dołączoną do tego Pokémona.`;
     case "monety_x":
       return `Rzuć ${v.rzuty} monetami. Ten atak zadaje ${v.za} obrażeń za każdego orła.`;
+    case "wiecej_gdy":
+      return `Jeśli ${v.war === "pusta_reka" ? "nie masz kart na ręce" : v.war === "rywal_ex" ? "Aktywny Pokémon rywala to Pokémon ex" : "Aktywny Pokémon rywala ma już znaczniki obrażeń"}, ten atak zadaje o ${v.ile} więcej obrażeń.`;
+    case "za_energie":
+      return `Ten atak zadaje ${v.ile} obrażeń za każdą Energię${SYM_E[v.typ] ? ` typu ${typNazwa(v.typ)}` : ""} dołączoną do tego Pokémona.`;
+    case "kolce_atak":
+      return `W następnej turze rywala, jeśli ten Pokémon dostanie obrażenia od ataku (nawet gdy zostanie znokautowany), połóż ${v.ile} ${v.ile < 5 ? "znaczniki" : "znaczników"} obrażeń na atakującym Pokémonie.`;
+    case "zamiana_atak":
+      return "Zamień tego Pokémona z 1 Pokémonem ze swojej Ławki.";
     case "lawka":
       return `Ten atak zadaje też ${v.ile} obrażeń 1 Pokémonowi na Ławce rywala${v.cel === "zraniony" ? ", na którym są już znaczniki obrażeń" : ""}.`;
     case "dla_siebie":
@@ -176,6 +194,8 @@ export function blockPower(spec, inst) {
     return base * (v.moneta ? (m.moneta || 0.5) : 1);
   }
   if (spec.id === "wiecej_za") return (m.baza || 1) + ((v.ile || 10) / 10) * (m.za10 || 0.8);
+  if (spec.id === "wiecej_gdy") return ((v.ile || 0) / 10) * m.za10 * (m[v.war] || 1);
+  if (spec.id === "za_energie") return ((v.ile || 0) / 10) * m.za10 * (SYM_E[v.typ] ? m.typ : 1);
   if (spec.id === "lawka") return ((v.ile || 0) / 10) * (m.za10 || 0.7) * (v.cel === "zraniony" ? (m.zraniony || 0.6) : 1);
   if (spec.id === "monety_x") return ((v.rzuty || 2) * (v.za || 20) * 0.5 / 10) * (m.za10sr || 0.45);
   if (spec.id === "odrzuc_energie_rywala") return (m.stale || 3.5) * (v.moneta ? (m.moneta || 0.55) : 1);

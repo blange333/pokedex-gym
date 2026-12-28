@@ -7,6 +7,29 @@
   const MAX_CARD_JSON_BYTES = 8 * 1024;
   const SUB_MAP = { supporter: "Supporter", item: "Item", tool: "Tool", stadium: "Stadium", tm: "Tool", ace: "Item", energy: "Special" };
 
+  /* Silnik poznaje po zapisie obrażeń, że atak coś dolicza („50+”) albo mnoży („30×”); kreator trzyma samą liczbę. */
+  function dmgZapis(a) {
+    const K = a.klocki || [], x = K.find(b => b.id === "za_energie" || b.id === "monety_x"), d = String(a.d || "");
+    if (x) return (x.id === "monety_x" ? x.za : x.ile) + "×";
+    return /^\d+$/.test(d) && K.some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? d + "+" : d;
+  }
+  /* Dwa efekty na jednym ataku: wiele wzorców silnika działa tylko na początku tekstu, więc każdy efekt czytamy osobno i łączymy wyniki. */
+  const FAN_ZDANIA = new Map(), FAN_FX = new WeakMap(), SY = { G: "Grass", R: "Fire", W: "Water", L: "Lightning", P: "Psychic", F: "Fighting", D: "Darkness", M: "Metal" };
+  function zdania(e) {
+    const L = [];
+    for (const z of String(e || "").split(/(?<=[.)])\s+/)) if (L.length && (/^\(/.test(z) || /^Flip (a|\d+) coins?\.$/.test(L[L.length - 1]))) L[L.length - 1] += " " + z; else if (z) L.push(z);
+    return L;
+  }
+  if (typeof atkFx === "function") {
+    const _fx = atkFx;
+    atkFx = function (a) {
+      const Z = a && a.e && FAN_ZDANIA.get(a.e); if (!Z) return _fx(a);
+      if (FAN_FX.has(a)) return FAN_FX.get(a);
+      const o = {}; for (const e of Z) { const swoj = !a.ctext || e === a.ctext, f = _fx({ ...a, e, bonus: swoj ? a.bonus : 0, cond: swoj ? a.cond : "", ctext: swoj ? a.ctext : "" }); for (const [k, v] of Object.entries(f)) if (o[k] == null || o[k] === false) o[k] = v; const m = /^This attack does \d+ damage for each \{([A-Z])\} Energy attached to this/.exec(e); if (m) o.perETy = SY[m[1]]; }
+      FAN_FX.set(a, o); return o;
+    };
+  }
+
   function toEngineCard(fan, imgUrl) {
     const typ = fan.typ || "pokemon";
     const k = fan.k || ("fan-" + Date.now().toString(36));
@@ -18,7 +41,7 @@
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
       r: [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
       ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
-      at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: String(a.d || ""), e: a.e || "", epl: a.epl || "" })),
+      at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: dmgZapis(a), e: a.e || "", epl: a.epl || "" })),
       ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
       mega: fan.odmiana === "mega" ? 1 : 0,
       tera: fan.odmiana === "tera" ? 1 : 0,
@@ -48,7 +71,7 @@
       c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
       if (typeof xSim === "function") xSim(c);
       c._roles = typeof ROLES !== "undefined" ? ROLES.filter(r => r.re.test(c._sup)).map(r => r.id) : [];
-      c._atks = typeof parseAtk === "function" ? (c.at || []).map(parseAtk) : [];
+      c._atks = typeof parseAtk === "function" ? (c.at || []).map(a => { const z = c.fan ? zdania(a.e).find(x => /does \d+ more damage/i.test(x)) : ""; return z ? { ...parseAtk({ ...a, e: z }), e: a.e } : parseAtk(a); }) : [];
       c._dmg = Math.max(0, ...c._atks.map(a => a.eff || 0));
       const best = c._atks.slice().sort((a, b) => ((b.eff || 0) - 15 * (b.cost || 0)) - ((a.eff || 0) - 15 * (a.cost || 0)) || (b.eff || 0) - (a.eff || 0))[0];
       c._best = best || null; c._need = best ? best.need : {}; c._cost = best ? best.cost : 0; c._atk = best ? best.n : "";
@@ -75,6 +98,7 @@
       const ix = CARDS.findIndex(x => x && x.k === c.k);
       if (ix >= 0) CARDS[ix] = c; else CARDS.push(c);
     }
+    for (const a of c.at || []) if (a.e) FAN_ZDANIA.set(a.e, zdania(a.e));
     prepFanCard(c);
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
     ensureSet();
