@@ -37,8 +37,27 @@ export async function engine(cards) {
     for (const [c, v] of L) { const r = recalc(c, v); if (!r.ok) return { ok: false, why: r.why }; const i = effectAt(f, c); f.effects[i] = { ...r.effect, id: f.effects[i].id, name: c.en, kind: c.kd }; }
     return { ok: true, flow: f };
   }
+  /* Świeży efekt do gry: klocki silnika przeliczone z opisu v2, tekst karty i sam opis bez zmian. */
+  function fresh(c, e) {
+    const r = recalc(c, e.v2); if (!r.ok) return { ok: false, why: r.why };
+    const o = { ...e, sents: Array.isArray(e.sents) && e.sents.length ? e.sents : (e.v2.sentences || []).map(t => ({ t, st: "ok" })), v2stale: false }; for (const k of ["nodes", "edges", "cols", "rows", "status", "requires", "onlyIf", "restrictions"]) if (r.effect[k] === undefined) delete o[k]; else o[k] = cl(r.effect[k]);
+    delete o.draft; const q = X.compile(BY.get(c.k), typeof window.fxPre === "function" ? window.fxPre(cl(o)) : cl(o), "approve"); return q && q.ok ? { ok: true, effect: o } : { ok: false, why: (q && q.why) || "" };
+  }
+  /* Zatwierdzenie karty do gry: tylko po kliknięciu człowieka. items = wszystkie efekty tej karty, takie, jakie człowiek widział.
+     Samo approved:true zostawiłoby w grze stare klocki szkicu, więc każdy zmieniony opis jest tu przeliczany. */
+  async function approve(items) {
+    const c0 = items[0], url = "api/card-flows/" + encodeURIComponent(c0.k), g = await fetch(url, { cache: "no-store" }); if (!g.ok) return { st: g.status === 404 ? "conflict" : "error" };
+    const f = await g.json(); if (!c0.flow || +f.rev !== +c0.flow.rev || !same(f.effects, c0.flow.effects)) return { st: "conflict" };
+    for (let i = 0; i < f.effects.length; i++) { const e = f.effects[i]; if (!e.v2stale) continue; const c = items.find(x => x.ix === i); if (!c || !e.v2) return { st: "nocompile" }; const r = fresh(c, e); if (!r.ok) return { st: "nocompile", why: r.why }; f.effects[i] = r.effect; }
+    const N = f.effects.flatMap(e => e.nodes || []), F = [["gate", n => n.op === "gate"], ["res", n => n.op === "did" || n.op === "may"], ["scale", n => n.params && n.params.scale], ["window", n => n.op === "lasting"]];
+    f.schema = "cardflow/v1.1"; if (f.effects.some(e => e.v2)) { f.ir = "1.1g"; f.features = F.filter(([, t]) => N.some(t)).map(([k]) => k); } f.approved = true; f.source = "manual"; delete f.updatedAt;
+    const body = JSON.stringify(f); if (new TextEncoder().encode(body).length > 65000) return { st: "big" };
+    const r = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body }); if (!r.ok) return { st: r.status === 409 ? "conflict" : "error" };
+    const j = await r.json().catch(() => ({})); f.rev = j.rev; f.updatedAt = j.updatedAt;
+    if (X.saved) X.saved.set(c0.k, f); if (X.drafts) X.drafts.delete(c0.k); const U = window.CF11UI; if (U) { if (U.reg) delete U.reg[c0.k]; if (U.regFlow) U.regFlow(f); } return { st: "ok", flow: f };
+  }
   return {
-    recalc, flowWith,
+    recalc, flowWith, fresh, approve,
     tryOut: L => { const r = flowWith(L); return r.ok ? !!sandboxWithDraft(L[0][0].k, r.flow) : false; },
     /* po 2 partie, żeby ekran nie zamarzał; te same ziarna co jedno porównanie 16 partii */
     async compare(L, tick = () => {}) {

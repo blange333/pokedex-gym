@@ -25,6 +25,16 @@ try {
   const L = await pg.evaluate(() => ({ n: E5.items().length, v2: E5.items().filter(c => c.v).length, w: document.documentElement.scrollWidth, inne: [...document.body.children].filter(e => e.id !== "ed5" && e.offsetHeight).length }));
   ok("lista: 899 efektów z opisem, reszta strony ukryta, bez przewijania w bok", L.v2 === 899 && L.n > 1900 && L.w <= 360 && !L.inne, L);
 
+  // A0. lista „To check”: zgodne karty nie trafiają, każda zła zmiana trafia
+  const Q = await pg.evaluate(async () => {
+    const Z = await import("/src/cardflow-zdania.js"), box = document.getElementById("ed5"), tab = t => { [...box.querySelectorAll(".e5-tabs button")].find(b => b.textContent === t).click(); return +/^(\d+)/.exec(box.querySelector(".e5-hdr p").textContent)[1]; };
+    const n = { fix: tab("To check"), ed: tab("Drafts"), no: tab("No steps"), all: tab("All") }, st = E5.state().st0, zle = E5.items().filter(c => ["differs", "form"].includes(st.get(c.id))).length, bezV = E5.items().filter(c => !c.v).length;
+    let zm = 0; const cicho = [], ED = E5.state().ED; for (const c of E5.items()) { if (!c.v || !["same", "wording"].includes(st.get(c.id))) continue; const i = c.v.effects.findIndex(x => typeof x.n === "number"); if (i < 0) continue; const v = JSON.parse(JSON.stringify(c.v)); v.effects[i].n += 1; ED[c.id] = v; zm++; }
+    const po = tab("To check"), dr = tab("Drafts"), w = document.documentElement.scrollWidth, tagi = box.querySelectorAll(".e5-row .e5-tag.e5-bad").length, wier = box.querySelectorAll(".e5-row").length; for (const k of Object.keys(ED)) { const c = E5.items().find(x => x.id === k); if (!["differs", "form"].includes(Z.compare(ED[k], c.src, { d: c.d, kind: c.kd }).state)) cicho.push(c.n); delete ED[k]; } tab("To check");
+    return { n, zle, bezV, zm, po, dr, cicho, w, tagi, wier };
+  });
+  ok(`„To check”: ${Q.n.fix} kart przed zmianami; po ${Q.zm} złych zmianach ${Q.po}`, Q.n.fix === Q.zle && Q.n.fix < 40 && Q.n.ed === 0 && Q.n.no === Q.bezV && Q.zm > 500 && Q.po === Q.n.fix + Q.zm && Q.dr === Q.zm && !Q.cicho.length && Q.w <= 360 && Q.tagi === Q.wier, Q);
+
   // A. każdy efekt i każde pole
   const A = await pg.evaluate(() => {
     const bad = [], ov = []; let refs = 0, zg = 0;
