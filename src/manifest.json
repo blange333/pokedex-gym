@@ -16,8 +16,8 @@
    "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
-   "kreator": false,
-   "kreator2": false,
+   "kreator": true,
+   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": true
   },
@@ -37,7 +37,7 @@
    "edytor5": false,
    "strona_testowa": false,
    "kreator": true,
-   "kreator2": false,
+   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
