@@ -36,7 +36,7 @@
     const pid = k;
     const isP = typ === "pokemon";
     const c = isP ? {
-      k, n: fan.n || "Fan Card", c: "P", sub: fan.etap || "Basic", stage: fan.etap || "Basic",
+      k, n: fan.n || "Fan Card", c: "P", sub: fan.etap || "Basic", stage: fan.etap || "Basic", ev: (fan.etap || "Basic") !== "Basic" && fan.ewolucja ? String(fan.ewolucja).trim() : undefined,
       hp: Number(fan.hp) || 70, t: [fan.t || "Colorless"],
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
       r: [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
@@ -206,6 +206,10 @@
     const cards = {}; let total = 0;
     const add = (pid, q) => { if (q > 0) { cards[pid] = (cards[pid] || 0) + q; total += q; } };
     add(c.p[0], 4);
+    // Stage 1 i Stage 2: cała linia ewolucji w talii i na ręce startowej, inaczej karty nie dałoby się zagrać
+    const linia = [];
+    for (let x = c; x && x.ev && linia.length < 2;) { x = CARDS.find(y => y !== c && y.c === "P" && y.n === x.ev && !y.fan) || CARDS.find(y => y !== c && y.c === "P" && y.n === x.ev); if (x) linia.push(x); }
+    for (const x of linia) add(x.fan ? x.p[0] : bestPrint(x), 4);
     const types = [];
     if (c.c === "P") {
       for (const a of c.at || []) for (const t of a.cost || []) if (t !== "Colorless" && !types.includes(t)) types.push(t);
@@ -224,7 +228,7 @@
     const bierz = f => { const i = L.findIndex(f); return i >= 0 ? L.splice(i, 1)[0] : null; };
     const jestFan = x => x && x.k === c.k, matchE = x => x && x.c === "E" && (!types.length || types.includes((x.t || [])[0]));
     const reka = [bierz(jestFan)];
-    if (c.c === "P") { reka.push(jestBasic(c) ? bierz(jestFan) : bierz(x => jestBasic(x) && !jestFan(x)), bierz(matchE), bierz(matchE), bierz(matchE)); }
+    if (c.c === "P") { for (const l of linia) reka.push(bierz(x => x && x.k === l.k)); reka.push(jestBasic(c) ? bierz(jestFan) : linia.some(jestBasic) ? null : bierz(x => jestBasic(x) && !jestFan(x)), bierz(matchE), bierz(matchE), bierz(matchE)); }
     else { reka.push(bierz(x => jestBasic(x)), bierz(x => jestBasic(x)), bierz(x => x && x.c === "E"), bierz(x => x && x.c === "E")); }
     if (!reka.some(jestBasic)) reka.push(bierz(x => jestBasic(x) && !jestFan(x)));
     while (reka.filter(Boolean).length < 7) { const x = bierz(y => y && !jestFan(y)); if (!x) break; reka.push(x); }

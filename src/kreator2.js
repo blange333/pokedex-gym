@@ -43,7 +43,7 @@ const CSS = `
 | *{box-sizing:border-box}
 | button,| input{font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none}
 | button{cursor:pointer;box-shadow:none}
-| button:focus-visible,| input:focus-visible,| label:focus-within{outline:3px solid var(--f);outline-offset:2px}
+| button:focus-visible,| input:focus-visible,| label.pi:focus-within{outline:3px solid var(--f);outline-offset:2px}
 | h1,| h2,| h3,| p{margin:0;letter-spacing:normal;text-transform:none;color:inherit}
 | svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 | .hd{position:absolute;left:0;right:0;top:0;height:56px;padding:0 8px;display:flex;align-items:center;gap:2px;background:var(--b);z-index:3}
@@ -245,13 +245,22 @@ function widok(root) {
   const parametry = (b, gdzie) => Object.entries((spec(b.id) || {}).pola || {}).map(([p, def]) => h("div", { c: "rw", role: "group" }, (def === "bool" ? [true, false] : def).map(x => { const e = pil((OPIS[p] || String)(x), (b[p] ?? spec(b.id).domyslne[p]) === x, () => ed(k => { gdzie(k)[p] = x; })); e.dataset.f = p + x; return e; })));
   const zdanie = b => t(KL.renderBlockPl(spec(b.id), b), KL.renderBlockEn(spec(b.id), b).replace(/\{\w\} /, () => b.typ + " ")), punkty = b => KL.blockPower(spec(b.id), b);
   const dodajAtak = () => { ed(k => { k.ab = []; k.at.push(at("Power Strike", [k.t || "Colorless", k.t || "Colorless", "Colorless"], 60)); }); idz("atak", 1); };
+  /* Z czego może ewoluować: Stage 1 z Podstawowych, Stage 2 ze Stage 1; także z własnych kart. Gra łączy karty po dokładnej nazwie. */
+  const poprz = e => new Map((typeof CARDS !== "undefined" ? CARDS : []).filter(c => c && c.c === "P" && c.stage === (e === "Stage 1" ? "Basic" : "Stage 1") && c.k !== K().k && !/ ex$/.test(c.n)).map(c => [c.n, c]));
+  const domyslnyPoprz = (e, ty) => { const M = [...poprz(e).values()], x = M.find(c => (c.t || [])[0] === ty && c.n.length < 12 && !/['’ ]/.test(c.n)) || M[0]; return x ? x.n : ""; };
+  const zlaEwo = (k = K()) => isP(k) && (k.etap || "Basic") !== "Basic" && !poprz(k.etap).has(String(k.ewolucja || "").trim());
+  function ewolucja(k) {
+    const M = poprz(k.etap), L = h("div", { c: "rw" }), st = h("p", { c: "et", role: "status" }), rys = v => { const q = String(v || "").trim(), T = [...M.keys()], f = q.toLowerCase(), dobra = M.has(q), W = dobra ? [] : [...T.filter(n => n.toLowerCase().startsWith(f)), ...T.filter(n => !n.toLowerCase().startsWith(f) && n.toLowerCase().includes(f))].slice(0, 6);
+      st.textContent = dobra ? t(`W grze zagrasz tę kartę na: ${q}.`, `In the game, you play this card onto ${q}.`) : W.length ? t("Wybierz kartę z gry:", "Choose a card from the game:") : t("Nie ma takiej karty w grze. Wpisz inną nazwę.", "There's no such card in the game. Enter another name."); L.replaceChildren(...W.map(n => pil(n, false, () => ed(c => { c.ewolucja = n; })))); };
+    const f = pole(t("Ewoluuje z", "Evolves from"), k.ewolucja, (c, v) => { c.ewolucja = v; }, "ewo"), i = f.querySelector("input"), o = i.oninput; i.oninput = () => { o(); rys(i.value); }; rys(k.ewolucja); return [f, st, L];
+  }
   const P = {
     nazwa: k => [pole(t("Nazwa karty", "Card name"), k.n, (c, v) => { c.n = v; }, "nazwa"), pole(isP() ? t("Autor, podpis pod obrazem", "Author, shown under the image") : t("Autor", "Author"), k.autor, (c, v) => { c.autor = v; }, "autor"),
       isP() && [h("span", { c: "et" }, t("Ikonka trenera, jeśli chcesz", "Trainer icon, optional")), h("div", { c: "r5" }, pil(t("Brak", "None"), !k.portret, () => ed(c => { c.portret = ""; })), [...(String(k.portret || "").startsWith("po-") ? [k.portret] : []), ...PO].map((id, i) => obrazek(zas.obraz("portrety", id), t("Ikonka ", "Icon ") + (i + 1), k.portret === id, () => ed(c => { c.portret = id; }), "width:100%")), plik(t("Własna ikonka", "Your own icon"), "plus", true, {}))]],
     zycie: k => [h("div", { c: "ro" }, ob(t("Mniej życia", "Less HP"), "minus", () => ed(c => { c.hp = Math.max(30, c.hp - 10); }), { disabled: k.hp <= 30 }), h("strong", { c: "li", live: () => K().hp + " HP" }), ob(t("Więcej życia", "More HP"), "plus", () => ed(c => { c.hp = Math.min(380, c.hp + 10); }), { disabled: k.hp >= 380 })), suwak(t("Punkty życia", "Hit points"), k.hp, 30, 380, 10, v => ed(c => { c.hp = v; }, "hp", true)),
       h("span", { c: "et" }, t("Typ", "Type")), h("div", { c: "r5" }, KV.TYPY.map(ty => typBtn(ty, k.t === ty, () => ed(c => { const st = c.t; c.t = ty; if (st !== "Colorless") for (const a of c.at) a.cost = (a.cost || []).map(x => (x === st ? ty : x)); })))),
       h("span", { c: "et" }, t("Ile Nagród za nokaut", "Prizes for a Knock Out")), h("div", { c: "r3" }, [["", "1"], ["ex", "2, ex"], ["mega", "3, Mega"]].map(([v, n]) => pil(n, (k.odmiana || "") === v, () => ed(c => { c.odmiana = v || null; })))),
-      h("span", { c: "et" }, t("Etap ewolucji", "Evolution stage")), h("div", { c: "r3" }, ["Basic", "Stage 1", "Stage 2"].map(e => pil(e, (k.etap || "Basic") === e, () => ed(c => { c.etap = e; c.ewolucja = e === "Basic" ? null : c.ewolucja || "Pikachu"; })))), (k.etap || "Basic") !== "Basic" && pole(t("Ewoluuje z", "Evolves from"), k.ewolucja, (c, v) => { c.ewolucja = v; }, "ewo")],
+      h("span", { c: "et" }, t("Etap ewolucji", "Evolution stage")), h("div", { c: "r3" }, ["Basic", "Stage 1", "Stage 2"].map(e => pil(e, (k.etap || "Basic") === e, () => ed(c => { c.etap = e; c.ewolucja = e === "Basic" ? null : poprz(e).has(c.ewolucja) ? c.ewolucja : domyslnyPoprz(e, c.t); })))), (k.etap || "Basic") !== "Basic" && ewolucja(k)],
     obraz: k => {
       const dex = maDex(), Z = [["bib", t("Biblioteka", "Library")], ...(dex ? [["dex", t("Pokédex", "Pokédex")]] : []), ["zdj", t("Zdjęcie", "Photo")]], siatka = h("div", { c: "r4" }), wyp = () => siatka.replaceChildren(...dexCardsList(dexQ, 24).map(({ c, p }) => { const e = btn({ c: "ob dx", "aria-label": c.n, title: c.n, on: async () => { kom = t("Wczytuję obraz…", "Loading the image…"); panelRys(); try { await nowyObraz(await loadDexCardImage(p), [0.5, 0.2, 1.18]); } catch (x) { console.error(x); przec = null; kom = t("Nie udało się wczytać tego obrazu. Wybierz inną kartę.", "This image didn't load. Choose another card."); karta(); panelRys(); } } }); if (typeof bg === "function") e.style.cssText += bg(p, "t"); return e; }));
       if (zrodlo === "bib") siatka.replaceChildren(...IL.map((id, i) => obrazek(`${BAZA}ilustracje/${id}.webp`, t("Obraz ", "Image ") + (i + 1), k.il.rodzaj === "biblioteka" && k.il.id === id, () => { src = null; ed(c => { c.il = { rodzaj: "biblioteka", id, kadr: [0.5, 0.5, 1] }; }); }))); else if (zrodlo === "dex") wyp();
@@ -340,6 +349,7 @@ function widok(root) {
   /* ---- zapis i ekran końcowy ---- */
   async function gotowe() {
     if (zajety) return; if (pusta()) { idz("atak"); kom = t("Dodaj przynajmniej 1 efekt, żeby karta coś robiła.", "Add at least 1 effect so the card does something."); panelRys(); return; } if (!(K().n || "").trim()) { idz("nazwa"); kom = t("Karta potrzebuje nazwy.", "The card needs a name."); panelRys(); return; }
+    if (zlaEwo()) { idz("zycie"); kom = t("Wybierz, z jakiej karty ewoluuje ten Pokémon. Bez tego nie da się go zagrać.", "Choose which card this Pokémon evolves from. Without it, the card can't be played."); panelRys(); return; }
     zajety = true; belki(); const k = cl(K()); syncCardFromBlocks(k, kat); await wczytajFoto(k); saveErr = "";
     try { zapisana = await saveCard(k, { image: c => cardImageDataUrl(c, foto), photoUrl: k.il.rodzaj === "zdjecie" ? foto.get(k.il.id) || "" : "", reg: window.FAN_REG }); S.commit(zapisana); ekran = "gotowe"; } catch (e) { console.error(e); saveErr = t("Nie udało się zapisać karty. Szkic i poprzednia wersja są bezpieczne. Zwolnij miejsce na urządzeniu i spróbuj ponownie.", "The card wasn't saved. Your draft and the previous version are safe. Free up some space on this device and try again."); }
     zajety = false; if (saveErr) { idz("nazwa"); kom = saveErr; panelRys(); belki(); } else rysuj();

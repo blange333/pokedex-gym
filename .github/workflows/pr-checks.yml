@@ -316,6 +316,9 @@ jobs:
       - name: Efekty własnych kart działają na stole, pojedynczo i w parach
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-pary.mjs
 
+      - name: Własne karty Stage 1 i Stage 2 ewoluują w partii
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-ewolucja.mjs
+
       - name: Nowy kreator na budowie strony publicznej
         run: python3 build.py --target pages-live && CEL=pages-live PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
 
