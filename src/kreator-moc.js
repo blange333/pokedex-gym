@@ -207,12 +207,14 @@ export async function renderFinishExtra(slotEl, api) {
   try { catalog = await loadCatalog(); syncCardFromBlocks(state, catalog); } catch {}
   const saved = await KF.listFanCards().catch(() => []);
 
+  const syncImgOn = !window.FAN_REG || typeof window.FAN_REG.syncImgWlaczone !== "function" || window.FAN_REG.syncImgWlaczone();
   slotEl.innerHTML = `
     <div class="kr-row" style="margin-top:4px">
       <button type="button" class="kr-btn pri" id="krSaveFan">${en ? "Save to My Cards" : "Zapisz w Moich kartach"}</button>
       <button type="button" class="kr-btn" id="krAddDeck">${en ? "Add to Deck" : "Dodaj do talii"}</button>
       <button type="button" class="kr-btn" id="krTryCard">${en ? "Try in Gym" : "Wypróbuj"}</button>
     </div>
+    <label class="kr-row" style="font-size:12.5px;margin-top:4px;color:var(--muted)"><input type="checkbox" id="krSyncImg" ${syncImgOn ? "checked" : ""}> ${en ? "Sync custom photos with account (when signed in with code)" : "Synchronizuj własne zdjęcia z kontem (przy wpisaniu kodu)"}</label>
     <p class="hint" id="krK4Msg" style="margin:4px 0 0"></p>
     ${saved.length ? `<div style="margin-top:8px"><b>${en ? "My fan cards" : "Moje karty"} (${saved.length}):</b>
       <div class="kr-grid" style="margin-top:6px">${saved.slice(0, 12).map(fc => `
@@ -245,12 +247,23 @@ export async function renderFinishExtra(slotEl, api) {
     if (window.FAN_REG) {
       window.FAN_REG.fanDodaj(state, imgUrl);
       if (oldK && oldK !== newK) window.FAN_REG.fanPodmienWTaliach(oldK, newK);
+      if (typeof window.FAN_REG.syncZapisz === "function") {
+        let imgBlob = null;
+        if (state.il && state.il.rodzaj === "zdjecie" && state.il.id) {
+          const rec = await KF.loadImage(state.il.id).catch(() => null);
+          if (rec && rec.blob) imgBlob = rec.blob;
+        }
+        window.FAN_REG.syncZapisz(state, imgBlob).catch(() => {});
+      }
     }
     saveDraft();
     msg(en ? `Saved (${newK})` : `Zapisano (${newK})`);
     return newK;
   };
 
+  slotEl.querySelector("#krSyncImg")?.addEventListener("change", e => {
+    if (window.FAN_REG && typeof window.FAN_REG.syncImgUstaw === "function") window.FAN_REG.syncImgUstaw(!!e.target.checked);
+  });
   slotEl.querySelector("#krSaveFan")?.addEventListener("click", async () => { await doSave(); render(); });
   slotEl.querySelector("#krAddDeck")?.addEventListener("click", async () => {
     const k = await doSave();
@@ -278,7 +291,10 @@ export async function renderFinishExtra(slotEl, api) {
       ? `This card is in ${wTaliach} of your decks. Deleting it leaves those decks without it. Delete anyway?`
       : `Ta karta jest w ${wTaliach} ${wTaliach === 1 ? "talii" : "taliach"}. Po usunięciu talie zostaną bez niej. Usunąć mimo to?`)) return;
     await KF.deleteFanCard(k).catch(() => {});
-    if (window.FAN_REG) window.FAN_REG.fanUsun(k);
+    if (window.FAN_REG) {
+      window.FAN_REG.fanUsun(k);
+      if (typeof window.FAN_REG.syncUsun === "function") window.FAN_REG.syncUsun(k).catch(() => {});
+    }
     render();
   }));
 }
