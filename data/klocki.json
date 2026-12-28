@@ -115,14 +115,24 @@
           20,
           30,
           40,
-          50
+          50,
+          60,
+          80,
+          100,
+          120
+        ],
+        "cel": [
+          "dowolny",
+          "zraniony"
         ]
       },
       "domyslne": {
-        "ile": 20
+        "ile": 20,
+        "cel": "dowolny"
       },
       "moc": {
-        "za10": 0.7
+        "za10": 0.7,
+        "zraniony": 0.6
       },
       "test": "lawka-01"
     },

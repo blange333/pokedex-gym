@@ -40,6 +40,13 @@ const pStrong = KL.calcPower({ ...baseCard, hp: 220, at: [{ n: "Boom", cost: ["L
 const pDrawback = KL.calcPower({ ...baseCard, at: [{ n: "Zap", cost: ["Lightning"], d: "40", klocki: [{ id: "dla_siebie", ile: 30 }] }] }, catalog);
 T("budżet siły: normalna mieści się, przepakowana = mocna, wada odejmuje punkty", !pNormal.mocna && pStrong.mocna && pDrawback.punkty < pNormal.punkty, { pNormal, pStrong, pDrawback });
 
+// Ławka: cel „tylko już zraniony” i większe obrażenia; karty zapisane przed tą opcją nie zmieniają tekstu ani siły
+const LW = KL.byId(catalog).get("lawka"), mL = o => Math.round(KL.blockPower(LW, { id: "lawka", ...o }) * 100) / 100;
+T("lawka: stara karta bez pola cel = „dowolny”", KL.renderBlockEn(LW, { ile: 20 }) === KL.renderBlockEn(LW, { ile: 20, cel: "dowolny" }) && !/damage counters/.test(KL.renderBlockEn(LW, { ile: 20 })) && mL({ ile: 20 }) === 1.4 && mL({ ile: 50 }) === 3.5);
+T("lawka: zraniony ma tekst jak na prawdziwej karcie i tańszą siłę", KL.renderBlockEn(LW, { ile: 120, cel: "zraniony" }) === "This attack also does 120 damage to 1 of your opponent's Benched Pokémon that has any damage counters on it. (Don't apply Weakness and Resistance for Benched Pokémon.)" && /znaczniki obrażeń/.test(KL.renderBlockPl(LW, { ile: 120, cel: "zraniony" })) && mL({ ile: 120, cel: "zraniony" }) === 5.04 && mL({ ile: 120, cel: "dowolny" }) === 8.4);
+const MEOW = { typ: "pokemon", etap: "Stage 2", odmiana: "ex", hp: 320, rc: 2, at: [{ cost: ["Grass", "Grass"], d: "120", klocki: [{ id: "lawka", ile: 120, cel: "zraniony" }] }] };
+T("Meowscarada ex z Delta Reign da się odtworzyć i mieści się w budżecie", !KL.calcPower(MEOW, catalog).mocna, KL.calcPower(MEOW, catalog));
+
 console.log("B. Round-trip 14 klocków w silniku (cardToFlow / atkFx / _S) + R4 (fanDodaj)");
 process.env.SITE = process.env.SITE || R;
 const require = createRequire(import.meta.url);
@@ -54,6 +61,8 @@ if (js4) ev(P, js4);
 const engRes = JSON.parse(ev(P, `JSON.stringify((()=>{
   const out = [];
   const ok = (n, c, d) => out.push([n, !!c, c ? "" : d]);
+  { const f = c => atkFx({ e: c }), z = f(${JSON.stringify(KL.renderBlockEn(KL.byId(catalog).get("lawka"), { ile: 120, cel: "zraniony" }))}), d = f(${JSON.stringify(KL.renderBlockEn(KL.byId(catalog).get("lawka"), { ile: 80, cel: "dowolny" }))});
+    ok("lawka: silnik rozpoznaje 120 tylko w zranionego i 80 w dowolnego", z.bench === 120 && z.benchN === 1 && z.benchHurt === true && d.bench === 80 && !d.benchHurt, { z, d }); }
   const cat = ${JSON.stringify(catalog)};
   const enMap = ${JSON.stringify(Object.fromEntries(catalog.klocki.map(k => [k.id, KL.renderBlockEn(k, k.domyslne || {})])))};
 

@@ -44,7 +44,7 @@ export function renderBlockEn(spec, inst) {
     case "monety_x":
       return `Flip ${v.rzuty} coins. This attack does ${v.za} damage for each heads.`;
     case "lawka":
-      return `This attack also does ${v.ile} damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)`;
+      return `This attack also does ${v.ile} damage to 1 of your opponent's Benched Pokémon${v.cel === "zraniony" ? " that has any damage counters on it" : ""}. (Don't apply Weakness and Resistance for Benched Pokémon.)`;
     case "dla_siebie":
       return `This Pokémon also does ${v.ile} damage to itself.`;
     case "dobierz_atak":
@@ -113,7 +113,7 @@ export function renderBlockPl(spec, inst) {
     case "monety_x":
       return `Rzuć ${v.rzuty} monetami. Ten atak zadaje ${v.za} obrażeń za każdego orła.`;
     case "lawka":
-      return `Ten atak zadaje też ${v.ile} obrażeń 1 Pokémonowi na Ławce rywala.`;
+      return `Ten atak zadaje też ${v.ile} obrażeń 1 Pokémonowi na Ławce rywala${v.cel === "zraniony" ? ", na którym są już znaczniki obrażeń" : ""}.`;
     case "dla_siebie":
       return `Ten Pokémon zadaje też ${v.ile} obrażeń samemu sobie.`;
     case "dobierz_atak":
@@ -176,6 +176,7 @@ export function blockPower(spec, inst) {
     return base * (v.moneta ? (m.moneta || 0.5) : 1);
   }
   if (spec.id === "wiecej_za") return (m.baza || 1) + ((v.ile || 10) / 10) * (m.za10 || 0.8);
+  if (spec.id === "lawka") return ((v.ile || 0) / 10) * (m.za10 || 0.7) * (v.cel === "zraniony" ? (m.zraniony || 0.6) : 1);
   if (spec.id === "monety_x") return ((v.rzuty || 2) * (v.za || 20) * 0.5 / 10) * (m.za10sr || 0.45);
   if (spec.id === "odrzuc_energie_rywala") return (m.stale || 3.5) * (v.moneta ? (m.moneta || 0.55) : 1);
   if (m.za10 !== undefined) return ((v.ile || 0) / 10) * m.za10;
