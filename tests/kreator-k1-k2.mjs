@@ -113,6 +113,51 @@ try {
     return { sideBySide: m.left >= p.right - 2, noOverflow: document.documentElement.scrollWidth <= innerWidth + 1 };
   });
   ok("1280px: układ 2-kolumnowy bez przewijania w bok", d1280.sideBySide && d1280.noOverflow, d1280);
+
+  // Regresja: 2. atak w Kroku 4, Mega ex w Kroku 3, klasy edytora LEGO SPIKE w dist/homelab/index.html
+  await pg.click('[data-krstep="3"]');
+  await pg.waitForSelector('[data-kplay="2"]', { timeout: 10000 });
+  await pg.click('[data-kplay="2"]');
+  await pg.waitForSelector('[data-kpatk="1"]', { timeout: 10000 });
+  const twoAtk = await pg.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("ptcg-kreator-draft-v1") || "{}");
+    const abHidden = document.querySelectorAll('[data-ktog^="ab:"]').length === 0 && !document.querySelector(".kr-body")?.textContent?.includes("Opcjonalna Zdolność");
+    const previewAtks = document.querySelector(".kr-stage")?.shadowRoot?.querySelectorAll(".at").length || 0;
+    return { atLen: (draft.at || []).length, abHidden, previewAtks };
+  });
+  await pg.click('[data-kpdmg="10"]');
+  await pg.waitForFunction(() => document.querySelector("#kpDmgVal")?.textContent === "90", null, { timeout: 5000 });
+  await pg.waitForFunction(() => document.querySelector(".kr-stage")?.shadowRoot?.querySelectorAll(".at .d")?.[1]?.textContent === "90", null, { timeout: 5000 });
+  const twoAtkDmg = await pg.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("ptcg-kreator-draft-v1") || "{}");
+    return {
+      uiDmg: document.querySelector("#kpDmgVal")?.textContent,
+      draftDmg: draft.at?.[1]?.d,
+      prevDmg: document.querySelector(".kr-stage")?.shadowRoot?.querySelectorAll(".at .d")?.[1]?.textContent
+    };
+  });
+  ok("Krok 4: 2 ataki (bez Zdolności) dodaje 2. atak, ukrywa Zdolność i zmienia obrażenia 2. ataku",
+    twoAtk.atLen === 2 && twoAtk.abHidden && twoAtk.previewAtks === 2 && twoAtkDmg.uiDmg === "90" && twoAtkDmg.draftDmg === "90" && twoAtkDmg.prevDmg === "90",
+    { twoAtk, twoAtkDmg });
+
+  await pg.click('[data-krstep="2"]');
+  await pg.waitForSelector('[data-krodm="mega"]', { timeout: 10000 });
+  await pg.click('[data-krodm="mega"]');
+  await pg.waitForFunction(() => document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw")?.textContent?.includes("3 Prize cards"), null, { timeout: 10000 });
+  await pg.waitForFunction(() => !!window.FAN_REG && typeof window.FAN_REG.fanDodaj === "function", null, { timeout: 15000 });
+  const megaCheck = await pg.evaluate(() => {
+    const previewHas3 = !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw")?.textContent?.includes("3 Prize cards");
+    const c = window.FAN_REG.fanDodaj({ k: "fan-mega-regtest", n: "Test Mega", typ: "pokemon", odmiana: "mega", hp: 310, t: "Fire", at: [{ n: "Flare", cost: ["Fire"], d: "200" }] }, "");
+    const prizes = c && c._prizes;
+    window.FAN_REG.fanUsun("fan-mega-regtest");
+    return { previewHas3, prizes };
+  });
+  ok("Krok 3: Mega ex wyświetla 3 Prize cards i FAN_REG.fanDodaj ustawia _prizes === 3", megaCheck.previewHas3 && megaCheck.prizes === 3, megaCheck);
+
+  const homelabHtml = await fs.readFile(path.join(R, "dist/homelab/index.html"), "utf8");
+  const spikeMissing = [".sp-canvas", ".sp-hat", ".sp-blk", ".sp-pal"].filter(cls => !homelabHtml.includes(cls));
+  ok("LEGO SPIKE Edytor: dist/homelab/index.html zawiera .sp-canvas, .sp-hat, .sp-blk, .sp-pal", spikeMissing.length === 0, { missing: spikeMissing });
+
   ok("0 błędów JS", errs.length === 0, errs);
   await pg.close();
 } finally {
