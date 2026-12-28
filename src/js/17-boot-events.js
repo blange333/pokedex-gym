@@ -86,7 +86,13 @@ document.addEventListener("scroll",()=>tipEl&&hideTip(),true);
     if(d.marks&&d.marks.length){ const m=d.marks; $("#dataMarks").textContent="ze znakiem "+(m.length>1?m.slice(0,-1).join(", ")+" lub "+m[m.length-1]:m[0]); }
     for(const c of CARDS){ BYKEY[c.k]=c; c.p=c.prints.map(p=>{p.k=c.k;p.no=parseInt(p.n,10)||0;PRINTS[p.id]=p;return p.id;}); }
     prepBrain();
+/* @if kreator */
+    try{ if(window.FAN_REG&&FAN_REG.initFromIdb) await Promise.race([FAN_REG.initFromIdb(),new Promise(r=>setTimeout(r,4000))]); }catch(e){ console.warn("Własne karty: nie wczytano",e); }
+/* @endif */
     $("#totalInfo").textContent=`${CARDS.length} kart · ${Object.keys(PRINTS).length} druków`;
     $("#loading").remove(); buildFilters(); refresh(); window.STORE_P=initStore(); READY=true; route(); try{if(typeof applyI18n==="function")applyI18n();}catch(e){}
+/* @if kreator */
+    try{ if(location.hash==="#kreator"&&window.KREATOR_BOOT) KREATOR_BOOT.open(); }catch(e){} /* route() po wczytaniu danych chowa sekcję otwartą wcześniej z #kreator */
+/* @endif */
   }catch(e){ console.error(e); const L=$("#loading"); if(L) L.textContent="Nie udało się wczytać danych kart. Odśwież stronę."; else toast("Ups, coś poszło nie tak: "+e.message); }
 })();

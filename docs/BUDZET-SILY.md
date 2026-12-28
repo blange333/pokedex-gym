@@ -18,3 +18,15 @@ Pomiar na talii zastępczej (4 kopie karty fanowskiej vs talia bazowa BA, `n = 5
 | `drozsze_wycofanie` | 3.8 / 10 | 20% | -44 | 0 |
 | `leczenie_trener` | 1.8 / 6 | 52% | -12 | 0 |
 | `dobierz_trener` | 4.8 / 8 | 62% | -2 | 0 |
+| `szukaj_pokemon` | 2.4 / 6 | 42% | -22 | 0 |
+| `gust_trener` | 5 / 6 | 46% | -18 | 0 |
+| `zamien_aktywnego` | 2.5 / 6 | 54% | -10 | 0 |
+| `odrzuc_reke_dobierz` | 6.3 / 6 | 36% | -28 | 0 |
+| `odrzuc_energie_rywala` | 1.9 / 6 | 54% | -10 | 0 |
+| `dolacz_energie_odrzuc` | 3 / 6 | 58% | -6 | 0 |
+| `obrona_trener` | 4.2 / 6 | 48% | -16 | 0 |
+| `tool_hp` | 3.5 / 6 | 48% | -16 | 0 |
+| `tool_ucieczka` | 4 / 6 | 48% | -16 | 0 |
+| `tool_obrazenia` | 3.6 / 6 | 48% | -16 | 0 |
+| `stadion_hp_stage2` | 3.6 / 6 | 48% | -16 | 0 |
+| `stadion_bez_tooli` | 3.5 / 6 | 48% | -16 | 0 |

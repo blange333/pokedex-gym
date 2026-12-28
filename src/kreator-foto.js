@@ -80,6 +80,7 @@ export async function deleteFanCard(k) {
 export function loadImgElement(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error("Nie udało się wczytać obrazka"));
     img.src = src;
@@ -139,8 +140,25 @@ export function blobToDataUrl(blob) {
   });
 }
 
-export function genImageId() {
+export async function cropPortraitSquare(img) {
+  const nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+  if (!nw || !nh) throw new Error("Pusty obraz");
+  const side = Math.min(nw, nh);
+  const sx = (nw - side) / 2, sy = (nh - side) / 2;
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, sx, sy, side, side, 0, 0, 256, 256);
+  let out = await new Promise(r => c.toBlob(r, "image/webp", 0.85));
+  if (!out || out.type !== "image/webp") out = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  if (!out) throw new Error("Nie udało się zapisać ikonki");
+  return out;
+}
+
+export function genImageId(prefix = "img-") {
   const a = new Uint8Array(6);
   (crypto.getRandomValues ? crypto.getRandomValues(a) : a.fill(Math.floor(Math.random() * 255)));
-  return "img-" + Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
+  return prefix + Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
 }

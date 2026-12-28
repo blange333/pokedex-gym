@@ -92,68 +92,103 @@ function e4Renum(v,map){ /* map: stary indeks -> nowy indeks (undefined = usuni�
   v.effects.forEach((x,i)=>{ x.i=i; for(const k of ["if_succeeded","after","replaces"]) if(Number.isInteger(x[k])){ const n=map[x[k]]; if(n===undefined||n===i) delete x[k]; else x[k]=n; } }); }
 function e4Move(it,i,d){ const v=it.cur, L=v.effects, j=i+d; if(j<0||j>=L.length) return; e4Push(it); const map=L.map((_,a)=>a); map[i]=j; map[j]=i; const t=L[i]; L[i]=L[j]; L[j]=t; e4Renum(v,map); }
 function e4Del(it,i){ const v=it.cur, L=v.effects; e4Push(it); const map=L.map((_,a)=>a<i?a:(a===i?undefined:a-1)); L.splice(i,1); e4Renum(v,map); }
-function e4Add(it){ const v=it.cur, L=v.effects; e4Push(it); const last=L[L.length-1]; const x={i:L.length,sentence:last&&Number.isInteger(last.sentence)?last.sentence:0,target:"opp_active",action:"damage",n:10,op:"+"}; L.push(x); }
+/* ---------- kategorie LEGO SPIKE (kolorowe klocki z wcięciem) ---------- */
+const E4_CAT = {
+  combat: { name: "Walka", col: "#2563eb", bd: "#1d4ed8", acts: ["damage","counters","knock_out","repeat_attack","attack_again","use_attack_of","grant_attack","move_counters"] },
+  cards:  { name: "Karty", col: "#7c3aed", bd: "#5b21b6", acts: ["draw","draw_until","search_deck","look_top","move_cards","shuffle_into_deck","shuffle_deck","discard","reveal","put_into_play","choose","use_effect_of"] },
+  energy: { name: "Energia i ruch", col: "#ea580c", bd: "#c2410c", acts: ["energy_attach","energy_move","energy_discard","energy_provides","switch","gust","opp_choose_active","retreat_cost_mod","retreat_no_effect","attack_cost_mod"] },
+  heal:   { name: "Leczenie i tarcza", col: "#16a34a", bd: "#15803d", acts: ["heal","prevent_damage","reduce_damage","prevent_effects","prevent_ko","hp_bonus","set_hp","remove_status","evolve","evolve_same_turn"] },
+  status: { name: "Stany i blokady", col: "#e11d48", bd: "#be123c", acts: ["status","lock","attack_fails","end_turn","devolve","prize_mod","set_weakness","bench_size_mod","ignore_effects","modify_effect","no_stack","other"] }
+};
+const E4_QUICK = {
+  combat: [["damage","Obrażenia",30,"opp_active"],["counters","Znaczniki",2,"opp_active"],["repeat_attack","Powtórz atak",1,"own_active"]],
+  cards:  [["draw","Dobierz karty",2,"own_player"],["search_deck","Szukaj w talii",1,"own_player"],["discard","Odrzuć",1,"own_player"]],
+  energy: [["energy_attach","Dołącz Energię",1,"own_active"],["energy_discard","Odrzuć Energię",1,"opp_active"],["switch","Zamień Aktywnego",null,"own_active"],["gust","Przyciągnij z Ławki",null,"opp_bench"]],
+  heal:   [["heal","Leczenie",30,"this_pokemon"],["reduce_damage","Zmniejsz obrażenia",30,"this_pokemon"],["prevent_damage","Zablokuj obrażenia",null,"this_pokemon"]],
+  status: [["status","Stan specjalny",null,"opp_active"],["lock","Blokada",null,"opp_active"],["attack_fails","Atak się nie udaje",null,"this_pokemon"]]
+};
+function e4CatOf(act){ for(const [cid,c] of Object.entries(E4_CAT)) if(c.acts.includes(act)) return cid; return "status"; }
+function e4Ico(n){ return typeof uiIcon==="function" ? uiIcon(n) : ""; }
+function e4AddAct(it, act, nVal, tg){ const v=it.cur, L=v.effects; e4Push(it); const last=L[L.length-1]; const x={i:L.length,sentence:last&&Number.isInteger(last.sentence)?last.sentence:0,target:tg||"opp_active",action:act||"damage"}; if(nVal!=null) x.n=nVal; e4Defaults(x,x.action); L.push(x); }
+function e4Add(it){ e4AddAct(it,"damage",10,"opp_active"); }
 function e4Defaults(x,a){ x.action=a; if(E4_NUMSTEP[a]!==undefined||["counters","draw","draw_until","prize_mod","repeat_attack","look_top"].includes(a)){ if(typeof x.n!=="number"&&typeof x.n!=="string") x.n=E4_NUMSTEP[a]||1; } if(a==="damage"&&!x.op) x.op="+"; if(a==="status"&&!x.cond) x.cond="Confused"; }
-/* ---------- widok ---------- */
+/* ---------- widok LEGO SPIKE ---------- */
 function e4Css(){ if(E4.CSS||typeof document==="undefined") return; E4.CSS=true; const st=document.createElement("style"); st.id="e4-css";
-  st.textContent=`#flowEd4e{margin:10px 0;min-width:0}#flowEd4e summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:44px;display:flex;align-items:center}
-#flowEd4e .e4{display:flex;flex-direction:column;gap:8px;min-width:0}#flowEd4e .e4 *{min-width:0}#flowEd4e .e4 button{min-width:44px;flex:0 0 auto}#flowEd4e .e4 .e4-hd h4{flex:1 1 140px}
-#flowEd4e .e4-src{position:sticky;top:0;z-index:3;background:var(--surface);border:2px solid var(--fg);border-radius:10px;padding:6px 10px;font-size:13px;max-height:20vh;overflow-y:auto;overflow-wrap:anywhere}
-#flowEd4e .e4-src b{display:block;font-size:11px;text-transform:uppercase;color:var(--muted)}
-#flowEd4e .e4-tabs,#flowEd4e .e4-bar{display:flex;flex-wrap:wrap;gap:6px}
-#flowEd4e button{min-height:44px;min-width:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer;font-weight:700}
+  st.textContent=`#flowEd4e{margin:10px 0;min-width:0}#flowEd4e summary{cursor:pointer;font-weight:800;padding:8px 0;min-height:44px;display:flex;align-items:center;gap:6px}
+#flowEd4e .e4{display:flex;flex-direction:column;gap:10px;min-width:0}#flowEd4e .e4 *{min-width:0;box-sizing:border-box}
+#flowEd4e .e4-src{background:var(--surface);border:1px solid var(--line);border-left:4px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:13px;overflow-wrap:anywhere}
+#flowEd4e .e4-src b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:2px}
+#flowEd4e .e4-tabs,#flowEd4e .e4-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#flowEd4e button{min-height:38px;min-width:38px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer;font:700 13px/1.2 inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 #flowEd4e button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-#flowEd4e button:disabled{opacity:.45;cursor:not-allowed}
-#flowEd4e button,#flowEd4e select{scroll-margin-top:30vh;scroll-margin-bottom:12vh}
-#flowEd4e .e4-pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-#flowEd4e select{min-height:44px;max-width:100%;width:100%;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit}
-#flowEd4e .e4-blk,#flowEd4e .e4-sec{border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
-#flowEd4e .e4-blk>h4,#flowEd4e .e4-sec>h4{margin:0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
-#flowEd4e .e4-hd{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#flowEd4e .e4-hd .e4-bar{flex:0 0 auto}
-#flowEd4e .e4-f{display:flex;flex-direction:column;gap:3px}#flowEd4e .e4-f>label,#flowEd4e .e4-f>span.e4-l{font-size:12px;color:var(--muted);font-weight:700}
-#flowEd4e .e4-num{display:flex;align-items:center;gap:6px}#flowEd4e .e4-num output{min-width:54px;text-align:center;font-weight:800;font-size:18px}
-#flowEd4e .e4-lock{display:inline-block;border:1px dashed var(--muted);border-radius:8px;padding:4px 8px;font-size:12px;color:var(--muted);background:var(--surface-2);overflow-wrap:anywhere;max-width:100%}
-#flowEd4e .e4-v{display:flex;flex-direction:column;gap:4px;font-size:13px}#flowEd4e .e4-v .err{color:var(--bad)}#flowEd4e .e4-v .warn{color:var(--warn)}#flowEd4e .e4-v .ok{color:var(--ok)}
-#flowEd4e .e4-eng{border-left:5px solid var(--lens);padding:6px 10px;border-radius:8px;background:var(--surface-2);font-size:13px;overflow-wrap:anywhere}
-#flowEd4e .e4-g{margin-left:6px;padding-left:8px;border-left:3px solid var(--line);display:flex;flex-direction:column;gap:6px}
-#flowEd4e .e4-msg{font-size:13px;overflow-wrap:anywhere}
+#flowEd4e button:disabled{opacity:.42;cursor:not-allowed}
+#flowEd4e .e4-pri{background:#16a34a;color:#fff;border-color:#15803d}
+#flowEd4e .sp-canvas{background:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--fg) 14%,transparent) 1.4px,transparent 1.4px);background-size:18px 18px;border:1px solid var(--line);border-radius:16px;padding:14px 12px 16px;display:flex;flex-direction:column;gap:0}
+#flowEd4e .sp-hat{position:relative;background:#f59e0b;border:2px solid #b45309;color:#1f1300;border-radius:26px 26px 10px 10px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 #b45309;z-index:2}
+#flowEd4e .sp-hat::after{content:"";position:absolute;left:24px;bottom:-8px;width:28px;height:8px;background:#f59e0b;border:2px solid #b45309;border-top:none;border-radius:0 0 8px 8px}
+#flowEd4e .sp-blk{position:relative;background:var(--sp-c,#2563eb);border:2px solid var(--sp-b,#1d4ed8);color:#fff;border-radius:10px;padding:12px 10px 10px;margin-top:4px;display:flex;flex-direction:column;gap:7px;box-shadow:0 3px 0 var(--sp-b,#1d4ed8)}
+#flowEd4e .sp-blk::before{content:"";position:absolute;left:24px;top:-2px;width:28px;height:7px;background:var(--bg);border:2px solid var(--sp-b,#1d4ed8);border-top:none;border-radius:0 0 7px 7px}
+#flowEd4e .sp-blk::after{content:"";position:absolute;left:24px;bottom:-8px;width:28px;height:8px;background:var(--sp-c,#2563eb);border:2px solid var(--sp-b,#1d4ed8);border-top:none;border-radius:0 0 8px 8px;z-index:2}
+#flowEd4e .sp-blk:last-of-type::after{display:none}
+#flowEd4e .sp-blk.sp-dep{margin-left:18px}
+#flowEd4e .sp-blk.sp-dep::before{left:14px}
+#flowEd4e .sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#flowEd4e .sp-lbl{font:700 12.5px/1.2 inherit;opacity:.92}
+#flowEd4e .sp-idx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.22);font:800 12px/1 inherit;flex:0 0 auto}
+#flowEd4e .sp-pill{min-height:32px;height:32px;padding:0 10px;border-radius:999px;border:none;background:rgba(255,255,255,.94);color:#111827;font:700 12.5px/1 inherit;max-width:100%;width:auto;cursor:pointer}
+#flowEd4e select.sp-pill{padding-right:22px}
+#flowEd4e .sp-num{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.94);color:#111827;border-radius:999px;padding:2px 4px;height:32px}
+#flowEd4e .sp-num button{min-height:26px;min-width:26px;height:26px;width:26px;padding:0;border:none;border-radius:50%;background:rgba(0,0,0,.1);color:#111827;font:800 14px/1 inherit}
+#flowEd4e .sp-num output{min-width:28px;text-align:center;font:800 13px/1 inherit;color:#111827}
+#flowEd4e .sp-mini{min-height:28px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);color:#fff;font:700 11.5px/1 inherit}
+#flowEd4e .sp-hat .sp-mini{border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.12);color:#1f1300}
+#flowEd4e .sp-ctrl{margin-left:auto;display:inline-flex;gap:4px}
+#flowEd4e .sp-gate{background:rgba(0,0,0,.16);border-radius:10px;padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#flowEd4e .sp-lock{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font:600 11.5px/1.2 inherit;background:rgba(0,0,0,.2);color:inherit;max-width:100%;overflow-wrap:anywhere}
+#flowEd4e .sp-pal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#flowEd4e .sp-cats{display:flex;flex-wrap:wrap;gap:6px}
+#flowEd4e .sp-cat{min-height:34px;padding:4px 10px;border-radius:999px;border:2px solid var(--cc);background:transparent;color:var(--fg);font:700 12px/1 inherit}
+#flowEd4e .sp-cat.on{background:var(--cc);color:#fff}
+#flowEd4e .sp-qgrid{display:flex;flex-wrap:wrap;gap:6px}
+#flowEd4e .sp-qbtn{min-height:36px;padding:5px 12px;border-radius:10px;border:none;background:var(--cc);color:#fff;font:700 12.5px/1.2 inherit;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#flowEd4e .e4-eng{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--lens);font-size:12.5px;overflow-wrap:anywhere}
+#flowEd4e .e4-v{display:flex;flex-direction:column;gap:4px;font-size:12.5px}#flowEd4e .e4-v .err{color:var(--bad)}#flowEd4e .e4-v .warn{color:var(--warn)}#flowEd4e .e4-v .ok{color:#16a34a;font-weight:700}
+#flowEd4e .e4-msg{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 `; (document.head||document.documentElement).appendChild(st); }
-const e4num=(attrs,val,label,min,dis)=>`<div class="e4-num"><button type="button" ${attrs} data-d="-1" aria-label="${e4esc(label)} mniej"${val<=min||dis?" disabled":""}>−</button><output>${e4esc(val)}</output><button type="button" ${attrs} data-d="1" aria-label="${e4esc(label)} więcej"${dis?" disabled":""}>+</button></div>`;
-function e4sel(attrs,list,cur,labf,id){ const L=list.slice(); if(cur!==undefined&&cur!==null&&!L.includes(cur)) L.unshift(cur); return `<select ${attrs} aria-label="${e4esc(id)}">${L.map(v=>`<option value="${e4esc(v)}"${v===cur?" selected":""}>${e4esc(labf(v)+(list.includes(v)?"":" (obecne)"))}</option>`).join("")}</select>`; }
-const e4lock=(k,v)=>`<span class="e4-lock" title="Pole zablokowane – edytor go nie zmienia">🔒 ${e4esc(k)}: ${e4esc((typeof v==="string"?v:JSON.stringify(v)).slice(0,90))}</span>`;
-function e4Leaf(g){ try{ const l=window.CF11UI&&window.CF11UI.leaf(g); if(l) return l[0]+" "+l[1]; }catch(e){} return JSON.stringify(g).slice(0,80); }
+const e4num=(attrs,val,label,min,dis)=>`<span class="sp-num"><button type="button" ${attrs} data-d="-1" aria-label="${e4esc(label)} mniej"${val<=min||dis?" disabled":""}>−</button><output>${e4esc(val)}</output><button type="button" ${attrs} data-d="1" aria-label="${e4esc(label)} więcej"${dis?" disabled":""}>+</button></span>`;
+function e4sel(attrs,list,cur,labf,id){ const L=list.slice(); if(cur!==undefined&&cur!==null&&!L.includes(cur)) L.unshift(cur); return `<select class="sp-pill" ${attrs} aria-label="${e4esc(id)}">${L.map(v=>`<option value="${e4esc(v)}"${v===cur?" selected":""}>${e4esc(labf(v)+(list.includes(v)?"":" (obecne)"))}</option>`).join("")}</select>`; }
+const e4lock=(k,v)=>`<span class="sp-lock" title="Pole zablokowane – edytor go nie zmienia">${e4Ico("lock")} ${e4esc(k)}: ${e4esc((typeof v==="string"?v:JSON.stringify(v)).slice(0,70))}</span>`;
+function e4Leaf(g){ try{ const l=window.CF11UI&&window.CF11UI.leaf(g); if(l) return l[0]+" "+l[1]; }catch(e){} return JSON.stringify(g).slice(0,70); }
 function e4GateHtml(g,scope,path){
   const ps=path.join("."); const at=`data-sc="${e4esc(scope)}" data-gp="${ps}"`;
   if(!e4obj(g)) return e4lock("warunek",g);
-  if(g.op==="AND"||g.op==="OR"||g.op==="NOT"){ const a=Array.isArray(g.args)?g.args:(g.arg?[g.arg]:[]); const lab={AND:"wszystkie naraz",OR:"co najmniej jedno",NOT:"nie może być"}[g.op]; return `<div><span class="e4-lock">🔒 ${e4esc(g.op)} – ${e4esc(lab)}</span><div class="e4-g">${a.map((x,i)=>e4GateHtml(x,scope,path.concat(i))).join("")}</div></div>`; }
+  if(g.op==="AND"||g.op==="OR"||g.op==="NOT"){ const a=Array.isArray(g.args)?g.args:(g.arg?[g.arg]:[]); const lab={AND:"wszystkie",OR:"jedno z",NOT:"nie"}[g.op]; return `<div class="sp-gate"><span class="sp-lock">${e4esc(lab)}</span>${a.map((x,i)=>e4GateHtml(x,scope,path.concat(i))).join("")}</div>`; }
   if(g.predicate==="cmp"){ const numVal=typeof g.value==="number";
-    return `<div class="e4-g" style="border-left-color:var(--accent)"><div class="e4-f"><span class="e4-l">Wielkość</span>${e4sel(`data-e4="gset" data-f="var" ${at}`,Object.keys(E4_VAR),g.var,v=>E4_VAR[v]||v,"Wielkość w warunku")}</div>`
-      +(e4has(g,"subject")?`<div class="e4-f"><span class="e4-l">Dotyczy</span>${e4sel(`data-e4="gset" data-f="subject" ${at}`,Object.keys(E4_SUBJ),g.subject,v=>E4_SUBJ[v]||v,"Dotyczy")}</div>`:"")
-      +`<div class="e4-f"><span class="e4-l">Porównanie</span>${e4sel(`data-e4="gset" data-f="op" ${at}`,Object.keys(E4_OP),g.op,v=>E4_OP[v]||v,"Porównanie")}</div>`
-      +`<div class="e4-f"><span class="e4-l">Liczba</span>${numVal?e4num(`data-e4="gstep" ${at}`,g.value,"Liczba w warunku",0):e4lock("wartość",g.value)}</div></div>`; }
-  return `<div class="e4-g">${e4lock("warunek",e4Leaf(g))}</div>`; }
-function e4GateSec(v,scope,title,obj){
-  const g=scope==="requires"?v.requires:scope==="condition"?v.condition:obj.condition;
-  const has=g!==null&&g!==undefined;
-  return `<div class="e4-sec"><h4>${e4esc(title)}</h4>${has?e4GateHtml(g,scope,[]):`<span class="e4-lock">brak warunku</span>`}<div class="e4-bar">${has?`<button type="button" data-e4="gdel" data-sc="${e4esc(scope)}">Usuń warunek</button>`:`<button type="button" data-e4="gadd" data-sc="${e4esc(scope)}">+ Dodaj warunek</button>`}</div></div>`; }
-function e4Summary(x){ const a=E4_ACT[x.action]||["▫️",String(x.action)]; let t=a[1]; if(typeof x.n==="number") t+=": "+x.n; else if(x.n!==undefined) t+=": "+x.n; if(x.target) t+=" → "+(E4_TG[x.target]||x.target); return a[0]+" "+t; }
+    return `<div class="sp-gate"><span class="sp-lbl">Jeśli</span>${e4sel(`data-e4="gset" data-f="var" ${at}`,Object.keys(E4_VAR),g.var,v=>E4_VAR[v]||v,"Wielkość")}`
+      +(e4has(g,"subject")?e4sel(`data-e4="gset" data-f="subject" ${at}`,Object.keys(E4_SUBJ),g.subject,v=>E4_SUBJ[v]||v,"Dotyczy"):"")
+      +e4sel(`data-e4="gset" data-f="op" ${at}`,Object.keys(E4_OP),g.op,v=>E4_OP[v]||v,"Porównanie")
+      +(numVal?e4num(`data-e4="gstep" ${at}`,g.value,"Liczba w warunku",0):e4lock("wartość",g.value))+`</div>`; }
+  return `<div class="sp-gate">${e4lock("warunek",e4Leaf(g))}</div>`; }
 function e4Block(v,x,i,n){
-  const at=`data-ei="${i}"`; let h=`<div class="e4-blk" data-blk="${i}"><div class="e4-hd"><h4>${i+1}. ${e4esc(e4Summary(x))}</h4><div class="e4-bar"><button type="button" data-e4="eup" ${at} aria-label="Klocek ${i+1} w górę"${i===0?" disabled":""}>▲</button><button type="button" data-e4="edn" ${at} aria-label="Klocek ${i+1} w dół"${i===n-1?" disabled":""}>▼</button><button type="button" data-e4="edel" ${at} aria-label="Usuń klocek ${i+1}">🗑</button></div></div>`;
-  h+=`<div class="e4-f"><span class="e4-l">Akcja</span>${e4sel(`data-e4="eact" ${at}`,Object.keys(E4_ACT),x.action,a=>(E4_ACT[a]||["",a])[1],"Akcja klocka "+(i+1))}</div>`;
-  const keys=Object.keys(x);
-  const known=["target","n","op","filter","what","from","to","who","scope","owner","role","cond","count"];
+  const at=`data-ei="${i}"`, cid=e4CatOf(x.action), cat=E4_CAT[cid]||E4_CAT.status;
+  const isDep=Number.isInteger(x.if_succeeded)||Number.isInteger(x.after)||!!x.condition;
+  let pills=`<span class="sp-idx">${i+1}</span>${e4sel(`data-e4="eact" ${at}`,Object.keys(E4_ACT),x.action,a=>(E4_ACT[a]||["",a])[1],"Akcja klocka "+(i+1))}`;
+  const keys=Object.keys(x), known=["target","n","op","filter","what","from","to","who","scope","owner","role","cond","count"];
+  let extra="";
   for(const k of keys){ if(["i","sentence","action"].includes(k)) continue; const val=x[k]; const fa=`data-e4="eset" ${at} data-f="${k}"`;
-    if(k==="n"){ if(typeof val==="number") h+=`<div class="e4-f"><span class="e4-l">${E4_LAB.n}</span>${e4num(`data-e4="estep" ${at} data-f="n"`,val,"Liczba w klocku "+(i+1),0)}</div>`; else h+=`<div class="e4-f"><span class="e4-l">${E4_LAB.n}</span>${e4lock("n",val)}</div>`; continue; }
-    if(k==="count"){ if(typeof val==="number") h+=`<div class="e4-f"><span class="e4-l">${E4_LAB.count}</span>${e4num(`data-e4="estep" ${at} data-f="count"`,val,"Powtórzenia w klocku "+(i+1),1)}</div>`; else h+=e4lock(k,val); continue; }
-    if(known.includes(k)&&typeof val==="string"){ const L=e4List(k,x); if(L) h+=`<div class="e4-f"><span class="e4-l">${E4_LAB[k]}</span>${e4sel(fa,L,val,v=>e4lab(k,v),E4_LAB[k]+" klocka "+(i+1))}</div>`; else h+=e4lock(k,val); continue; }
-    if((k==="may"||k==="up_to"||k==="exclude_damage")&&typeof val==="boolean"){ h+=`<button type="button" data-e4="etog" ${at} data-f="${k}" aria-pressed="${val}">${e4esc(E4_LAB[k])}: ${val?"tak":"nie"}</button>`; continue; }
-    if((k==="if_succeeded"||k==="after")&&Number.isInteger(val)){ const o=[]; for(let j=0;j<n;j++) if(j!==i) o.push(j); h+=`<div class="e4-f"><span class="e4-l">${E4_LAB[k]}</span>${e4sel(`data-e4="eref" ${at} data-f="${k}"`,o.map(String),String(val),j=>"krok "+(+j+1),E4_LAB[k])}<button type="button" data-e4="edelf" ${at} data-f="${k}">Usuń powiązanie</button></div>`; continue; }
-    if(k==="condition"){ h+=`<div class="e4-f"><span class="e4-l">Warunek tego klocka</span>${e4GateHtml(val,"e"+i,[])}<button type="button" data-e4="gdel" data-sc="e${i}">Usuń warunek klocka</button></div>`; continue; }
-    h+=e4lock(k,val); }
-  const addable=[]; if(!e4has(x,"may")) addable.push(["may","Dodaj „może” (opcjonalne)"]); if(!e4has(x,"if_succeeded")&&n>1) addable.push(["if_succeeded","Dodaj „jeśli się uda”"]); if(!e4has(x,"up_to")&&typeof x.n==="number") addable.push(["up_to","Dodaj „do” (może być mniej)"]); if(!e4has(x,"condition")) addable.push(["condition","Dodaj warunek klocka"]); if(!e4has(x,"filter")&&["search_deck","discard","move_cards","shuffle_into_deck","choose"].includes(x.action)) addable.push(["filter","Dodaj filtr"]);
-  if(addable.length) h+=`<div class="e4-bar">${addable.map(a=>`<button type="button" data-e4="eaddf" ${at} data-f="${a[0]}">+ ${e4esc(a[1].replace(/^Dodaj /,""))}</button>`).join("")}</div>`;
-  return h+"</div>"; }
+    if(k==="n"){ pills+=typeof val==="number"?e4num(`data-e4="estep" ${at} data-f="n"`,val,"Liczba",0):e4lock("n",val); continue; }
+    if(k==="count"){ pills+=`<span class="sp-lbl">×</span>`+(typeof val==="number"?e4num(`data-e4="estep" ${at} data-f="count"`,val,"Powtórzeń",1):e4lock(k,val)); continue; }
+    if(known.includes(k)&&typeof val==="string"){ const L=e4List(k,x); if(L) pills+=(k==="target"?`<span class="sp-lbl">→</span>`:k==="from"?`<span class="sp-lbl">z</span>`:k==="to"?`<span class="sp-lbl">do</span>`:"")+e4sel(fa,L,val,v=>e4lab(k,v),E4_LAB[k]); else extra+=e4lock(k,val); continue; }
+    if((k==="may"||k==="up_to"||k==="exclude_damage")&&typeof val==="boolean"){ pills+=`<button type="button" class="sp-mini" data-e4="etog" ${at} data-f="${k}" aria-pressed="${val}">${e4esc(k==="may"?"może":k==="up_to"?"do":"bez obr.")}: ${val?"TAK":"NIE"}</button>`; continue; }
+    if((k==="if_succeeded"||k==="after")&&Number.isInteger(val)){ const o=[]; for(let j=0;j<n;j++) if(j!==i) o.push(j); extra+=`<div class="sp-gate"><span class="sp-lbl">${e4esc(E4_LAB[k])}</span>${e4sel(`data-e4="eref" ${at} data-f="${k}"`,o.map(String),String(val),j=>"krok "+(+j+1),E4_LAB[k])}<button type="button" class="sp-mini" data-e4="edelf" ${at} data-f="${k}">✕</button></div>`; continue; }
+    if(k==="condition"){ extra+=`<div class="sp-row">${e4GateHtml(val,"e"+i,[])}<button type="button" class="sp-mini" data-e4="gdel" data-sc="e${i}">✕</button></div>`; continue; }
+    extra+=e4lock(k,val); }
+  const addable=[]; if(!e4has(x,"may")) addable.push(["may","+ może"]); if(!e4has(x,"up_to")&&typeof x.n==="number") addable.push(["up_to","+ do"]); if(!e4has(x,"filter")&&["search_deck","discard","move_cards","shuffle_into_deck","choose"].includes(x.action)) addable.push(["filter","+ filtr"]); if(!e4has(x,"if_succeeded")&&n>1) addable.push(["if_succeeded","+ jeśli się uda"]); if(!e4has(x,"condition")) addable.push(["condition","+ warunek"]);
+  return `<div class="sp-blk${isDep?" sp-dep":""}" data-blk="${i}" style="--sp-c:${cat.col};--sp-b:${cat.bd}">
+    <div class="sp-row">${pills}<span class="sp-ctrl"><button type="button" class="sp-mini" data-e4="eup" ${at} aria-label="W górę"${i===0?" disabled":""}>▲</button><button type="button" class="sp-mini" data-e4="edn" ${at} aria-label="W dół"${i===n-1?" disabled":""}>▼</button><button type="button" class="sp-mini" data-e4="edel" ${at} aria-label="Usuń">✕</button></span></div>
+    ${extra}
+    ${addable.length?`<div class="sp-row">${addable.map(a=>`<button type="button" class="sp-mini" data-e4="eaddf" ${at} data-f="${a[0]}">${e4esc(a[1])}</button>`).join("")}</div>`:""}
+  </div>`; }
 function e4Engine(c,k,idx,it,issues){
   const s=e4Sd(k), e=s.data.effects[idx], dirty=it.dirtyNow(), ap=s.data.approved===true; const errs=issues.filter(i=>i.l==="err"), warns=issues.filter(i=>i.l==="warn");
   let why="", okNow=null; try{ const X=typeof FLOWX!=="undefined"&&FLOWX; if(X&&X.compile&&(e.kind==="attack"||e.kind==="trainer"||e.kind==="ability"||e.kind==="stadium")){ const pl=X.compile(c,e,"zapisany"); okNow=!!pl.ok; why=pl.ok?"":String(pl.why||""); } }catch(x){}
@@ -168,36 +203,41 @@ function e4Engine(c,k,idx,it,issues){
   return t; }
 function e4Render(k){
   const c=CARDS.find(x=>x.k===k), s=e4Sd(k); const st=e4St(k); const it=e4Cur(k);
-  if(!it) return `<details class="e4d" open><summary>✏️ Edytor klocków</summary><div class="e4-msg">Ta karta nie ma jeszcze opisu v2 w zapisie na serwerze – nie ma co edytować.</div></details>`;
+  if(!it) return `<details class="e4d" open><summary>${e4Ico("edit")} Edytor klocków</summary><div class="e4-msg">Ta karta nie ma jeszcze opisu v2 w zapisie na serwerze – nie ma co edytować.</div></details>`;
   const idx=st.sel, e=s.data.effects[idx], v=it.cur, issues=e4Validate(v), errs=issues.filter(i=>i.l==="err"), dirty=it.dirtyNow(), ap=s.data.approved===true;
   const eff=e4Items(k); const L=Array.isArray(v.effects)?v.effects:[];
-  let h=`<details class="e4d"${st.open!==false?" open":""}><summary>✏️ Edytor klocków (wersja próbna)</summary><div class="e4">`;
-  h+=`<div class="e4-src" aria-label="Tekst karty"><b>Tekst karty</b>${e4esc(e.srcText||v.sentences&&v.sentences.join(" ")||"")}</div>`;
-  if(eff.length>1) h+=`<div class="e4-tabs" role="group" aria-label="Efekt karty">${eff.map(i=>`<button type="button" data-e4="tab" data-ei="${i}" aria-pressed="${i===idx}">${e4esc(s.data.effects[i].name||("efekt "+(i+1)))}</button>`).join("")}</div>`;
-  h+=`<div class="e4-eng" role="status">${e4esc(e4Engine(c,k,idx,it,issues))}</div>`;
-  if(ap) h+=`<div class="e4-eng" style="border-left-color:var(--warn)">Ta karta jest zatwierdzona do gry. Zapis szkicu zdejmie zatwierdzenie – karta wróci do starego sposobu, dopóki ktoś nie zatwierdzi ponownie.</div>`;
-  /* rzut monetą */
-  const fl=v.flip; const flN=fl&&e4obj(fl)?fl.n:null;
-  h+=`<div class="e4-sec"><h4>🪙 Rzut monetą</h4>`;
-  if(fl&&e4obj(fl)){ h+=(Number.isInteger(flN)?`<div class="e4-f"><span class="e4-l">Liczba rzutów</span>${e4num(`data-e4="flipn"`,flN,"Liczba rzutów",1)}</div>`:`<span class="e4-lock">liczba rzutów: ${e4esc(flN)}</span>`);
-    h+=`<div class="e4-bar"><button type="button" data-e4="flipuntil" aria-pressed="${flN==="until_tails"}">Rzucaj aż do reszki</button><button type="button" data-e4="flipoff">Usuń rzut</button></div>`; }
-  else if(fl) h+=e4lock("flip",fl); else h+=`<span class="e4-lock">brak rzutu</span><div class="e4-bar"><button type="button" data-e4="flipon">+ Dodaj rzut monetą</button></div>`;
+  const palCat=st.palCat||"combat";
+  const fl=v.flip, flN=fl&&e4obj(fl)?fl.n:null, w=v.when||{};
+  let h=`<details class="e4d"${st.open!==false?" open":""}><summary>${e4Ico("edit")} Edytor klocków (LEGO SPIKE)</summary><div class="e4">`;
+  h+=`<div class="e4-src" aria-label="Tekst karty"><b>Oryginalny tekst karty</b>${e4esc(e.srcText||v.sentences&&v.sentences.join(" ")||"")}</div>`;
+  if(eff.length>1) h+=`<div class="e4-tabs" role="group" aria-label="Efekt karty">${eff.map(i=>`<button type="button" data-e4="tab" data-ei="${i}" aria-pressed="${i===idx}">${e4esc(s.data.effects[i].name||("Efekt "+(i+1)))}</button>`).join("")}</div>`;
+  h+=`<div class="e4-eng" role="status">${e4Ico(errs.length?"ban":"check")} <span>${e4esc(e4Engine(c,k,idx,it,issues))}</span></div>`;
+  /* Plansza SPIKE: żółty klocek startowy (Hat) + zapięty stos kolorowych klocków */
+  h+=`<div class="sp-canvas">`;
+  h+=`<div class="sp-hat"><div class="sp-row"><span class="sp-lbl" style="font-size:13.5px">${e4Ico("play")} Kiedy</span>${e4sel(`data-e4="when"`,Object.keys(E4_WT),w.type||"on_use",t=>E4_WT[t]||t,"Moment działania")}${w.type==="lasting"?e4sel(`data-e4="window"`,Object.keys(E4_WIN),w.window,t=>E4_WIN[t]||t,"Czas trwania"):""}`;
+  if(fl&&e4obj(fl)){
+    h+=`<span class="sp-lbl">· Rzut:</span>${Number.isInteger(flN)?e4num(`data-e4="flipn"`,flN,"Liczba rzutów",1):`<span class="sp-lock">${e4esc(flN)}</span>`}<button type="button" class="sp-mini" data-e4="flipuntil" aria-pressed="${flN==="until_tails"}">do reszki</button><button type="button" class="sp-mini" data-e4="flipoff" aria-label="Usuń rzut">✕</button>`;
+  } else {
+    h+=`<button type="button" class="sp-mini" data-e4="flipon">+ Rzut monetą</button>`;
+  }
+  if(!v.requires) h+=`<button type="button" class="sp-mini" data-e4="gadd" data-sc="requires">+ Warunek zagrania</button>`;
+  if(!v.condition) h+=`<button type="button" class="sp-mini" data-e4="gadd" data-sc="condition">+ Warunek efektu</button>`;
   h+=`</div>`;
-  /* kiedy */
-  const w=v.when||{}; h+=`<div class="e4-sec"><h4>⏱ Kiedy działa</h4><div class="e4-f">${e4sel(`data-e4="when"`,Object.keys(E4_WT),w.type,t=>E4_WT[t]||t,"Moment działania")}</div>`;
-  if(w.type==="lasting") h+=`<div class="e4-f"><span class="e4-l">Czas trwania</span>${e4sel(`data-e4="window"`,Object.keys(E4_WIN),w.window,t=>E4_WIN[t]||t,"Czas trwania")}</div>`;
-  for(const kk of Object.keys(w)) if(!["type","window"].includes(kk)) h+=e4lock("when."+kk,w[kk]); h+=`</div>`;
-  h+=e4GateSec(v,"requires","🚫 Warunek zagrania karty",v);
-  h+=e4GateSec(v,"condition","❓ Warunek efektów",v);
-  if(v.condition&&(v.mode==="if"||v.mode==="only_if")) h+=`<div class="e4-f"><span class="e4-l">Tryb warunku</span>${e4sel(`data-e4="mode"`,["if","only_if"],v.mode,m=>m==="if"?"jeśli (bramka efektu)":"tylko jeśli (ograniczenie)","Tryb warunku")}</div>`;
-  h+=`<div class="e4-sec"><h4>🧱 Klocki (${L.length})</h4>${L.map((x,i)=>e4Block(v,x,i,L.length)).join("")||`<span class="e4-lock">brak klocków</span>`}<div class="e4-bar"><button type="button" data-e4="eadd">+ Dodaj klocek</button></div></div>`;
-  /* zablokowane pola paragrafu */
+  if(v.requires) h+=`<div class="sp-row"><span class="sp-lbl">Zagrania:</span>${e4GateHtml(v.requires,"requires",[])}<button type="button" class="sp-mini" data-e4="gdel" data-sc="requires">✕</button></div>`;
+  if(v.condition) h+=`<div class="sp-row"><span class="sp-lbl">Efektu:</span>${e4GateHtml(v.condition,"condition",[])}${v.mode==="if"||v.mode==="only_if"?e4sel(`data-e4="mode"`,["if","only_if"],v.mode,m=>m==="if"?"jeśli":"tylko jeśli","Tryb"):""}<button type="button" class="sp-mini" data-e4="gdel" data-sc="condition">✕</button></div>`;
+  h+=`</div>`;
+  h+=L.map((x,i)=>e4Block(v,x,i,L.length)).join("")||`<div class="e4-msg" style="padding:10px 4px">Brak klocków — dodaj pierwszy klocek z palety poniżej.</div>`;
+  h+=`</div>`;
+  /* Paleta klocków LEGO SPIKE */
+  h+=`<div class="sp-pal"><div class="sp-cats">${Object.entries(E4_CAT).map(([cid,cat])=>`<button type="button" class="sp-cat${palCat===cid?" on":""}" style="--cc:${cat.col}" data-e4="pcat" data-f="${cid}">${e4esc(cat.name)}</button>`).join("")}</div>`;
+  const qList=E4_QUICK[palCat]||[]; const curC=E4_CAT[palCat]||E4_CAT.combat;
+  h+=`<div class="sp-qgrid">${qList.map(q=>`<button type="button" class="sp-qbtn" style="--cc:${curC.col}" data-e4="eaddq" data-f="${q[0]}" data-sc="${q[2]==null?"":q[2]}" data-gp="${q[3]||""}">+ ${e4esc(q[1])}</button>`).join("")}</div></div>`;
+  /* Zablokowane pola opisu (tylko jeśli istnieją) */
   const known=["id","card","kind","sentences","flip","requires","when","condition","mode","effects","approved","source"]; const lk=Object.keys(v).filter(x=>!known.includes(x));
-  if(lk.length||(v.restrictions&&v.restrictions.length)) h+=`<div class="e4-sec"><h4>🔒 Zablokowane pola opisu</h4>${(v.restrictions&&v.restrictions.length?[e4lock("restrictions",v.restrictions)]:[]).concat(lk.filter(x=>x!=="restrictions").map(x=>e4lock(x,v[x]))).join("")}</div>`;
-  h+=`<div class="e4-v" role="status" aria-live="polite">${issues.length?issues.map(i=>`<div class="${i.l}">${i.l==="err"?"⛔":"⚠️"} ${e4esc(i.m)}</div>`).join(""):`<div class="ok">✅ Opis jest poprawny.</div>`}</div>`;
-  h+=`<div class="e4-bar"><button type="button" data-e4="undo"${it.undo.length?"":" disabled"}>↶ Cofnij</button><button type="button" data-e4="reset"${dirty?"":" disabled"}>⟲ Przywróć oryginał</button><button type="button" data-e4="try">🧪 Wypróbuj</button><button type="button" class="e4-pri" data-e4="save"${dirty&&!errs.length&&!st.busy?"":" disabled"}>💾 Zapisz szkic</button></div>`;
-  h+=`<div class="e4-msg" id="e4Msg" role="status">${e4esc(st.msg||(dirty?"Są niezapisane zmiany.":"Bez zmian."))}</div>`;
-  h+=`<div class="e4-msg" style="color:var(--muted)">„Wypróbuj” otwiera stół testowy z wersją zapisaną w grze – nie z Twoimi niezapisanymi zmianami.</div>`;
+  if(lk.length||(v.restrictions&&v.restrictions.length)) h+=`<div class="e4-bar">${(v.restrictions&&v.restrictions.length?[e4lock("restrictions",v.restrictions)]:[]).concat(lk.filter(x=>x!=="restrictions").map(x=>e4lock(x,v[x]))).join("")}</div>`;
+  h+=`<div class="e4-v" role="status" aria-live="polite">${issues.length?issues.map(i=>`<div class="${i.l}">${e4esc(i.m)}</div>`).join(""):`<div class="ok">${e4Ico("check")} Opis jest poprawny.</div>`}</div>`;
+  h+=`<div class="e4-bar"><button type="button" data-e4="undo"${it.undo.length?"":" disabled"}>${e4Ico("undo")} Cofnij</button><button type="button" data-e4="reset"${dirty?"":" disabled"}>${e4Ico("refresh")} Oryginał</button><button type="button" data-e4="try">${e4Ico("play")} Wypróbuj</button><button type="button" class="e4-pri" data-e4="save"${dirty&&!errs.length&&!st.busy?"":" disabled"}>${e4Ico("check")} Zapisz szkic</button></div>`;
+  h+=`<div class="e4-msg" id="e4Msg" role="status">${e4esc(st.msg||(dirty?"Są niezapisane zmiany.":"Gotowy do edycji."))}</div>`;
   return h+`</div></details>`; }
 /* ---------- montaż ---------- */
 function e4Paint(){
@@ -259,6 +299,8 @@ function e4Act(el,ev){
     case "gdel": e4Push(it); if(sc==="requires") v.requires=null; else if(sc==="condition") v.condition=null; else delete v.effects[+sc.slice(1)].condition; break;
     case "gset": { if(ev!=="change") return; const g=e4Gref(v,sc,gpath); if(!g) return; e4Push(it); g[f]=val; } break;
     case "gstep": { const g=e4Gref(v,sc,gpath); if(!g||typeof g.value!=="number") return; e4Push(it); g.value=Math.max(0,Math.min(99,g.value+d)); } break;
+    case "pcat": st.palCat=f; ch=false; break;
+    case "eaddq": e4AddAct(it,f,sc===""?null:+sc,el.dataset.gp||"opp_active"); break;
     case "eadd": e4Add(it); break;
     case "edel": e4Del(it,ei); break;
     case "eup": e4Move(it,ei,-1); break;

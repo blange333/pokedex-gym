@@ -28,8 +28,14 @@ function gpStart(){ if(!flowGotowe(gpStart)) return; if(pgNeedKod()){ pgAskKod(t
 /* @else */
 function gpStart(){ if(!flowGotowe(gpStart)) return; GP.who="bot"; const A=gpSide(GP.me), B=gpSide(GP.opp); if(!A||!B){ toast("Wybierz obie talie."); return; } B.W=botLvlW(GP.lvl); B.look=GP.lvl==="trudny"?1:0; /* look 3 */
 /* @endif */
+/* @if kreator */
+  if(window.FAN_REG&&FAN_REG.brakujaceWStarcie()) return; /* talia z własną kartą, której nie ma na tym urządzeniu: komunikat zamiast okrojonej talii */
+/* @endif */
   GP.camp=null; /* zwykła partia i Pojedynek treningowy po Przygodzie: bez trenera i paska tamtej walki */
   const seed=Math.floor(Math.random()*1e9), opt={human:0};
+/* @if kreator */
+  if(GP.me==="fan:try"){ opt.noShuffle=1; shuffleArr(B.list,rng32(seed)); } /* „Wypróbuj”: ręka startowa z kartą; talię rywala tasujemy sami */
+/* @endif */
   GP.G=null; GP.log=gpLogNew(); gbClear(); GP.ovHide=false; GP.banT=-1; GP.msg=""; GP.saved=false; GP.replay=null; GP.replayData=null; GP.hint=null; GP.endConfirm=false; clearTimeout(GP.endConfirmT); const G=makeGame(A,B,seed,GP.log,opt); GP.G=G;
   gpRecWrap(G,{v:1,seed,opt,decks:[gpDeckObj(GP.me),gpDeckObj(GP.opp)],who:GP.who,bw:{...BOTW},bwB:B.W,lookB:B.look,lvl:GP.lvl,calls:[]});
   if(G.over){ GP.msg="W talii prawie nie ma Pokémonów Basic – nie da się zacząć."; renderGym(); return; }
@@ -110,6 +116,9 @@ function gpSetupHtml(){ setTimeout(gpTrainWhy,0); const my=Object.values(DECKS).
    <div class="gvs" aria-hidden="true">VS</div>
    <label class="gside"><span>Talia rywala</span><select id="gpOpp"><optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt2("td"+i,d.name)).join("")}</optgroup><optgroup label="Talie z Pokédexa">${my.map(d=>opt2("my:"+d.id,d.name)).join("")}</optgroup></select></label></div>
    <p class="labml">Poziom bota</p>${botLvlHtml()}
+/* @if kreator */
+   ${GP.msg&&!GP.G?`<p class="hmsg bad" role="alert">${esc(GP.msg)}</p>`:""}
+/* @endif */
 /* @if pages */
    <button class="btn primary gbig" type="button" data-gpstart style="margin-bottom:8px">${uiIcon("play")} Zacznij partię</button>
    <button class="btn gbig" type="button" data-gptrain id="gpTrain" style="margin-bottom:8px">${uiIcon("speed")} Pojedynek treningowy</button><small class="hint" id="gpTrainWhy" style="display:block;margin:-2px 0 10px">Rekomendacja ładuje się…</small>${pgKodHtml()}`; }
@@ -960,7 +969,7 @@ function campPersist(reset){ /* druga karta przeglądarki mogła w tym czasie co
   if(typeof campSyncSoon==="function") campSyncSoon(!!reset);
 /* @endif */
 }
-const CAMP_TRYB={junior:"🎓 Junior", pro:"⚔️ Wyzwanie"};
+const CAMP_TRYB={junior:(typeof uiIcon==="function"?uiIcon("grad")+" ":"")+"Junior", pro:(typeof uiIcon==="function"?uiIcon("swords")+" ":"")+"Wyzwanie"};
 function campModeLvls(mode){ const k=mode==="pro"?"lvlPro":"lvlJunior", used=new Set(), D=CAMP.data; if(D) for(const g of (D.gyms||[]).concat(campLigi())) for(const st of g.steps) used.add(lvlNorm(st[k],"kampania "+st.id)); return BOT_LVL.filter(l=>used.has(l.id)).map(l=>l.n); }
 function campModeInfo(){ const m=CAMP.diff==="pro"?"pro":"junior"; campModeLvls(m==="pro"?"junior":"pro"); return CAMP_TRYB[m]+" – rywale: "+campModeLvls(m).join(" → "); }
 function campDone(stepId,diff){ return !!(CAMP.save.done && CAMP.save.done[campKey(stepId,diff)]); }
@@ -1048,7 +1057,17 @@ async function campStartStep(groupId, stepIdx){
   const A = await campSideFor(myDeckId);
   const B = await campSideFor(st.deck);
   if(!A || !B){ toast("Nie udało się wczytać talii do tej walki."); return; }
-  const bossK = await campBossKarta(st.id, CAMP.diff); if(bossK) for(const x of bossK) campBossDoTalii(B, x);
+/* @if kreator */
+  { const d=String(myDeckId||"").startsWith("my:")?DECKS[myDeckId.slice(3)]:null, m=d&&window.FAN_REG?FAN_REG.fanSprawdzBrakujace(d):[]; if(m.length){ toast(`Brakuje własnych kart: ${m.length}. Partia nie ruszy z okrojoną talią.`); return; } } /* jak w gpStart */
+  if(localStorage.getItem("ptcg-camp-fan-me")==="0" && A.list && A.list.some(c=>c&&(c.fan||String(c.k||"").startsWith("fan-")))){
+    toast("Wyłączyłeś własne karty gracza w Przygodzie — włącz przełącznik albo wybierz zwykłą talię.");
+    return;
+  }
+  const bossK = localStorage.getItem("ptcg-camp-fan-bot")==="0" ? null : await campBossKarta(st.id, CAMP.diff);
+/* @else */
+  const bossK = await campBossKarta(st.id, CAMP.diff);
+/* @endif */
+  if(bossK) for(const x of bossK) campBossDoTalii(B, x);
   const lvl = lvlNorm(CAMP.diff==="pro" ? st.lvlPro : st.lvlJunior, "kampania "+st.id);
   GP.who="bot"; GP.lvl=lvl; GP.ba=null; GP.pvp=null; GP.rec=null; /* bez nagrania poprzedniej partii (robotnik bota liczyłby tamtą) */
   B.W = botLvlW(lvl); B.look = lvl==="trudny"?1:0;

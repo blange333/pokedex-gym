@@ -1443,7 +1443,7 @@ document.addEventListener("change",e=>{ if(e.target.id==="nuBlock") NU.blk=e.tar
 { const _fl=flowList; flowList=function(){ if(FLOW.st!=="help") return _fl(); const s=FLOW.st; FLOW.st="all"; let L; try{ L=_fl(); } finally{ FLOW.st=s; } const M=nuMeta(); L=L.filter(nuHelp); const a=L.filter(c=>M.has(c.n)), b=L.filter(c=>!M.has(c.n)); L=a.concat(b); L._meta=a.length; return L; }; }
 { const _rh=rowHtml; rowHtml=function(c){ let h=_rh(c); if(NU.all[c.k]){ const i=h.lastIndexOf("</button>"); if(i>=0) h=h.slice(0,i)+`<span class="nu-has" title="Ta karta ma uwagi (${NU.all[c.k]})">💬</span>`+h.slice(i); } return h; }; }
 { const _lp=flowListPaint; flowListPaint=function(m){ _lp(m); if(FLOW.st==="help"){ const cnt=document.getElementById("flowCnt"); if(cnt&&LIST) cnt.textContent=LIST.length+" kart do pomocy, w tym "+(LIST._meta||0)+" z mety (na początku listy)"; } }; }
-{ const _fs=flowShell; flowShell=function(){ _fs(); const bar=document.getElementById("flowSts"); if(bar&&!bar.querySelector('[data-flst="help"]')){ const b=document.createElement("button"); b.type="button"; b.dataset.flst="help"; b.setAttribute("aria-pressed",String(FLOW.st==="help")); b.textContent="🙋 Do pomocy"; bar.appendChild(b); } }; }
+{ const _fs=flowShell; flowShell=function(){ _fs(); const bar=document.getElementById("flowSts"); if(bar&&!bar.querySelector('[data-flst="help"]')){ const b=document.createElement("button"); b.type="button"; b.dataset.flst="help"; b.setAttribute("aria-pressed",String(FLOW.st==="help")); b.innerHTML=(typeof uiIcon==="function"?uiIcon("help")+" ":"")+"Do pomocy"; bar.appendChild(b); } }; }
 /* @if pages */
 if(!PAGES) nuAll();
 /* @else */
@@ -1460,8 +1460,8 @@ function cfDfCounts(){ const fx=typeof FLOWX!=="undefined"&&FLOWX; const list=ty
   for(const c of list){ if(!c) continue; if(cfDfHas(fx&&fx.drafts,c.k)) draft++; if(cfDfHas(fx&&fx.saved,c.k)) approved++; }
   return {draft,approved}; }
 function cfDfSyncChips(){ const bar=document.getElementById("flowSts"); if(!bar) return; const cnt=cfDfCounts();
-  const set=(st,txt)=>{ let b=bar.querySelector('[data-flst="'+st+'"]'); if(!b){ b=document.createElement("button"); b.type="button"; b.dataset.flst=st; bar.appendChild(b); } b.setAttribute("aria-pressed",String(FLOW.st===st)); b.textContent=txt; };
-  set("draft","📝 Szkice ("+cnt.draft+")"); set("approved","✅ Zatwierdzone ("+cnt.approved+")"); }
+  const set=(st,html)=>{ let b=bar.querySelector('[data-flst="'+st+'"]'); if(!b){ b=document.createElement("button"); b.type="button"; b.dataset.flst=st; bar.appendChild(b); } b.setAttribute("aria-pressed",String(FLOW.st===st)); b.innerHTML=html; };
+  set("draft",(typeof uiIcon==="function"?uiIcon("edit")+" ":"")+"Szkice ("+cnt.draft+")"); set("approved",(typeof uiIcon==="function"?uiIcon("check")+" ":"")+"Zatwierdzone ("+cnt.approved+")"); }
 window.cfDfRefresh=function(){ try{ if((FLOW.st==="draft"||FLOW.st==="approved")&&document.getElementById("flowList")) flowListPaint(); else cfDfSyncChips(); }catch(e){} };
 { const _lpDf=flowListPaint; flowListPaint=function(m){ _lpDf(m); try{ cfDfSyncChips(); }catch(e){} }; }
 { const _fsDf=flowShell; flowShell=function(){ _fsDf(); try{ cfDfSyncChips(); }catch(e){} }; }

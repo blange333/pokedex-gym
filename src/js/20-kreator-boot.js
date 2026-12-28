@@ -1,11 +1,20 @@
-/* Kreator kart fanowskich – leniwy bootstrapper (flaga `kreator` w manifest.json; zero fontów/płyt w index.html) */
+/* Kreator kart fanowskich – podstrona w #flow (Karty) z wyróżnieniem jak Przygoda; leniwy import src/kreator.js */
 (function(){
-  let mod=null, loading=null;
+  let mod=null, loading=null, curTab="cf";
+  function setFlowTab(tab){
+    curTab=tab==="kreator"?"kreator":"cf";
+    const fm=document.getElementById("flowMain"), km=document.getElementById("kreatorMain");
+    if(fm) fm.hidden=(curTab==="kreator");
+    if(km) km.hidden=(curTab!=="kreator");
+    document.querySelectorAll("#flowTabs [data-ftab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.ftab===curTab)));
+  }
   async function openKreator(){
-    document.body.classList.remove("gym-mode","flow-mode","lab-mode");
-    document.body.classList.add("kreator-mode");
-    const sec=document.getElementById("kreator"); if(sec) sec.hidden=false;
-    document.querySelectorAll("#modeNav [data-mn]").forEach(a=>a.classList.toggle("on",a.dataset.mn==="kreator"));
+    if(typeof openFlow==="function") try{ openFlow(); }catch(e){}
+    document.body.classList.remove("gym-mode","lab-mode");
+    document.body.classList.add("flow-mode");
+    const sec=document.getElementById("flow"); if(sec) sec.hidden=false;
+    document.querySelectorAll("#modeNav [data-mn]").forEach(a=>a.classList.toggle("on",a.dataset.mn==="flow"));
+    setFlowTab("kreator");
     if(!mod){
       if(!loading) loading=import("./src/kreator.js").then(m=>{ mod=m; return m; }).catch(e=>{
         loading=null; const box=document.getElementById("kreatorMain");
@@ -15,19 +24,27 @@
       await loading;
     }
     if(mod&&typeof mod.mount==="function") mod.mount(document.getElementById("kreatorMain"));
+    if(location.hash==="#kreator"){
+      document.body.classList.add("flow-mode");
+      if(sec) sec.hidden=false;
+      setFlowTab("kreator");
+    }
   }
-  function closeKreator(){
-    document.body.classList.remove("kreator-mode");
-    const sec=document.getElementById("kreator"); if(sec) sec.hidden=true;
+  function syncHash(){
+    if(location.hash==="#kreator") openKreator();
+    else if(location.hash==="#flow"&&curTab==="kreator") setFlowTab("cf");
   }
-  function syncHash(){ if(location.hash==="#kreator") openKreator(); else if(document.body.classList.contains("kreator-mode")) closeKreator(); }
   window.addEventListener("hashchange",syncHash);
   document.addEventListener("click",e=>{
-    const a=e.target.closest&&e.target.closest("#modeNav [data-mn]");
-    if(!a) return;
-    if(a.dataset.mn==="kreator"){ e.preventDefault(); if(location.hash!=="#kreator") location.hash="#kreator"; else openKreator(); }
-    else closeKreator();
+    const tb=e.target.closest&&e.target.closest("#flowTabs [data-ftab]");
+    if(tb){
+      if(tb.dataset.ftab==="kreator"){ if(location.hash!=="#kreator") location.hash="#kreator"; else openKreator(); }
+      else { setFlowTab("cf"); if(location.hash==="#kreator") history.replaceState(null,"","#flow"); }
+      return;
+    }
+    const mn=e.target.closest&&e.target.closest("#modeNav [data-mn='flow']");
+    if(mn&&curTab==="kreator") setFlowTab("cf");
   },true);
   if(location.hash==="#kreator") setTimeout(openKreator,0);
-  window.KREATOR_BOOT={open:openKreator,close:closeKreator};
+  window.KREATOR_BOOT={open:openKreator,setTab:setFlowTab};
 })();

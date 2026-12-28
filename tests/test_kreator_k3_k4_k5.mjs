@@ -18,7 +18,7 @@ await ready(P);
 // Załaduj też JS4 (FAN_REG) z dist/homelab/index.html
 const htmlTxt = fs.readFileSync(path.join(R, "dist/homelab/index.html"), "utf8");
 const scripts = [...htmlTxt.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const js4 = scripts.find(s => s.includes("window.FAN_REG"));
+const js4 = scripts.find(s => /window\.FAN_REG\s*=\s*\{/.test(s));
 if (js4) ev(P, js4);
 
 const enMap = Object.fromEntries(catalog.klocki.map(k => [k.id, KL.renderBlockEn(k, k.domyslne || {})]));

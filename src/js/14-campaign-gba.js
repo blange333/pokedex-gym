@@ -1591,6 +1591,12 @@ function gymCampHtml(){
           <button type="button" class="btn${CAMP.diff==='junior'?' is-junior':''}" aria-pressed="${CAMP.diff==='junior'}" onclick="CAMP.diff='junior';campPersist();renderGym()">${CAMP_TRYB.junior}</button>
           <button type="button" class="btn${CAMP.diff==='pro'?' is-pro':''}" aria-pressed="${CAMP.diff==='pro'}" onclick="CAMP.diff='pro';campPersist();renderGym()">${CAMP_TRYB.pro}</button>
         </div>
+/* @if kreator */
+        <div class="camp-fan-row" role="group" aria-label="Karty custom w Przygodzie">
+          <button type="button" class="camp-fan-tog" aria-pressed="${localStorage.getItem('ptcg-camp-fan-me')!=='0'}" onclick="localStorage.setItem('ptcg-camp-fan-me',localStorage.getItem('ptcg-camp-fan-me')==='0'?'1':'0');renderGym()">${typeof uiIcon==="function"?uiIcon("spark"):""} Własne karty gracza: ${localStorage.getItem('ptcg-camp-fan-me')!=='0'?'WŁ':'WYŁ'}</button>
+          <button type="button" class="camp-fan-tog" aria-pressed="${localStorage.getItem('ptcg-camp-fan-bot')!=='0'}" onclick="localStorage.setItem('ptcg-camp-fan-bot',localStorage.getItem('ptcg-camp-fan-bot')==='0'?'1':'0');renderGym()">${typeof uiIcon==="function"?uiIcon("bot"):""} Custom karty botów: ${localStorage.getItem('ptcg-camp-fan-bot')!=='0'?'WŁ':'WYŁ'}</button>
+        </div>
+/* @endif */
       </div>
       <p class="camp-mode-info" id="campModeInfo">${campModeInfo()}</p>
       <div class="camp-deck-row">

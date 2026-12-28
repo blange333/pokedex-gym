@@ -192,6 +192,9 @@ function renderDeck(){
   <div class="dcount${st.n>60?" over":""}"><b>${st.n}</b>/60<span class="bar"><i style="width:${Math.min(100,st.n/60*100)}%"></i></span></div>
   <div class="dsplit"><span>Pokémon ${st.P}</span><span>Trener ${st.T}</span><span>Energia ${st.E}</span></div>
   <div class="issues">${st.issues.length?st.issues.map(i=>`<span class="bad">• ${esc(i)}</span>`).join(""):`<span class="ok">✓ Talia spełnia zasady Standardu</span>`}</div>${qaHtml()}</div><div class="dlist">`;
+/* @if kreator */
+  if(window.FAN_REG) h+=FAN_REG.brakujaceHtml(DECK);
+/* @endif */
   const groups={P:[],T:[],E:[]};
   for(const [pid,q] of Object.entries(DECK.cards)){ const p=PRINTS[pid]; if(!p) continue; groups[BYKEY[p.k].c].push([p,q]); }
   const lbl={P:"Pokémon",T:"Trener",E:"Energia"};

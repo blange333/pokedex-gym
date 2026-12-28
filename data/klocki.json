@@ -376,6 +376,288 @@
         "za1": 1.6
       },
       "test": "dobierz-t-01"
+    },
+    {
+      "id": "szukaj_pokemon",
+      "nazwa": "Szukaj Pokémona w talii",
+      "nazwa_en": "Search deck for Pokémon",
+      "ikona": "🔎",
+      "gdzie": [
+        "supporter",
+        "item"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {
+        "rodzaj": [
+          "Basic Pokémon",
+          "Pokémon",
+          "Evolution Pokémon"
+        ],
+        "ile": [
+          1,
+          2
+        ]
+      },
+      "domyslne": {
+        "rodzaj": "Basic Pokémon",
+        "ile": 1
+      },
+      "moc": {
+        "za1": 2.4
+      },
+      "test": "szukaj-p-01"
+    },
+    {
+      "id": "gust_trener",
+      "nazwa": "Wyciągnij z Ławki rywala",
+      "nazwa_en": "Gust opponent’s Bench",
+      "ikona": "🧲",
+      "gdzie": [
+        "supporter"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 5
+      },
+      "test": "gust-01"
+    },
+    {
+      "id": "zamien_aktywnego",
+      "nazwa": "Zamień swojego Aktywnego",
+      "nazwa_en": "Switch your Active",
+      "ikona": "🔁",
+      "gdzie": [
+        "item",
+        "supporter"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 2.5
+      },
+      "test": "zamien-01"
+    },
+    {
+      "id": "odrzuc_reke_dobierz",
+      "nazwa": "Odrzuć rękę i dobierz",
+      "nazwa_en": "Discard hand & draw",
+      "ikona": "♻️",
+      "gdzie": [
+        "supporter"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {
+        "ile": [
+          5,
+          6,
+          7
+        ]
+      },
+      "domyslne": {
+        "ile": 7
+      },
+      "moc": {
+        "za1": 0.9
+      },
+      "test": "reka-01"
+    },
+    {
+      "id": "odrzuc_energie_rywala",
+      "nazwa": "Odrzuć Energię rywala",
+      "nazwa_en": "Discard opponent’s Energy",
+      "ikona": "🔨",
+      "gdzie": [
+        "item",
+        "supporter"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {
+        "moneta": "bool"
+      },
+      "domyslne": {
+        "moneta": true
+      },
+      "moc": {
+        "stale": 3.5,
+        "moneta": 0.55
+      },
+      "test": "mlotek-01"
+    },
+    {
+      "id": "dolacz_energie_odrzuc",
+      "nazwa": "Dołącz Energię z odrzuconych",
+      "nazwa_en": "Attach Energy from discard",
+      "ikona": "🔋",
+      "gdzie": [
+        "supporter",
+        "item"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {
+        "ile": [
+          1,
+          2
+        ]
+      },
+      "domyslne": {
+        "ile": 1
+      },
+      "moc": {
+        "za1": 3
+      },
+      "test": "energia-d-01"
+    },
+    {
+      "id": "obrona_trener",
+      "nazwa": "Mniej obrażeń w turze rywala",
+      "nazwa_en": "Reduce damage next turn",
+      "ikona": "🛡️",
+      "gdzie": [
+        "supporter",
+        "item"
+      ],
+      "poziom": "druga_fala",
+      "droga": "A",
+      "pola": {
+        "ile": [
+          20,
+          30,
+          40
+        ]
+      },
+      "domyslne": {
+        "ile": 30
+      },
+      "moc": {
+        "za10": 1.4
+      },
+      "test": "obrona-t-01"
+    },
+    {
+      "id": "tool_hp",
+      "nazwa": "Bonus do PŻ (+HP)",
+      "nazwa_en": "HP Bonus",
+      "ikona": "❤️",
+      "gdzie": [
+        "tool"
+      ],
+      "poziom": "druga_fala",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          30,
+          50,
+          70,
+          100
+        ]
+      },
+      "domyslne": {
+        "ile": 50
+      },
+      "moc": {
+        "za10": 0.7
+      },
+      "test": "tool-hp-01"
+    },
+    {
+      "id": "tool_ucieczka",
+      "nazwa": "Tańsze wycofanie",
+      "nazwa_en": "Lower Retreat Cost",
+      "ikona": "🎈",
+      "gdzie": [
+        "tool"
+      ],
+      "poziom": "druga_fala",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          1,
+          2
+        ]
+      },
+      "domyslne": {
+        "ile": 2
+      },
+      "moc": {
+        "za1": 2
+      },
+      "test": "tool-rc-01"
+    },
+    {
+      "id": "tool_obrazenia",
+      "nazwa": "Więcej obrażeń ataków",
+      "nazwa_en": "Attack damage bonus",
+      "ikona": "⚔️",
+      "gdzie": [
+        "tool"
+      ],
+      "poziom": "druga_fala",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          10,
+          20,
+          30
+        ]
+      },
+      "domyslne": {
+        "ile": 20
+      },
+      "moc": {
+        "za10": 1.8
+      },
+      "test": "tool-dmg-01"
+    },
+    {
+      "id": "stadion_hp_stage2",
+      "nazwa": "Stage 2 mają mniej PŻ",
+      "nazwa_en": "Stage 2 Pokémon −HP",
+      "ikona": "⛰️",
+      "gdzie": [
+        "stadium"
+      ],
+      "poziom": "druga_fala",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          20,
+          30,
+          40
+        ]
+      },
+      "domyslne": {
+        "ile": 30
+      },
+      "moc": {
+        "za10": 1.2
+      },
+      "test": "stad-hp-01"
+    },
+    {
+      "id": "stadion_bez_tooli",
+      "nazwa": "Narzędzia nie działają",
+      "nazwa_en": "Pokémon Tools have no effect",
+      "ikona": "🗼",
+      "gdzie": [
+        "stadium"
+      ],
+      "poziom": "druga_fala",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 3.5
+      },
+      "test": "stad-jam-01"
     }
   ]
 }
