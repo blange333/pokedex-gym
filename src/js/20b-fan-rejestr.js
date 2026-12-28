@@ -1,6 +1,10 @@
 /* M2-R4: Rejestr kart fanowskich — fanDodaj(karta), rejestracja w CARDS/PRINTS/BYKEY, auto-podmiana klucza w taliach i obsługa brakujących kart. */
 (function(){
   const REGISTERED = new Map(); // k -> { card, pid, imgUrl }
+  const ROOM_TEMP = new Set();  // tymczasowe klucze kart rywala z pokoju Multi (K7)
+  const SYNC_IMG_KEY = "ptcg-fan-sync-img";
+  const MAX_ROOM_PHOTOS = 15;
+  const MAX_CARD_JSON_BYTES = 8 * 1024;
   const SUB_MAP = { supporter: "Supporter", item: "Item", tool: "Tool", stadium: "Stadium", tm: "Tool", ace: "Item", energy: "Special" };
 
   function toEngineCard(fan, imgUrl) {
@@ -260,7 +264,116 @@
     } catch (e) { return 0; }
   }
 
-  window.FAN_REG = { fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie, probaSide, wyprobuj, deckMaFan, initFromIdb, list: () => [...REGISTERED.values()] };
+  // M4-K6: synchronizacja kart fanowskich z kontem (D1 /fankarty + R2 /fanobrazy; graceful no-op przed wdrożeniem Workera).
+  const syncImgWlaczone = () => { try { return localStorage.getItem(SYNC_IMG_KEY) !== "0"; } catch (e) { return true; } };
+  const syncImgUstaw = on => { try { localStorage.setItem(SYNC_IMG_KEY, on ? "1" : "0"); } catch (e) {} };
+  function syncCfg() {
+    if (typeof PAGES !== "undefined" && PAGES) {
+      if (typeof pgAcc !== "function" || !pgAcc()) return null;
+      return { base: pgBase(), headers: { "X-Kod": pgKod() } };
+    }
+    return null;
+  }
+  function stripLocal(fan) {
+    const o = { ...fan };
+    delete o.cardImgDataUrl;
+    return o;
+  }
+  async function syncZapisz(fan, imgBlob) {
+    const cfg = syncCfg();
+    if (!cfg || !fan || !fan.k) return { ok: false, skipped: true };
+    try {
+      const clean = stripLocal(fan);
+      const body = JSON.stringify(clean);
+      if (body.length > MAX_CARD_JSON_BYTES) return { ok: false, reason: "too_large" };
+      if (imgBlob && syncImgWlaczone() && clean.il && clean.il.rodzaj === "zdjecie" && clean.il.id && imgBlob.size <= 102400) {
+        await fetch(cfg.base + "/fanobrazy/" + encodeURIComponent(clean.il.id), {
+          method: "PUT", headers: { ...cfg.headers, "Content-Type": imgBlob.type || "image/webp" }, body: imgBlob
+        }).catch(() => {});
+      }
+      const r = await fetch(cfg.base + "/fankarty/" + encodeURIComponent(clean.k), {
+        method: "PUT", headers: { ...cfg.headers, "Content-Type": "application/json" }, body
+      });
+      return { ok: r.ok, status: r.status };
+    } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
+  }
+  async function syncUsun(k) {
+    const cfg = syncCfg();
+    if (!cfg || !k) return { ok: false, skipped: true };
+    try {
+      const r = await fetch(cfg.base + "/fankarty/" + encodeURIComponent(k), { method: "DELETE", headers: cfg.headers });
+      return { ok: r.ok, status: r.status };
+    } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
+  }
+  async function syncPobierz() {
+    const cfg = syncCfg();
+    if (!cfg) return { ok: false, skipped: true, count: 0 };
+    try {
+      const r = await fetch(cfg.base + "/fankarty", { cache: "no-store", headers: cfg.headers });
+      if (!r.ok) return { ok: false, status: r.status, count: 0 };
+      const j = await r.json().catch(() => ({}));
+      const list = Array.isArray(j.cards) ? j.cards : (Array.isArray(j) ? j : []);
+      let n = 0;
+      let KF = null;
+      try { if (typeof indexedDB !== "undefined") KF = await import("./src/kreator-foto.js"); } catch (e) {}
+      for (const item of list) {
+        const fan = typeof item.json === "string" ? JSON.parse(item.json) : (item.json || item);
+        if (!fan || !fan.k) continue;
+        const imgUrl = item.img_url || "";
+        fanDodaj(fan, imgUrl);
+        if (KF) { try { await KF.saveFanCard(fan); } catch (e) {} }
+        n++;
+      }
+      if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
+      return { ok: true, count: n };
+    } catch (e) { return { ok: false, err: String(e && e.message || e), count: 0 }; }
+  }
+
+  // M4-K7: eksport kart fanowskich z talii do pokoju Multi (limit 15 własnych zdjęć) + tymczasowe wczytanie kart rywala.
+  function eksportDoPokoju(deckObj) {
+    const out = [], missing = [];
+    let photos = 0;
+    if (!deckObj || !deckObj.cards) return { ok: true, fan_cards: out, photos: 0, missing };
+    for (const pid of Object.keys(deckObj.cards)) {
+      if (!String(pid).startsWith("fan-")) continue;
+      const rec = REGISTERED.get(pid);
+      if (!rec || !rec.fan) { missing.push(pid); continue; }
+      const f = stripLocal(rec.fan);
+      if (f.il && f.il.rodzaj === "zdjecie") photos++;
+      out.push(f);
+    }
+    if (missing.length) return { ok: false, reason: "missing", missing, fan_cards: out, photos };
+    if (photos > MAX_ROOM_PHOTOS) return { ok: false, reason: "photo_limit", max: MAX_ROOM_PHOTOS, fan_cards: out, photos };
+    return { ok: true, fan_cards: out, photos, missing };
+  }
+  function wczytajZPokoju(fanCards) {
+    if (!Array.isArray(fanCards) || !fanCards.length) return 0;
+    let n = 0;
+    for (const f of fanCards) {
+      if (!f || !f.k || REGISTERED.has(f.k)) continue;
+      fanDodaj(f, f.img_url || "");
+      ROOM_TEMP.add(f.k);
+      n++;
+    }
+    return n;
+  }
+  function wyczyscZPokoju() {
+    let n = 0;
+    for (const k of [...ROOM_TEMP]) {
+      fanUsun(k);
+      ROOM_TEMP.delete(k);
+      n++;
+    }
+    return n;
+  }
+
+  window.FAN_REG = {
+    fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie,
+    probaSide, wyprobuj, deckMaFan, initFromIdb,
+    syncPobierz, syncZapisz, syncUsun, syncImgWlaczone, syncImgUstaw,
+    eksportDoPokoju, wczytajZPokoju, wyczyscZPokoju,
+    list: () => [...REGISTERED.values()]
+  };
   // Wczytanie robi boot() (17-boot-events.js) po zbudowaniu BYKEY/PRINTS; tu tylko zabezpieczenie, gdyby boot był szybszy niż ten plik.
-  if (typeof READY !== "undefined" && READY) initFromIdb();
+  if (typeof READY !== "undefined" && READY) initFromIdb().then(() => syncPobierz());
 })();

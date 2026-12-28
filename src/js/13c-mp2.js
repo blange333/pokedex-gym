@@ -158,10 +158,24 @@ async function mpJoin(rid){
     const dobj = gpDeckObj(dv);
     if(!dobj){ MP.err = "Najpierw wybierz talię."; renderGym(); return; }
 /* @if kreator */
-    if(window.FAN_REG&&FAN_REG.deckMaFan(dobj)){ MP.err = FAN_MP_MSG; renderGym(); return; }
+    let fanPayload = null;
+    if(window.FAN_REG&&FAN_REG.deckMaFan(dobj)){
+      const rmInfo = (MP.rooms||[]).find(x=>x.id===rid);
+      if(!rmInfo || rmInfo.fan_supported !== true){ MP.err = FAN_MP_MSG; renderGym(); return; }
+      const ex = FAN_REG.eksportDoPokoju(dobj);
+      if(!ex.ok){
+        MP.err = ex.reason === "photo_limit"
+          ? `Limit: najwyżej ${ex.max} własnych zdjęć na pokój (masz ${ex.photos}).`
+          : "Brakuje części własnych kart na tym urządzeniu — usuń je z talii lub zsynchronizuj konto.";
+        renderGym(); return;
+      }
+      fanPayload = ex.fan_cards;
+    }
 /* @endif */
     try{ localStorage.setItem("ptcg-mp-nick", MP.nick); }catch(e){}
-    const r = await mpApi("/"+rid+"/join", "POST", {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj});
+    const joinBody = {nick: MP.nick, deck_name: dobj.name, deck_obj: dobj};
+    if(typeof fanPayload !== "undefined" && fanPayload) joinBody.fan_cards = fanPayload;
+    const r = await mpApi("/"+rid+"/join", "POST", joinBody);
     if(!r.ok){ toast(mpErrTxt(r)); if(!mpNetErr(r)) await mpRefreshRooms(); return; }
     MP.rid = rid; MP.seat = r.data.seat; MP.token = r.data.seat_token; MP.room = r.data.room; MP.seq = 0; MP.setupDone = false; MP.err = ""; MP.zyl = Date.now(); MP.gotowy = false; MP.setupCall = null; mpZapamietaj();
     renderGym(); mpSchedulePoll();
@@ -173,7 +187,12 @@ async function mpToggleReady(){
     const meP = (MP.room&&MP.room.players||[]).find(x=>x.seat===MP.seat);
     const next = !(meP&&meP.ready);
 /* @if kreator */
-    if(next && window.FAN_REG && FAN_REG.deckMaFan(gpDeckObj(MP.deck||GP.me||"td0"))){ MP.err = FAN_MP_MSG; toast(FAN_MP_MSG); renderGym(); return; }
+    if(next && window.FAN_REG && FAN_REG.deckMaFan(gpDeckObj(MP.deck||GP.me||"td0"))){
+      const rm0 = MP.room;
+      const sup = !!(rm0 && rm0.fan_supported === true);
+      const bothOk = sup && (rm0.players||[]).length===2 && (rm0.players||[]).every(p=>p.fan_ok===true);
+      if(!bothOk){ MP.err = sup ? "Obaj gracze muszą najpierw kliknąć „Zgadzam się” na własne karty." : FAN_MP_MSG; toast(MP.err); renderGym(); return; }
+    }
 /* @endif */
     MP.gotowy = next; /* gdyby serwer zgubił kliknięcie, odpytywanie je ponowi */
     const r = await mpApi("/"+MP.rid+"/ready", "POST", {ready: next});
@@ -186,6 +205,9 @@ async function mpLeave(cicho){ /* cicho = gracz jest w innej części aplikacji:
   const rid = MP.rid, token = MP.token;
   MP.gen++; MP.polling = false; if(MP.wake){ const w = MP.wake; MP.wake = null; w(); } MP.sending = null; mpStopPoll();
   MP.rid=null; MP.seat=null; MP.token=null; MP.room=null; MP.seq=0; MP.setupDone=false; MP.fails=0; GP.pvp=null; GP.G=null;
+/* @if kreator */
+  if(window.FAN_REG && typeof FAN_REG.wyczyscZPokoju === "function") FAN_REG.wyczyscZPokoju();
+/* @endif */
   MP.sig=""; MP.poza=0; mpZapamietaj();
   if(!cicho){ GYM.tab="mp"; renderGym(); }
   if(rid && token) mpApi("/"+rid+"/leave", "POST", {}, token); // bez czekania: wyjście ma być natychmiast
@@ -296,6 +318,17 @@ function mpDeckBox(){
 function mpBezKodu(){ const k = pgKod(); return `<section class="dksec mp-lobby"><div class="mp-card"><h3 class="mp-h3">Multiplayer działa z kodem gracza</h3><p class="mp-hint">${k?"Sprawdzam Twój kod. Jeśli to trwa długo, kod jest błędny albo nie ma internetu.":"Dzięki kodowi rywal widzi, z kim gra, a Ty wracasz do swojej gry po awarii."}</p><button type="button" class="btn mp-go" data-pgkod>${k?"Zmień kod":"Wpisz kod"}</button></div></section>`; }
 /* @endif */
 /* @if kreator */
+/* @if kreator */
+async function mpFanConsent(ok){
+  if(!MP.rid||!MP.token||MP.busy) return; MP.busy = true;
+  try{
+    const r = await mpApi("/"+MP.rid+"/fan-consent", "POST", {ok: !!ok});
+    if(r.ok && r.data.room){ MP.room = r.data.room; mpSyncRoom(); }
+    else toast(mpErrTxt(r));
+    renderGym(); mpSchedulePoll();
+  } finally { MP.busy = false; }
+}
+/* @endif */
 const FAN_MP_MSG = "Własnymi kartami nie można jeszcze grać w multi. Wybierz inną talię.";
 /* @endif */
 function gymMpHtml(){
@@ -334,15 +367,24 @@ function gymMpHtml(){
       if(MP.deck && MP.deck.startsWith("my:") && DECKS[MP.deck.slice(3)]) scanDeckObj(DECKS[MP.deck.slice(3)].cards);
       return out;
     })();
-    /* K7 (zgoda obu graczy) jeszcze nie istnieje: do tego czasu własne karty nie grają w multi */
+    const fanSup = rm.fan_supported === true;
+    if(fanSup && rm.fan_cards && window.FAN_REG && typeof FAN_REG.wczytajZPokoju === "function") FAN_REG.wczytajZPokoju(rm.fan_cards);
     const fanNeed = mpFanCards.length > 0;
-    const fanBothOk = !fanNeed;
-    const fanBox = fanNeed ? `<div class="mp-fanbox" role="alert">
+    const fanMeOk = !!(meP && meP.fan_ok === true);
+    const fanBothOk = !fanNeed || (fanSup && two && (rm.players||[]).every(p => p.fan_ok === true));
+    const fanBox = fanNeed ? (fanSup ? `<div class="mp-fanbox" role="region" aria-label="Zgoda na własne karty">
+      <b>W pokoju są własne karty (${mpFanCards.length}) — obaj gracze muszą się zgodzić:</b>
+      <div class="mp-fanstrip">${mpFanCards.map(fc=>`<span class="mp-fanchip">${esc(fc.n)}${fc.mocna?' <span class="kr-badge-strong">MOCNA</span>':""}</span>`).join("")}</div>
+      <div class="kr-row">
+        <button type="button" class="btn${fanMeOk?" primary":""}" onclick="mpFanConsent(true)">${fanMeOk?"✓ Zgodziłeś się":"Zgadzam się"}</button>
+        <button type="button" class="btn" onclick="mpFanConsent(false)">Poproś o zwykłą talię</button>
+      </div>
+    </div>` : `<div class="mp-fanbox" role="alert">
       <b>${FAN_MP_MSG}</b>
       <div class="mp-fanstrip">${mpFanCards.map(fc=>`<span class="mp-fanchip">${esc(fc.n)}${fc.mocna?' <span class="kr-badge-strong">MOCNA</span>':""}</span>`).join("")}</div>
-    </div>` : "";
+    </div>`) : "";
     const hint = fanNeed && !fanBothOk
-      ? FAN_MP_MSG
+      ? (fanSup ? "Kliknij „Zgadzam się” (obaj gracze muszą zaakceptować własne karty przed startem)." : FAN_MP_MSG)
       : (!two ? "Czekasz na drugiego gracza. Możesz już kliknąć „Jestem gotowy”." : (meP&&meP.ready ? "Czekasz, aż rywal będzie gotowy." : "Obaj gracze są w pokoju. Kliknij „Jestem gotowy”."));
     return `<section class="dksec mp-lobby">
       ${mpNetHtml()}
