@@ -195,6 +195,12 @@ jobs:
       - name: AnimDirector unit tests (headless)
         run: node tests/anim-director-unit.mjs
 
+      - name: Kreator, Editor & i18n tests
+        run: |
+          node tests/test_klocki_r2_r4.mjs
+          node tests/test_edytor_e1_e2_e3.mjs
+          node tests/test_i18n_en.mjs
+
       - name: CardFlow CF11 tests (cards, effects, bots; modules from src/js/cf11, page dist/homelab-live)
         run: JOBS=3 tests/cf11/run.sh
 
@@ -275,3 +281,12 @@ jobs:
 
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
+
+      - name: Build homelab target from src/ (build.py)
+        run: python3 build.py --target homelab
+
+      - name: Kreator kart – UI, kadrowanie, regresje i LEGO SPIKE Edytor
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-k1-k2.mjs
+
+      - name: Kreator w grze – własne karty, talia, Wypróbuj, multi, i18n
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-gra.mjs
