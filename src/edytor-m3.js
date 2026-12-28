@@ -22,7 +22,7 @@ export async function loadAdapter(url = "./src/js/cf11/adapter.js") {
 export function recalcDraft(adapter, card, effMeta, v2Obj, compiler = (typeof window !== "undefined" && window.FLOWX)) {
   if (!adapter || typeof adapter.fromV2 !== "function") throw new Error("Brak adaptera FG.cf11");
   const par = { kind: effMeta.kind || "attack", name: effMeta.name || (card && card.n) || "", ...(v2Obj || {}) };
-  const res = adapter.fromV2(par, card, { sentences: v2Obj && v2Obj.sentences });
+  const res = adapter.fromV2(par, card, { sentences: v2Obj && v2Obj.sentences, name: par.name });
   if (!res || res.status !== "ok" || !res.effect) {
     return { status: res ? res.status : "error", effect: null, ok: false, why: (res && res.errors && res.errors[0]) || "adapter odrzucił szkic" };
   }
@@ -50,6 +50,22 @@ export function withDraftInSaved(cardKey, draftFlow, fn, flowx = (typeof window 
     if (had) flowx.saved.set(cardKey, prev);
     else flowx.saved.delete(cardKey);
   }
+}
+
+/* Stół próbny ze szkicem: szkic zastępuje zapisany opis tylko dopóki trwa ta próba i widać Gym.
+   Nowa partia albo wyjście z Gym przywraca zapisaną wersję. */
+let stopDraft = null;
+export function sandboxWithDraft(cardKey, draftFlow, W = window) {
+  if (stopDraft) stopDraft();
+  const S = W.FLOWX.saved, had = S.has(cardKey), prev = S.get(cardKey);
+  const put = on => { if (on) S.set(cardKey, draftFlow); else if (S.get(cardKey) === draftFlow) { if (had) S.set(cardKey, prev); else S.delete(cardKey); } };
+  put(true); let G = null; try { G = W.cfSandboxStart(cardKey); } finally { if (!G) put(false); }
+  if (!G) return null;
+  const now = () => (typeof GP !== "undefined" ? GP.G : null);
+  const check = () => { if (now() !== G) return stopDraft && stopDraft(); put(W.location.hash.startsWith("#gym")); };
+  const t = setInterval(check, 100); W.addEventListener("hashchange", check);
+  stopDraft = () => { clearInterval(t); W.removeEventListener("hashchange", check); put(false); stopDraft = null; };
+  return G;
 }
 
 /* ===== E2: Generator tekstu z klocków v2 + wizualny diff słów (NIE twarda blokada) ===== */
@@ -192,7 +208,7 @@ export function compareInEngine(card, origFlow, draftFlow, opts = {}) {
     }
     return L;
   };
-  const listA = mkList(dA), listB = duelSide(dB).list.slice();
+  const listA = opts.listA ? opts.listA.slice() : mkList(dA), listB = duelSide(dB).list.slice();
 
   const runBatch = (flowObj) => {
     const results = [], errors = [];

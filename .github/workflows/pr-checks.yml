@@ -294,3 +294,6 @@ jobs:
 
       - name: Edytor CardFlow v2 (przeglądarka)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5.mjs
+
+      - name: Edytor CardFlow v2 – silnik, zapis, strona testowa bez zapisów
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5-silnik.mjs

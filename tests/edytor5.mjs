@@ -76,7 +76,7 @@ try {
   ok("zmiana stanu widoczna w zdaniu i zgłoszona", s1 !== s0 && /Burned/.test(s1) && /Different from the card text/.test(await nota()), { s0, s1, n: await nota() }); await shot("4-roznica");
   await pg.reload({ waitUntil: "domcontentloaded" }); await pg.waitForSelector("#ed5 .e5-sen", { timeout: 60000 }); ok("szkic przetrwał odświeżenie", await S() === s1, await S());
   await pg.evaluate(async () => { window.E5 = await (await import("/src/edytor5.js")).mount(document.getElementById("ed5"), {}); });
-  await pg.click('#ed5 .e5-bar .e5-pri'); await pg.waitForSelector("#ed5 ins"); await shot("5-przeglad"); await pg.click('#ed5 .e5-bar .e5-pri');
+  await pg.click('#ed5 .e5-bar .e5-pri'); await pg.waitForSelector("#ed5 ins"); await shot("5-przeglad"); await pg.click('#ed5 .e5-bar button:has-text("Edit")');
   await pg.click('#ed5 .e5-note button'); ok("Match card przywraca opis karty", await S() === s0, await S());
   await pg.click('#ed5 [data-ref="add"]'); await pg.click('#ed5 .e5-sh .e5-seg button:has-text("Get cards")'); await shot("6-dodaj"); await pg.click('#ed5 .e5-sh .e5-pk button:has-text("Search your deck")'); await pg.click('#ed5 .e5-sh .e5-seg button:has-text("Energy") >> nth=0'); await pg.click('#ed5 .e5-sh .e5-pk button:has-text("Basic")'); await shot("7-szukanie"); await pg.click('#ed5 .e5-sh .e5-pri');
   const s2 = await S(); ok("szukanie w talii dodane jako dwa kroki", /search your deck for a Basic Energy card, reveal it, and put it into your hand\. \| Then, shuffle your deck\./.test(s2), s2);

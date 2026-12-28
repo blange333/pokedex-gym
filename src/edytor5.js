@@ -1,6 +1,6 @@
 /* Edytor CardFlow v2 („zdanie jest edytorem”), interfejs po angielsku, flaga edytor5.
    Widok: lista kart, zdanie z polami, panel od dołu, przegląd zmian. Szkice zostają w tej przeglądarce (localStorage);
-   moduł nie wysyła żadnego zapisu na serwer. Zdania i porównanie z kartą: cardflow-zdania.js. */
+   na serwer trafia tylko szkic po „Save draft” i nigdy ze strony testowej. Silnik i zapis: edytor5-silnik.js. Zdania i porównanie z kartą: cardflow-zdania.js. */
 import { sentences, compare, plain } from "./cardflow-zdania.js";
 
 const KEY = "cf5-drafts", HASH = "#flow-edit";
@@ -132,7 +132,7 @@ export function buildItems(cards, flows) {
     const c = BY.get(f.cardKey); if (!c) continue; const ats = (c.at || []).map(a => a.n);
     (f.effects || []).forEach((e, i) => {
       const a = e.kind === "attack" ? (c.at || []).find(x => x.n === e.name) : null, src = e.srcText || (a && a.e) || (e.kind === "attack" ? "" : c.e) || ""; if (!src) return;
-      out.push({ id: c.k + "/" + i, k: c.k, ix: i, n: c.n, a: e.kind === "attack" || e.kind === "ability" ? e.name : "", kd: e.kind, d: (a && a.d) || "", t: (c.t || [])[0], set: (c.prints || []).slice(0, 1).map(p => `${String(p.s || "").toUpperCase()} ${p.n}`)[0] || "", src, ats, v: e.v2 && Array.isArray(e.v2.effects) ? e.v2 : null });
+      out.push({ id: c.k + "/" + i, k: c.k, ix: i, n: c.n, en: e.name || c.n, flow: f.schema ? f : null, a: e.kind === "attack" || e.kind === "ability" ? e.name : "", kd: e.kind, d: (a && a.d) || "", t: (c.t || [])[0], set: (c.prints || []).slice(0, 1).map(p => `${String(p.s || "").toUpperCase()} ${p.n}`)[0] || "", src, ats, v: e.v2 && Array.isArray(e.v2.effects) ? e.v2 : null });
     });
   }
   return out.sort((x, y) => x.n.localeCompare(y.n) || x.id.localeCompare(y.id));
@@ -252,7 +252,7 @@ function view(root, env) {
   back.style.fontSize = "24px"; root.replaceChildren(hdr, app, barEl, veil);
   const $r = ref => root.querySelector(`[data-ref="${ref}"]`);
   /* ---- stan ---- */
-  let DATA = [], BY = new Map(), ED = {}, H = {}, tab = "fix", q = "", shown = 40, openRow = -1, msg = "", last = "", ly = 0, ret = null, refresh = null, warn = "";
+  let DATA = [], BY = new Map(), ED = {}, H = {}, tab = "fix", q = "", shown = 40, openRow = -1, msg = "", last = "", ly = 0, ret = null, refresh = null, warn = "", eng = null, engErr = false, cmpRes = null, busy = false;
   const st0 = new Map();
   const theme = () => { const d = document.documentElement.dataset, dark = d.theme ? d.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; root.classList.toggle("e5-dark", dark); root.classList.toggle("e5-gb", d.skin === "gb"); };
   theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
@@ -263,6 +263,9 @@ function view(root, env) {
     BY = new Map(DATA.map(c => [c.id, c])); for (const c of DATA) st0.set(c.id, c.v ? check(c, c.v).state : "none");
     try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k of Object.keys(o)) if (BY.has(k) && o[k] && Array.isArray(o[k].effects)) ED[k] = o[k]; } catch (e) {}
   })();
+  let S5 = null; const engP = () => S5 || (S5 = import("./edytor5-silnik.js").then(async m => { eng = { ...(await m.engine(env.cards())), saveDraft: m.saveDraft }; }).catch(e => { console.error(e); engErr = true; S5 = null; }).then(() => { if (at() && at().c) draw(); }));
+  /* wszystkie szkice tej karty (karta z dwoma atakami ma dwa opisy) */
+  const allOf = c => { const L = DATA.filter(x => x.k === c.k && (x === c || ED[x.id])).map(x => [x, cur(x)]); return L.sort((a, b) => (a[0] === c ? -1 : b[0] === c ? 1 : 0)); };
   const orig = c => c.v || emptyV2(c), cur = c => ED[c.id] || orig(c), ctx = c => ({ d: c.d, kind: c.kd }), check = (c, v) => compare(v, c.src, ctx(c)), text = (c, v) => sentences(v, ctx(c)).steps.map(plain).join(" ");
   const good = s => s === "same" || s === "wording";
   function keep() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k of Object.keys(o)) if (BY.has(k)) delete o[k]; localStorage.setItem(KEY, JSON.stringify({ ...o, ...ED })); warn = ""; } catch (e) { warn = "This browser can't store the draft. It's lost when you close the page."; } }
@@ -409,14 +412,25 @@ function view(root, env) {
       const was = good(st0.get(c.id)); out.push(h("section", { cls: "box" }, h("h2", {}, "Card text"), p, n > 0 && h("div", { cls: "note bad", role: "status" }, h("span", {}, k.state === "form" ? "Some of this card can't be edited yet" : dirty && was ? "Different from the card text" : "Worded differently from the card"), dirty && was && btn({ on: () => { put(c, cl(orig(c))); draw(); } }, "Match card"))));
     }
     const oc = outcomes(c, v); if (oc) out.push(h("section", { style: "display:flex;flex-direction:column;gap:8px" }, h("h2", {}, "Outcomes"), h("div", { cls: "oc" }, ...oc.R.flatMap(x => [h("div", {}, h("b", {}, x[0])), h("div", {}, x[1]), h("div", { cls: "p" }, x[2])])), oc.note && h("p", {}, oc.note)));
-    const wasOpen = app.querySelector(".e5-adv"), adv = h("details", { cls: "adv", open: !!(wasOpen && wasOpen.open && last === HASH + "/" + c.id) }, h("summary", {}, "Advanced: card data"), h("pre", { tabindex: "0" }, JSON.stringify(v, null, 1))); out.push(adv); if (warn) out.unshift(h("div", { cls: "note bad", role: "alert" }, h("span", {}, warn)));
+    let why = ""; if (n) {
+      if (!eng && !engErr) engP(); const rec = eng && eng.recalc(c, v); why = rec && !rec.ok ? String(rec.why || "") : "";
+      out.push(h("section", { cls: "box" }, h("h2", {}, "Game check"), h("p", { role: "status" }, engErr ? "The game check didn't load. Reload the page to try again." : !rec ? "Checking…" : rec.ok ? "The game can play this " + (dirty ? "draft." : "card.") : "The game can't play this " + (dirty ? "draft" : "card") + " yet."), h("div", { cls: "two" }, btn({ cls: "bt", "data-ref": "try", disabled: !(rec && rec.ok), on: () => { if (!eng.tryOut(allOf(c))) { warn = "The board didn't open. Another draft of this card may not work in the game yet."; draw(); } } }, "Try it on the board"))));
+    }
+    const wasOpen = app.querySelector(".e5-adv"), adv = h("details", { cls: "adv", open: !!(wasOpen && wasOpen.open && last === HASH + "/" + c.id) }, h("summary", {}, "Advanced: card data"), why && h("p", { lang: "pl" }, why), h("pre", { tabindex: "0" }, JSON.stringify(v, null, 1))); out.push(adv); if (warn) out.unshift(h("div", { cls: "note bad", role: "alert" }, h("span", {}, warn)));
     app.replaceChildren(...out);
     bar(btn({ cls: "bt", disabled: !(H[c.id] || []).length, on: () => { const o = H[c.id].pop(); if (o) ED[c.id] = o; else delete ED[c.id]; keep(); openRow = -1; draw(); } }, "Undo"), btn({ cls: "bt pri", disabled: !dirty, on: () => { msg = ""; location.hash = HASH + "/" + c.id + "/review"; } }, dirty ? "Review changes" : "No changes"));
   }
   function review(c) {
     const v = cur(c), k = check(c, v), p = h("p", { cls: "src" }); h1.textContent = "Review changes"; sub.textContent = [c.n, c.a].filter(Boolean).join(", "); for (const [o, w] of diff(text(c, orig(c)), k.text)) p.append(o === "=" ? w : h(o === "-" ? "del" : "ins", {}, w), " ");
-    app.replaceChildren(h("section", { cls: "box" }, h("h2", {}, "Changes"), p), h("div", { cls: "note " + (good(k.state) ? "ok" : "bad") }, h("span", {}, good(k.state) ? "Same as the card text" : k.state === "form" ? "Some of this card can't be edited yet" : "Different from the card text")), good(k.state) ? "" : h("section", { cls: "box" }, h("h2", {}, "Card text"), h("p", { cls: "src" }, c.src)), h("p", { role: "status" }, warn || (ED[c.id] ? "This draft is kept in this browser. It doesn't change the game." : "No changes.")));
-    bar(btn({ cls: "bt", on: () => { put(c, cl(orig(c))); location.hash = HASH + "/" + c.id; } }, "Discard draft"), btn({ cls: "bt pri", on: () => { location.hash = HASH + "/" + c.id; } }, "Keep editing"));
+    app.replaceChildren(h("section", { cls: "box" }, h("h2", {}, "Changes"), p), h("div", { cls: "note " + (good(k.state) ? "ok" : "bad") }, h("span", {}, good(k.state) ? "Same as the card text" : k.state === "form" ? "Some of this card can't be edited yet" : "Different from the card text")), good(k.state) ? "" : h("section", { cls: "box" }, h("h2", {}, "Card text"), h("p", { cls: "src" }, c.src)), h("p", { role: "status" }, warn || (ED[c.id] ? env.save ? "This draft is only in this browser until you save it." : "This is a test page. Your draft stays in this browser and never reaches the game." : "No changes.")));
+    if (!eng && !engErr) engP(); const ok = eng && eng.recalc(c, v).ok, R = cmpRes && cmpRes.id === c.id && same(cmpRes.v, v) ? cmpRes : null, g = x => x + (x === 1 ? " game" : " games");
+    const T = { diff: r => `${r.diffs} of 16 games went differently with your draft.`, nodiff: r => `The effect was used in ${g(r.used)}, but the draft didn't change any of them.`, unused: () => "The card never used this effect in 16 games, so the draft wasn't tested.", error: r => `The game reported an error in ${g(r.errors)}.`, nocompile: () => "The game can't play this draft yet." };
+    if (ED[c.id]) app.append(h("section", { cls: "box" }, h("h2", {}, "Test games"), h("p", { role: "status", cls: "cmp" }, R ? R.r ? T[R.r.status](R.r) : "Playing…" : "Plays the same 16 games with the current card and with your draft."), h("div", { cls: "two" }, btn({ cls: "bt", disabled: !ok || busy, on: async () => { const my = cmpRes = { id: c.id, v: cl(v), r: null }; busy = true; draw(); try { my.r = await eng.compare(allOf(c), i => { const e = app.querySelector(".e5-cmp"); if (e && at() && at().rev && at().c === c) e.textContent = `Playing game ${i + 1} of 16…`; }); } catch (e) { console.error(e); my.r = { status: "error", errors: 16 }; } busy = false; if (at() && at().rev) draw(); } }, "Compare 16 games"))));
+    if (msg) app.append(h("div", { cls: "note " + (msg === "Draft saved." ? "ok" : "bad"), role: "status" }, h("span", {}, msg)));
+    const go = async () => { close(); busy = true; msg = ""; draw(); let r; try { r = await eng.saveDraft(c, v, env.cards().find(x => x.k === c.k)); } catch (e) { r = { st: "error" }; } busy = false;
+      if (r.st === "ok") { for (const x of DATA) if (x.k === c.k) x.flow = r.flow; c.ix = r.ix; c.v = cl(v); delete ED[c.id]; H[c.id] = []; st0.set(c.id, check(c, c.v).state); keep(); }
+      msg = { ok: "Draft saved.", conflict: "Someone changed this card after you opened it. Reload the page, then make your change again.", big: "This card is too large to save." }[r.st] || "The draft wasn't saved. Check your connection and try again."; if (at() && at().rev) draw(); };
+    bar(btn({ cls: "bt", on: () => { location.hash = HASH + "/" + c.id; } }, "Edit"), ED[c.id] && btn({ cls: "bt", on: () => { put(c, cl(orig(c))); location.hash = HASH + "/" + c.id; } }, "Discard"), env.save && btn({ cls: "bt pri", disabled: !ED[c.id] || !eng || busy, on: () => { if (c.flow && c.flow.approved === true) sheet("Save draft?", () => [h("p", {}, "This card is approved for the game. Saving a draft removes the approval, and the game uses its older rules for this card until someone approves it again."), h("div", { cls: "two" }, btn({ cls: "bt", on: close }, "Cancel"), btn({ cls: "bt pri", on: go }, "Save draft"))]); else go(); } }, "Save draft"));
   }
   /* ---- lista ---- */
   function list() {
@@ -432,5 +446,5 @@ function view(root, env) {
   function draw() { const a = at(), e = document.activeElement, f = e && e.dataset ? e.dataset.ref : null; if (!a) list(); else if (!a.c) { h1.textContent = a.none ? a.none.n : "Card not found"; sub.textContent = ""; bar(); app.replaceChildren(h("p", { cls: "empty" }, warn || (a.none ? "This card has no effect text to edit." : "This link doesn't match any card."))); } else if (a.rev) review(a.c); else editor(a.c); if (f && veil.hidden) { const x = $r(f); if (x && !x.disabled) x.focus({ preventScroll: true }); } last = a ? location.hash : ""; }
   function nav() { if (!location.hash.startsWith(HASH)) return; close(); const was = last, a = at(); if (!was) ly = scrollY; if (!a || was !== location.hash) openRow = -1; document.title = a && a.c ? a.c.n + " – card editor" : "Card editor"; draw(); scrollTo(0, a ? 0 : ly); }
   back.onclick = () => { const a = at(); if (!a) location.hash = "#flow"; else location.hash = a.c && a.rev ? HASH + "/" + a.c.id : HASH; };
-  return { ready, nav, close, items: () => DATA, open: openRef, cur, state: () => ({ ED, st0 }) };
+  return { ready, engine: async () => { await engP(); return eng; }, nav, close, items: () => DATA, open: openRef, cur, state: () => ({ ED, st0 }) };
 }
