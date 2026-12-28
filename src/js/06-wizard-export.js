@@ -88,7 +88,11 @@ function evoLines(D,mode){
   return {html,fix:Object.entries(fix).filter(x=>x[1]>0)};
 }
 function atkPickHtml(D,multi){
+/* @if kreator2 */
+  const st=D.star, base=BYKEY[st.k]; if(!base||!base._atks||base._atks.length<(multi?2:1)) return ""; /* gwiazda mogła być usuniętą własną kartą */
+/* @else */
   const st=D.star, base=BYKEY[st.k]; if(!base._atks||base._atks.length<(multi?2:1)) return "";
+/* @endif */
   const row=a=>{ const on=a.n===st._atk; const extra=a.bonus?(COND_PL[a.cond]?` · <b>${a.eff}</b> ${COND_PL[a.cond]}, inaczej ${a.base}`:` · +${a.bonus} tylko w szczególnej sytuacji`):"";
     return `<button type="button" class="atkopt" data-watk="${esc(a.n)}" aria-pressed="${on}"><span class="ac">${(base.at.find(x=>x.n===a.n).cost||[]).map(eIcon).join("")||"–"}</span><span class="an2"><b>${esc(a.n)}</b><small>${a.times?a.base+"× (zależy od opisu)":a.base||a.bonus?(a.base||0)+(a.bonus?"+":""):"obrażenia zależą od opisu"}${extra}</small></span>${on?'<span class="okc">główny ✓</span>':""}</button>`; };
   return `<div class="stage"><div class="sth"><b>Główny atak gwiazdy</b><span class="hint">kliknij, żeby zmienić</span></div>${base._atks.map(row).join("")}${COND_PL[st._acond]?`<p class="hint" style="margin:6px 0 0">Ten atak ma warunek: działa najmocniej ${COND_PL[st._acond]}. Symulacja próbuje go spełnić – np. zagrywa wszystkie karty z ręki, zanim zaatakuje.</p>`:""}</div>`;

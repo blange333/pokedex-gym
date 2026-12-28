@@ -1,7 +1,7 @@
 // M2-K3 & K4: Krok 4 (kafelki 14 klocków, zdania EN/PL, pasek siły, znaczek MOCNA) + Krok 5 (Zapisz, Moje karty, Dodaj do talii, Wypróbuj).
 import * as KL from "./klocki.js";
 import * as KF from "./kreator-foto.js";
-import { saveCard } from "./kreator-stan.js";
+import { saveCard, syncCardFromBlocks } from "./kreator-stan.js";
 
 let catP = null;
 export function loadCatalog(url = "./data/klocki.json") {
@@ -24,18 +24,6 @@ function blockIco(id) {
   const n = BLOCK_ICO[id] || "spark";
   if (typeof window !== "undefined" && typeof window.uiIcon === "function") return window.uiIcon(n);
   return "";
-}
-
-function syncCardFromBlocks(state, catalog) {
-  const texts = KL.renderCardTexts(state, catalog);
-  if ((state.typ || "pokemon") === "pokemon") {
-    state.at = texts.at;
-    state.ab = texts.ab;
-  } else {
-    state.e = texts.e;
-    state.epl = texts.epl;
-  }
-  state.moc = KL.calcPower(state, catalog);
 }
 
 export async function renderPowerStep(slotEl, api) {

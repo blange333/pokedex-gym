@@ -21,6 +21,19 @@ export function starterTemplate(typ = "pokemon") {
   };
 }
 
+/* Teksty EN/PL i siła karty wynikają z klocków. */
+export function syncCardFromBlocks(state, catalog) {
+  const texts = KL.renderCardTexts(state, catalog);
+  if ((state.typ || "pokemon") === "pokemon") {
+    state.at = texts.at;
+    state.ab = texts.ab;
+  } else {
+    state.e = texts.e;
+    state.epl = texts.epl;
+  }
+  state.moc = KL.calcPower(state, catalog);
+}
+
 /* Szkic z historią. change(fn, grupa): kolejne zmiany z tą samą grupą (pisanie nazwy, suwak) to jeden krok cofania.
    Wartość z get() jest tylko do czytania; każda zmiana idzie przez change() albo replace(). */
 export function createStore({ storage = null, key = DRAFT_KEY, max = 50 } = {}) {
@@ -61,4 +74,32 @@ export async function saveCard(card, { image, photoUrl = "", reg = null, db = KF
     if (zmiana && r && r.ok && typeof reg.syncUsun === "function") await reg.syncUsun(oldK);
   })().catch(() => {});
   return next;
+}
+
+/* Z czego składa się siła karty. Suma jest zawsze równa KL.calcPower (pilnuje tego test). p = część karty, i = numer ataku. */
+export function powerParts(card, catalog) {
+  const map = KL.byId(catalog), L = [], b = (x, p, i) => L.push({ typ: "klocek", id: x.id, v: KL.blockPower(map.get(x.id), x), p, i });
+  if ((card.typ || "pokemon") !== "pokemon") { for (const x of card.klocki || []) b(x, "atak", 0); return L; }
+  L.push({ typ: "zycie", v: Math.max(0, ((Number(card.hp) || 70) - 60) / 20), p: "zycie" });
+  for (const a of card.ab || []) for (const x of a.klocki || []) b(x, "zdolnosc", 0);
+  (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); });
+  if (card.rc === 0) L.push({ typ: "wycofanie", v: 0.8, p: "slabosc" }); else if (card.rc >= 3) L.push({ typ: "wycofanie", v: -0.5, p: "slabosc" });
+  return L;
+}
+
+/* Porady dla za mocnej karty: tylko takie, które po przeliczeniu naprawdę obniżają siłę. */
+export function advice(card, catalog, max = 4) {
+  const teraz = KL.calcPower(card, catalog).punkty, L = [], P = (o, fn) => { const c = cl(card); if (fn(c) === false) return; const v = Math.round((KL.calcPower(c, catalog).punkty - teraz) * 10) / 10; if (v < 0) L.push({ ...o, v, fn }); };
+  if ((card.typ || "pokemon") === "pokemon") {
+    const at = card.at || [], dm = a => parseInt(a.d, 10) || 0, j = at.reduce((b, a, i) => dm(a) > dm(at[b]) ? i : b, 0);
+    if (at[j]) { P({ typ: "obrazenia", z: dm(at[j]), na: Math.max(0, dm(at[j]) - 20) }, c => { c.at[j].d = String(Math.max(0, dm(at[j]) - 20)); }); P({ typ: "koszt" }, c => { if ((c.at[j].cost || []).length > 4) return false; c.at[j].cost = [...(c.at[j].cost || []), "Colorless"]; }); }
+    P({ typ: "zycie", z: +card.hp, na: Math.max(30, card.hp - 20) }, c => { c.hp = Math.max(30, c.hp - 20); });
+    at.forEach((a, i) => (a.klocki || []).forEach((b, n) => { if (b.id === "stan" && !b.moneta) P({ typ: "moneta", stan: b.stan }, c => { c.at[i].klocki[n].moneta = true; }); }));
+    at.forEach((a, i) => (a.klocki || []).forEach((b, n) => P({ typ: "bez", id: b.id }, c => { usunKlocek(c, i, n); })));
+  } else (card.klocki || []).forEach((b, n) => P({ typ: "bez", id: b.id }, c => { usunKlocek(c, 0, n); }));
+  return L.sort((a, b) => (a.typ === "bez") - (b.typ === "bez") || a.v - b.v).slice(0, max);
+}
+/* Usunięcie ostatniego klocka czyści też jego tekst; bez tego zostałby na karcie opis efektu, którego nie ma. */
+export function usunKlocek(c, i, n) {
+  const x = (c.typ || "pokemon") === "pokemon" ? c.at[i] : c; x.klocki.splice(n, 1); if (!x.klocki.length) { x.e = ""; x.epl = ""; }
 }

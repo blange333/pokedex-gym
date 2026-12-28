@@ -6,6 +6,7 @@ import * as KL from "./klocki.js";
 import "./kreator-moc.js";
 import { DRAFT_KEY, starterTemplate } from "./kreator-stan.js";
 import { toRenderModel, exportCardBlob, cardImageDataUrl, exportPrintSheetBlob } from "./kreator-eksport.js";
+import { dexCardsList, loadDexCardImage } from "./kreator-dex.js";
 export { starterTemplate, toRenderModel, exportCardBlob, cardImageDataUrl, exportPrintSheetBlob };
 
 const LIB_IL = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1", "johto-2", "johto-3"];
@@ -322,23 +323,8 @@ export function mount(rootEl, opts = {}) {
       <p class="hint" style="margin:0">${escH(statusMsg || L.savedDraft)}</p>`;
   }
 
-  function dexCardsList() {
-    if (typeof CARDS === "undefined" || !Array.isArray(CARDS) || typeof PRINTS === "undefined") return [];
-    const q = dexQ.trim().toLowerCase();
-    const out = [];
-    for (const c of CARDS) {
-      if (!c || c.fan || !c.p || !c.p.length) continue;
-      if (q && !(c.n || "").toLowerCase().includes(q)) continue;
-      const pid = c.p.find(id => PRINTS[id] && (PRINTS[id].im || PRINTS[id].art));
-      if (!pid) continue;
-      out.push({ c, p: PRINTS[pid] });
-      if (out.length >= 18) break;
-    }
-    return out;
-  }
-
   function renderDexGrid(L) {
-    const items = dexCardsList();
+    const items = dexCardsList(dexQ);
     if (!items.length) return `<p class="hint" style="margin:4px 0">${escH(L.dexEmpty)}</p>`;
     return `<div class="kr-thumbs" style="grid-template-columns:repeat(auto-fill,minmax(76px,1fr))">${items.map(({ c, p }) => {
       const st = typeof bg === "function" ? bg(p, "t") : "";
@@ -351,31 +337,6 @@ export function mount(rootEl, opts = {}) {
       <input type="search" class="kr-inp" id="krDexSearch" value="${escH(dexQ)}" placeholder="${escH(L.dexPh)}" autocomplete="off">
       <div id="krDexResults">${renderDexGrid(L)}</div>
     </div>`;
-  }
-
-  async function loadDexCardImage(p) {
-    const tcgdexUrl = () => {
-      const s = (p.s || "").slice(0, 2) === "me" || p.s === "30th" ? "me" : "sv";
-      return `https://assets.tcgdex.net/en/${s}/${p.s}/${p.n}/high.webp`;
-    };
-    if (p.art) return await KF.loadImgElement(p.art);
-    if (typeof PAGES !== "undefined" && PAGES && typeof pgImg === "function") {
-      return await KF.loadImgElement(pgImg(p, "l"));
-    }
-    if (p.im && Array.isArray(p.im[1])) {
-      try {
-        const [sh, idx] = p.im[1];
-        const sheet = await KF.loadImgElement(`img/l${sh}.webp`);
-        const tw = sheet.naturalWidth / 4, th = sheet.naturalHeight / 3;
-        const col = idx % 4, row = Math.floor(idx / 4);
-        const c = document.createElement("canvas");
-        c.width = Math.round(tw); c.height = Math.round(th);
-        c.getContext("2d").drawImage(sheet, col * tw, row * th, tw, th, 0, 0, c.width, c.height);
-        const url = c.toDataURL("image/png");
-        return await KF.loadImgElement(url);
-      } catch {}
-    }
-    return await KF.loadImgElement(tcgdexUrl());
   }
 
   function updateCropTransform() {

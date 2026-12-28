@@ -17,6 +17,7 @@
    "edytor5": false,
    "strona_testowa": false,
    "kreator": false,
+   "kreator2": false,
    "przygoda2": true,
    "kolekcja_lokalna": true
   },
@@ -36,6 +37,7 @@
    "edytor5": false,
    "strona_testowa": false,
    "kreator": true,
+   "kreator2": false,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -55,6 +57,7 @@
    "edytor5": false,
    "strona_testowa": false,
    "kreator": false,
+   "kreator2": false,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -74,6 +77,7 @@
    "edytor5": true,
    "strona_testowa": false,
    "kreator": true,
+   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -93,6 +97,7 @@
    "edytor5": false,
    "strona_testowa": false,
    "kreator": false,
+   "kreator2": false,
    "przygoda2": false,
    "kolekcja_lokalna": false
   }
@@ -287,7 +292,14 @@
    {
     "path": "js/20-kreator-boot.js",
     "flags": [
-     "kreator"
+     "kreator",
+     "!kreator2"
+    ]
+   },
+   {
+    "path": "js/22-kreator2-boot.js",
+    "flags": [
+     "kreator2"
     ]
    },
    {

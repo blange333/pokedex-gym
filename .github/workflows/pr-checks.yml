@@ -289,11 +289,20 @@ jobs:
       - name: Kreator – stan, cofnij i ponów, bezpieczny zapis
         run: node tests/kreator-stan.mjs
 
+      - name: Nowy kreator kart (cel homelab, flaga kreator2)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
+
+      - name: Zbuduj homelab ze starym kreatorem (testy starego widoku)
+        run: python3 build.py --target homelab --flaga kreator2=0
+
       - name: Kreator kart – UI, kadrowanie, regresje i LEGO SPIKE Edytor
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-k1-k2.mjs
 
       - name: Kreator w grze – własne karty, talia, Wypróbuj, multi, i18n
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-gra.mjs
+
+      - name: Zbuduj homelab z nowym widokiem
+        run: python3 build.py --target homelab
 
       - name: Edytor CardFlow v2 (przeglądarka)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5.mjs
