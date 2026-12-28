@@ -26,6 +26,7 @@ const kl = (id, o) => ({ id, ...o }), at = (n, cost, d, klocki = []) => ({ n, co
 const pok = (n, ty, il, hp, w, o = {}) => ({ schema: "fancard/v1", typ: "pokemon", n, etap: "Basic", odmiana: null, ewolucja: null, hp, t: ty, w, rc: 1, ab: [], at: [], il: { rodzaj: "biblioteka", id: il, kadr: [0.5, 0.5, 1] }, portret: "", ...o });
 const tre = (typ, n, il, k, o = {}) => ({ schema: "fancard/v1", typ, n, e: "", epl: "", il: { rodzaj: "biblioteka", id: il, kadr: [0.5, 0.5, 1] }, klocki: [k], ...o });
 const WZ = {
+  pierwsza: () => pok("Sparky", "Lightning", "elec-3", 90, "Fighting", { at: [at("Spark Jump", ["Lightning", "Colorless"], 40)] }),
   pokemon: () => pok("New Pokémon", "Colorless", "dragon-3", 70, "Fighting", { at: [at("Tackle", ["Colorless"], 20)] }),
   supporter: () => tre("supporter", "Coach's Advice", "league-1", kl("dobierz_trener", { ile: 3 })), item: () => tre("item", "Super Snack", "grass-3", kl("leczenie_trener", { ile: 40 })),
   tool: () => tre("tool", "Lucky Shell", "water-3", kl("tool_hp", { ile: 50 })), stadium: () => tre("stadium", "Lava Arena", "fire-3", kl("stadion_hp_stage2", { ile: 30 }), { t: "Fire" }),
@@ -152,7 +153,7 @@ function widok(root) {
 
   /* ---- stan ---- */
   let zywe = [], kat = null, map = null, ekran = "edytor", lista = "nowa", panel = "", ai = 0, plusE = false, zrodlo = "bib", dexQ = "", kom = "", src = null, przec = null, saveErr = "", zajety = false, zapisana = null, wer = 0, tknal = false;
-  const S = createStore({ storage: localStorage }), foto = new Map(), K = () => S.get(), isP = (k = K()) => (k.typ || "pokemon") === "pokemon";
+  const S = createStore({ storage: localStorage, start: WZ.pierwsza }), foto = new Map(), K = () => S.get(), isP = (k = K()) => (k.typ || "pokemon") === "pokemon";
   const waski = () => root.clientWidth < 960, spec = id => map.get(id), nazwaK = id => { const x = spec(id); return x ? t(x.nazwa, x.nazwa_en) : id; };
   const zas = { plik: p => BAZA + p, obraz: (g, id) => foto.get(id) || `${BAZA}${g}/${id}.webp` };
   async function wczytajFoto(k) { for (const id of [k.il && k.il.rodzaj === "zdjecie" && k.il.id, String(k.portret || "").startsWith("po-") && k.portret]) if (id && !foto.has(id)) try { const r = await KF.loadImage(id); if (r && r.blob) foto.set(id, await KF.blobToDataUrl(r.blob)); } catch (e) { console.warn(e); } }

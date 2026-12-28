@@ -36,10 +36,10 @@ export function syncCardFromBlocks(state, catalog) {
 
 /* Szkic z historią. change(fn, grupa): kolejne zmiany z tą samą grupą (pisanie nazwy, suwak) to jeden krok cofania.
    Wartość z get() jest tylko do czytania; każda zmiana idzie przez change() albo replace(). */
-export function createStore({ storage = null, key = DRAFT_KEY, max = 50 } = {}) {
+export function createStore({ storage = null, key = DRAFT_KEY, max = 50, start = null } = {}) {
   let state = null, undo = [], redo = [], grupa = null, zapisany = true; const subs = new Set();
   try { const d = JSON.parse(storage && storage.getItem(key)); if (d && d.typ) state = d; } catch {}
-  if (!state) state = starterTemplate("pokemon");
+  if (!state) state = start ? start() : starterTemplate("pokemon");
   const keep = () => { try { if (storage) storage.setItem(key, JSON.stringify(state)); zapisany = true; } catch { zapisany = false; } for (const f of subs) f(state); };
   const krok = () => { undo.push(cl(state)); if (undo.length > max) undo.shift(); redo = []; };
   const cofnij = (z, na) => { if (!z.length) return false; na.push(cl(state)); state = z.pop(); grupa = null; keep(); return true; };

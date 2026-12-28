@@ -283,6 +283,27 @@ jobs:
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
 
+  kreator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.66.1-${{ runner.os }}
+
+      - name: Install Playwright (chromium)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
       - name: Build homelab target from src/ (build.py)
         run: python3 build.py --target homelab
 
