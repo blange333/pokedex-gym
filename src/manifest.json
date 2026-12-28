@@ -31,7 +31,7 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
-   "kreator": false,
+   "kreator": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
