@@ -14,10 +14,10 @@
    "fix_karty2": true,
    "mp2": true,
    "edytor4e": false,
-   "edytor5": false,
+   "edytor5": true,
    "strona_testowa": false,
    "konta_pin": true,
-   "propozycje": false,
+   "propozycje": true,
    "kreator": true,
    "kreator2": true,
    "przygoda2": true,
@@ -181,6 +181,12 @@
      "konta_pin"
     ]
    },
+   {
+    "path": "js/01d-panel-admina.js",
+    "flags": [
+     "konta_pin"
+    ]
+   },
    "js/03-decks-store.js",
    "js/04-deck-brain.js",
    "js/05-solo-sim.js",
@@ -197,6 +203,7 @@
    "js/12-deck-lab.js",
    "js/12b-deck-lab-credibility.js",
    "js/12c-deck-lab-ab.js",
+   "js/12d-deck-lab-v3.js",
    "js/13-gym-play-mp.js",
    {
     "path": "js/13c-mp2.js",
