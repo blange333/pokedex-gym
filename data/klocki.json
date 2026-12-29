@@ -793,6 +793,500 @@
         "stale": 3.5
       },
       "test": "stad-jam-01"
+    },
+    {
+      "id": "ab_dobierz",
+      "nazwa": "Dobierz karty co turę",
+      "nazwa_en": "Draw cards every turn",
+      "ikona": "🃏",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          1,
+          2,
+          3
+        ]
+      },
+      "domyslne": {
+        "ile": 1
+      },
+      "moc": {
+        "za1": 2.2
+      },
+      "test": "ab-dobierz"
+    },
+    {
+      "id": "ab_szukaj",
+      "nazwa": "Szukaj Pokémona co turę",
+      "nazwa_en": "Search for a Pokémon every turn",
+      "ikona": "🔎",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "rodzaj": [
+          "Basic Pokémon",
+          "Pokémon",
+          "Evolution Pokémon"
+        ]
+      },
+      "domyslne": {
+        "rodzaj": "Pokémon"
+      },
+      "moc": {
+        "stale": 3.5
+      },
+      "test": "ab-szukaj"
+    },
+    {
+      "id": "ab_energia",
+      "nazwa": "Energia ze stosu co turę",
+      "nazwa_en": "Energy from discard every turn",
+      "ikona": "🔋",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "typ": [
+          "dowolna",
+          "Grass",
+          "Fire",
+          "Water",
+          "Lightning",
+          "Psychic",
+          "Fighting",
+          "Darkness",
+          "Metal"
+        ]
+      },
+      "domyslne": {
+        "typ": "dowolna"
+      },
+      "moc": {
+        "stale": 4.5,
+        "typ": 0.85
+      },
+      "test": "ab-energia"
+    },
+    {
+      "id": "ab_lecz",
+      "nazwa": "Lecz co turę",
+      "nazwa_en": "Heal every turn",
+      "ikona": "💚",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60
+        ],
+        "kogo": [
+          "dowolny",
+          "aktywny"
+        ]
+      },
+      "domyslne": {
+        "ile": 30,
+        "kogo": "dowolny"
+      },
+      "moc": {
+        "za10": 0.7,
+        "aktywny": 0.8
+      },
+      "test": "ab-lecz"
+    },
+    {
+      "id": "ab_wskakuje",
+      "nazwa": "Wskakuje z Ławki",
+      "nazwa_en": "Jump in from the Bench",
+      "ikona": "🔁",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 1.5
+      },
+      "test": "ab-wskakuje"
+    },
+    {
+      "id": "ab_zamiana",
+      "nazwa": "Zamieniaj Aktywnego co turę",
+      "nazwa_en": "Switch every turn",
+      "ikona": "🔁",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 3
+      },
+      "test": "ab-zamiana"
+    },
+    {
+      "id": "ab_wycofanie",
+      "nazwa": "Darmowe wycofanie",
+      "nazwa_en": "Free retreat",
+      "ikona": "🎈",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "kto": [
+          "sam",
+          "podstawowe"
+        ]
+      },
+      "domyslne": {
+        "kto": "podstawowe"
+      },
+      "moc": {
+        "podstawowe": 2.5,
+        "sam": 0.8
+      },
+      "test": "ab-wycofanie"
+    },
+    {
+      "id": "ab_sila",
+      "nazwa": "Twoje Pokémony biją mocniej",
+      "nazwa_en": "Your Pokémon hit harder",
+      "ikona": "⚔️",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          10,
+          20,
+          30
+        ]
+      },
+      "domyslne": {
+        "ile": 20
+      },
+      "moc": {
+        "za10": 1.6
+      },
+      "test": "ab-sila"
+    },
+    {
+      "id": "ab_wscieklosc",
+      "nazwa": "Wściekłość, gdy jest ranny",
+      "nazwa_en": "Rage when damaged",
+      "ikona": "➕",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          30,
+          60,
+          90,
+          120
+        ]
+      },
+      "domyslne": {
+        "ile": 60
+      },
+      "moc": {
+        "za10": 0.4
+      },
+      "test": "ab-wscieklosc"
+    },
+    {
+      "id": "ab_nagroda",
+      "nazwa": "1 Nagroda więcej",
+      "nazwa_en": "1 more Prize card",
+      "ikona": "🏆",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "war": [
+          "moneta",
+          "podstawowy"
+        ]
+      },
+      "domyslne": {
+        "war": "moneta"
+      },
+      "moc": {
+        "moneta": 5,
+        "podstawowy": 4
+      },
+      "test": "ab-nagroda"
+    },
+    {
+      "id": "ab_klatwa",
+      "nazwa": "Klątwa: poświęca się",
+      "nazwa_en": "Curse: gives itself up",
+      "ikona": "💥",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "ile": [
+          3,
+          5,
+          8,
+          13
+        ]
+      },
+      "domyslne": {
+        "ile": 5
+      },
+      "moc": {
+        "za1": 0.45
+      },
+      "test": "ab-klatwa"
+    },
+    {
+      "id": "ab_stan",
+      "nazwa": "Stan specjalny co turę",
+      "nazwa_en": "Special Condition every turn",
+      "ikona": "⚡",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "stan": [
+          "Burned",
+          "Asleep"
+        ]
+      },
+      "domyslne": {
+        "stan": "Burned"
+      },
+      "moc": {
+        "Burned": 2,
+        "Asleep": 3
+      },
+      "test": "ab-stan"
+    },
+    {
+      "id": "ab_odwet",
+      "nazwa": "Kto go uderzy, dostaje stan",
+      "nazwa_en": "Attackers get a Special Condition",
+      "ikona": "🌵",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {
+        "stan": [
+          "Burned",
+          "Poisoned"
+        ]
+      },
+      "domyslne": {
+        "stan": "Burned"
+      },
+      "moc": {
+        "Burned": 1.5,
+        "Poisoned": 1.2
+      },
+      "test": "ab-odwet"
+    },
+    {
+      "id": "ab_przyciagnij",
+      "nazwa": "Wyciągnij z Ławki rywala",
+      "nazwa_en": "Pull from their Bench",
+      "ikona": "🧲",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 3.5
+      },
+      "test": "ab-przyciagnij"
+    },
+    {
+      "id": "ab_bez_item",
+      "nazwa": "Rywal nie zagra Itemów",
+      "nazwa_en": "No Items for your opponent",
+      "ikona": "🚫",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 4.5
+      },
+      "test": "ab-bez-item"
+    },
+    {
+      "id": "ab_tarcza",
+      "nazwa": "Tarcza dla Ławki",
+      "nazwa_en": "Bench shield",
+      "ikona": "🛡️",
+      "gdzie": [
+        "zdolnosc"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 2.5
+      },
+      "test": "ab-tarcza"
+    },
+    {
+      "id": "tool_nagroda",
+      "nazwa": "1 Nagroda więcej",
+      "nazwa_en": "1 more Prize card",
+      "ikona": "🏆",
+      "gdzie": [
+        "tool"
+      ],
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 8
+      },
+      "test": "tool-nagroda",
+      "ace": true
+    },
+    {
+      "id": "item_nagroda",
+      "nazwa": "1 Nagroda więcej w tej turze",
+      "nazwa_en": "1 more Prize card this turn",
+      "ikona": "🏆",
+      "gdzie": [
+        "item"
+      ],
+      "ace": true,
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 7
+      },
+      "test": "item-nagroda"
+    },
+    {
+      "id": "item_vital",
+      "nazwa": "Wielkie leczenie",
+      "nazwa_en": "Big heal",
+      "ikona": "💚",
+      "gdzie": [
+        "item"
+      ],
+      "ace": true,
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {
+        "ile": [
+          100,
+          150,
+          200
+        ]
+      },
+      "domyslne": {
+        "ile": 150
+      },
+      "moc": {
+        "za10": 0.45
+      },
+      "test": "item-vital"
+    },
+    {
+      "id": "item_laser",
+      "nazwa": "Oparzenie i Dezorientacja",
+      "nazwa_en": "Burned and Confused",
+      "ikona": "⚡",
+      "gdzie": [
+        "item"
+      ],
+      "ace": true,
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 6
+      },
+      "test": "item-laser"
+    },
+    {
+      "id": "item_prime",
+      "nazwa": "Wyciągnij rywala i zamień się",
+      "nazwa_en": "Pull an opponent and switch",
+      "ikona": "🧲",
+      "gdzie": [
+        "item"
+      ],
+      "ace": true,
+      "poziom": "podstawowy",
+      "droga": "A",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 8
+      },
+      "test": "item-prime"
+    },
+    {
+      "id": "stadion_nagroda",
+      "nazwa": "1 Nagroda więcej dla obu graczy",
+      "nazwa_en": "1 more Prize card for both players",
+      "ikona": "🏆",
+      "gdzie": [
+        "stadium"
+      ],
+      "ace": true,
+      "poziom": "podstawowy",
+      "droga": "B",
+      "pola": {},
+      "domyslne": {},
+      "moc": {
+        "stale": 5
+      },
+      "test": "stadion-nagroda"
     }
   ]
 }

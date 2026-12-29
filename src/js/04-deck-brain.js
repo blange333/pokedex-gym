@@ -49,6 +49,7 @@ function xSim(c){ const t=c._sup||"", S=c._S; let m;
     if((m=t.match(/During this turn, attacks used by your (?:\{([A-Z])\} )?Pokémon(?: that don't have a Rule Box)? do (\d+) more damage to your opponent's Active Pokémon/i))) S.buff={n:+m[2],type:m[1]?SYMT[m[1]]:"",noRB:/don't have a Rule Box/i.test(t),last:/only when it is the last card in your hand/i.test(t),nm:c.n}; // Premium Power Pro, Gladion's Final Battle
   if(S.buff&&/Active Pokémon ex\b/i.test(t)) S.buff.ex=true; // Black Belt's Training
   if(/only if your opponent has exactly 2 Prize cards remaining/i.test(c.e||"")&&/by your Tera Pokémon, take 1 more Prize card/i.test(c.e||"")) S.briar=1; // Briar
+  if(/^During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Pokémon, take 1 more Prize card/i.test(c.e||"")) S.nagT=1; /* ACE SPEC z kreatora kart */
     if(/Search your deck for a Stadium card and an Energy card/i.test(t)) S.stadE=1; // Colress's Tenacity
     if(S.search&&/for a Tera Pokémon/i.test(t)) S.search.tera=true; // Tera Orb
     if(S.search&&/for a Mega Evolution Pokémon ex/i.test(t)){ S.search.mega=true; S.search.evo=false; } // Mega Signal

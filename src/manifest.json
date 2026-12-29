@@ -16,7 +16,7 @@
    "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
-   "konta_pin": false,
+   "konta_pin": true,
    "propozycje": false,
    "kreator": true,
    "kreator2": true,

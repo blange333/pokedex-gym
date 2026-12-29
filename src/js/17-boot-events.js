@@ -34,7 +34,7 @@ $("#themeBtn").onclick=()=>{ THEME=THEME==="dark"?"light":"dark"; lsSet("ptcg-th
 $("#sortSel").onchange=e=>{S.sort=e.target.value;saveUi();refresh()};
 { const ls=document.getElementById("langSel"); if(ls){ ls.value=S.lang; ls.onchange=()=>{ const b=document.querySelector(`#langSeg button[data-l="${ls.value}"]`); if(b) b.click(); }; } }
 document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveUi();syncChips();rerenderGrid();if(MODAL)openCard(MODAL);try{if(typeof applyI18n==="function")applyI18n();}catch(e){}});
-const doResetF=()=>{Object.assign(S,{q:"",cat:"",set:"",hpMin:"",hpMax:"",prints:false,inDeck:false});[S.sub,S.rule,S.type,S.mark].forEach(s=>s.clear());resetMore();$("#q").value="";$("#q2").value="";$("#fSet").value="";$("#hpMin").value="";$("#hpMax").value="";buildSub();refresh();};
+const doResetF=()=>{Object.assign(S,{q:"",cat:"",set:"",fan:"",hpMin:"",hpMax:"",prints:false,inDeck:false});[S.sub,S.rule,S.type,S.mark].forEach(s=>s.clear());resetMore();$("#q").value="";$("#q2").value="";$("#fSet").value="";$("#hpMin").value="";$("#hpMax").value="";buildSub();refresh();};
 $("#resetTop").onclick=$("#resetEmpty").onclick=doResetF;
 $("#gUndo").onclick=undo;
 document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{ VIEW=b.dataset.v; lsSet("ptcg-view",VIEW); syncChips(); rerenderGrid(); });

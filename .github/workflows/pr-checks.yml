@@ -280,6 +280,15 @@ jobs:
       - name: Rysowanie kart custom w przeglądarce
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/karta-widok.mjs
 
+      - name: Amulet of Hope – wybór kart po nokaucie
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/amulet.mjs
+
+      - name: Pytania z samym napisem to przyciski, a nie karty
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/wybor-przyciski.mjs
+
+      - name: Filtr kart fanowskich w Pokédexie i edytorze talii
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/filtr-fanowskie.mjs
+
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
 
@@ -316,13 +325,22 @@ jobs:
       - name: Efekty własnych kart działają na stole, pojedynczo i w parach
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-pary.mjs
 
+      - name: Zdolności, ACE SPEC i Trenerzy z kreatora działają na stole (gracz i bot)
+        run: CEL=homelab PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-zdolnosci.mjs
+
+      - name: Własne karty na koncie gracza (drugie urządzenie, bez sieci, wspólne urządzenie)
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-konto.mjs
+
+      - name: Kreator – odporność, rozmiar tekstu, eksport i import kart
+        run: CEL=homelab PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-plik.mjs
+
       - name: Własne karty Stage 1 i Stage 2 ewoluują w partii
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-ewolucja.mjs
 
       - name: Nowy kreator na budowie strony publicznej
         run: python3 build.py --target pages-live && CEL=pages-live PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
 
-      - name: Konta z PIN-em (flaga wyłączona na żywo, test na osobnej budowie)
+      - name: Konta z PIN-em (okna widać, gdy serwer włączy konta)
         run: python3 build.py --target pages-live --flaga konta_pin=1 && PW_DIR="$RUNNER_TEMP/pw" node tests/konta-pin.mjs
 
       - name: Propozycje zmian kart (flaga wyłączona na żywo; bez serwera strona mówi, że są zamknięte)
