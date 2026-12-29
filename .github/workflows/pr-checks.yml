@@ -343,6 +343,9 @@ jobs:
       - name: Konta z PIN-em (okna widać, gdy serwer włączy konta)
         run: python3 build.py --target pages-live --flaga konta_pin=1 && PW_DIR="$RUNNER_TEMP/pw" node tests/konta-pin.mjs
 
+      - name: Propozycje zmian kart (bez serwera strona mówi, że są zamknięte)
+        run: python3 build.py --target pages-live --flaga konta_pin=1 --flaga edytor5=1 --flaga propozycje=1 && PW_DIR="$RUNNER_TEMP/pw" node tests/propozycje.mjs
+
       - name: Panel administratora (stan aplikacji, zgłoszenia → issue)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/panel-admina.mjs
 
@@ -360,6 +363,9 @@ jobs:
 
       - name: Edytor CardFlow v2 (przeglądarka)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5.mjs
+
+      - name: Wgrywanie przyjętych propozycji do pliku kart
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/propozycje-wgraj.mjs
 
       - name: Edytor CardFlow v2 – silnik, zapis, strona testowa bez zapisów
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5-silnik.mjs

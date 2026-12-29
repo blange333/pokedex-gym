@@ -43,21 +43,29 @@ export async function engine(cards) {
     const o = { ...e, sents: Array.isArray(e.sents) && e.sents.length ? e.sents : (e.v2.sentences || []).map(t => ({ t, st: "ok" })), v2stale: false }; for (const k of ["nodes", "edges", "cols", "rows", "status", "requires", "onlyIf", "restrictions"]) if (r.effect[k] === undefined) delete o[k]; else o[k] = cl(r.effect[k]);
     delete o.draft; const q = X.compile(BY.get(c.k), typeof window.fxPre === "function" ? window.fxPre(cl(o)) : cl(o), "approve"); return q && q.ok ? { ok: true, effect: o } : { ok: false, why: (q && q.why) || "" };
   }
+  function domknij(f) {
+    const N = f.effects.flatMap(e => e.nodes || []), F = [["gate", n => n.op === "gate"], ["res", n => n.op === "did" || n.op === "may"], ["scale", n => n.params && n.params.scale], ["window", n => n.op === "lasting"]];
+    f.schema = "cardflow/v1.1"; if (f.effects.some(e => e.v2)) { f.ir = "1.1g"; f.features = F.filter(([, t]) => N.some(t)).map(([k]) => k); }
+  }
+  /* Propozycja przyjęta przez administratora -> opis karty gotowy do pliku gry (tools/propozycje/wgraj.mjs). flow = opis po wcześniejszych propozycjach tej karty. */
+  function release(c, v2, flow) {
+    const f = cl(flow || baseFlow(c, BY.get(c.k))), i = c.flow || flow ? Math.max(0, f.effects.findIndex((e, n) => c.flow ? n === c.ix : e.kind === c.kd && e.name === c.en)) : effectAt(f, c), r = fresh(c, { ...f.effects[i], v2: cl(v2) }); if (!r.ok) return { ok: false, why: r.why };
+    f.effects[i] = r.effect; domknij(f); f.approved = true; for (const k of ["source", "rev", "updatedAt"]) delete f[k]; return { ok: true, flow: f };
+  }
   /* Zatwierdzenie karty do gry: tylko po kliknięciu człowieka. items = wszystkie efekty tej karty, takie, jakie człowiek widział.
      Samo approved:true zostawiłoby w grze stare klocki szkicu, więc każdy zmieniony opis jest tu przeliczany. */
   async function approve(items) {
     const c0 = items[0], url = "api/card-flows/" + encodeURIComponent(c0.k), g = await fetch(url, { cache: "no-store" }); if (!g.ok) return { st: g.status === 404 ? "conflict" : "error" };
     const f = await g.json(); if (!c0.flow || +f.rev !== +c0.flow.rev || !same(f.effects, c0.flow.effects)) return { st: "conflict" };
     for (let i = 0; i < f.effects.length; i++) { const e = f.effects[i]; if (!e.v2stale) continue; const c = items.find(x => x.ix === i); if (!c || !e.v2) return { st: "nocompile" }; const r = fresh(c, e); if (!r.ok) return { st: "nocompile", why: r.why }; f.effects[i] = r.effect; }
-    const N = f.effects.flatMap(e => e.nodes || []), F = [["gate", n => n.op === "gate"], ["res", n => n.op === "did" || n.op === "may"], ["scale", n => n.params && n.params.scale], ["window", n => n.op === "lasting"]];
-    f.schema = "cardflow/v1.1"; if (f.effects.some(e => e.v2)) { f.ir = "1.1g"; f.features = F.filter(([, t]) => N.some(t)).map(([k]) => k); } f.approved = true; f.source = "manual"; delete f.updatedAt;
+    domknij(f); f.approved = true; f.source = "manual"; delete f.updatedAt;
     const body = JSON.stringify(f); if (new TextEncoder().encode(body).length > 65000) return { st: "big" };
     const r = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body }); if (!r.ok) return { st: r.status === 409 ? "conflict" : "error" };
     const j = await r.json().catch(() => ({})); f.rev = j.rev; f.updatedAt = j.updatedAt;
     if (X.saved) X.saved.set(c0.k, f); if (X.drafts) X.drafts.delete(c0.k); const U = window.CF11UI; if (U) { if (U.reg) delete U.reg[c0.k]; if (U.regFlow) U.regFlow(f); } return { st: "ok", flow: f };
   }
   return {
-    recalc, flowWith, fresh, approve,
+    recalc, flowWith, fresh, approve, release,
     tryOut: L => { const r = flowWith(L); return r.ok ? !!sandboxWithDraft(L[0][0].k, r.flow) : false; },
     /* po 2 partie, żeby ekran nie zamarzał; te same ziarna co jedno porównanie 16 partii */
     async compare(L, tick = () => {}) {
