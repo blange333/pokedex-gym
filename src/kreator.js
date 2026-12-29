@@ -9,7 +9,7 @@ import { toRenderModel, exportCardBlob, cardImageDataUrl, exportPrintSheetBlob }
 import { dexCardsList, loadDexCardImage } from "./kreator-dex.js";
 export { starterTemplate, toRenderModel, exportCardBlob, cardImageDataUrl, exportPrintSheetBlob };
 
-const LIB_IL = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1", "johto-2", "johto-3"];
+const LIB_IL = ["st-elec-1", "st-fire-1", "st-water-1", "st-grass-1", "st-psychic-1", "st-fighting-1", "st-dark-1", "st-metal-1", "st-dragon-1", "st-colorless-1", "ace-psychic-3", "stad-fire-3"];
 const LIB_PO = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "johto-1"];
 
 const TXT = {

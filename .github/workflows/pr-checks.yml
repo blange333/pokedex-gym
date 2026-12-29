@@ -277,6 +277,9 @@ jobs:
       - name: Karty bossów w walce i w Sali
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/bossy-walka.mjs
 
+      - name: Karty bossów – ilustracja z prawdziwej karty w pustym oknie ramki
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/boss-obraz.mjs
+
       - name: Rysowanie kart custom w przeglądarce
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/karta-widok.mjs
 
