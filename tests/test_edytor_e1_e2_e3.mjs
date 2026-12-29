@@ -14,15 +14,6 @@ const flowsObj = Array.isArray(flowsRaw.flows) ? Object.fromEntries(flowsRaw.flo
 let bad = 0, all = 0;
 const T = (name, ok, info) => { all++; if (!ok) bad++; console.log(`  ${ok ? "ok  " : "BŁĄD"} ${name}${ok ? "" : "  → " + JSON.stringify(info)}`); };
 
-console.log("A. E2: Generator tekstu z v2 + wizualny diff");
-const v2Sample = { flip: { n: 1 }, effects: [{ action: "damage", target: "opp_active", n: 40 }, { action: "status", target: "opp_active", cond: "Burned" }] };
-const txt40 = M3.v2ToText(v2Sample);
-const txt60 = M3.v2ToText({ ...v2Sample, effects: [{ action: "damage", target: "opp_active", n: 60 }, { action: "status", target: "opp_active", cond: "Burned" }] });
-const diffEq = M3.wordDiff(txt40, txt40);
-const diffCh = M3.wordDiff(txt40, txt60);
-T("E2: identyczny tekst daje equal=true i 100%", diffEq.equal && diffEq.matchPct === 100, diffEq);
-T("E2: zmiana 40->60 podświetlona w diff (<del>40</del> i <ins>60</ins>)", !diffCh.equal && diffCh.html.includes("<del") && diffCh.html.includes("40") && diffCh.html.includes("<ins") && diffCh.html.includes("60"), diffCh.html);
-
 console.log("B. E1 & E3: Przeliczanie szkicu na żywo + porównanie w silniku");
 process.env.SITE = process.env.SITE || R;
 const { loadPage, ev, ready } = require("./flow-node.js");

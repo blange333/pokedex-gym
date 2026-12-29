@@ -254,7 +254,7 @@
   async function dorobObrazy(KF, lista) {
     if (!lista.length) return;
     let K = null, ostatni = false;
-    try { K = await import("./src/kreator.js"); } catch (e) { return; }
+    try { K = await import("./src/kreator-eksport.js"); } catch (e) { return; }
     for (const { fan, rec } of lista) {
       try {
         const mapa = new Map();
@@ -305,7 +305,7 @@
   const lsJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, OK_KEY = "ptcg-fan-konto", ZN_KEY = "ptcg-fan-sync";
   const wlasciciel = () => { try { const s = naKoncie() ? pgKodSuf() : ""; return s && localStorage.getItem(OK_KEY + s) === "1" ? s : ""; } catch (e) { return ""; } };
   function stripLocal(fan) { const o = { ...fan }; delete o.cardImgDataUrl; delete o.updated; return o; }
-  let syncSt = "", syncT = null, syncIdzie = null, syncZnow = false;   // "", "konto", "czeka", "limit", "kod", "brak"
+  let syncSt = "", syncT = null, syncIdzie = null, syncZnow = false;   // "", "konto", "czeka", "limit" (limit gracza), "pelno" (wspólny), "kod", "brak"
   const syncUstaw = s => { if (s !== syncSt) { syncSt = s; try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} } };
   const syncOpis = () => (naKoncie() ? syncSt || "czeka" : "bez");
   async function syncApi(m, p, b) { const r = await fetch(pgBase() + p, { method: m, cache: "no-store", headers: { "X-Kod": pgKod(), ...(b ? { "Content-Type": b.startsWith("data:") ? "text/plain" : "application/json" } : {}) }, body: b }); let d = null; try { d = await r.json(); } catch (e) {} return { st: r.status, d }; }
@@ -320,16 +320,17 @@
     if (s.st !== 200 || !s.d || !Array.isArray(s.d.karty)) { syncUstaw(s.st === 401 || s.st === 403 ? "kod" : s.st === 404 ? "brak" : "czeka"); return { ok: false, status: s.st }; }
     if (wlasciciel() !== suf) { localStorage.setItem(OK_KEY + suf, "1"); await KF.przejmijKarty(suf); if (inny()) return { ok: false }; await przeladuj(false); }
     const L = new Map((await KF.listFanCards()).map(c => [c.k, c])), Rm = new Map(s.d.karty.map(x => [x.k, x.ver])), D = new Set(s.d.usuniete || []), Z = lsJ(ZN_KEY + suf, {}), zapZ = () => { try { localStorage.setItem(ZN_KEY + suf, JSON.stringify(Z)); } catch (e) {} };
-    let limit = false, nowe = 0;
+    let limit = "", nowe = 0, zwolnione = 0; const pelno = x => { limit = limit === "pelno" || (x.d && x.d.powod === "wspolny") ? "pelno" : "limit"; };
     const wyslij = async f => { if (!/^fan-[0-9a-f]{12}$/.test(f.k)) return;
-      if (syncImgWlaczone()) for (const id of obrazyKarty(f)) { if (Z["i:" + id]) continue; const o = await KF.loadImage(id).catch(() => null); if (!o || !o.blob) continue; const x = await syncApi("PUT", "/wlasne-obraz/" + id, await KF.blobToDataUrl(o.blob)); if (x.st === 200) { Z["i:" + id] = 1; zapZ(); } else if (x.st >= 500 && x.st !== 507) throw new Error("HTTP " + x.st); else limit = true; }
-      const x = await syncApi("PUT", "/wlasne/" + f.k, JSON.stringify(stripLocal({ ...f, ver: f.ver || 1 }))); if (x.st === 200) { Z[f.k] = f.ver || 1; zapZ(); } else if (x.st >= 500 && x.st !== 507) throw new Error("HTTP " + x.st); else limit = true; };
+      if (syncImgWlaczone()) for (const id of obrazyKarty(f)) { if (Z["i:" + id]) continue; const o = await KF.loadImage(id).catch(() => null); if (!o || !o.blob) continue; const x = await syncApi("PUT", "/wlasne-obraz/" + id, await KF.blobToDataUrl(o.blob)); if (x.st === 200) { Z["i:" + id] = 1; zapZ(); } else if (x.st >= 500 && x.st !== 507) throw new Error("HTTP " + x.st); else pelno(x); }
+      const x = await syncApi("PUT", "/wlasne/" + f.k, JSON.stringify(stripLocal({ ...f, ver: f.ver || 1 }))); if (x.st === 200) { Z[f.k] = f.ver || 1; zapZ(); } else if (x.st >= 500 && x.st !== 507) throw new Error("HTTP " + x.st); else pelno(x); };
     const pobierz = async k => { const x = await syncApi("GET", "/wlasne/" + k), f = x.d && x.d.karta; if (x.st !== 200 || !f || f.k !== k || typeof f.n !== "string") return;
       for (const id of obrazyKarty(f)) { if (await KF.loadImage(id).catch(() => null)) { Z["i:" + id] = 1; continue; } const o = await syncApi("GET", "/wlasne-obraz/" + id), u = o.st === 200 && o.d && o.d.dane; if (typeof u !== "string" || !/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(u)) continue; await KF.saveImage(id, new Blob([Uint8Array.from(atob(u.slice(u.indexOf(",") + 1)), z => z.charCodeAt(0))], { type: /^data:(image\/\w+)/.exec(u)[1] }), {}); Z["i:" + id] = 1; }
       if (inny()) return; await KF.saveFanCard(stripLocal(f)); Z[k] = f.ver || 1; zapZ(); nowe++; };
     for (const [k, f] of L) { if (inny()) return { ok: false }; if (D.has(k) && Z[k]) { await KF.deleteFanCard(k); fanUsun(k); delete Z[k]; zapZ(); } else if (!Rm.has(k)) await wyslij(f); else if ((f.ver || 1) > Rm.get(k)) await wyslij(f); else if ((f.ver || 1) < Rm.get(k)) await pobierz(k); else Z[k] = f.ver || 1; }
-    for (const [k] of Rm) { if (inny()) return { ok: false }; if (L.has(k)) continue; if (Z[k]) { const x = await syncApi("DELETE", "/wlasne/" + k); if (x.st === 200) { delete Z[k]; zapZ(); } } else await pobierz(k); }
-    zapZ(); if (nowe && !inny()) { await initFromIdb(); try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} } syncUstaw(limit ? "limit" : "konto"); return { ok: !limit, count: nowe };
+    for (const [k] of Rm) { if (inny()) return { ok: false }; if (L.has(k)) continue; if (Z[k]) { const x = await syncApi("DELETE", "/wlasne/" + k); if (x.st === 200) { delete Z[k]; for (const i of Object.keys(Z)) if (i.startsWith("i:")) delete Z[i]; /* serwer mógł usunąć też zdjęcie, więc przy następnym zapisie wyślij je znowu */ zapZ(); zwolnione++; } } else await pobierz(k); }
+    if (limit && zwolnione) syncZnow = true;
+    zapZ(); if (nowe && !inny()) { await initFromIdb(); try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} } syncUstaw(limit || "konto"); return { ok: !limit, count: nowe };
   }
   /* inny gracz albo potwierdzony kod: w grze zostają tylko karty, które ma widzieć */
   async function przeladuj(iSync = true) { for (const k of [...REGISTERED.keys()]) if (!ROOM_TEMP.has(k)) fanUsun(k); await initFromIdb(); try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} if (iSync) await sync(); }

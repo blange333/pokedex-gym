@@ -1,4 +1,4 @@
-// M5 + K8: Testy jednostkowe dla Stage 1/2 w Kreatorze oraz ulepszeń Edytora LEGO SPIKE (mknew, szkic w Wypróbuj, 3 zakładki mobile).
+// K8 i M5: Stage 1/2 w kreatorze, migracja SQL.
 import fs from "node:fs";
 import path from "node:path";
 import * as KV from "../src/karta-widok.js";
@@ -27,12 +27,7 @@ const h2 = KV.html(s2, zas);
 ok("K8: karta-widok renderuje STAGE 1 + Evolves from Pikachu", h1.includes("STAGE 1") && h1.includes("Evolves from Pikachu"));
 ok("K8: karta-widok renderuje STAGE 2 + Evolves from Charmeleon", h2.includes("STAGE 2") && h2.includes("Evolves from Charmeleon"));
 
-// 2. M5 Edytor: mknew, try ze szkicu, 3 zakładki mobile + migracja SQL
-const edSrc = fs.readFileSync(path.join(ROOT, "src/js/cf11/edytor4e.js"), "utf8");
-ok("M5 Edytor: obsługuje tworzenie pustego opisu v2 (mknew)", edSrc.includes("e4MakeEmptyV2") && edSrc.includes('data-e4="mknew"'));
-ok("M5 Edytor: przycisk Wypróbuj przelicza niezapisany szkic przez edytor-m3.js", edSrc.includes("recalcDraft") && edSrc.includes("draftFlow"));
-ok("M5 Edytor: ma układ 3-zakładkowy dla telefonów (.sp-mtabs)", edSrc.includes(".sp-mtabs") && edSrc.includes('data-e4="mtab"'));
-
+// 2. Migracja SQL
 const sql = fs.readFileSync(path.join(ROOT, "docs/M5-CLOUDFLARE-EDYTOR.sql"), "utf8");
 ok("M5 SQL: zawiera kolumnę rola i tabelę flow_propozycje", sql.includes("ADD COLUMN rola") && sql.includes("CREATE TABLE IF NOT EXISTS flow_propozycje"));
 

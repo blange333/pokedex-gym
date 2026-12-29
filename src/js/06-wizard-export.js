@@ -88,7 +88,7 @@ function evoLines(D,mode){
   return {html,fix:Object.entries(fix).filter(x=>x[1]>0)};
 }
 function atkPickHtml(D,multi){
-/* @if kreator2 */
+/* @if kreator */
   const st=D.star, base=BYKEY[st.k]; if(!base||!base._atks||base._atks.length<(multi?2:1)) return ""; /* gwiazda mogła być usuniętą własną kartą */
 /* @else */
   const st=D.star, base=BYKEY[st.k]; if(!base._atks||base._atks.length<(multi?2:1)) return "";
