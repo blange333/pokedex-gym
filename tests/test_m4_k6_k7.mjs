@@ -37,35 +37,12 @@ const sandbox = {
   },
   console
 };
-sandbox.window = sandbox;
+sandbox.window = sandbox; sandbox.addEventListener = () => {}; sandbox.dispatchEvent = () => {}; sandbox.pgKodSuf = () => "-x"; sandbox.setTimeout = setTimeout; sandbox.clearTimeout = clearTimeout;
 vm.runInNewContext(src, sandbox);
 const R = sandbox.FAN_REG;
 
-// 1. K6: syncZapisz (JSON + photo when enabled, skips photo when disabled)
-const cardPhoto = { k: "fan-p1", typ: "pokemon", n: "Photo Mon", hp: 80, t: "Fire", rc: 1, at: [{ n: "Hit", cost: ["Fire"], d: "30", e: "" }], il: { rodzaj: "zdjecie", id: "img-abc" }, cardImgDataUrl: "data:image/webp;base64,HUGE" };
-const fakeBlob = { size: 2048, type: "image/webp" };
-const r1 = await R.syncZapisz(cardPhoto, fakeBlob);
-ok("K6: syncZapisz wysyła obraz do /fanobrazy i JSON (bez cardImgDataUrl) do /fankarty z X-Kod",
-  r1.ok && fetchCalls.length === 2 &&
-  fetchCalls[0].url.includes("/fanobrazy/img-abc") && fetchCalls[0].headers["X-Kod"] === "TESTKOD" &&
-  fetchCalls[1].url.includes("/fankarty/fan-p1") && !fetchCalls[1].body.includes("cardImgDataUrl"),
-  fetchCalls);
-
-fetchCalls.length = 0;
-R.syncImgUstaw(false);
-await R.syncZapisz(cardPhoto, fakeBlob);
-ok("K6: wyłączenie syncImg pomija /fanobrazy, nadal wysyła JSON",
-  fetchCalls.length === 1 && fetchCalls[0].url.includes("/fankarty/fan-p1"), fetchCalls);
-R.syncImgUstaw(true);
-
-// 2. K6: syncPobierz rejestruje kartę z konta
-const r2 = await R.syncPobierz();
-ok("K6: syncPobierz pobiera i rejestruje kartę z D1", r2.ok && r2.count === 1 && !!sandbox.BYKEY["fan-remote1"], { r2 });
-
-// 3. K6: syncUsun
-fetchCalls.length = 0;
-const r3 = await R.syncUsun("fan-p1");
-ok("K6: syncUsun wysyła DELETE /fankarty/:k", r3.ok && fetchCalls[0].method === "DELETE" && fetchCalls[0].url.endsWith("/fankarty/fan-p1"), fetchCalls);
+// Synchronizację z kontem sprawdza w przeglądarce tests/kreator-konto.mjs.
+ok("bez IndexedDB synchronizacja nic nie robi i nie wywraca strony", (await R.sync()).skipped === true && fetchCalls.length === 0 && R.wlasciciel() === "");
 
 // 4. K7: eksportDoPokoju — limit 15 własnych zdjęć dotyczy TYLKO rodzaj === "zdjecie" (Plan v2 pkt 5)
 const deckLib = { cards: {} };
@@ -87,11 +64,12 @@ const exPh = R.eksportDoPokoju(deckPh);
 ok("K7: 16 kart z własnymi zdjęciami zostaje odrzucone (photo_limit)", !exPh.ok && exPh.reason === "photo_limit" && exPh.photos === 16, exPh);
 
 // 5. K7: wczytajZPokoju + wyczyscZPokoju (nie usuwa własnych kart gracza)
+R.fanDodaj({ k: "fan-moja1", typ: "pokemon", n: "Moja", hp: 60, t: "Fire", rc: 1, at: [], il: { rodzaj: "biblioteka", id: "fire-3" } }, "");
 const added = R.wczytajZPokoju([{ k: "fan-opp1", typ: "pokemon", n: "Opp Mon", hp: 100, t: "Grass", rc: 1, at: [], il: { rodzaj: "biblioteka", id: "grass-3" } }]);
 const hadOpp = !!sandbox.BYKEY["fan-opp1"];
 const removed = R.wyczyscZPokoju();
 ok("K7: wczytajZPokoju + wyczyscZPokoju sprząta tylko tymczasowe karty rywala",
-  added === 1 && hadOpp && removed === 1 && !sandbox.BYKEY["fan-opp1"] && !!sandbox.BYKEY["fan-remote1"],
+  added === 1 && hadOpp && removed === 1 && !sandbox.BYKEY["fan-opp1"] && !!sandbox.BYKEY["fan-moja1"],
   { added, hadOpp, removed });
 
 console.log(`\ntest_m4_k6_k7: ${pass}/${pass + fail} OK`);

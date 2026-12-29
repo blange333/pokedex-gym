@@ -7047,7 +7047,7 @@ function buildFan(){ const g=$("#gFan"), f=$("#fFan"); if(!g||!f) return; const 
   f.querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.fan=b.dataset.fan; refresh(); });
   const fs=$("#fSet"), o=fs&&fs.querySelector('option[value="FAN"]'); if(fs&&n&&!o&&SETS.FAN){ const x=document.createElement("option"); x.value="FAN"; x.textContent=`${SETS.FAN.n} (FAN)`; fs.append(x); } else if(o&&!n){ if(S.set==="FAN"){ S.set=""; fs.value=""; } o.remove(); } }
 let fanT=null; /* wiele kart naraz (start strony, import) = jedno odświeżenie */
-function fanZmiana(){ if(typeof READY==="undefined"||!READY) return; clearTimeout(fanT); fanT=setTimeout(()=>{ buildFan(); const n=S.shown; refresh(); while(S.shown<Math.min(n,LIST.length)) renderMore(); },60); }
+function fanZmiana(){ if(typeof READY==="undefined"||!READY) return; LIST=LIST.filter(x=>!x.c||!x.c.fan||BYKEY[x.c.k]); /* usunięta karta znika z listy od razu, zanim ktoś ją przerysuje */ clearTimeout(fanT); fanT=setTimeout(()=>{ buildFan(); const n=S.shown; refresh(); while(S.shown<Math.min(n,LIST.length)) renderMore(); },60); }
 function buildSub(){
   const fs=$("#fSub"),fr=$("#fRule");fs.innerHTML="";fr.innerHTML="";
   const cat=S.cat;
@@ -32351,7 +32351,10 @@ document.body.classList.add("knt-lok");
         const mapa = new Map();
         if (fan.il && fan.il.rodzaj === "zdjecie" && fan.il.id) { const r = await KF.loadImage(fan.il.id); if (r && r.blob) mapa.set(fan.il.id, await KF.blobToDataUrl(r.blob)); }
         if (fan.portret && String(fan.portret).startsWith("po-")) { const r = await KF.loadImage(fan.portret); if (r && r.blob) mapa.set(fan.portret, await KF.blobToDataUrl(r.blob)); }
-        const url = await K.cardImageDataUrl(fan, mapa);
+        /* zdjęcia nie ma na tym urządzeniu (wyłączone wysyłanie): karta dostaje obraz zastępczy, ale go nie zapamiętuje */
+        const brak = fan.il && fan.il.rodzaj === "zdjecie" && !mapa.has(fan.il.id), bezP = /^po-/.test(fan.portret || "") && !mapa.has(fan.portret);
+        const url = await K.cardImageDataUrl({ ...fan, ...(brak ? { il: { rodzaj: "biblioteka", id: "league-1", kadr: [0.5, 0.5, 1] } } : {}), ...(bezP ? { portret: "" } : {}) }, mapa);
+        if (url && (brak || bezP)) { if (rec && rec.pr) rec.pr.art = url; ostatni = true; continue; }
         if (!url) continue;
         fan.cardImgDataUrl = url;
         await KF.saveFanCard(fan);
@@ -32386,70 +32389,45 @@ document.body.classList.add("knt-lok");
     } catch (e) { return 0; }
   }
 
-  // M4-K6: synchronizacja kart fanowskich z kontem (D1 /fankarty + R2 /fanobrazy; graceful no-op przed wdrożeniem Workera).
+  /* Własne karty na koncie gracza: Worker /wlasne i /wlasne-obraz. Kod musi najpierw potwierdzić serwer; bez tego karty zostają „bez kodu” na tym urządzeniu. */
   const syncImgWlaczone = () => { try { return localStorage.getItem(SYNC_IMG_KEY) !== "0"; } catch (e) { return true; } };
   const syncImgUstaw = on => { try { localStorage.setItem(SYNC_IMG_KEY, on ? "1" : "0"); } catch (e) {} };
-  function syncCfg() {
-    if (typeof PAGES !== "undefined" && PAGES) {
-      if (typeof pgAcc !== "function" || !pgAcc()) return null;
-      return { base: pgBase(), headers: { "X-Kod": pgKod() } };
-    }
-    return null;
+  const naKoncie = () => typeof PAGES !== "undefined" && PAGES && typeof pgAcc === "function" && pgAcc();
+  const lsJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, OK_KEY = "ptcg-fan-konto", ZN_KEY = "ptcg-fan-sync";
+  const wlasciciel = () => { try { const s = naKoncie() ? pgKodSuf() : ""; return s && localStorage.getItem(OK_KEY + s) === "1" ? s : ""; } catch (e) { return ""; } };
+  function stripLocal(fan) { const o = { ...fan }; delete o.cardImgDataUrl; delete o.updated; return o; }
+  let syncSt = "", syncT = null, syncIdzie = null, syncZnow = false;   // "", "konto", "czeka", "limit", "kod", "brak"
+  const syncUstaw = s => { if (s !== syncSt) { syncSt = s; try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} } };
+  const syncOpis = () => (naKoncie() ? syncSt || "czeka" : "bez");
+  async function syncApi(m, p, b) { const r = await fetch(pgBase() + p, { method: m, cache: "no-store", headers: { "X-Kod": pgKod(), ...(b ? { "Content-Type": b.startsWith("data:") ? "text/plain" : "application/json" } : {}) }, body: b }); let d = null; try { d = await r.json(); } catch (e) {} return { st: r.status, d }; }
+  const obrazyKarty = f => [f.il && f.il.rodzaj === "zdjecie" && f.il.id, f.portret].filter(x => /^(img|po)-[0-9a-f]{12}$/.test(x || ""));
+  function sync() {   // jedno naraz; kolejne prośby łączą się w jeden przebieg po bieżącym
+    if (!naKoncie() || typeof indexedDB === "undefined") return Promise.resolve({ ok: false, skipped: true });
+    if (syncIdzie) { syncZnow = true; return syncIdzie; }
+    syncIdzie = (async () => { let r; do { syncZnow = false; try { r = await syncRaz(); } catch (e) { console.warn("własne karty: konto", e); syncUstaw("czeka"); r = { ok: false }; } } while (syncZnow); syncIdzie = null; return r; })(); return syncIdzie;
   }
-  function stripLocal(fan) {
-    const o = { ...fan };
-    delete o.cardImgDataUrl;
-    return o;
+  async function syncRaz() {
+    const suf = pgKodSuf(), inny = () => !naKoncie() || pgKodSuf() !== suf, KF = await import("./src/kreator-foto.js"), s = await syncApi("GET", "/wlasne"); if (inny()) return { ok: false };
+    if (s.st !== 200 || !s.d || !Array.isArray(s.d.karty)) { syncUstaw(s.st === 401 || s.st === 403 ? "kod" : s.st === 404 ? "brak" : "czeka"); return { ok: false, status: s.st }; }
+    if (wlasciciel() !== suf) { localStorage.setItem(OK_KEY + suf, "1"); await KF.przejmijKarty(suf); if (inny()) return { ok: false }; await przeladuj(false); }
+    const L = new Map((await KF.listFanCards()).map(c => [c.k, c])), Rm = new Map(s.d.karty.map(x => [x.k, x.ver])), D = new Set(s.d.usuniete || []), Z = lsJ(ZN_KEY + suf, {}), zapZ = () => { try { localStorage.setItem(ZN_KEY + suf, JSON.stringify(Z)); } catch (e) {} };
+    let limit = false, nowe = 0;
+    const wyslij = async f => { if (!/^fan-[0-9a-f]{12}$/.test(f.k)) return;
+      if (syncImgWlaczone()) for (const id of obrazyKarty(f)) { if (Z["i:" + id]) continue; const o = await KF.loadImage(id).catch(() => null); if (!o || !o.blob) continue; const x = await syncApi("PUT", "/wlasne-obraz/" + id, await KF.blobToDataUrl(o.blob)); if (x.st === 200) { Z["i:" + id] = 1; zapZ(); } else if (x.st >= 500 && x.st !== 507) throw new Error("HTTP " + x.st); else limit = true; }
+      const x = await syncApi("PUT", "/wlasne/" + f.k, JSON.stringify(stripLocal({ ...f, ver: f.ver || 1 }))); if (x.st === 200) { Z[f.k] = f.ver || 1; zapZ(); } else if (x.st >= 500 && x.st !== 507) throw new Error("HTTP " + x.st); else limit = true; };
+    const pobierz = async k => { const x = await syncApi("GET", "/wlasne/" + k), f = x.d && x.d.karta; if (x.st !== 200 || !f || f.k !== k || typeof f.n !== "string") return;
+      for (const id of obrazyKarty(f)) { if (await KF.loadImage(id).catch(() => null)) { Z["i:" + id] = 1; continue; } const o = await syncApi("GET", "/wlasne-obraz/" + id), u = o.st === 200 && o.d && o.d.dane; if (typeof u !== "string" || !/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(u)) continue; await KF.saveImage(id, new Blob([Uint8Array.from(atob(u.slice(u.indexOf(",") + 1)), z => z.charCodeAt(0))], { type: /^data:(image\/\w+)/.exec(u)[1] }), {}); Z["i:" + id] = 1; }
+      if (inny()) return; await KF.saveFanCard(stripLocal(f)); Z[k] = f.ver || 1; zapZ(); nowe++; };
+    for (const [k, f] of L) { if (inny()) return { ok: false }; if (D.has(k) && Z[k]) { await KF.deleteFanCard(k); fanUsun(k); delete Z[k]; zapZ(); } else if (!Rm.has(k)) await wyslij(f); else if ((f.ver || 1) > Rm.get(k)) await wyslij(f); else if ((f.ver || 1) < Rm.get(k)) await pobierz(k); else Z[k] = f.ver || 1; }
+    for (const [k] of Rm) { if (inny()) return { ok: false }; if (L.has(k)) continue; if (Z[k]) { const x = await syncApi("DELETE", "/wlasne/" + k); if (x.st === 200) { delete Z[k]; zapZ(); } } else await pobierz(k); }
+    zapZ(); if (nowe && !inny()) { await initFromIdb(); try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} } syncUstaw(limit ? "limit" : "konto"); return { ok: !limit, count: nowe };
   }
-  async function syncZapisz(fan, imgBlob) {
-    const cfg = syncCfg();
-    if (!cfg || !fan || !fan.k) return { ok: false, skipped: true };
-    try {
-      const clean = stripLocal(fan);
-      const body = JSON.stringify(clean);
-      if (body.length > MAX_CARD_JSON_BYTES) return { ok: false, reason: "too_large" };
-      if (imgBlob && syncImgWlaczone() && clean.il && clean.il.rodzaj === "zdjecie" && clean.il.id && imgBlob.size <= 102400) {
-        await fetch(cfg.base + "/fanobrazy/" + encodeURIComponent(clean.il.id), {
-          method: "PUT", headers: { ...cfg.headers, "Content-Type": imgBlob.type || "image/webp" }, body: imgBlob
-        }).catch(() => {});
-      }
-      const r = await fetch(cfg.base + "/fankarty/" + encodeURIComponent(clean.k), {
-        method: "PUT", headers: { ...cfg.headers, "Content-Type": "application/json" }, body
-      });
-      return { ok: r.ok, status: r.status };
-    } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
-  }
-  async function syncUsun(k) {
-    const cfg = syncCfg();
-    if (!cfg || !k) return { ok: false, skipped: true };
-    try {
-      const r = await fetch(cfg.base + "/fankarty/" + encodeURIComponent(k), { method: "DELETE", headers: cfg.headers });
-      return { ok: r.ok, status: r.status };
-    } catch (e) { return { ok: false, err: String(e && e.message || e) }; }
-  }
-  async function syncPobierz() {
-    const cfg = syncCfg();
-    if (!cfg) return { ok: false, skipped: true, count: 0 };
-    try {
-      const r = await fetch(cfg.base + "/fankarty", { cache: "no-store", headers: cfg.headers });
-      if (!r.ok) return { ok: false, status: r.status, count: 0 };
-      const j = await r.json().catch(() => ({}));
-      const list = Array.isArray(j.cards) ? j.cards : (Array.isArray(j) ? j : []);
-      let n = 0;
-      let KF = null;
-      try { if (typeof indexedDB !== "undefined") KF = await import("./src/kreator-foto.js"); } catch (e) {}
-      for (const item of list) {
-        const fan = typeof item.json === "string" ? JSON.parse(item.json) : (item.json || item);
-        if (!fan || !fan.k) continue;
-        const imgUrl = item.img_url || "";
-        fanDodaj(fan, imgUrl);
-        if (KF) { try { await KF.saveFanCard(fan); } catch (e) {} }
-        n++;
-      }
-      if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
-      return { ok: true, count: n };
-    } catch (e) { return { ok: false, err: String(e && e.message || e), count: 0 }; }
-  }
+  /* inny gracz albo potwierdzony kod: w grze zostają tylko karty, które ma widzieć */
+  async function przeladuj(iSync = true) { for (const k of [...REGISTERED.keys()]) if (!ROOM_TEMP.has(k)) fanUsun(k); await initFromIdb(); try { window.dispatchEvent(new Event("fan-sync")); } catch (e) {} if (iSync) await sync(); }
+  const syncZapisz = () => sync(), syncUsun = () => sync(), syncPobierz = () => sync();
+  if (typeof pgAskKod === "function") { const _ask = pgAskKod; pgAskKod = function () { const bylo = naKoncie() ? pgKod() : ""; return Promise.resolve(_ask.apply(this, arguments)).then(v => { if ((naKoncie() ? pgKod() : "") !== bylo) { syncSt = ""; przeladuj().catch(e => console.warn(e)); } return v; }); }; }
+  let syncOst = 0; const syncCzasem = () => { if (document.visibilityState === "visible" && Date.now() - syncOst > 60000) { syncOst = Date.now(); clearTimeout(syncT); syncT = setTimeout(sync, 500); } };
+  window.addEventListener("online", sync); document.addEventListener("visibilitychange", syncCzasem);
 
   // M4-K7: eksport kart fanowskich z talii do pokoju Multi (limit 15 własnych zdjęć) + tymczasowe wczytanie kart rywala.
   function eksportDoPokoju(deckObj) {
@@ -32492,7 +32470,7 @@ document.body.classList.add("knt-lok");
   window.FAN_REG = {
     fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie,
     probaSide, wyprobuj, deckMaFan, initFromIdb,
-    syncPobierz, syncZapisz, syncUsun, syncImgWlaczone, syncImgUstaw,
+    sync, syncOpis, wlasciciel, syncPobierz, syncZapisz, syncUsun, syncImgWlaczone, syncImgUstaw,
     eksportDoPokoju, wczytajZPokoju, wyczyscZPokoju,
     list: () => [...REGISTERED.values()]
   };

@@ -28,7 +28,7 @@ function buildFan(){ const g=$("#gFan"), f=$("#fFan"); if(!g||!f) return; const 
   f.querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.fan=b.dataset.fan; refresh(); });
   const fs=$("#fSet"), o=fs&&fs.querySelector('option[value="FAN"]'); if(fs&&n&&!o&&SETS.FAN){ const x=document.createElement("option"); x.value="FAN"; x.textContent=`${SETS.FAN.n} (FAN)`; fs.append(x); } else if(o&&!n){ if(S.set==="FAN"){ S.set=""; fs.value=""; } o.remove(); } }
 let fanT=null; /* wiele kart naraz (start strony, import) = jedno odświeżenie */
-function fanZmiana(){ if(typeof READY==="undefined"||!READY) return; clearTimeout(fanT); fanT=setTimeout(()=>{ buildFan(); const n=S.shown; refresh(); while(S.shown<Math.min(n,LIST.length)) renderMore(); },60); }
+function fanZmiana(){ if(typeof READY==="undefined"||!READY) return; LIST=LIST.filter(x=>!x.c||!x.c.fan||BYKEY[x.c.k]); /* usunięta karta znika z listy od razu, zanim ktoś ją przerysuje */ clearTimeout(fanT); fanT=setTimeout(()=>{ buildFan(); const n=S.shown; refresh(); while(S.shown<Math.min(n,LIST.length)) renderMore(); },60); }
 function buildSub(){
   const fs=$("#fSub"),fr=$("#fRule");fs.innerHTML="";fr.innerHTML="";
   const cat=S.cat;
