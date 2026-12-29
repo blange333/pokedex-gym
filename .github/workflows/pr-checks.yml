@@ -340,6 +340,9 @@ jobs:
       - name: Nowy kreator na budowie strony publicznej
         run: python3 build.py --target pages-live && CEL=pages-live PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
 
+      - name: Konta z PIN-em (okna widać, gdy serwer włączy konta)
+        run: python3 build.py --target pages-live --flaga konta_pin=1 && PW_DIR="$RUNNER_TEMP/pw" node tests/konta-pin.mjs
+
       - name: Zbuduj homelab ze starym kreatorem (testy starego widoku)
         run: python3 build.py --target homelab --flaga kreator2=0
 

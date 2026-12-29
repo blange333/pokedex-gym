@@ -1,10 +1,18 @@
 /* ===== Ustawienia (zębatka w nagłówku każdej zakładki): wygląd Retro, kod gracza i propozycja zmiany ===== */
 const UST_MAX=1800;
 /* @if pages */
+/* @if konta_pin */
+function ustKodHtml(){ const k=pgKod(), ok=pgRepOk(), kt=pgKonto(), wl=PG_KST&&PG_KST.wlaczone; if(kt||wl) return `<p class="hint">${kt?`<b data-no-i18n>${esc(kt.nazwa)}</b>. ${ok?"Zapisujesz talie i albumy na swoim koncie.":"Brak połączenia albo sesja wygasła."}`:k?"Kod działa jak dotąd. Załóż konto, żeby logować się nazwą i PIN-em.":"Na koncie masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${kt?"Konto i PIN":k?"Załóż konto":"Zaloguj się"}</button>${k&&!kt?` <button type="button" class="btn" data-pgkod="kod" data-ustzam>Zmień kod</button>`:""}`; return `<p class="hint">${ok?"Kod jest zatwierdzony: talie i albumy zapisują się na Twoim koncie.":k?"Kod nie działa: sprawdź, czy jest poprawny, i połączenie z internetem.":"Z kodem masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${k?"Zmień kod":"Wpisz kod"}</button>`; }
+/* @else */
 function ustKodHtml(){ const k=pgKod(), ok=pgRepOk(); return `<p class="hint">${ok?"Kod jest zatwierdzony: talie i albumy zapisują się na Twoim koncie.":k?"Kod nie działa: sprawdź, czy jest poprawny, i połączenie z internetem.":"Z kodem masz swoje talie i albumy na każdym urządzeniu."}</p><button type="button" class="btn" data-pgkod data-ustzam>${k?"Zmień kod":"Wpisz kod"}</button>`; }
+/* @endif */
 const ustMozna=()=>!!pgKod();
 /* kto jest zalogowany: imię z kodu przy zębatce w każdej zakładce. Reszta kodu działa jak hasło, więc jej nie pokazujemy */
+/* @if konta_pin */
+function ustImie(k){ const kt=pgKonto(); if(kt&&k===pgKod()) return kt.nazwa; if(pgSesja(k)) return "Konto"; const i=k.lastIndexOf("-"), n=i>1?k.slice(0,i):k.slice(0,3)+"…"; return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase(); }
+/* @else */
 function ustImie(k){ const i=k.lastIndexOf("-"), n=i>1?k.slice(0,i):k.slice(0,3)+"…"; return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase(); }
+/* @endif */
 let ustKtoS=null;
 function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS) return; ustKtoS=sig; try{ if(campKto(ok)&&GYM.tab==="camp"&&!GP.G) renderGym(); }catch(x){} /* inny gracz = inny postęp Przygody */
   document.querySelectorAll("[data-ust]").forEach(b=>{ let e=b.querySelector(".ustkto"); if(!k){ if(e) e.remove(); b.classList.remove("ma-kto"); b.setAttribute("aria-label","Ustawienia"); b.title="Ustawienia"; return; }

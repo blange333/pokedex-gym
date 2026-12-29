@@ -71,6 +71,9 @@ export async function saveFanCard(card) {
   await naKarcie(c.k, s => { const n = { ...c, updated: Date.now() }; if (!s) n.wl = [kto]; else if (s.wl) n.wl = [...new Set([...s.wl, kto])]; else n.nie = (s.nie || []).filter(x => x !== kto); return n; });
 }
 
+/* Obraz dorobiony w tle: nie zmienia właściciela. W tym czasie na urządzeniu mógł się zalogować ktoś inny, a karta mogła zniknąć. */
+export async function dopiszObraz(k, url) { await naKarcie(k, s => (s ? { ...s, cardImgDataUrl: url } : undefined)); }
+
 export async function listFanCards() {
   const db = await openDb(), tx = db.transaction("karty", "readonly"), req = tx.objectStore("karty").getAll(), kto = ja();
   return txDone(tx, () => (req.result || []).filter(r => widzi(r, kto)).map(czysta));
