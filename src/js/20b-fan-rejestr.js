@@ -266,7 +266,7 @@
         if (url && (brak || bezP)) { if (rec && rec.pr) rec.pr.art = url; ostatni = true; continue; }
         if (!url) continue;
         fan.cardImgDataUrl = url;
-        await KF.saveFanCard(fan);
+        await KF.dopiszObraz(fan.k, url);
         if (rec && rec.pr) rec.pr.art = url;
         ostatni = true;
       } catch (e) { /* brak obrazu = karta bez grafiki, bez blokowania reszty */ }
