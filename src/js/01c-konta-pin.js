@@ -11,11 +11,11 @@ async function pgKontoApi(m,p,b,kod){ const k=kod===undefined?pgKod():kod; try{ 
 async function pgKontoStan(){ if(!ZBIERACZ_URL) return null; if(PG_KST&&PG_KST.k===pgKod()&&Date.now()-PG_KSTT<60000) return PG_KST; const k=pgKod(); const r=await Promise.race([pgKontoApi("GET",""),new Promise(z=>setTimeout(()=>z({st:0,d:{}}),4000))]); if(typeof r.d.wlaczone!=="boolean") return null; PG_KST={k,zly:r.st===403||r.st===401,...r.d}; PG_KSTT=Date.now();
   const i=pgKonto(); if(i&&r.d.konto&&(r.d.konto.rola!==i.rola||r.d.konto.nazwa!==i.nazwa)) try{ localStorage.setItem(PG_KTO,JSON.stringify({...i,nazwa:r.d.konto.nazwa,rola:r.d.konto.rola})); }catch(e){} return PG_KST; }
 { const _ask=pgAskKod;
-  pgAskKod=async function(first){ const s=await pgKontoStan(); if(!s||!s.wlaczone) return _ask(first);
+  pgAskKod=async function(first){ if(first==="kod") return _ask(false); /* „Zmień kod” obok „Załóż konto”: prosto do okna z kodem */ const s=await pgKontoStan(); if(!s||!s.wlaczone) return _ask(first);
     const w=pgKonto()&&!s.zly?"konto":!pgKod()||s.zly||pgSesja(pgKod())||s.kod_ma_konto?"login":"zaloz", r=await pgKontoOkno(w,first,s); return r==="kod"?_ask(first):r; }; }
 function pgKontoOkno(start,first,s){ return new Promise(res=>{ const st=document.getElementById("pgKodDlg"); if(st) st.remove(); const dl=document.createElement("dialog"); dl.id="pgKodDlg"; dl.className="gprepdlg"; dl.setAttribute("aria-labelledby","pgKodT"); document.body.append(dl);
   let wynik=false, zajete=false, haslo=false; const wpis={}; const stary=pgKod(); const koniec=v=>{ wynik=v; dl.close(); };
-  dl.addEventListener("close",()=>{ dl.remove(); try{ localStorage.setItem(PG_KODQ,"1"); }catch(e){} PG_KST=null; res(wynik); });
+  dl.addEventListener("close",()=>{ dl.remove(); try{ localStorage.setItem(PG_KODQ,"1"); }catch(e){} PG_KST=null; res(wynik); setTimeout(()=>{ pgKontoStan().catch(()=>{}); },0); });
   const pin=(id,l,ac)=>`<label class="pgkl">${l}<input id="${id}" type="password" ${haslo?"":'inputmode="numeric"'} maxlength="64" autocomplete="${ac}" value="${esc(wpis[id]||"")}"></label>`, nazwa=ac=>`<label class="pgkl">Nazwa<input id="pkN" type="text" maxlength="24" autocomplete="${ac}" autocapitalize="off" spellcheck="false" value="${esc(wpis.pkN||"")}"></label>`;
   const przelacz=()=>`<button type="button" class="lnk" data-pk="haslo">${haslo?"Wpisz PIN zamiast hasła":"Wpisz hasło zamiast PIN-u"}</button>`, dol=(b,t)=>`<p class="hint pgkmsg" role="alert"></p><div class="gprepb"><button type="button" class="btn" data-pk="nie">${t}</button>${b?`<button type="submit" class="btn primary">${b}</button>`:""}</div>`;
   const W={
