@@ -26,10 +26,10 @@ try {
   // A. strefy dotyku
   const A = await pg.evaluate(() => { const L = [...document.querySelectorAll("#kr2 .r-zo")].map(e => ({ z: e.dataset.z, h: e.offsetHeight, w: e.offsetWidth, a: e.getAttribute("aria-label") })), kt = document.querySelector("#kr2 .r-kt").getBoundingClientRect(), si = document.querySelector("#kr2 .r-si").getBoundingClientRect(); return { L, cala: kt.top >= 56 && kt.bottom <= si.top + 1, sw: document.documentElement.scrollWidth, inne: [...document.body.children].filter(e => e.id !== "kr2" && e.offsetHeight).length }; });
   ok("karta w całości na 360×660, 5 stref dotyku ≥ 44 px, bez przewijania w bok", A.cala && A.L.length === 5 && A.L.every(x => x.h >= 43.5 && x.w >= 44 && x.a) && A.sw <= 360 && !A.inne, A);
-  const TYT = { nazwa: "Nazwa", zycie: "Życie i typ", obraz: "Obraz", atak0: "Atak", slabosc: "Słabość i wycofanie" }, zl = [];
+  const TYT = { nazwa: "Nazwa", zycie: "Życie i typ", obraz: "Obraz", atak0: "Atak", slabosc: "Słabość i odporność" }, zl = [];
   for (const [c, n] of Object.entries(TYT)) { await z(c); if (await txt(".r-pn h2") !== n) zl.push(n); await pg.waitForTimeout(500); const w = await pg.evaluate(c => { const e = document.querySelector(`#kr2 [data-z="${c}"]`).getBoundingClientRect(), p = document.querySelector("#kr2 .r-pn").getBoundingClientRect(); return e.top >= 40 && (e.top + e.bottom) / 2 < p.top; }, c); if (!w) zl.push(n + " zasłonięte"); await P('[aria-label="Schowaj panel"]'); }
   ok("dotknięcie każdej części karty otwiera jej panel, a część jest widoczna nad panelem", !zl.length, zl);
-  await nav("nazwa"); const kol = [await txt(".r-pn h2")]; for (let i = 0; i < 5; i++) { await P("[data-f=dalej]"); kol.push(await txt(".r-pn h2")); } ok("„Dalej” prowadzi przez wszystkie części", kol.join() === "Nazwa,Życie i typ,Obraz,Zdolność,Atak,Słabość i wycofanie", kol);
+  await nav("nazwa"); const kol = [await txt(".r-pn h2")]; for (let i = 0; i < 5; i++) { await P("[data-f=dalej]"); kol.push(await txt(".r-pn h2")); } ok("„Dalej” prowadzi przez wszystkie części", kol.join() === "Nazwa,Życie i typ,Obraz,Zdolność,Atak,Słabość i odporność", kol);
 
   // B. pisanie i klawiatura
   await z("nazwa"); await pg.fill("#kr2 [data-f=nazwa]", ""); await pg.locator("#kr2 [data-f=nazwa]").pressSequentially("Iskierka", { delay: 20 }); await stoi();

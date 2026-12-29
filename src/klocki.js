@@ -230,6 +230,7 @@ export function calcPower(card, catalog) {
       pts += Math.max(0, (dmg - expected) / 15) + Math.min(dmg, expected) / 30;
       for (const b of (at.klocki || [])) pts += blockPower(map.get(b.id), b);
     }
+    if (card.r) pts += 0.5;
     if (card.rc === 0) pts += 0.8;
     else if (card.rc >= 3) pts -= 0.5;
   } else {

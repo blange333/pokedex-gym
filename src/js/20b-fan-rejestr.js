@@ -39,7 +39,7 @@
       k, n: fan.n || "Fan Card", c: "P", sub: fan.etap || "Basic", stage: fan.etap || "Basic", ev: (fan.etap || "Basic") !== "Basic" && fan.ewolucja ? String(fan.ewolucja).trim() : undefined,
       hp: Number(fan.hp) || 70, t: [fan.t || "Colorless"],
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
-      r: [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
+      r: fan.r ? [{ type: fan.r, value: "-30" }] : [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
       ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
       at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: dmgZapis(a), e: a.e || "", epl: a.epl || "" })),
       ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,

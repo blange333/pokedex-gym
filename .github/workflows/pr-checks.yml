@@ -316,6 +316,9 @@ jobs:
       - name: Efekty własnych kart działają na stole, pojedynczo i w parach
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-pary.mjs
 
+      - name: Kreator – odporność, rozmiar tekstu, eksport i import kart
+        run: CEL=homelab PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-plik.mjs
+
       - name: Własne karty Stage 1 i Stage 2 ewoluują w partii
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-ewolucja.mjs
 

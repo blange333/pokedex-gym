@@ -5,6 +5,7 @@ import * as KL from "./klocki.js";
 import { loadCatalog } from "./kreator-moc.js";
 import { createStore, saveCard, syncCardFromBlocks, starterTemplate, powerParts, advice, usunKlocek, mnozy, gryzaSie } from "./kreator-stan.js";
 import { toRenderModel, exportCardBlob, exportPrintSheetBlob, cardImageDataUrl } from "./kreator-eksport.js";
+import { kartyDoPliku, kartyZPliku } from "./kreator-plik.js";
 import { maDex, dexCardsList, loadDexCardImage } from "./kreator-dex.js";
 
 const cl = o => JSON.parse(JSON.stringify(o)), BAZA = "./tools/karty/", SZKICE = "ptcg-kreator-szkice-v1";
@@ -37,13 +38,13 @@ const WZ = {
 
 /* ===== style (| = #kr2) ===== */
 const CSS = `
-|{--b:#eef0f3;--s:#fff;--s2:#e3e6eb;--f:#1b1d22;--m:#5b616d;--l:#c9ced7;--a:#c62828;--af:#fff;--w:#a34a22;--o:#1f7a52;position:fixed;left:0;right:0;top:0;height:100%;overflow:hidden;background:var(--b);color:var(--f);font:15px/1.4 var(--f-body,Inter,system-ui,sans-serif);z-index:5}
-|.dark{--b:#121317;--s:#1c1d23;--s2:#2b2d35;--f:#eceef2;--m:#a2a7b2;--l:#434752;--a:#ff6b61;--af:#1a0505;--w:#f0935f;--o:#3fbf86}
-|.gb{--b:var(--bg);--s:var(--surface);--s2:color-mix(in srgb,var(--fg) 14%,var(--surface));--f:var(--fg);--m:var(--fg);--l:var(--fg);--a:var(--fg);--af:var(--bg);--w:var(--fg);--o:var(--fg)}
+|{--b:#eef0f3;--s:#fff;--s2:#e3e6eb;--fg2:#1b1d22;--m:#5b616d;--l:#c9ced7;--a:#c62828;--af:#fff;--w:#a34a22;--o:#1f7a52;position:fixed;left:0;right:0;top:0;height:100%;overflow:hidden;background:var(--b);color:var(--fg2);font:15px/1.4 var(--f-body,Inter,system-ui,sans-serif);z-index:5}
+|.dark{--b:#121317;--s:#1c1d23;--s2:#2b2d35;--fg2:#eceef2;--m:#a2a7b2;--l:#434752;--a:#ff6b61;--af:#1a0505;--w:#f0935f;--o:#3fbf86}
+|.gb{--b:var(--bg);--s:var(--surface);--s2:color-mix(in srgb,var(--fg) 14%,var(--surface));--fg2:var(--fg);--m:var(--fg);--l:var(--fg);--a:var(--fg);--af:var(--bg);--w:var(--fg);--o:var(--fg)}
 | *{box-sizing:border-box}
 | button,| input{font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none}
 | button{cursor:pointer;box-shadow:none}
-| button:focus-visible,| input:focus-visible,| label.pi:focus-within{outline:3px solid var(--f);outline-offset:2px}
+| button:focus-visible,| input:focus-visible,| label.pi:focus-within{outline:3px solid var(--fg2);outline-offset:2px}
 | h1,| h2,| h3,| p{margin:0;letter-spacing:normal;text-transform:none;color:inherit}
 | svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 | .hd{position:absolute;left:0;right:0;top:0;height:56px;padding:0 8px;display:flex;align-items:center;gap:2px;background:var(--b);z-index:3}
@@ -55,7 +56,7 @@ const CSS = `
 | .gl{min-height:48px;padding:8px 18px;border:0;border-radius:12px;background:var(--a);color:var(--af);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 | .hd .gl{min-height:44px;padding:6px 14px;margin-left:4px}
 | .pi{min-height:44px;min-width:44px;padding:6px 12px;border:1.5px solid var(--l);background:var(--s);border-radius:12px;font-weight:600;font-size:14px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-| .pi[aria-pressed=true]{background:var(--f);color:var(--b);border-color:var(--f)}
+| .pi[aria-pressed=true]{background:var(--fg2);color:var(--b);border-color:var(--fg2)}
 | .sc{position:absolute;left:0;right:0;top:56px;bottom:0;overflow:auto;overscroll-behavior:contain;padding:8px 8px 24px;scrollbar-width:none}
 | .kt{position:relative;margin:0 auto}
 | .kt>.k{border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(20,24,34,.22)}
@@ -84,10 +85,10 @@ const CSS = `
 | .st{flex:none;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;border-top:1px solid var(--l)}
 | .st .pi{min-height:48px}
 | .st .pi:last-child{flex:1}
-| .wp{width:100%;height:48px;border:1.5px solid var(--l);border-radius:12px;background:var(--s);color:var(--f);padding:0 14px;font:600 16px/1.2 var(--f-body,Inter,system-ui,sans-serif)}
+| .wp{width:100%;height:48px;border:1.5px solid var(--l);border-radius:12px;background:var(--s);color:var(--fg2);padding:0 14px;font:600 16px/1.2 var(--f-body,Inter,system-ui,sans-serif)}
 | label.f{display:flex;flex-direction:column;gap:5px}
 | .wi{width:100%;min-height:60px;padding:9px 12px;border:1.5px solid var(--l);border-radius:12px;background:var(--s);text-align:left;display:flex;align-items:center;gap:11px}
-| .wi[aria-pressed=true]{border-color:var(--f);box-shadow:inset 0 0 0 1.5px var(--f)}
+| .wi[aria-pressed=true]{border-color:var(--fg2);box-shadow:inset 0 0 0 1.5px var(--fg2)}
 | .wi>span{flex:1;min-width:0}
 | .wi strong{display:block;font-size:14px;line-height:1.3}
 | .wi small{display:block;font-size:13px;color:var(--m);line-height:1.35;font-weight:400}
@@ -101,15 +102,15 @@ const CSS = `
 | .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 | .li{font-size:36px;font-variant-numeric:tabular-nums;text-align:center;min-width:64px}
 | .en{width:48px;height:48px;padding:5px;border:3px solid transparent;background:var(--s2);border-radius:50%;display:grid;place-items:center}
-| .en[aria-pressed=true]{border-color:var(--f)}
+| .en[aria-pressed=true]{border-color:var(--fg2)}
 | .en img{width:32px;height:32px;display:block}
 | .en.pu{background:transparent;border:2px dashed var(--m)}
 | .ef{background:var(--b);border-radius:14px;padding:4px 4px 12px 14px;display:flex;flex-direction:column;gap:6px}
 | .ob{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;background:var(--s2) center/cover;height:56px;position:relative}
-| .ob[aria-pressed=true]{border-color:var(--f)}
+| .ob[aria-pressed=true]{border-color:var(--fg2)}
 | .ob img{width:100%;height:100%;object-fit:cover;display:block}
 | .ob.dx{height:auto;aspect-ratio:63/88}
-| input[type=range]{width:100%;height:44px;accent-color:var(--f)}
+| input[type=range]{width:100%;height:44px;accent-color:var(--fg2)}
 | .sk{min-height:44px;border:0;border-bottom:1px solid var(--l);background:transparent;padding:0;display:grid;grid-template-columns:minmax(0,130px) 1fr 44px;gap:10px;align-items:center;text-align:left;font-size:14px;width:100%}
 | .sk b:last-child{text-align:right;font-variant-numeric:tabular-nums}
 | .ms{font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;background:var(--s2)}
@@ -152,7 +153,7 @@ function widok(root) {
   const typBtn = (ty, on, go, pre = "") => btn({ c: "en", "aria-label": pre + KL.typNazwa(ty, en()), title: KL.typNazwa(ty, en()), "aria-pressed": on == null ? null : String(on), on: go }, eImg(ty));
 
   /* ---- stan ---- */
-  let zywe = [], kat = null, map = null, ekran = "edytor", lista = "nowa", panel = "", ai = 0, plusE = false, zrodlo = "bib", dexQ = "", kom = "", src = null, przec = null, saveErr = "", zajety = false, zapisana = null, wer = 0, tknal = false;
+  let zywe = [], kat = null, map = null, ekran = "edytor", lista = "nowa", panel = "", ai = 0, plusE = false, zrodlo = "bib", dexQ = "", kom = "", src = null, przec = null, saveErr = "", zajety = false, zapisana = null, komStart = "", wer = 0, tknal = false;
   const S = createStore({ storage: localStorage, start: WZ.pierwsza }), foto = new Map(), K = () => S.get(), isP = (k = K()) => (k.typ || "pokemon") === "pokemon";
   const waski = () => root.clientWidth < 960, spec = id => map.get(id), nazwaK = id => { const x = spec(id); return x ? t(x.nazwa, x.nazwa_en) : id; };
   const zas = { plik: p => BAZA + p, obraz: (g, id) => foto.get(id) || `${BAZA}${g}/${id}.webp` };
@@ -184,7 +185,7 @@ function widok(root) {
   }
   const czesci = () => (isP() ? ["nazwa", "zycie", "obraz", "zdolnosc", "atak", "slabosc"] : ["nazwa", "obraz", "atak"]);
   const NA = c => ({ nazwa: t("Nazwa", "Name"), zycie: t("Życie", "HP"), obraz: t("Obraz", "Image"), zdolnosc: t("Zdolność", "Ability"), atak: isP() ? t("Atak", "Attack") : t("Działanie", "Effect"), slabosc: t("Słabość", "Weakness") }[c]);
-  const TP = p => ({ zycie: t("Życie i typ", "HP and type"), atak: isP() ? (K().at.length > 1 ? t("Ataki", "Attacks") : t("Atak", "Attack")) : t("Co robi ta karta", "What this card does"), slabosc: t("Słabość i wycofanie", "Weakness and retreat"), efekt: t("Wybierz efekt", "Choose an effect"), sila: t("Siła karty", "Card power") }[p] || NA(p));
+  const TP = p => ({ zycie: t("Życie i typ", "HP and type"), atak: isP() ? (K().at.length > 1 ? t("Ataki", "Attacks") : t("Atak", "Attack")) : t("Co robi ta karta", "What this card does"), slabosc: t("Słabość i odporność", "Weakness and resistance"), efekt: t("Wybierz efekt", "Choose an effect"), sila: t("Siła karty", "Card power") }[p] || NA(p));
   function strefy() {
     const r = kh.shadowRoot, ram = r && r.querySelector(".kw"); if (!ram) return; const o = kh.getBoundingClientRect(), sk = o.width / KV.SZER; if (!sk) return;
     const Z = [], z = (c, x, y, w, hh, i = 0, n = NA(c)) => { const min = 44 / sk; if (hh < min) { y -= (min - hh) / 2; hh = min; } x = Math.max(0, x); y = Math.max(0, Math.min(KV.WYS - hh, y)); Z.push([c, i, n, x, y, Math.min(w, KV.SZER - x), hh]); };
@@ -284,8 +285,8 @@ function widok(root) {
     efekt: k => { const w = isP() ? "atak" : k.typ, mam = ((isP() ? k.at[ai].klocki : k.klocki) || []).map(b => b.id), L = kat.klocki.filter(x => x.gdzie.includes(w) && !mam.includes(x.id) && !mam.some(m => gryzaSie(m, x.id))), G = isP() ? GRN.map((n, i) => [t(...n), L.filter(x => (GR[x.id] ?? 2) === i)]) : [["", L]];
       const ukr = kat.klocki.some(x => x.gdzie.includes(w) && !mam.includes(x.id) && mam.some(m => gryzaSie(m, x.id)));
       return [ukr && h("p", { c: "et" }, t("Niektórych efektów nie ma na liście, bo nie działają razem z: ", "Some effects are hidden because they don't work together with: ") + mam.map(nazwaK).join(", ") + ".")].concat(G.filter(([, l]) => l.length).map(([n, l]) => [n && h("span", { c: "et" }, n), l.map(x => { const b = { id: x.id, ...x.domyslne }; if (x.id === "za_energie" && x.pola.typ.includes(k.t)) b.typ = k.t; return wiersz(b, null, () => { ed(c => { const o = isP(c) ? c.at[ai] : c; (o.klocki = o.klocki || []).push(b); }); idz("atak", ai); }); })])); },
-    slabosc: k => [h("span", { c: "et" }, t("Słabość, obrażenia ×2 od typu", "Weakness, takes ×2 damage from")), h("div", { c: "r5" }, KV.TYPY.filter(x => x !== "Colorless").map(ty => typBtn(ty, k.w === ty, () => ed(c => { c.w = ty; })))), pil(t("Bez słabości", "No Weakness"), !k.w, () => ed(c => { c.w = null; })), h("span", { c: "et" }, t("Koszt wycofania w Energiach", "Retreat Cost in Energy")), h("div", { c: "r5" }, [0, 1, 2, 3, 4].map(n => pil(String(n), k.rc === n, () => ed(c => { c.rc = n; }))))],
-    sila: k => { const m = KL.calcPower(k, kat), za = m.punkty > m.budzet, C = powerParts(k, kat), mx = Math.max(1, ...C.map(c => c.v)), N = c => (c.typ === "klocek" ? nazwaK(c.id) : { zycie: t("Życie", "HP"), obrazenia: t("Obrażenia", "Damage") + (k.at.length > 1 ? " " + (c.i + 1) : ""), wycofanie: t("Wycofanie", "Retreat") }[c.typ]);
+    slabosc: k => [h("span", { c: "et" }, t("Słabość, obrażenia ×2 od typu", "Weakness, takes ×2 damage from")), h("div", { c: "r5" }, KV.TYPY.filter(x => x !== "Colorless").map(ty => typBtn(ty, k.w === ty, () => ed(c => { c.w = ty; if (c.r === ty) delete c.r; })))), pil(t("Bez słabości", "No Weakness"), !k.w, () => ed(c => { c.w = null; })), h("span", { c: "et" }, t("Odporność, obrażenia o 30 mniejsze od typu", "Resistance, takes 30 less damage from")), h("div", { c: "r5" }, KV.TYPY.filter(x => x !== "Colorless").map(ty => { const b = typBtn(ty, k.r === ty, () => ed(c => { c.r = ty; if (c.w === ty) c.w = null; }), t("Odporność: ", "Resistance: ")); b.dataset.f = "r" + ty; return b; })), pil(t("Bez odporności", "No Resistance"), !k.r, () => ed(c => { delete c.r; })), h("span", { c: "et" }, t("Koszt wycofania w Energiach", "Retreat Cost in Energy")), h("div", { c: "r5" }, [0, 1, 2, 3, 4].map(n => pil(String(n), k.rc === n, () => ed(c => { c.rc = n; }))))],
+    sila: k => { const m = KL.calcPower(k, kat), za = m.punkty > m.budzet, C = powerParts(k, kat), mx = Math.max(1, ...C.map(c => c.v)), N = c => (c.typ === "klocek" ? nazwaK(c.id) : { zycie: t("Życie", "HP"), obrazenia: t("Obrażenia", "Damage") + (k.at.length > 1 ? " " + (c.i + 1) : ""), wycofanie: t("Wycofanie", "Retreat"), odpornosc: t("Odporność", "Resistance") }[c.typ]);
       const R = r => ({ obrazenia: t("Obrażenia ", "Damage ") + r.z + " → " + r.na, koszt: t("Atak droższy o 1 Energię", "Attack costs 1 more Energy"), zycie: t("Życie ", "HP ") + r.z + " → " + r.na, moneta: OPIS.stan(r.stan) + t(" tylko po rzucie monetą", " only on a coin flip"), bez: t("Bez efektu: ", "Without: ") + nazwaK(r.id) }[r.typ]);
       return [h("p", {}, za ? t(`Budżet to ${m.budzet}, a karta ma ${liczba(m.punkty)}. Możesz ją zostawić, wtedy dostanie znaczek MOCNA.`, `The budget is ${m.budzet} and this card has ${liczba(m.punkty)}. You can keep it, and it gets a MOCNA (strong) badge.`) : t(`Karta mieści się w budżecie ${m.budzet}. Zostało ${liczba(m.budzet - m.punkty)} na kolejne efekty.`, `This card fits its budget of ${m.budzet}. You have ${liczba(m.budzet - m.punkty)} left for more effects.`)),
         h("div", {}, C.map(c => btn({ c: "sk", on: () => idz(c.p, c.i || 0) }, h("b", {}, N(c)), h("span", { c: "pa" }, h("i", { style: `width:${Math.max(0, c.v / mx * 100)}%` })), h("b", {}, liczba(c.v))))), za && [h("span", { c: "et" }, t("Szybkie sposoby na osłabienie", "Quick ways to weaken it")), advice(k, kat).map(r => btn({ c: "wi", on: () => ed(r.fn) }, h("span", {}, h("strong", {}, R(r))), h("b", { c: "ok" }, zn(r.v))))]]; }
@@ -310,7 +311,7 @@ function widok(root) {
       btn({ c: "ik", "aria-label": t("Cofnij", "Undo"), disabled: !S.canUndo(), on: () => { S.undo(); popraw(); } }, ico("cofnij")), btn({ c: "ik", "aria-label": t("Ponów", "Redo"), disabled: !S.canRedo(), on: () => { S.redo(); popraw(); } }, ico("ponow")), btn({ c: "gl", "data-f": "gotowe", disabled: zajety, on: gotowe }, t("Gotowe", "Done")));
     if (fh) { const e = hd.querySelector(`[data-f="${fh}"]`); if (e && !e.disabled) e.focus(); }
     si.replaceChildren(h("span", {}, h("span", {}, t(`Siła ${liczba(m.punkty)} z ${m.budzet}`, `Power ${liczba(m.punkty)} of ${m.budzet}`)), h("span", { c: za ? "za" : "ok" }, za ? t("Mocna o ", "Over by ") + liczba(m.punkty - m.budzet) : t("Zostało ", "Left: ") + liczba(m.budzet - m.punkty))), h("span", { c: "pa " + (za ? "za" : "ok") }, h("i", { style: `width:${Math.min(100, m.punkty / m.budzet * 100)}%` })));
-    const O = isP() ? { nazwa: k.n, zycie: k.hp + " HP, " + KL.typNazwa(k.t, en()), obraz: k.il.rodzaj === "zdjecie" ? t("Własny", "Your own") : t("Z biblioteki", "From the library"), zdolnosc: k.ab[0] ? k.ab[0].n : t("Brak", "None"), atak: k.at.map(a => a.n + " " + a.d).join(", "), slabosc: (k.w ? KL.typNazwa(k.w, en()) + " ×2" : t("Brak", "None")) } : { nazwa: k.n, obraz: "", atak: (k.klocki || []).map(b => nazwaK(b.id)).join(", ") };
+    const O = isP() ? { nazwa: k.n, zycie: k.hp + " HP, " + KL.typNazwa(k.t, en()), obraz: k.il.rodzaj === "zdjecie" ? t("Własny", "Your own") : t("Z biblioteki", "From the library"), zdolnosc: k.ab[0] ? k.ab[0].n : t("Brak", "None"), atak: k.at.map(a => a.n + " " + a.d).join(", "), slabosc: (k.w ? KL.typNazwa(k.w, en()) + " ×2" : t("Brak", "None")) + (k.r ? ", " + KL.typNazwa(k.r, en()) + " −30" : "") } : { nazwa: k.n, obraz: "", atak: (k.klocki || []).map(b => nazwaK(b.id)).join(", ") };
     nv.setAttribute("aria-label", t("Części karty", "Card parts")); const fn = nv.contains(document.activeElement) ? document.activeElement.dataset.c : null; nv.replaceChildren(...czesci().map(c => { const pu = c === "zdolnosc" && !k.ab.length; return btn({ c: pu ? "pu" : "", "data-c": c, "aria-pressed": String(akt === c), on: () => idz(c) }, ico(pu ? "plus" : c), h("span", {}, NA(c), h("small", {}, O[c]))); })); if (fn) { const e = nv.querySelector(`[data-c="${fn}"]`); if (e) e.focus({ preventScroll: true }); }
     const T = isP() ? [...k.ab, ...k.at].map(a => a.epl).filter(Boolean).join(" ") : k.epl; pl.replaceChildren(...(en() ? [h("span", { c: "et" }, "Tap any part of the card to change it.")] : [T && h("span", { c: "et" }, "Po polsku"), T && h("p", {}, T), h("span", { c: "et" }, "Dotknij dowolnej części karty, żeby ją zmienić.")].filter(Boolean)));
   }
@@ -342,9 +343,21 @@ function widok(root) {
       const n = typeof DECKS !== "undefined" ? Object.values(DECKS).filter(d => d && d.cards && d.cards[c.k]).length : 0; if (!confirm(t(`Usunąć kartę „${c.n}”?`, `Delete “${c.n}”?`) + (n ? t(` Jest w Twoich taliach (${n}) i z nich też zniknie.`, ` It's in your decks (${n}) and will be missing from them.`) : ""))) return;
       try { await KF.deleteFanCard(c.k); if (n) { for (const d of Object.values(DECKS)) if (d && d.cards && d.cards[c.k]) { delete d.cards[c.k]; persist(d); } if (DECK) afterDeckChange([]); } if (FR) { FR.fanUsun(c.k); if (FR.syncUsun) FR.syncUsun(c.k).catch(() => {}); } } catch (e) { console.error(e); alert(t("Nie udało się usunąć karty. Spróbuj ponownie.", "The card wasn't deleted. Try again.")); } start(); }))));
     if (!D.length && !M.length) w.append(h("p", {}, t("Tu pojawią się Twoje karty, gdy dotkniesz „Gotowe”.", "Your cards appear here after you tap “Done”.")));
+    { const st = h("p", { c: "ms", role: "status", hidden: true }), mow = x => { st.hidden = !x; st.textContent = x; }, f = h("input", { type: "file", accept: ".json,application/json", "aria-label": t("Wczytaj karty z pliku", "Import cards from a file"), style: "position:absolute;width:1px;height:1px;opacity:0" });
+      f.onchange = async () => { const p = f.files && f.files[0]; if (!p) return; mow(t("Wczytuję karty…", "Importing cards…")); let x; try { const r = await zPlikuKarty(p); x = [r.nowe ? t(`Dodane karty: ${r.nowe}.`, `Cards added: ${r.nowe}.`) : "", r.byly ? t(`Te już masz: ${r.byly}.`, `Already here: ${r.byly}.`) : "", r.zle ? t(`Nie udało się wczytać: ${r.zle}.`, `Couldn't be imported: ${r.zle}.`) : ""].filter(Boolean).join(" "); } catch (e) { console.warn(e); x = t("To nie jest plik z kartami z kreatora.", "This isn't a card file from the card maker."); } komStart = x; if (ekran === "start") start(); };
+      w.append(h("h2", {}, t("Plik z kartami", "Card file")), h("p", { c: "et" }, t("Przenieś karty na inne konto albo urządzenie. Zdjęcia są w pliku.", "Move your cards to another account or device. Photos are included.")), h("div", { c: "r2" }, btn({ c: "pi", disabled: !M.length, on: async () => { try { await doPliku(M, "moje-karty"); mow(t(`Zapisano plik, kart: ${M.length}.`, `File saved, cards: ${M.length}.`)); } catch (e) { console.error(e); mow(t("Nie udało się przygotować pliku. Spróbuj ponownie.", "The file couldn't be made. Try again.")); } } }, ico("pobierz", 18), t("Zapisz wszystkie", "Export all")), h("label", { c: "pi", style: "position:relative" }, ico("talia", 18), t("Wczytaj z pliku", "Import"), f)), st); if (komStart) { mow(komStart); komStart = ""; } }
     if (FR && FR.syncImgUstaw) { const c = h("input", { type: "checkbox", style: "width:22px;height:22px" }); c.checked = FR.syncImgWlaczone(); c.onchange = () => FR.syncImgUstaw(c.checked); w.append(h("label", { c: "rw", style: "min-height:44px;flex-wrap:nowrap" }, c, h("span", {}, t("Wysyłaj własne zdjęcia na konto, gdy gram z kodem gracza", "Upload my photos to my account when I use a player code")))); }
   }
   start.nr = 0;
+
+  /* ---- plik z kartami: kopia albo przeniesienie na inne konto i urządzenie ---- */
+  function zapiszPlik(b, n) { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+  const doPliku = async (L, n) => zapiszPlik(await kartyDoPliku(L), n + ".karty.json");
+  async function zPlikuKarty(plik) {
+    const r = await kartyZPliku(plik, { kat, obrazy: IL, portrety: PO }), FR = window.FAN_REG; let nowe = 0, byly = 0, blad = 0; const mam = new Set((await KF.listFanCards()).map(c => c.k));
+    for (const k of r.karty) try { syncCardFromBlocks(k, kat); await wczytajFoto(k); const s = KL.fanCardHash(k); if (mam.has(s)) { byly++; continue; } await saveCard(k, { image: c => cardImageDataUrl(c, foto), photoUrl: k.il.rodzaj === "zdjecie" ? foto.get(k.il.id) || "" : "", reg: FR }); mam.add(s); nowe++; } catch (e) { console.error(e); blad++; }
+    return { nowe, byly, zle: r.zle + blad };
+  }
 
   /* ---- zapis i ekran końcowy ---- */
   async function gotowe() {
@@ -360,7 +373,7 @@ function widok(root) {
     const akc = (n, i, go) => btn({ c: "pi", style: "flex-direction:column;min-height:72px;font-size:13px", on: go }, ico(i), n);
     ek.replaceChildren(h("div", { c: "w kn" }, h("div", { style: "align-self:stretch;margin-left:-10px;display:flex;align-items:center;gap:4px" }, btn({ c: "ik", "aria-label": t("Popraw kartę", "Edit the card"), on: () => { ekran = "edytor"; panel = waski() ? "" : "atak"; rysuj(); } }, ico("wstecz", 24)), h("strong", {}, t("Popraw kartę", "Edit the card"))), k.cardImgDataUrl ? h("img", { c: "k", src: k.cardImgDataUrl, alt: k.n, style: "width:min(248px,60vw);border-radius:10px" }) : mini(k, "width:min(248px,60vw)"),
       h("div", {}, h("h1", { c: "d", style: "font-size:26px" }, t(`${k.n} jest w Moich kartach`, `${k.n} is in My cards`)), h("p", { c: "et" }, t(`Siła ${liczba(m.punkty)} z ${m.budzet}, `, `Power ${liczba(m.punkty)} of ${m.budzet}, `) + (m.mocna ? t("ma znaczek MOCNA", "with a MOCNA (strong) badge") : t("w normie", "balanced")))), btn({ c: "gl", style: "width:100%;max-width:420px;min-height:54px;font-size:16px", on: () => { if (!(window.FAN_REG && window.FAN_REG.wyprobuj(k.k))) mow(t("Nie udało się otworzyć partii.", "The game didn't open.")); } }, ico("graj", 20), t("Wypróbuj w Gym", "Try it in Gym")),
-      h("div", { c: "r3", style: "width:100%;max-width:420px" }, akc(t("Do talii", "Add to deck"), "talia", () => { const ile = () => (typeof DECK !== "undefined" && DECK && DECK.cards[k.k]) || 0, p = ile(); addCard(k.k, 1); mow(ile() > p ? t(`W talii „${DECK.name}” masz teraz ${ile()} szt.`, `Your deck “${DECK.name}” now has ${ile()}.`) : t("W talii są już 4 takie karty.", "The deck already has 4 of this card.")); }), akc(t("Zapisz obraz", "Save image"), "pobierz", () => pobierz(() => exportCardBlob(k, foto, "image/png"), ".png", t("Obraz PNG zapisany.", "PNG image saved."))), akc(t("Drukuj", "Print"), "druk", () => pobierz(() => exportPrintSheetBlob(k, foto, 4), "-a4.png", t("Zapisano arkusz A4 z 4 kopiami, 63 × 88 mm.", "Saved an A4 sheet with 4 copies, 63 × 88 mm.")))), st, btn({ c: "pi", style: "width:100%;max-width:420px;min-height:48px", on: () => { ekran = "start"; lista = "nowa"; rysuj(); } }, t("Zrób następną kartę", "Make another card"))));
+      h("div", { c: "r2", style: "width:100%;max-width:420px" }, akc(t("Do talii", "Add to deck"), "talia", () => { const ile = () => (typeof DECK !== "undefined" && DECK && DECK.cards[k.k]) || 0, p = ile(); addCard(k.k, 1); mow(ile() > p ? t(`W talii „${DECK.name}” masz teraz ${ile()} szt.`, `Your deck “${DECK.name}” now has ${ile()}.`) : t("W talii są już 4 takie karty.", "The deck already has 4 of this card.")); }), akc(t("Zapisz obraz", "Save image"), "pobierz", () => pobierz(() => exportCardBlob(k, foto, "image/png"), ".png", t("Obraz PNG zapisany.", "PNG image saved."))), akc(t("Drukuj", "Print"), "druk", () => pobierz(() => exportPrintSheetBlob(k, foto, 4), "-a4.png", t("Zapisano arkusz A4 z 4 kopiami, 63 × 88 mm.", "Saved an A4 sheet with 4 copies, 63 × 88 mm."))), akc(t("Plik karty", "Card file"), "obraz", async () => { try { await doPliku([k], plikNazwa); mow(t("Zapisano plik. Wczytasz go w Moich kartach na innym koncie.", "File saved. Import it under My cards on another account.")); } catch (e) { console.error(e); mow(t("Nie udało się przygotować pliku. Spróbuj ponownie.", "The file couldn't be made. Try again.")); } })), st, btn({ c: "pi", style: "width:100%;max-width:420px;min-height:48px", on: () => { ekran = "start"; lista = "nowa"; rysuj(); } }, t("Zrób następną kartę", "Make another card"))));
   }
   function rysuj() { root.lang = en() ? "en" : "pl"; const e = ekran === "edytor"; edEl.hidden = !e; ek.hidden = e; if (e) { if (!panel && !waski()) panel = "atak"; pasuj(); ai = isP() ? Math.min(ai, K().at.length - 1) : 0; odswiez(); uklad(); } else { ek.scrollTop = 0; ekran === "start" ? start() : koniec(); } }
 

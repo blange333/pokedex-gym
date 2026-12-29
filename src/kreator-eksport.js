@@ -22,9 +22,11 @@ export function toRenderModel(card, extra = {}) {
     hp: Number(card.hp) || 70,
     t: card.t || "Lightning",
     w: card.w || undefined,
+    r: card.r || undefined,
     rc: Number.isInteger(card.rc) ? card.rc : 1,
-    ab: Array.isArray(card.ab) ? card.ab : [],
-    at: (Array.isArray(card.at) ? card.at : []).map(a => /^\d+$/.test(a.d) && (a.klocki || []).some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? { ...a, d: a.d + "+" } : a),
+    // bez epl: polskie tłumaczenie nie jest na karcie, a przełączałoby ją na czcionkę dla polskich znaków
+    ab: (Array.isArray(card.ab) ? card.ab : []).map(({ n, e }) => ({ n, e })),
+    at: (Array.isArray(card.at) ? card.at : []).map(({ epl, ...a }) => /^\d+$/.test(a.d) && (a.klocki || []).some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? { ...a, d: a.d + "+" } : a),
     portret: card.portret || "",
     ...extra
   };
@@ -64,9 +66,14 @@ export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", ba
     obraz: (kat) => kat === "ilustracje" ? ilUrl : poUrl
   };
   const bodyHtml = KV.html(rm, zasInline);
-  const tmp = document.createElement("div");
-  tmp.innerHTML = bodyHtml;
-  const xhtml = new XMLSerializer().serializeToString(tmp.firstElementChild);
+  // Tekst dopasowuje się po ułożeniu na stronie, więc karta trafia na chwilę poza ekran (w shadow DOM, bez stylów aplikacji).
+  const poza = document.createElement("div"), tmp = document.createElement("div");
+  poza.style.cssText = `position:fixed;left:-9999px;top:0;width:${KV.SZER}px;height:${KV.WYS}px`;
+  await KV.wczytajKroje({ plik: p => basePath + p });
+  const cien = poza.attachShadow({ mode: "open" }); cien.innerHTML = `<style>${KV.CSS}</style>`; cien.append(tmp); tmp.innerHTML = bodyHtml;
+  (document.querySelector("#kr2") || document.body).append(poza);
+  let xhtml;
+  try { await Promise.all([...tmp.querySelectorAll("img")].map(i => i.decode().catch(() => {}))); if (tmp.firstElementChild.offsetWidth) KV.dopasuj(tmp.firstElementChild); xhtml = new XMLSerializer().serializeToString(tmp.firstElementChild); } finally { poza.remove(); }
   const styleText = KV.krojeCss(zasInline) + KV.CSS;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${KV.SZER}" height="${KV.WYS}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${styleText}]]></style>${xhtml}</div></foreignObject></svg>`;
   const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);

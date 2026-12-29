@@ -89,6 +89,7 @@ export function powerParts(card, catalog) {
   L.push({ typ: "zycie", v: Math.max(0, ((Number(card.hp) || 70) - 60) / 20), p: "zycie" });
   for (const a of card.ab || []) for (const x of a.klocki || []) b(x, "zdolnosc", 0);
   (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); });
+  if (card.r) L.push({ typ: "odpornosc", v: 0.5, p: "slabosc" });
   if (card.rc === 0) L.push({ typ: "wycofanie", v: 0.8, p: "slabosc" }); else if (card.rc >= 3) L.push({ typ: "wycofanie", v: -0.5, p: "slabosc" });
   return L;
 }
