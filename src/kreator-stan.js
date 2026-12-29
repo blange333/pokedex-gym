@@ -25,7 +25,7 @@ export const mnozy = a => (a.klocki || []).find(b => b.id === "za_energie" || b.
 /* Efekty, które ustawiają albo zwiększają obrażenia: silnik liczy tylko jeden taki na atak. */
 const DMG = ["wiecej_za", "wiecej_gdy", "monety_x", "za_energie"];
 /* Zamiana z Ławką: kolce po ataku znikają po zejściu z Aktywnego, a obrażenia na Ławkę to drugi wybór naraz, którego silnik nie obsłuży. */
-export const gryzaSie = (x, y) => x !== y && (DMG.includes(x) && DMG.includes(y) || ["kolce_atak,zamiana_atak", "lawka,zamiana_atak"].includes([x, y].sort().join()));
+export const gryzaSie = (x, y) => x !== y && (DMG.includes(x) && DMG.includes(y) || ["kolce_atak,zamiana_atak", "lawka,zamiana_atak", "item_prime,zamien_aktywnego"].includes([x, y].sort().join()));
 /* Teksty EN/PL i siła karty wynikają z klocków. */
 export function syncCardFromBlocks(state, catalog) {
   const texts = KL.renderCardTexts(state, catalog);
@@ -35,6 +35,7 @@ export function syncCardFromBlocks(state, catalog) {
     state.ab = texts.ab;
   } else {
     state.e = texts.e;
+    if (!KL.ACE_TYP.includes(state.typ)) delete state.ace; else if (KL.aceKlocek(state, KL.byId(catalog))) state.ace = true; else if (!state.ace) delete state.ace;
     state.epl = texts.epl;
   }
   state.moc = KL.calcPower(state, catalog);
@@ -89,6 +90,7 @@ export function powerParts(card, catalog) {
   L.push({ typ: "zycie", v: Math.max(0, ((Number(card.hp) || 70) - 60) / 20), p: "zycie" });
   for (const a of card.ab || []) for (const x of a.klocki || []) b(x, "zdolnosc", 0);
   (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); });
+  if (card.r) L.push({ typ: "odpornosc", v: 0.5, p: "slabosc" });
   if (card.rc === 0) L.push({ typ: "wycofanie", v: 0.8, p: "slabosc" }); else if (card.rc >= 3) L.push({ typ: "wycofanie", v: -0.5, p: "slabosc" });
   return L;
 }

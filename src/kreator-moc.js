@@ -18,6 +18,8 @@ const BLOCK_ICO = {
   gust_trener: "target", zamien_aktywnego: "swap", odrzuc_reke_dobierz: "refresh",
   odrzuc_energie_rywala: "ban", dolacz_energie_odrzuc: "energy", obrona_trener: "shield",
   tool_hp: "heart", tool_ucieczka: "retreat", tool_obrazenia: "swords",
+  ab_dobierz: "cards", ab_szukaj: "search", ab_energia: "energy", ab_lecz: "heart", ab_wskakuje: "swap", ab_zamiana: "swap", ab_wycofanie: "retreat", ab_sila: "swords", ab_wscieklosc: "plus",
+  ab_nagroda: "star", ab_klatwa: "flame", ab_stan: "energy", ab_odwet: "swords", ab_przyciagnij: "target", ab_bez_item: "ban", ab_tarcza: "shield", tool_nagroda: "star", item_nagroda: "star", item_vital: "heart", item_laser: "energy", item_prime: "target", stadion_nagroda: "star",
   stadion_hp_stage2: "mountain", stadion_bez_tooli: "ban"
 };
 function blockIco(id) {
