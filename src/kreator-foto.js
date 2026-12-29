@@ -55,25 +55,35 @@ export async function deleteImage(id) {
   await txDone(tx);
 }
 
+/* Karty należą do gracza, a nie do przeglądarki. Pola tylko w bazie: wl = właściciele ("" = bez kodu), nie = kto usunął kartę wspólną.
+   Rekord bez wl powstał przed tym podziałem: widzi go każdy, dopóki sam go nie usunie. */
+const ja = () => (typeof window !== "undefined" && window.FAN_REG && window.FAN_REG.wlasciciel ? window.FAN_REG.wlasciciel() : "");
+const widzi = (r, kto) => (r.wl ? r.wl.includes(kto) || r.wl.includes("") : !(r.nie || []).includes(kto));
+const czysta = ({ wl, nie, ...c }) => c;
+async function naKarcie(k, fn) {
+  const db = await openDb(), tx = db.transaction("karty", "readwrite"), st = tx.objectStore("karty"), q = st.get(k); let blad = null;
+  q.onsuccess = () => { try { const n = fn(q.result); if (n === null) st.delete(k); else if (n) st.put(n); } catch (e) { blad = e; try { tx.abort(); } catch {} } };   // np. brak miejsca: nic się nie zmienia
+  try { await txDone(tx); } catch (e) { throw blad || e; }
+}
+
 export async function saveFanCard(card) {
-  const db = await openDb();
-  const tx = db.transaction("karty", "readwrite");
-  tx.objectStore("karty").put({ ...card, updated: Date.now() });
-  await txDone(tx);
+  const kto = ja(), c = czysta(card);
+  await naKarcie(c.k, s => { const n = { ...c, updated: Date.now() }; if (!s) n.wl = [kto]; else if (s.wl) n.wl = [...new Set([...s.wl, kto])]; else n.nie = (s.nie || []).filter(x => x !== kto); return n; });
 }
 
 export async function listFanCards() {
-  const db = await openDb();
-  const tx = db.transaction("karty", "readonly");
-  const req = tx.objectStore("karty").getAll();
-  return txDone(tx, () => req.result || []);
+  const db = await openDb(), tx = db.transaction("karty", "readonly"), req = tx.objectStore("karty").getAll(), kto = ja();
+  return txDone(tx, () => (req.result || []).filter(r => widzi(r, kto)).map(czysta));
 }
 
 export async function deleteFanCard(k) {
-  const db = await openDb();
-  const tx = db.transaction("karty", "readwrite");
-  tx.objectStore("karty").delete(k);
-  await txDone(tx);
+  const kto = ja();
+  await naKarcie(k, s => { if (!s) return undefined; if (!s.wl) return { ...s, nie: [...new Set([...(s.nie || []), kto])] }; const wl = s.wl.filter(x => x !== kto && x !== ""); return wl.length ? { ...s, wl } : null; });
+}
+/* Serwer potwierdził kod: karty zrobione bez kodu przechodzą na tego gracza (tak samo jak talie). */
+export async function przejmijKarty(kto) {
+  const db = await openDb(), tx = db.transaction("karty", "readwrite"), st = tx.objectStore("karty"), q = st.getAll(); let n = 0;
+  q.onsuccess = () => { for (const r of q.result || []) if (r.wl && r.wl.includes("")) { st.put({ ...r, wl: [...new Set([...r.wl.filter(x => x !== ""), kto])] }); n++; } }; await txDone(tx); return n;
 }
 
 // Dekoduje plik obrazka (bez EXIF po przerysowaniu na canvas) i zwraca HTMLImageElement + wymiary.

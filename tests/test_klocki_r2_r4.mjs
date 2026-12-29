@@ -11,8 +11,8 @@ const catalog = JSON.parse(fs.readFileSync(path.join(R, "data/klocki.json"), "ut
 let bad = 0, all = 0;
 const T = (name, ok, info) => { all++; if (!ok) bad++; console.log(`  ${ok ? "ok  " : "BŁĄD"} ${name}${ok ? "" : "  → " + JSON.stringify(info)}`); };
 
-console.log("A. Katalog 30 klocków (R2 + 2. fala Trenerów/Tool/Stadium)");
-T("dokładnie 30 klocków w katalogu", catalog.klocki.length === 30, catalog.klocki.length);
+console.log("A. Katalog 52 klocków (R2 + 2. fala Trenerów/Tool/Stadium)");
+T("dokładnie 52 klocków w katalogu", catalog.klocki.length === 52, catalog.klocki.length);
 T("po R3: ataki/supporter/item mają droga === 'A', pasywne zdolności/tool/stadium 'B'", catalog.klocki.every(k => (k.gdzie.includes("zdolnosc") || k.gdzie.includes("tool") || k.gdzie.includes("stadium")) ? k.droga === "B" : k.droga === "A"));
 
 for (const spec of catalog.klocki) {
@@ -97,7 +97,7 @@ const engRes = JSON.parse(ev(P, `JSON.stringify((()=>{
       const ro = FLOWX && FLOWX.ruleOf ? FLOWX.ruleOf(c) : null;
       c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
       if (typeof xSim === "function") xSim(c);
-      const simOk = Object.keys(c._S).length > 0 || (typeof ROLES !== "undefined" && ROLES.some(r => r.re.test(en)));
+      const simOk = Object.keys(c._S).length > 0 || (typeof ROLES !== "undefined" && ROLES.some(r => r.re.test(en))) || PZ_TOOL.test(en) || PZ_STAD.test(en) || !!toolFx({ e: en }).dmgT;
       ok("round-trip " + sub.toLowerCase() + " " + k.id, compiled || !!(ro && ro.ok) || simOk, { en, compiled, ro: ro && ro.ok, simOk });
     }
   }

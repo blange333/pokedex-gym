@@ -15,6 +15,10 @@ export function byId(catalog) {
   return m;
 }
 
+/* ACE SPEC: Item, Narzędzie albo Stadion; w talii najwyżej 1 taka karta. Klocki z `ace` są tylko na niej. */
+export const ACE_TYP = ["item", "tool", "stadium"];
+export const aceKlocek = (karta, map) => (karta.klocki || []).some(b => (map.get(b.id) || {}).ace);
+
 export function validateBlock(spec, inst) {
   const errs = [];
   if (!spec) return ["nieznany klocek"];
@@ -105,6 +109,50 @@ export function renderBlockEn(spec, inst) {
       return `Each Stage 2 Pokémon in play (both yours and your opponent's) gets -${v.ile} HP.`;
     case "stadion_bez_tooli":
       return "Pokémon Tools attached to each Pokémon (both yours and your opponent's) have no effect.";
+    case "ab_dobierz":
+      return `Once during your turn, you may draw ${v.ile === 1 ? "a card" : `${v.ile} cards`}.`;
+    case "ab_szukaj":
+      return `Once during your turn, you may search your deck for ${v.rodzaj === "Evolution Pokémon" ? "an" : "a"} ${v.rodzaj}, reveal it, and put it into your hand. Then, shuffle your deck.`;
+    case "ab_energia":
+      return `Once during your turn, you may attach a Basic ${SYM_E[v.typ] ? `{${SYM_E[v.typ]}} ` : ""}Energy card from your discard pile to 1 of your Pokémon.`;
+    case "ab_lecz":
+      return `Once during your turn, you may heal ${v.ile} damage from ${v.kogo === "aktywny" ? "your Active Pokémon" : "1 of your Pokémon"}.`;
+    case "ab_wskakuje":
+      return "Once during your turn, if this Pokémon is on your Bench, you may switch it with your Active Pokémon.";
+    case "ab_zamiana":
+      return "Once during your turn, you may use this Ability. Switch your Active Pokémon with 1 of your Benched Pokémon.";
+    case "ab_wycofanie":
+      return v.kto === "sam" ? "If this Pokémon has no Energy attached, it has no Retreat Cost." : "Your Basic Pokémon in play have no Retreat Cost.";
+    case "ab_sila":
+      return `Attacks used by your Pokémon do ${v.ile} more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).`;
+    case "ab_wscieklosc":
+      return `If this Pokémon has 2 or more damage counters on it, attacks used by this Pokémon do ${v.ile} more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).`;
+    case "ab_nagroda":
+      return v.war === "podstawowy" ? "If your opponent's Basic Pokémon is Knocked Out by damage from an attack used by this Pokémon, take 1 more Prize card." : "When your opponent's Active Pokémon is Knocked Out, flip a coin. If heads, take 1 more Prize card. The effect of this Ability doesn't stack.";
+    case "ab_klatwa":
+      return `Once during your turn, you may put ${v.ile} damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out.`;
+    case "ab_stan":
+      return `Once during your turn, if this Pokémon is in the Active Spot, you may make your opponent's Active Pokémon ${v.stan}.`;
+    case "ab_odwet":
+      return `If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon (even if this Pokémon is Knocked Out), the Attacking Pokémon is now ${v.stan}.`;
+    case "ab_przyciagnij":
+      return "Once during your turn, you may use this Ability. Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot.";
+    case "ab_bez_item":
+      return "As long as this Pokémon is in the Active Spot, your opponent can't play any Item cards from their hand.";
+    case "ab_tarcza":
+      return "Prevent all damage from and effects of attacks from your opponent's Pokémon done to your Benched Pokémon.";
+    case "tool_nagroda":
+      return "If your opponent's Pokémon is Knocked Out by damage from an attack used by the Pokémon this card is attached to, take 1 more Prize card.";
+    case "item_nagroda":
+      return "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Pokémon, take 1 more Prize card.";
+    case "item_vital":
+      return `Heal ${v.ile} damage from 1 of your Pokémon.`;
+    case "item_laser":
+      return "Your opponent's Active Pokémon is now Burned and Confused.";
+    case "item_prime":
+      return "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, switch your Active Pokémon with 1 of your Benched Pokémon.";
+    case "stadion_nagroda":
+      return "When a player's Active Pokémon is Knocked Out by damage from an attack from their opponent's Pokémon, that opponent takes 1 more Prize card.";
     default:
       return "";
   }
@@ -180,6 +228,50 @@ export function renderBlockPl(spec, inst) {
       return `Każdy Pokémon Stage 2 w grze (Twój i rywala) ma o ${v.ile} mniej PŻ.`;
     case "stadion_bez_tooli":
       return "Narzędzia Pokémon (Tools) dołączone do wszystkich Pokémonów w grze nie działają.";
+    case "ab_dobierz":
+      return `Raz w swojej turze możesz dobrać ${v.ile === 1 ? "1 kartę" : `${v.ile} karty`}.`;
+    case "ab_szukaj":
+      return `Raz w swojej turze możesz wyszukać w talii ${v.rodzaj === "Basic Pokémon" ? "Podstawowego Pokémona" : v.rodzaj === "Evolution Pokémon" ? "Pokémona ewolucyjnego" : "dowolnego Pokémona"}, pokazać go i wziąć na rękę. Potem przetasuj talię.`;
+    case "ab_energia":
+      return `Raz w swojej turze możesz dołączyć Podstawową Energię${SYM_E[v.typ] ? ` typu ${typNazwa(v.typ)}` : ""} ze stosu odrzuconych do 1 swojego Pokémona.`;
+    case "ab_lecz":
+      return `Raz w swojej turze możesz wyleczyć ${v.ile} obrażeń ${v.kogo === "aktywny" ? "ze swojego Aktywnego Pokémona" : "z 1 swojego Pokémona"}.`;
+    case "ab_wskakuje":
+      return "Raz w swojej turze, jeśli ten Pokémon jest na Ławce, możesz zamienić go ze swoim Aktywnym Pokémonem.";
+    case "ab_zamiana":
+      return "Raz w swojej turze możesz zamienić swojego Aktywnego Pokémona z 1 Pokémonem ze swojej Ławki.";
+    case "ab_wycofanie":
+      return v.kto === "sam" ? "Jeśli ten Pokémon nie ma dołączonej Energii, wycofuje się za darmo." : "Twoje Podstawowe Pokémony w grze wycofują się za darmo.";
+    case "ab_sila":
+      return `Ataki Twoich Pokémonów zadają o ${v.ile} więcej obrażeń Aktywnemu Pokémonowi rywala.`;
+    case "ab_wscieklosc":
+      return `Jeśli ten Pokémon ma co najmniej 2 znaczniki obrażeń, jego ataki zadają o ${v.ile} więcej obrażeń Aktywnemu Pokémonowi rywala.`;
+    case "ab_nagroda":
+      return v.war === "podstawowy" ? "Gdy ten Pokémon znokautuje atakiem Podstawowego Pokémona rywala, weź 1 Nagrodę więcej." : "Gdy Aktywny Pokémon rywala zostanie znokautowany, rzuć monetą. Jeśli wypadnie orzeł, weź 1 Nagrodę więcej. Dwie takie zdolności się nie sumują.";
+    case "ab_klatwa":
+      return `Raz w swojej turze możesz położyć ${v.ile} ${v.ile < 5 ? "znaczniki" : "znaczników"} obrażeń na 1 Pokémonie rywala. Jeśli to zrobisz, ten Pokémon zostaje znokautowany.`;
+    case "ab_stan":
+      return `Raz w swojej turze, jeśli ten Pokémon jest Aktywny, możesz sprawić, że Aktywny Pokémon rywala jest ${STAN_PL[v.stan] || v.stan}.`;
+    case "ab_odwet":
+      return `Gdy ten Pokémon jest Aktywny i dostanie obrażenia od ataku rywala (nawet gdy zostanie znokautowany), atakujący Pokémon jest teraz ${STAN_PL[v.stan] || v.stan}.`;
+    case "ab_przyciagnij":
+      return "Raz w swojej turze możesz rzucić monetą. Jeśli wypadnie orzeł, wystaw 1 Pokémona z Ławki rywala na jego miejsce Aktywne.";
+    case "ab_bez_item":
+      return "Dopóki ten Pokémon jest Aktywny, rywal nie może zagrywać z ręki kart Item.";
+    case "ab_tarcza":
+      return "Ataki rywala nie zadają obrażeń Twoim Pokémonom na Ławce i nie działają na nie ich efekty.";
+    case "tool_nagroda":
+      return "Gdy Pokémon z tą kartą znokautuje atakiem Pokémona rywala, weź 1 Nagrodę więcej.";
+    case "item_nagroda":
+      return "Jeśli w tej turze Twój Pokémon znokautuje atakiem Aktywnego Pokémona rywala, weź 1 Nagrodę więcej.";
+    case "item_vital":
+      return `Wylecz ${v.ile} obrażeń z 1 swojego Pokémona.`;
+    case "item_laser":
+      return "Aktywny Pokémon rywala jest teraz poparzony i zdezorientowany.";
+    case "item_prime":
+      return "Wystaw 1 Pokémona z Ławki rywala na jego miejsce Aktywne. Potem zamień swojego Aktywnego Pokémona z 1 Pokémonem ze swojej Ławki.";
+    case "stadion_nagroda":
+      return "Kto znokautuje atakiem Aktywnego Pokémona rywala, bierze 1 Nagrodę więcej. Działa na obu graczy.";
     default:
       return "";
   }
@@ -199,6 +291,9 @@ export function blockPower(spec, inst) {
   if (spec.id === "lawka") return ((v.ile || 0) / 10) * (m.za10 || 0.7) * (v.cel === "zraniony" ? (m.zraniony || 0.6) : 1);
   if (spec.id === "monety_x") return ((v.rzuty || 2) * (v.za || 20) * 0.5 / 10) * (m.za10sr || 0.45);
   if (spec.id === "odrzuc_energie_rywala") return (m.stale || 3.5) * (v.moneta ? (m.moneta || 0.55) : 1);
+  if (spec.id === "ab_energia") return m.stale * (SYM_E[v.typ] ? m.typ : 1);
+  if (spec.id === "ab_lecz") return (v.ile / 10) * m.za10 * (m[v.kogo] || 1);
+  if (spec.id === "ab_wycofanie" || spec.id === "ab_nagroda" || spec.id === "ab_stan" || spec.id === "ab_odwet") return m[v.kto || v.war || v.stan] || 0;
   if (m.za10 !== undefined) return ((v.ile || 0) / 10) * m.za10;
   if (m.za1 !== undefined) return (v.ile || 0) * m.za1;
   if (m.stale !== undefined) return m.stale;
@@ -214,7 +309,7 @@ export function calcPower(card, catalog) {
     if (card.odmiana === "mega") budzet += 11;
     else if (card.odmiana === "ex" || card.odmiana === "tera") budzet += 6;
   } else {
-    budzet = typ === "supporter" ? 8 : 6;
+    budzet = card.ace ? 10 : typ === "supporter" ? 8 : 6;
   }
   let pts = 0;
   if (typ === "pokemon") {
@@ -230,6 +325,7 @@ export function calcPower(card, catalog) {
       pts += Math.max(0, (dmg - expected) / 15) + Math.min(dmg, expected) / 30;
       for (const b of (at.klocki || [])) pts += blockPower(map.get(b.id), b);
     }
+    if (card.r) pts += 0.5;
     if (card.rc === 0) pts += 0.8;
     else if (card.rc >= 3) pts -= 0.5;
   } else {

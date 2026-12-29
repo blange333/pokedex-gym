@@ -526,6 +526,8 @@ function atkFx(a){ if(ATK_FX.has(a)) return ATK_FX.get(a); const t=(a.e||"").rep
   if(/^Choose 1 of your opponent's Active Pokémon's attacks\. During your opponent's next turn, that Pokémon can't use that attack/i.test(t)) fx.memLock=1; // seria 20: Memory Lock / Torment
   xAtkFx(a,t,fx); ATK_FX.set(a,fx); return fx; }
 const TOOLFX0=c=>toolFx(c);
+const PZ_TOOL=/^If your opponent's Pokémon is Knocked Out by damage from an attack used by the Pokémon this card is attached to, take 1 more Prize card/i,  /* ACE SPEC z kreatora kart: Narzędzie, Item, Stadion */
+  PZ_STAD=/^When a player's Active Pokémon is Knocked Out by damage from an attack from their opponent's Pokémon, that opponent takes 1 more Prize card/i;
 const ft1=a=>/If you go first, you can use this attack during your first turn/i.test(a&&(a.e||a.t)||""); /* seria 59: g291 */ const debut=f=>!!f&&/^If you go first, this Pokémon can use attacks during your first turn/i.test(f.c._sup||""); /* seria 123: Debut Performance */
 const haulOk=(x,H)=>!!(x&&(x.c==="P"||x.basicE)&&(x.c==="P"?(x.t||[]).includes(H.ty):x._etype===H.ty)); /* seria 64: Great Haul Net */
 const tomeOk=c=>!!(c&&c.c==="P"&&c.stage==="Basic"); /* seria 61: Transformation Tome */
@@ -535,6 +537,7 @@ function toolFx(c){ if(c._tfx) return c._tfx; const t=c.e||"", fx={}; let m;
   if((m=t.match(/^Attacks used by the Hop's Pokémon this card is attached to cost \{C\} less and do (\d+) more damage to your opponent's Active Pokémon/i))) fx.hopB=+m[1]; if((m=t.match(/^Attacks used by the Pikachu ex this card is attached to do (\d+) more damage to your opponent's Active Pokémon ex/i))) fx.pika=+m[1]; /* seria 61: Light Ball */ if(/^If you have more Prize cards remaining than your opponent, attacks used by the Pokémon this card is attached to cost \{C\} less/i.test(t)) fx.cgain=1; /* seria 67: Counter Gain */ // seria 29: Hop's Choice Band
   if(/^When the Tera Pokémon this card is attached to uses an attack, that attack costs 1 Energy less/i.test(t)) fx.crys=1; // seria 33: Sparkling Crystal
   if((m=t.match(/^Attacks used by the Poisoned Pokémon this card is attached to do (\d+) more damage/i))) fx.mochi=+m[1]; // Binding Mochi
+  if((m=t.match(/^Attacks used by the Pokémon this card is attached to do (\d+) more damage to your opponent's Active Pokémon \(before/i))) fx.dmgT=+m[1]; /* Narzędzie z kreatora kart */
   if((m=t.match(/gets \+(\d+) HP/i))&&!/Cynthia's|Tera/i.test(t.split("gets")[0])) fx.hp=+m[1];
   if((m=t.match(/^The (Cynthia's) Pokémon this card is attached to gets \+(\d+) HP/i))) fx.hpN={name:m[1],n:+m[2]}; // seria 20
   if((m=t.match(/do (\d+) more damage to your opponent's Active Pokémon ex/i))&&!/doesn't have a Rule Box|Pikachu ex|Hop's|Poisoned/i.test(t)) fx.vsEx=+m[1];

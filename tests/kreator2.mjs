@@ -26,10 +26,10 @@ try {
   // A. strefy dotyku
   const A = await pg.evaluate(() => { const L = [...document.querySelectorAll("#kr2 .r-zo")].map(e => ({ z: e.dataset.z, h: e.offsetHeight, w: e.offsetWidth, a: e.getAttribute("aria-label") })), kt = document.querySelector("#kr2 .r-kt").getBoundingClientRect(), si = document.querySelector("#kr2 .r-si").getBoundingClientRect(); return { L, cala: kt.top >= 56 && kt.bottom <= si.top + 1, sw: document.documentElement.scrollWidth, inne: [...document.body.children].filter(e => e.id !== "kr2" && e.offsetHeight).length }; });
   ok("karta w całości na 360×660, 5 stref dotyku ≥ 44 px, bez przewijania w bok", A.cala && A.L.length === 5 && A.L.every(x => x.h >= 43.5 && x.w >= 44 && x.a) && A.sw <= 360 && !A.inne, A);
-  const TYT = { nazwa: "Nazwa", zycie: "Życie i typ", obraz: "Obraz", atak0: "Atak", slabosc: "Słabość i wycofanie" }, zl = [];
+  const TYT = { nazwa: "Nazwa", zycie: "Życie i typ", obraz: "Obraz", atak0: "Atak", slabosc: "Słabość i odporność" }, zl = [];
   for (const [c, n] of Object.entries(TYT)) { await z(c); if (await txt(".r-pn h2") !== n) zl.push(n); await pg.waitForTimeout(500); const w = await pg.evaluate(c => { const e = document.querySelector(`#kr2 [data-z="${c}"]`).getBoundingClientRect(), p = document.querySelector("#kr2 .r-pn").getBoundingClientRect(); return e.top >= 40 && (e.top + e.bottom) / 2 < p.top; }, c); if (!w) zl.push(n + " zasłonięte"); await P('[aria-label="Schowaj panel"]'); }
   ok("dotknięcie każdej części karty otwiera jej panel, a część jest widoczna nad panelem", !zl.length, zl);
-  await nav("nazwa"); const kol = [await txt(".r-pn h2")]; for (let i = 0; i < 5; i++) { await P("[data-f=dalej]"); kol.push(await txt(".r-pn h2")); } ok("„Dalej” prowadzi przez wszystkie części", kol.join() === "Nazwa,Życie i typ,Obraz,Zdolność,Atak,Słabość i wycofanie", kol);
+  await nav("nazwa"); const kol = [await txt(".r-pn h2")]; for (let i = 0; i < 5; i++) { await P("[data-f=dalej]"); kol.push(await txt(".r-pn h2")); } ok("„Dalej” prowadzi przez wszystkie części", kol.join() === "Nazwa,Życie i typ,Obraz,Zdolność,Atak,Słabość i odporność", kol);
 
   // B. pisanie i klawiatura
   await z("nazwa"); await pg.fill("#kr2 [data-f=nazwa]", ""); await pg.locator("#kr2 [data-f=nazwa]").pressSequentially("Iskierka", { delay: 20 }); await stoi();
@@ -61,7 +61,7 @@ try {
     let r = 7; const los = n => (r = r * 1103515245 + 12345 & 0x7fffffff) % n; for (let i = 0; i < 400; i++) { const A = cat.klocki.filter(x => x.gdzie.includes("atak")), kk = () => { const x = A[los(A.length)]; return { id: x.id, ...x.domyslne }; }; spr("los" + i, { typ: "pokemon", hp: 30 + 10 * los(36), rc: los(5), etap: ["Basic", "Stage 1", "Stage 2"][los(3)], odmiana: [null, "ex", "mega"][los(3)], ab: los(2) ? [{ klocki: [{ id: "kolce", ile: 2 }] }] : [], at: Array.from({ length: 1 + los(2) }, () => ({ cost: Array(los(6)).fill("Fire"), d: String(10 * los(27)), klocki: [kk(), kk()] })) }); }
     return { bad: [...new Set(bad)], n: byly.size, opcji, porad };
   });
-  ok(`wszystkie klocki przez panele: ${E.n}, opcji ${E.opcji}, porad ${E.porad}; siła równa calcPower`, E.n === 30 && !E.bad.length && E.porad > 200, E);
+  ok(`wszystkie klocki przez panele: ${E.n}, opcji ${E.opcji}, porad ${E.porad}; siła równa calcPower`, E.n === 52 && !E.bad.length && E.porad > 200, E);
   await pg.evaluate(() => { const c = ST.starterTemplate("pokemon"); c.hp = 200; c.at[0].d = "150"; K2.store.replace(c); K2.show(); }); await pg.tap( "#kr2 [aria-label='Schowaj panel']").catch(() => {}); await pg.waitForTimeout(200); await pg.tap("#kr2 .r-si"); ok("za mocna karta: panel siły z poradami", /MOCNA/.test(await txt(".r-pn")) && /Szybkie sposoby/.test(await txt(".r-pn"))); await shot("6-sila"); const m0 = await pg.evaluate(() => KL.calcPower(K2.store.get(), K2.catalog()).punkty); await P(".r-wi"); ok("dotknięcie porady obniża siłę", await pg.evaluate(() => KL.calcPower(K2.store.get(), K2.catalog()).punkty) < m0);
 
   // E2. mnożone obrażenia i wykluczanie efektów
