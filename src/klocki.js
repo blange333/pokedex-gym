@@ -9,6 +9,12 @@ const STAN_PL = {
 
 const SYM_E = { Grass: "G", Fire: "R", Water: "W", Lightning: "L", Psychic: "P", Fighting: "F", Darkness: "D", Metal: "M" };
 
+let katP = null;
+export function loadCatalog(url = "./data/klocki.json") {
+  if (!katP) katP = fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).catch(e => { katP = null; throw e; });
+  return katP;
+}
+
 export function byId(catalog) {
   const m = new Map();
   for (const k of (catalog && catalog.klocki) || []) m.set(k.id, k);

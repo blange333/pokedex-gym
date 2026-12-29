@@ -380,7 +380,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if((m=t.match(/^Reveal the bottom (\d+) cards of your deck, and this attack does \d+ damage for each Pokémon you find there that has the ([^.]+?) attack/i))) return p.deck.slice(0,+m[1]).filter(c=>c&&c.c==="P"&&(c._atks||[]).some(z=>z.n===m[2])).length; /* seria 114: Bug Out */
     if((m=t.match(/more damage for each of your Benched Pokémon that has "(.+?)" in its name/i))) return p.bench.filter(g=>g.c.n.includes(m[1])).length; /* seria 43 */
     if((m=t.match(/more damage for each of your Benched Pokémon that has any \{([A-Z])\} Energy attached/i))) return p.bench.filter(g=>g.e.some(u=>unitFits(u,SYMT[m[1]]))).length;
-    { const ty=x=>SYMT[x], eOf=g=>g.e.length, spE=g=>g.att.filter(c=>c&&c.c==="E"&&!c.basicE).length; /* seria 40: liczniki ataków „×” */
+    { const ty=x=>SYMT[x], eOf=g=>effE(g).length, spE=g=>g.att.filter(c=>c&&c.c==="E"&&!c.basicE).length; /* seria 40: liczniki ataków „×” */
     if(/more damage for each of your Pokémon that has any damage counters on it/i.test(t)) return all(p).filter(g=>g.dmg>0).length;
     if(/more damage for each of your Pokémon in play\./i.test(t)) return all(p).length;
     if(/more damage for each Special Energy card attached to this Pokémon/i.test(t)) return f?spE(f):0;
@@ -388,7 +388,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(/more damage for each Special Condition affecting your opponent's Active Pokémon/i.test(t)){ if(!o||!o.act) return 0; const z=stOf(o.act); return (z.poison?1:0)+(z.burn?1:0)+(z.sp?1:0); }
     if((m=t.match(/more damage for each (?:Pokémon|card) in your discard pile that has the (.+?) attack/i))) return p.discard.filter(c=>c&&c.c==="P"&&(c._atks||[]).some(x=>x.n===m[1])).length;
     if((m=t.match(/more damage for each of your Pokémon in play that has the (.+?) attack/i))) return all(p).filter(g=>(g.c._atks||[]).some(x=>x.n===m[1])).length;
-    if((m=t.match(/more damage for each (?:\{([A-Z])\} )?Energy attached to all of your opponent's Pokémon/i))) return o?all(o).reduce((k,g)=>k+(m[1]?g.e.filter(u=>unitFits(u,ty(m[1]))).length:eOf(g)),0):0;
+    if((m=t.match(/more damage for each (?:\{([A-Z])\} )?Energy attached to all of your opponent's Pokémon/i))) return o?all(o).reduce((k,g)=>k+(m[1]?effE(g).filter(u=>unitFits(u,ty(m[1]))).length:eOf(g)),0):0;
     if(/more damage for each Special Energy attached to all of your opponent's Pokémon/i.test(t)) return o?all(o).reduce((k,g)=>k+spE(g),0):0;
     if(/more damage for each Energy attached to all Pokémon/i.test(t)) return [...all(p),...(o?all(o):[])].reduce((k,g)=>k+eOf(g),0);
     if(/more damage for each Energy attached to your opponent's Active Pokémon/i.test(t)) return o&&o.act?eOf(o.act):0;
@@ -413,12 +413,12 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
 /* @else */
     if(/more damage for each of your opponent's Pokémon in play that has an Ability/i.test(t)) return o?all(o).filter(g=>!!g.c._sup).length:0; // seria 35: Punishing Needles
 /* @endif */
-    if((m=t.match(/more damage for each \{([A-Z])\} Energy attached to all of your (Iono's )?Pokémon/i))) return all(p).filter(g=>!m[2]||g.c.n.startsWith("Iono's ")).reduce((k,g)=>k+g.e.filter(u=>unitFits(u,SYMT[m[1]])).length,0); // seria 35: Voltaic Chain
+    if((m=t.match(/more damage for each \{([A-Z])\} Energy attached to all of your (Iono's )?Pokémon/i))) return all(p).filter(g=>!m[2]||g.c.n.startsWith("Iono's ")).reduce((k,g)=>k+effE(g).filter(u=>unitFits(u,SYMT[m[1]])).length,0); // seria 35: Voltaic Chain
     if(/more damage for each Stage 2 Pokémon on your Bench/i.test(t)) return p.bench.filter(g=>g.c.stage==="Stage 2").length; // seria 35: Rumbling March
     if(/more damage for each of your Evolution Pokémon in play/i.test(t)) return all(p).filter(g=>g.c.stage&&g.c.stage!=="Basic").length; // seria 35: Evo-Lariat
     if((m=t.match(/more damage for each of your Benched ([^.]+?)\./i))&&!/Pokémon/.test(m[1])) return p.bench.filter(g=>g.c.n===m[1]).length; // seria 35: Circuit Cannon
     if((m=t.match(/^You may discard up to (\d+) Energy cards from your hand, and this attack does \d+ more damage for each card you discarded/i))) return Math.min(+m[1],p.hand.filter(c=>c&&c.c==="E").length); // seria 35: Shooting Moons (szacunek) // seria 25: Buddy Blast, Do the Wave, Abyssal Flames
-    if((m=t.match(/more damage for each (?:\{([GRWLPFDMN])\} )?Energy attached to this Pokémon/i))) return !f?0:m[1]?f.e.filter(u=>unitFits(u,SYMT[m[1]])).length:f.att.filter(c=>c&&c.c==="E").length; // seria 34: Energized Balloon i in.
+    if((m=t.match(/more damage for each (?:\{([GRWLPFDMN])\} )?Energy attached to this Pokémon/i))) return !f?0:m[1]?effE(f).filter(u=>unitFits(u,SYMT[m[1]])).length:f.att.filter(c=>c&&c.c==="E").length; // seria 34: Energized Balloon i in.
     if(/more damage for each card you discarded in this way/i.test(t)&&f&&(f.c.at||[]).some(a=>/^You may discard up to \d+ (?:Basic )?Energy from your Benched Pokémon/i.test(a.e||""))) return Math.min(2,p.bench.reduce((k,g)=>k+g.att.filter(c=>c&&c.c==="E").length,0)); // seria 34: Erasure Ball
     if(/more damage for each of your Benched Pokémon/i.test(t)) return p.bench.length;
     if(/more damage for each Prize card your opponent took during their last turn/i.test(t)) return o&&o.tkT===T-1?o.tkN:0; // seria 28: Settle the Score
@@ -489,9 +489,9 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(fx.hydra){ const dd=d||o.act; return dd&&p&&p.hand.filter(c=>c&&c.basicE&&c._etype===fx.hydra.t).length>=fx.hydra.n?Math.max(0,hpOf(dd)-dd.dmg)+30:0; } /* seria 119: Hydra Breath */
     if(fx.koCond){ const dd=d||o.act; if(!dd) return 0; const s=stOf(dd); return (s.sp||s.poison||s.burn)?Math.max(0,hpOf(dd)-dd.dmg):0; } // Abyss Eye: pokonuje Pokémona ze stanem specjalnym
 /* @if fix_karty2 */
-    if(fx.salvo) return fx.salvo.perC?fx.salvo.d*Math.max(0,...(o?[o.act,...o.bench].filter(Boolean):[]).map(g=>g.dmg/10)):fx.salvo.n*fx.salvo.d*(fx.salvo.perE&&f?(fx.salvo.eTy?f.e.filter(t=>t===fx.salvo.eTy).length:f.e.length):1); /* seria 43 */
+    if(fx.salvo) return fx.salvo.perC?fx.salvo.d*Math.max(0,...(o?[o.act,...o.bench].filter(Boolean):[]).map(g=>g.dmg/10)):fx.salvo.n*fx.salvo.d*(fx.salvo.perE&&f?(fx.salvo.eTy?effE(f).filter(t=>t===fx.salvo.eTy).length:effE(f).length):1); /* seria 43 */
 /* @else */
-    if(fx.salvo) return fx.salvo.perC?fx.salvo.d*Math.max(0,...(o?[o.act,...o.bench].filter(Boolean):[]).map(g=>g.dmg/10)):fx.salvo.n*fx.salvo.d*(fx.salvo.perE&&f?f.e.length:1); /* seria 43 */
+    if(fx.salvo) return fx.salvo.perC?fx.salvo.d*Math.max(0,...(o?[o.act,...o.bench].filter(Boolean):[]).map(g=>g.dmg/10)):fx.salvo.n*fx.salvo.d*(fx.salvo.perE&&f?effE(f).length:1); /* seria 43 */
 /* @endif */
     if(fx.tt) return all(p).filter(g=>g.c.n.includes(fx.tt.name)).length*fx.tt.d/2; // wartość oczekiwana (połowa orłów)
     if(fx.discX){ const k=discXk(f,fx.discX,d||(o&&o.act),p,a.base); f._dxk=k; x=a.base*k; } else /* seria 48 */
@@ -500,7 +500,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     else if(fx.seek){ x=30; if(p&&p.W&&p.W.skV&&o){ const tv=seekTopV(p,o); if(tv>=0) x=tv>=1000?tv%1000+0:tv; else if(p.W.skD&&p.acad!==T&&(STAD&&STAD.c.n==="Academy at Night"||p.hand.some(c=>c&&c.n==="Academy at Night"))&&f){ let bv=0; for(const c of p.hand){ if(!c||c.c!=="P") continue; const v=seekV(p,o,f,c); if(v>bv) bv=v; } if(bv>0) x=bv>=1000?bv%1000:bv; } } } /* E8 skD: Academy at Night w tej turze */
     else if(fx.copy==="@tera"){ x=0; if(o&&o.act&&o.act.c.tera) for(const b of atks(o.act)) if(!atkFx(b).copy) x=Math.max(x,b.times?b.base*2:b.base+(b.cond==="each"?b.bonus:0)); } /* seria 60 */
     else if(fx.copy){ x=0; for(const g of p.bench) if(fx.copy==="*"||g.c.n.startsWith(fx.copy+" ")) for(const b of atks(g)) x=Math.max(x,b.times?b.base*2:b.base+(b.cond==="each"?b.bonus:0)); }
-    else if(a.times&&!fx.bolt){ x=fx.perNm?a.base*all(p).filter(g=>fx.perNm.includes(g.c.n)).length:fx.perToolAll?a.base*[...all(p),...(o?all(o):[])].filter(g=>g.tool).length:fx.perOBE?a.base*(o?o.discard.filter(c=>c&&c.basicE).length:0):fx.perCynB?a.base*p.bench.filter(g=>g.c.n.startsWith("Cynthia's ")).reduce((k,g)=>k+Math.floor(g.dmg/10),0):fx.perTRS?a.base*p.discard.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.feath?a.base*p.hand.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.perBasic?a.base*all(p).filter(g=>g.c.stage==="Basic").length:fx.perNamed?a.base*all(p).filter(g=>g.c.n.includes(fx.perNamed.name)&&(!fx.perNamed.hurt||g.dmg>0)).length:fx.perE?a.base*(fx.perETy?f.e.filter(u=>unitFits(u,fx.perETy)).length:f.e.length):fx.perB?a.base*p.bench.length:fx.perD?a.base*Math.floor(f.dmg/10):fx.perPz?a.base*o.taken:fx.perOppEx?a.base*all(o).filter(g=>g.c.ex||g.c.mega).length:fx.coinX?a.base:(k=>k!=null?a.base*k:a.base*2)(eachCnt(String(a.e||"").replace(/does (\d+) damage for each/i,"does $1 more damage for each"),p,o,f)) /* seria 40 */; }
+    else if(a.times&&!fx.bolt){ x=fx.perNm?a.base*all(p).filter(g=>fx.perNm.includes(g.c.n)).length:fx.perToolAll?a.base*[...all(p),...(o?all(o):[])].filter(g=>g.tool).length:fx.perOBE?a.base*(o?o.discard.filter(c=>c&&c.basicE).length:0):fx.perCynB?a.base*p.bench.filter(g=>g.c.n.startsWith("Cynthia's ")).reduce((k,g)=>k+Math.floor(g.dmg/10),0):fx.perTRS?a.base*p.discard.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.feath?a.base*p.hand.filter(c=>c&&c.sub==="Supporter"&&/Team Rocket/.test(c.n)).length:fx.perBasic?a.base*all(p).filter(g=>g.c.stage==="Basic").length:fx.perNamed?a.base*all(p).filter(g=>g.c.n.includes(fx.perNamed.name)&&(!fx.perNamed.hurt||g.dmg>0)).length:fx.perE?a.base*(fx.perETy?effE(f).filter(u=>unitFits(u,fx.perETy)).length:effE(f).length):fx.perB?a.base*p.bench.length:fx.perD?a.base*Math.floor(f.dmg/10):fx.perPz?a.base*o.taken:fx.perOppEx?a.base*all(o).filter(g=>g.c.ex||g.c.mega).length:fx.coinX?a.base:(k=>k!=null?a.base*k:a.base*2)(eachCnt(String(a.e||"").replace(/does (\d+) damage for each/i,"does $1 more damage for each"),p,o,f)) /* seria 40 */; }
     else if(fx.hugeB&&d&&d.dmg>0) x=fx.hugeB; /* seria 47 */
     if(f&&f.focE&&f.focE.T===T&&a.n===f.focE.n) x=f.focE.d; /* seria 127: Focus Energy */
     else if(fx.lessD) x=Math.max(0,a.base-fx.lessD*Math.floor(f.dmg/10)); /* seria 43 */
@@ -509,10 +509,10 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     else if(fx.moreOD!=null) x=a.base+fx.moreOD*Math.floor((((d||o&&o.act)||{}).dmg||0)/10);
     else if(fx.moreD!=null) x=a.base+fx.moreD*Math.floor(f.dmg/10);
     else if(fx.cb) x=a.base+(cbOk(fx.cb.t,p,d||o.act)?fx.cb.n:0);
-    else if(fx.perEBoth) x=a.base+fx.perEBoth*(f.e.length+(o.act?o.act.e.length:0));
-    else if(fx.extraE) x=a.base+(f.e.length>=a.cost+fx.extraE[0]?fx.extraE[1]:0);
+    else if(fx.perEBoth) x=a.base+fx.perEBoth*(effE(f).length+(o.act?effE(o.act).length:0)) /* Wild Growth liczy się podwójnie (TPCi 10.2025) */;
+    else if(fx.extraE) x=a.base+(effE(f).length>=a.cost+fx.extraE[0]?fx.extraE[1]:0);
     else if(fx.discAb) x=a.base+(p.discard.filter(c=>c&&c.c==="P"&&(c.ab||[]).some(b=>b.n===fx.discAb[1])).length>=fx.discAb[0]?fx.discAb[2]:0);
-    else if(fx.perGAll) x=a.base+fx.perGAll*all(p).reduce((n,g)=>n+g.e.filter(u=>u==="Grass").length,0);
+    else if(fx.perGAll) x=a.base+fx.perGAll*all(p).reduce((n,g)=>n+effE(g).filter(u=>u==="Grass").length,0);
     else if(fx.bolt) x=fx.bolt*(a._k!=null?a._k:fx.boltMax?Math.min(fx.boltMax,(fx.boltSelf?[f]:all(p)).reduce((n,g)=>n+eCards(g).filter(e=>provOn(e,g.c).includes(fx.boltT)).length,0)):(fx.boltSelf?[f]:all(p)).reduce((n,g)=>n+eCards(g).filter(e=>e.basicE).length,0));
     else if(fx.cbEx!=null){ const D0=d||(o&&o.act); x=a.base+(D0&&(D0.c.ex||D0.c.mega)?fx.cbEx:0); }
     else if(fx.pair) x=a.base+(fx.pair.L.every(n=>p.bench.some(g=>g.c.n===n))?fx.pair.b:0);
@@ -1167,7 +1167,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(fx.coinX&&!fx.condCoin&&o.act){ const t=String(b.a.e||""), W={a:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8}; let m, n=null, k=0; /* seria 42: monety „×” */
       if(/until you get tails/i.test(t)) n=-1;
       else if((m=t.match(/^Flip (\d+|two|three|four|five|six|seven|eight) coins\./i))) n=+m[1]||W[m[1].toLowerCase()];
-      else if((m=t.match(/^Flip a coin for each (.+?)\. This attack does/i))){ const q=m[1].replace(/^(\{[A-Z]\} )?Energy attached to both Active Pokémon$/i,"$1Energy attached to all Pokémon"); n=/^Energy attached to this Pokémon$/i.test(q)?f.e.length:(mm=>mm?f.e.filter(u=>unitFits(u,SYMT[mm[1]])).length:eachCnt(`does 10 more damage for each ${q}.`,p,o,f))(q.match(/^\{([A-Z])\} Energy attached to this Pokémon$/i)); if(/both Active/i.test(m[1])) n=(f.e.length)+(o.act?o.act.e.length:0); }
+      else if((m=t.match(/^Flip a coin for each (.+?)\. This attack does/i))){ const q=m[1].replace(/^(\{[A-Z]\} )?Energy attached to both Active Pokémon$/i,"$1Energy attached to all Pokémon"); n=/^Energy attached to this Pokémon$/i.test(q)?effE(f).length:(mm=>mm?effE(f).filter(u=>unitFits(u,SYMT[mm[1]])).length:eachCnt(`does 10 more damage for each ${q}.`,p,o,f))(q.match(/^\{([A-Z])\} Energy attached to this Pokémon$/i)); if(/both Active/i.test(m[1])) n=effE(f).length+(o.act?effE(o.act).length:0); }
       if(n!=null){ if(n<0){ while(k<20&&flip(b.a.n)) k++; } else for(let i=0;i<n;i++) if(flip(b.a.n)) k++;
         b.kh=k; b.x=k?dmgOf(f,Object.assign({},b.a,{base:b.a.base*k}),o.act,p,o):0; lg&&lg(`… ${n<0?"":`${n} ${n===1?"rzut":n>=2&&n<=4?"rzuty":"rzutów"}, `}${k} ${k===1?"orzeł":k>=2&&k<=4?"orły":"orłów"}: ${b.a.base}×${k}.`); } }
     if(fx.fury&&o.act){ let k=0; for(let i=0;i<3;i++) if(flip(b.a.n)) k++; b.x=dmgOf(f,Object.assign({},b.a,{base:b.a.base+fx.fury[k],bonus:0}),o.act,p,o); lg&&lg(`… orły: ${k}: +${fx.fury[k]}.`); } /* seria 92 */
@@ -2856,7 +2856,7 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
 /* flow-cf11p2-eng-end */
 /* flow-cf11-scale-eng-start */
   /* ===== CardFlow 1.1g P3: scale/COUNT/fxMonOk/fxTgt (logika w flow-cf11-scale.js: window.CF11S) ===== */
-  const CF11SC=window.CF11S.makeScale({stad:()=>STAD,hp:hpOf,rc:rcOf,T:()=>T}); /* cf11 P1b */
+  const CF11SC=window.CF11S.makeScale({stad:()=>STAD,hp:hpOf,rc:rcOf,T:()=>T,wild:f=>effE(f).length-f.e.length}); /* cf11 P1b */
   function fxMonOk(x,f){ return CF11SC.fxMonOk(x,f); }
   function fxTgt(ctx,t){ return CF11SC.fxTgt(ctx,t); }
 /* flow-cf11-scale-eng-end */
@@ -3013,15 +3013,15 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   // Oil Salvo: n razy wybierz Pokémona rywala i zadaj mu d obrażeń (bez Weakness/Resistance)
 /* @if cf11 */
 /* @if fix_karty2 */
-  function splitAtk(p,o,f,a,fx,tg,cont){ /* cf11 3.2: cont = kontynuacja flow */ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?(fx.salvo.eTy?f.e.filter(t=>t===fx.salvo.eTy).length:f.e.length):1); /* seria 42: perE */
+  function splitAtk(p,o,f,a,fx,tg,cont){ /* cf11 3.2: cont = kontynuacja flow */ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?(fx.salvo.eTy?effE(f).filter(t=>t===fx.salvo.eTy).length:effE(f).length):1); /* seria 42: perE */
 /* @else */
-  function splitAtk(p,o,f,a,fx,tg,cont){ /* cf11 3.2: cont = kontynuacja flow */ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?f.e.length:1); /* seria 42: perE */
+  function splitAtk(p,o,f,a,fx,tg,cont){ /* cf11 3.2: cont = kontynuacja flow */ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?effE(f).length:1); /* seria 42: perE */
 /* @endif */
 /* @else */
 /* @if fix_karty2 */
-  function splitAtk(p,o,f,a,fx,tg){ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?(fx.salvo.eTy?f.e.filter(t=>t===fx.salvo.eTy).length:f.e.length):1); /* seria 42: perE */
+  function splitAtk(p,o,f,a,fx,tg){ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?(fx.salvo.eTy?effE(f).filter(t=>t===fx.salvo.eTy).length:effE(f).length):1); /* seria 42: perE */
 /* @else */
-  function splitAtk(p,o,f,a,fx,tg){ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?f.e.length:1); /* seria 42: perE */
+  function splitAtk(p,o,f,a,fx,tg){ const N=fx.salvo.n, D=fx.salvo.d*(fx.salvo.perE?effE(f).length:1); /* seria 42: perE */
 /* @endif */
 /* @endif */
     const dOf=d=>{ let x=fx.salvo.perC?D*d.dmg/10:D; if(fx.salvo.wr&&d===o.act&&x>0){ const ft=f.c.t||[]; if((d.c.w||[]).some(w=>ft.includes(w.type))) x*=2; if((d.c.r||[]).some(r=>ft.includes(r.type))) x=Math.max(0,x-30); } return x; }; // seria 11

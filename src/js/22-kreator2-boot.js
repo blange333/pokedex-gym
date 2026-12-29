@@ -1,4 +1,4 @@
-/* Nowy kreator kart (flaga kreator2): #kreator jako osobna warstwa, leniwy import src/kreator2.js. */
+/* Kreator kart (flaga kreator): #kreator jako osobna warstwa, leniwy import src/kreator2.js. */
 (function(){
   let mod=null;
 /* @include js/20c-warstwa-skala.js */

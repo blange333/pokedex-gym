@@ -78,36 +78,10 @@ try {
     await ctx.close();
   }
   if (chce(2)) {
-    // a) zapis z kreatora: obraz całej karty w IndexedDB (WebP, <= 120 KB) i art w druku
-    const { pg, errs, ctx } = await nowaStrona("#kreator");
-    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
-    await pg.waitForFunction(() => !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw"), null, { timeout: 20000 });
-    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("#krSaveFan", { timeout: 10000 });
-    await pg.evaluate(() => { const i = document.querySelector("#krName"); if (i) { i.value = "Obrazmon"; i.dispatchEvent(new Event("input", { bubbles: true })); } document.activeElement && document.activeElement.blur(); });
-    await pg.waitForTimeout(500);
-    await pg.locator("#krSaveFan").scrollIntoViewIfNeeded(); await pg.waitForTimeout(500);
-    await pg.click("#krSaveFan"); await pg.waitForTimeout(2500);
-    const sv = await pg.evaluate(async () => {
-      const KF = await import("/src/kreator-foto.js"); const l = await KF.listFanCards(); const c = l[0];
-      const k = c && c.k; const p = k && PRINTS[k];
-      return { n: l.length, mime: c && String(c.cardImgDataUrl || "").slice(0, 22), kb: c && Math.round(String(c.cardImgDataUrl || "").length * 0.75 / 1024), art: p && String(p.art || "").slice(0, 22), bg: p ? bg(p, "l").slice(0, 40) : "" };
-    });
-    ok("2: zapis z kreatora daje cardImgDataUrl (WebP <= 120 KB) i pr.art", sv.n === 1 && sv.mime === "data:image/webp;base64," .slice(0, 22) && sv.kb > 3 && sv.kb <= 120 && sv.art === sv.mime && /background-image:url\(data:image\/webp/.test(sv.bg), sv);
-    ok("2: 0 błędów JS (zapis)", errs.length === 0, errs);
-    // wymuszony błąd zapisu (brak miejsca): stara wersja zostaje w bazie i w grze, widać komunikat; potem zapis działa
-    const przed = await pg.evaluate(() => { const k = FAN_REG.list()[0].fan.k; window.__put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { throw new DOMException("pełno", "QuotaExceededError"); }; return k; });
-    await pg.fill("#krName", "Po bledzie"); await pg.click("#krSaveFan"); await pg.waitForFunction(() => /Nie udało się zapisać|wasn't saved/.test(document.querySelector("#krK4Msg")?.textContent || ""), null, { timeout: 30000 });
-    const po = await pg.evaluate(async () => { const KF = await import("/src/kreator-foto.js"); return { baza: (await KF.listFanCards()).map(c => c.k), gra: FAN_REG.list().map(x => x.fan.k) }; });
-    ok("2: błąd zapisu nie gubi karty (baza i gra mają starą wersję)", po.baza.join() === przed && po.gra.join() === przed, { przed, po });
-    await pg.evaluate(() => { IDBObjectStore.prototype.put = window.__put; }); await pg.click("#krSaveFan"); await pg.waitForFunction(k => { const L = FAN_REG.list(); return L.length === 1 && L[0].fan.k !== k; }, przed, { timeout: 30000 });
-    const nk = await pg.evaluate(async () => { const KF = await import("/src/kreator-foto.js"); const l = await KF.listFanCards(); return { n: l.length, nazwa: l[0].n, ta: FAN_REG.list()[0].fan.k === l[0].k }; });
-    ok("2: ponowny zapis podmienia starą wersję na nową", nk.n === 1 && nk.nazwa === "Po bledzie" && nk.ta, nk);
-    await ctx.close();
-
     // b) karta zapisana wcześniej (bez obrazu, z ilustracją z biblioteki i ze zdjęciem): obraz powstaje raz przy wczytaniu
     const b = await nowaStrona("");
     const ref = await b.pg.evaluate(async ({ P, T }) => {
-      const KF = await import("/src/kreator-foto.js"); const K = await import("/src/kreator.js");
+      const KF = await import("/src/kreator-foto.js"); const K = await import("/src/kreator-stan.js");
       const st = K.starterTemplate("pokemon");
       const cv = document.createElement("canvas"); cv.width = 800; cv.height = 600; const g = cv.getContext("2d"); g.fillStyle = "#3a7"; g.fillRect(0, 0, 800, 600); g.fillStyle = "#e33"; g.fillRect(200, 150, 400, 300);
       const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.8)); await KF.saveImage("img-legacy", blob);
@@ -166,36 +140,10 @@ try {
     let niewidoczny = 0;
     for (let i = 0; i < 3; i++) {
       const k = await nowaStrona("#kreator"); await k.pg.waitForTimeout(1200);
-      if (!(await k.pg.evaluate(() => { const s = document.querySelector(".kr-stage"); return !!s && s.getBoundingClientRect().height > 0; }))) niewidoczny++;
+      if (!(await k.pg.evaluate(() => { const s = document.querySelector("#kr2"); return !!s && document.body.classList.contains("kr2-on") && s.innerText.trim().length > 20 && s.getBoundingClientRect().height > 0; }))) niewidoczny++;
       await k.ctx.close();
     }
     ok("3: #kreator wprost: kreator widoczny po READY (3/3)", niewidoczny === 0, niewidoczny);
-  }
-  if (chce(4)) {
-    const { pg, errs, ctx } = await nowaStrona("#kreator");
-    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
-    await pg.waitForFunction(() => !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw"), null, { timeout: 20000 });
-    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("#krSaveFan", { timeout: 10000 });
-    const wys = () => pg.evaluate(() => Math.round(document.querySelector("#krPrevBar").getBoundingClientRect().height));
-    await pg.locator("#krName").scrollIntoViewIfNeeded();
-    await pg.tap("#krName"); await pg.fill("#krName", "Pierwszy tap"); await pg.waitForTimeout(500);
-    const hFokus = await wys();
-    await pg.locator("#krSaveFan").scrollIntoViewIfNeeded(); await pg.waitForTimeout(600);
-    const poz0 = await pg.evaluate(() => Math.round(document.querySelector("#krSaveFan").getBoundingClientRect().top));
-    await pg.tap("#krSaveFan"); // pierwsze dotknięcie po utracie fokusu pola
-    await pg.waitForTimeout(2500);
-    const hPo = await wys();
-    const poz1 = await pg.evaluate(() => Math.round(document.querySelector("#krSaveFan").getBoundingClientRect().top));
-    const n = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).length);
-    ok("4: wysokość podglądu nie zmienia się po utracie fokusu (>= 360 px: stały pasek)", Math.abs(hFokus - hPo) <= 2 && Math.abs(poz0 - poz1) <= 2, { hFokus, hPo, poz0, poz1 });
-    ok("4: pierwsze dotknięcie „Zapisz” zapisuje kartę", n === 1, { n });
-    // nasłuch scroll czyta bieżący stan: po przejściu na krok 1 (step<1) przewijanie nie zwija podglądu
-    const sc = await pg.evaluate(async () => { const el = document.querySelector('[data-krstep="0"]'); el && el.click(); await new Promise(r => setTimeout(r, 400)); window.scrollTo(0, 400); await new Promise(r => setTimeout(r, 400)); return { slim: document.querySelector("#krPrevBar").classList.contains("slim") }; });
-    ok("4: przewijanie na kroku 1 nie zwija podglądu (aktualny step)", !sc.slim, sc);
-    const src = await (await fetch(URL0 + "src/kreator.js")).text();
-    ok("4: jeden nasłuch scroll w kreator.js", (src.match(/addEventListener\("scroll"/g) || []).length === 1, (src.match(/addEventListener\("scroll"/g) || []).length);
-    ok("4: 0 błędów JS", errs.length === 0, errs);
-    await ctx.close();
   }
   if (chce(5)) {
     const { pg, errs, ctx } = await nowaStrona("");
@@ -225,36 +173,13 @@ try {
       return { zostalo: Object.keys(DECK.cards).filter(k => k.startsWith("fan-")).length, msg: /Brakuje własnych/.test(document.querySelector("#deck").innerText) };
     });
     ok("5: przycisk usuwa brakujące karty z talii", c.zostalo === 0 && !c.msg, c);
-    // d) usuwanie z „Moich kart”: pytanie z liczbą talii
-    await pg.evaluate(async () => {
-      const KF = await import("/src/kreator-foto.js");
-      await KF.saveFanCard({ k: "fan-usun00000001", n: "Do usuniecia", typ: "pokemon", etap: "Basic", hp: 60, t: "Fire", at: [{ n: "A", cost: ["Fire"], d: "10" }], cardImgDataUrl: "" });
-      FAN_REG.fanDodaj({ k: "fan-usun00000001", n: "Do usuniecia", typ: "pokemon", etap: "Basic", hp: 60, t: "Fire", at: [{ n: "A", cost: ["Fire"], d: "10" }] }, "");
-      addCard("fan-usun00000001", 1); const d1 = DECK.id; newDeck("Druga"); addCard("fan-usun00000001", 1);
-      location.hash = "#kreator";
-    });
-    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
-    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector('[data-krdelk="fan-usun00000001"]', { timeout: 10000 });
-    const dialogi = []; pg.on("dialog", async d => { dialogi.push(d.message()); await d.dismiss(); });
-    await pg.locator('[data-krdelk="fan-usun00000001"]').scrollIntoViewIfNeeded(); await pg.waitForTimeout(400);
-    await pg.evaluate(() => document.querySelector('[data-krdelk="fan-usun00000001"]').click()); await pg.waitForTimeout(900);
-    const po1 = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).some(c => c.k === "fan-usun00000001"));
-    ok("5: usuwanie karty z talii pyta o liczbę talii, „Anuluj” zostawia kartę", dialogi.length === 1 && /2/.test(dialogi[0]) && po1, { dialogi, po1 });
-    pg.removeAllListeners("dialog"); pg.on("dialog", d => d.accept());
-    await pg.evaluate(() => document.querySelector('[data-krdelk="fan-usun00000001"]').click()); await pg.waitForTimeout(900);
-    const po2 = await pg.evaluate(async () => (await (await import("/src/kreator-foto.js")).listFanCards()).some(c => c.k === "fan-usun00000001"));
-    ok("5: po zatwierdzeniu karta jest usunięta", !po2, { po2 });
     ok("5: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
   if (chce(6)) {
-    const { pg, errs, ctx } = await nowaStrona("#kreator");
-    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
-    await pg.waitForFunction(() => !!document.querySelector(".kr-stage")?.shadowRoot?.querySelector(".kw"), null, { timeout: 20000 });
+    const { pg, errs, ctx } = await nowaStrona("");
     const przed = await pg.evaluate(() => JSON.stringify(DECKS) + "|" + Object.keys(localStorage).sort().join(","));
-    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("#krTryCard", { timeout: 10000 });
-    await pg.locator("#krTryCard").scrollIntoViewIfNeeded(); await pg.waitForTimeout(500);
-    await pg.click("#krTryCard");
+    await pg.evaluate(P => { FAN_REG.fanDodaj(P, ""); FAN_REG.wyprobuj(P.k); }, FAN_P);
     await pg.waitForFunction(() => typeof GP !== "undefined" && GP.G, null, { timeout: 20000 }).catch(() => {});
     const w = await pg.evaluate(() => {
       const G = typeof GP !== "undefined" && GP.G; if (!G) return { G: false, hash: location.hash };
@@ -342,31 +267,6 @@ try {
     ok("8: lobby z własną kartą: komunikat, brak okna zgody, gotowość zablokowana", r.lobbyKomunikat && r.bezZgody && r.readyOff && r.readyFan === 0, r);
     ok("8: lobby ze zwykłą talią: gotowość działa", r.readyOn && r.readyZwykla === 1, r);
     ok("8: 0 błędów JS", errs.length === 0, errs);
-    await ctx.close();
-  }
-  if (chce(9)) {
-    const { pg, errs, ctx } = await nowaStrona("#kreator");
-    await pg.waitForSelector(".kr-stage", { timeout: 20000 });
-    await pg.evaluate(async () => { const KF = await import("/src/kreator-foto.js"); await KF.saveFanCard({ k: "fan-drobne0000001", n: "Drobna", typ: "pokemon", etap: "Basic", hp: 60, t: "Fire", at: [{ n: "A", cost: ["Fire"], d: "10" }], cardImgDataUrl: "" }); });
-    // krok 3 (typ Pokémona i słabość) w PL i EN
-    await pg.tap('[data-krstep="2"]'); await pg.waitForSelector('[data-krtype="Fire"]', { timeout: 10000 });
-    const pl3 = await pg.evaluate(() => ({ t: document.querySelector('[data-krtype="Fire"]').getAttribute("aria-label"), ti: document.querySelector('[data-krtype="Fire"]').title, w: document.querySelector('[data-krweak="Water"]').getAttribute("aria-label") }));
-    ok("9: PL: typy Energii w kroku 3 mają polskie nazwy (nie Fire/Water)", pl3.t === "Ognisty" && pl3.ti === "Ognisty" && pl3.w === "Wodny", pl3);
-    // krok 4 (koszt ataku) w PL
-    await pg.tap('[data-krstep="3"]'); await pg.waitForSelector('[data-kpaddc="Fire"]', { timeout: 10000 }).catch(() => {});
-    const pl4 = await pg.evaluate(() => { const b = document.querySelector('[data-kpaddc="Fire"]'); return { t: b && b.getAttribute("aria-label"), chip: (document.querySelector("[data-kpdelc]") || {}).textContent || "" }; });
-    ok("9: PL: przyciski kosztu ataku i znaczniki kosztu mają polskie nazwy", pl4.t === "Ognisty" && !/Lightning|Colorless|Fire/.test(pl4.chip), pl4);
-    // EN zostaje po angielsku
-    await pg.evaluate(() => { document.documentElement.lang = "en"; });
-    await pg.tap('[data-krstep="2"]'); await pg.waitForSelector('[data-krtype="Fire"]');
-    const en3 = await pg.evaluate(() => document.querySelector('[data-krtype="Fire"]').getAttribute("aria-label"));
-    ok("9: EN: nazwy typów po angielsku", en3 === "Fire", en3);
-    await pg.evaluate(() => { document.documentElement.lang = "pl"; });
-    // przyciski w „Moich kartach” >= 44 px
-    await pg.tap('[data-krstep="4"]'); await pg.waitForSelector("[data-krdelk]", { timeout: 10000 });
-    const bt = await pg.evaluate(() => [...document.querySelectorAll("[data-kredit],[data-kraddk],[data-krdelk]")].map(b => { const r = b.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); }));
-    ok("9: przyciski w „Moich kartach” mają >= 44 px", bt.length >= 3 && bt.every(x => { const [w, h] = x.split("x").map(Number); return w >= 44 && h >= 44; }), bt);
-    ok("9: 0 błędów JS", errs.length === 0, errs);
     await ctx.close();
   }
 } finally {

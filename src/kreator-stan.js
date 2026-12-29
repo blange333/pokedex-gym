@@ -63,11 +63,15 @@ export function createStore({ storage = null, key = DRAFT_KEY, max = 50, start =
   };
 }
 
+/* Najwyżej tyle własnych kart ma jedna osoba; tyle samo mieści konto (Worker: MAX_KART). Poprawka istniejącej karty przechodzi zawsze. */
+export const MAX_KART = 20;
+
 /* Zapis karty. Najpierw nowa wersja w bazie, dopiero potem usunięcie starej: błąd zapisu nie gubi karty.
    Zwraca nową kartę; `card` zostaje bez zmian, także przy wyjątku. */
 export async function saveCard(card, { image, photoUrl = "", reg = null, db = KF } = {}) {
   const oldK = card.k || null, next = cl(card);
   next.k = KL.fanCardHash(next); next.ver = (next.ver || 0) + 1;
+  if (db.listFanCards) { const L = await db.listFanCards(); if (L.length >= MAX_KART && !L.some(c => c.k === next.k || c.k === oldK)) throw Object.assign(new Error("limit kart"), { limit: MAX_KART }); }
   // Gotowy obraz całej karty do gry (bg() w grze czyta pr.art): bez niego karta w ręce i na planszy jest pusta.
   try { next.cardImgDataUrl = image ? await image(next) : ""; } catch { next.cardImgDataUrl = ""; }
   await db.saveFanCard(next);

@@ -13,13 +13,11 @@
    "fix_trzy": true,
    "fix_karty2": true,
    "mp2": true,
-   "edytor4e": false,
    "edytor5": true,
    "strona_testowa": false,
    "konta_pin": true,
    "propozycje": true,
    "kreator": true,
-   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": true
   },
@@ -35,13 +33,11 @@
    "fix_trzy": true,
    "fix_karty2": true,
    "mp2": true,
-   "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
    "konta_pin": false,
    "propozycje": false,
    "kreator": true,
-   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -57,13 +53,11 @@
    "fix_trzy": false,
    "fix_karty2": false,
    "mp2": false,
-   "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
    "konta_pin": false,
    "propozycje": false,
    "kreator": false,
-   "kreator2": false,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -79,13 +73,11 @@
    "fix_trzy": true,
    "fix_karty2": true,
    "mp2": true,
-   "edytor4e": true,
    "edytor5": true,
    "strona_testowa": false,
    "konta_pin": false,
    "propozycje": false,
    "kreator": true,
-   "kreator2": true,
    "przygoda2": true,
    "kolekcja_lokalna": false
   },
@@ -101,13 +93,11 @@
    "fix_trzy": false,
    "fix_karty2": false,
    "mp2": false,
-   "edytor4e": false,
    "edytor5": false,
    "strona_testowa": false,
    "konta_pin": false,
    "propozycje": false,
    "kreator": false,
-   "kreator2": false,
    "przygoda2": false,
    "kolekcja_lokalna": false
   }
@@ -313,16 +303,9 @@
     ]
    },
    {
-    "path": "js/20-kreator-boot.js",
-    "flags": [
-     "kreator",
-     "!kreator2"
-    ]
-   },
-   {
     "path": "js/22-kreator2-boot.js",
     "flags": [
-     "kreator2"
+     "kreator"
     ]
    },
    {

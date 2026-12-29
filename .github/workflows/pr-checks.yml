@@ -286,6 +286,9 @@ jobs:
       - name: Amulet of Hope – wybór kart po nokaucie
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/amulet.mjs
 
+      - name: Podwojona Energia (Meganium) w sile ataku
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/energia-podwojna.mjs
+
       - name: Pytania z samym napisem to przyciski, a nie karty
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/wybor-przyciski.mjs
 
@@ -322,7 +325,7 @@ jobs:
       - name: Kreator – stan, cofnij i ponów, bezpieczny zapis
         run: node tests/kreator-stan.mjs
 
-      - name: Nowy kreator kart (cel homelab, flaga kreator2)
+      - name: Nowy kreator kart (cel homelab)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator2.mjs
 
       - name: Efekty własnych kart działają na stole, pojedynczo i w parach
@@ -351,12 +354,6 @@ jobs:
 
       - name: Panel administratora (stan aplikacji, zgłoszenia → issue)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/panel-admina.mjs
-
-      - name: Zbuduj homelab ze starym kreatorem (testy starego widoku)
-        run: python3 build.py --target homelab --flaga kreator2=0
-
-      - name: Kreator kart – UI, kadrowanie, regresje i LEGO SPIKE Edytor
-        run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-k1-k2.mjs
 
       - name: Kreator w grze – własne karty, talia, Wypróbuj, multi, i18n
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/kreator-gra.mjs

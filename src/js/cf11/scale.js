@@ -68,7 +68,7 @@ function makeScale(env){
     const per=sc.per, V=CF.GATE_VAR[per]; if(V.coin) return V.ev(ctx);
     const flt=parseFilter(sc.filter); const subj=has(sc,"subject")?sc.subject:DEFAULT_SUBJ[per]; const D=SUBJ[subj];
     const ET=per==="energy_count"&&flt&&flt.types?flt.types:null, fltP=ET?Object.assign({},flt,{types:undefined}):flt;   /* 49: filtr typów przy energy_count = typ ENERGII (jednostki f.e, także Specjalne i „Any”), nie typ Pokémona */
-    const EV=m=>ET?(Array.isArray(m.e)&&(m.e.length||!(m.att||[]).length)?m.e:(m.att||[]).filter(x=>x&&x.c==="E").map(x=>x._etype)).filter(u=>typeof u==="string"&&ET.some(t=>CF.unitHas(u,t))).length:V.ev(ctx,m,env);
+    const EV0=m=>ET?(Array.isArray(m.e)&&(m.e.length||!(m.att||[]).length)?m.e:(m.att||[]).filter(x=>x&&x.c==="E").map(x=>x._etype)).filter(u=>typeof u==="string"&&ET.some(t=>CF.unitHas(u,t))).length:V.ev(ctx,m,env); const EV=m=>EV0(m)+(per==="energy_count"&&env.wild&&(!ET||ET.includes("Grass"))?env.wild(m):0);   /* Meganium „Wild Growth”: podwojone Energie też się liczą */
     const S=D.get(ctx); let tot=0;
     for(const s of S){ if(s==null) continue;                       /* brak podmiotu (np. brak Aktywnego) = 0 */
       if(D.k==="player"){
