@@ -616,6 +616,8 @@
 
     /* Selection / picker counts */
     [/^Wybierz od (\d+) do (\d+)$/, "Choose $1 to $2"],
+    [/^(.+): weź z talii do (\d+) kart na rękę$/, "$1: put up to $2 cards from your deck into your hand"],
+    [/^(.+): weź z talii kartę na rękę$/, "$1: put a card from your deck into your hand"],
     [/^Wybierz od (\d+) do (\d+)\.$/, "Choose $1 to $2."],
     [/^Wybierz (\d+)$/, "Choose $1"],
     [/^Wybierz (\d+)\.$/, "Choose $1."],
