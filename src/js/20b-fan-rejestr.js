@@ -17,7 +17,7 @@
   const FAN_ZDANIA = new Map(), FAN_FX = new WeakMap(), SY = { G: "Grass", R: "Fire", W: "Water", L: "Lightning", P: "Psychic", F: "Fighting", D: "Darkness", M: "Metal" };
   function zdania(e) {
     const L = [];
-    for (const z of String(e || "").split(/(?<=[.)])\s+/)) if (L.length && (/^\(/.test(z) || /^Flip (a|\d+) coins?\.$/.test(L[L.length - 1]))) L[L.length - 1] += " " + z; else if (z) L.push(z);
+    for (const z of String(e || "").split(/(?<=[.)])\s+/)) if (L.length && (/^(\(|Then, |If you do, )/.test(z) || /^Flip (a|\d+) coins?\.$/.test(L[L.length - 1]))) L[L.length - 1] += " " + z; else if (z) L.push(z);
     return L;
   }
   if (typeof atkFx === "function") {
@@ -49,7 +49,7 @@
     } : {
       k, n: fan.n || "Fan Trainer", c: typ === "energy" ? "E" : "T",
       sub: SUB_MAP[typ] || "Item", s: SUB_MAP[typ] || "Item",
-      e: fan.e || "", epl: fan.epl || "",
+      e: fan.e || "", epl: fan.epl || "", ...(fan.ace && ["item", "tool", "stadium"].includes(typ) ? { ace: true } : {}),
       p: [pid], fan: true, mocna: !!(fan.moc && fan.moc.mocna), autor: fan.autor || ""
     };
     // Druk w kształcie zwykłego druku (s/n/no/r/im), żeby talia, szczegóły i eksporty nie wywracały się na SETS[p.s].
@@ -59,9 +59,9 @@
     return { c, pr, pid };
   }
 
-  function prepFanCard(c) {
+  function prepFanCard(c, spis = true) {
     try {
-      if (typeof NAME2C !== "undefined") {
+      if (spis && typeof NAME2C !== "undefined") {
         NAME2C[c.n] = (NAME2C[c.n] || []).filter(x => x && x.k !== c.k);
         NAME2C[c.n].push(c);
       }
@@ -100,6 +100,9 @@
     }
     for (const a of c.at || []) if (a.e) FAN_ZDANIA.set(a.e, zdania(a.e));
     prepFanCard(c);
+    /* Item i Supporter z 2 efektami: silnik zna po jednym efekcie na kartę, więc zagrywa obie części po kolei (czGraj, czBot) */
+    const Z = (c.sub === "Item" || c.sub === "Supporter") && (fan.klocki || []).length === 2 ? zdania(c.e) : [];
+    if (Z.length === 2) c.cz = Z.map((e, i) => { const x = { ...c, e, czI: 1, k: c.k + "#" + (i + 1), n: i ? c.n + " (2)" : c.n }; delete x.cz; prepFanCard(x, false); return x; });
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return c;

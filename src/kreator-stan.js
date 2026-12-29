@@ -25,7 +25,7 @@ export const mnozy = a => (a.klocki || []).find(b => b.id === "za_energie" || b.
 /* Efekty, które ustawiają albo zwiększają obrażenia: silnik liczy tylko jeden taki na atak. */
 const DMG = ["wiecej_za", "wiecej_gdy", "monety_x", "za_energie"];
 /* Zamiana z Ławką: kolce po ataku znikają po zejściu z Aktywnego, a obrażenia na Ławkę to drugi wybór naraz, którego silnik nie obsłuży. */
-export const gryzaSie = (x, y) => x !== y && (DMG.includes(x) && DMG.includes(y) || ["kolce_atak,zamiana_atak", "lawka,zamiana_atak"].includes([x, y].sort().join()));
+export const gryzaSie = (x, y) => x !== y && (DMG.includes(x) && DMG.includes(y) || ["kolce_atak,zamiana_atak", "lawka,zamiana_atak", "item_prime,zamien_aktywnego"].includes([x, y].sort().join()));
 /* Teksty EN/PL i siła karty wynikają z klocków. */
 export function syncCardFromBlocks(state, catalog) {
   const texts = KL.renderCardTexts(state, catalog);
@@ -35,6 +35,7 @@ export function syncCardFromBlocks(state, catalog) {
     state.ab = texts.ab;
   } else {
     state.e = texts.e;
+    if (!KL.ACE_TYP.includes(state.typ)) delete state.ace; else if (KL.aceKlocek(state, KL.byId(catalog))) state.ace = true; else if (!state.ace) delete state.ace;
     state.epl = texts.epl;
   }
   state.moc = KL.calcPower(state, catalog);

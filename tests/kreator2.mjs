@@ -61,7 +61,7 @@ try {
     let r = 7; const los = n => (r = r * 1103515245 + 12345 & 0x7fffffff) % n; for (let i = 0; i < 400; i++) { const A = cat.klocki.filter(x => x.gdzie.includes("atak")), kk = () => { const x = A[los(A.length)]; return { id: x.id, ...x.domyslne }; }; spr("los" + i, { typ: "pokemon", hp: 30 + 10 * los(36), rc: los(5), etap: ["Basic", "Stage 1", "Stage 2"][los(3)], odmiana: [null, "ex", "mega"][los(3)], ab: los(2) ? [{ klocki: [{ id: "kolce", ile: 2 }] }] : [], at: Array.from({ length: 1 + los(2) }, () => ({ cost: Array(los(6)).fill("Fire"), d: String(10 * los(27)), klocki: [kk(), kk()] })) }); }
     return { bad: [...new Set(bad)], n: byly.size, opcji, porad };
   });
-  ok(`wszystkie klocki przez panele: ${E.n}, opcji ${E.opcji}, porad ${E.porad}; siła równa calcPower`, E.n === 30 && !E.bad.length && E.porad > 200, E);
+  ok(`wszystkie klocki przez panele: ${E.n}, opcji ${E.opcji}, porad ${E.porad}; siła równa calcPower`, E.n === 52 && !E.bad.length && E.porad > 200, E);
   await pg.evaluate(() => { const c = ST.starterTemplate("pokemon"); c.hp = 200; c.at[0].d = "150"; K2.store.replace(c); K2.show(); }); await pg.tap( "#kr2 [aria-label='Schowaj panel']").catch(() => {}); await pg.waitForTimeout(200); await pg.tap("#kr2 .r-si"); ok("za mocna karta: panel siły z poradami", /MOCNA/.test(await txt(".r-pn")) && /Szybkie sposoby/.test(await txt(".r-pn"))); await shot("6-sila"); const m0 = await pg.evaluate(() => KL.calcPower(K2.store.get(), K2.catalog()).punkty); await P(".r-wi"); ok("dotknięcie porady obniża siłę", await pg.evaluate(() => KL.calcPower(K2.store.get(), K2.catalog()).punkty) < m0);
 
   // E2. mnożone obrażenia i wykluczanie efektów

@@ -2,6 +2,7 @@
 import * as KV from "./karta-widok.js";
 import * as KF from "./kreator-foto.js";
 
+const ACE_SUB = { item: "Item", tool: "Tool", stadium: "Stadium" };
 export function toRenderModel(card, extra = {}) {
   const base = {
     typ: card.typ || "pokemon",
@@ -11,7 +12,7 @@ export function toRenderModel(card, extra = {}) {
     il: card.il && card.il.id ? card.il.id : "fire-3"
   };
   if (base.typ !== "pokemon") {
-    return { ...base, t: card.t || undefined, e: card.e || "Draw 2 cards.", ...extra };
+    return { ...base, ...(card.ace && ACE_SUB[base.typ] ? { typ: "ace", sub: ACE_SUB[base.typ] } : {}), t: card.t || undefined, e: card.e || "Draw 2 cards.", ...extra };
   }
   return {
     ...base,
