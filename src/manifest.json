@@ -176,6 +176,12 @@
      "konta_pin"
     ]
    },
+   {
+    "path": "js/01d-panel-admina.js",
+    "flags": [
+     "konta_pin"
+    ]
+   },
    "js/03-decks-store.js",
    "js/04-deck-brain.js",
    "js/05-solo-sim.js",
