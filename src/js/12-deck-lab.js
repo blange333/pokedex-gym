@@ -1,7 +1,7 @@
 /* ======================= Deck Lab: optymalizacja talii symulacjami (osobny moduł obok Gym, adres #lab) ======================= */
 /* Liczy w przeglądarce (labDriveLocal) albo na serwerze (runner ~/docker/karty/lab/runner.py: labServerRun + labWork na kilku stronach). */
 const labOn=()=>location.hash.startsWith("#lab");
-const LAB={src:null,name:"",base:null,star:null,atk:null,locks:{},opps:null,goal:"avg",budget:1,onlyOk:true,eff:null,run:null,srv:null,view:null};
+const LAB={src:null,name:"",base:null,star:null,atk:null,locks:{},opps:null,goal:"avg",budget:1,onlyOk:true,softLockTodo:lsGet("lab-softlock")!=="0",softLockInfo:null,eff:null,run:null,srv:null,view:null};
 const LAB_BUDGET=[{n:"Szybko",g:30000},{n:"Dokładniej",g:100000},{n:"Na długo",g:300000}];
 const LAB_STAGES=[{n:16,keep:6},{n:64,keep:2},{n:200,keep:1}], LAB_CANDS=20, LAB_SEL=200, LAB_CONF=400, LAB_LAST=500; // wybór na wspólnych ziarnach, potwierdzenie i raport na świeżych
 let LAB_MS=9; // ms na partię w tej przeglądarce (mierzone na bieżąco)
@@ -23,6 +23,7 @@ function labSelect(src){ const d=labSrcDeck(src); if(!d){ LAB.src=null; LAB.base
   LAB.star=d.star||withDeck(d,()=>{ const s=deckInfo().star; return s?s.k:null; });
   let saved=null; try{ saved=JSON.parse(lsGet("lab-locks-"+src)||"null"); }catch(e){}
   LAB.locks={}; if(saved) for(const k of saved){ if(LAB.base[k]) LAB.locks[k]=true; } else labLockLine();
+  LAB.softLockInfo=(typeof LABV3!=="undefined"&&LABV3.softLockTodo)?LABV3.softLockTodo(LAB.base,LAB.locks):null;
   if(LAB.run&&LAB.run.done) LAB.run=null; }
 function labLockLine(){ const st=BYKEY[LAB.star]; if(!st) return; const line=new Set(lineOf(st)); for(const k of Object.keys(LAB.base)){ const c=BYKEY[k]; if(c&&(line.has(c.n)||k===LAB.star)) LAB.locks[k]=true; } labSaveLocks(); }
 function labSaveLocks(src){ src=src||LAB.src; if(src) lsSet("lab-locks-"+src,JSON.stringify(Object.keys(LAB.locks).filter(k=>LAB.locks[k]))); }
@@ -50,7 +51,7 @@ function labSense(keys){ const P=[], names=new Set(), typesP=new Set(), need=new
     else if(r.ty&&!r.ty.some(t=>typesP.has(t))) why=`w talii nie ma Pokémonów typu ${r.ty.join(" ani ")}`;
     else if(r.tera&&!tera) why="w talii nie ma Pokémonów Tera"; else if(r.mega&&!mega) why="w talii nie ma Pokémonów Mega";
     else if(r.anc&&!anc) why="w talii nie ma Pokémonów Ancient"; else if(r.fut&&!fut) why="w talii nie ma Pokémonów Future";
-    else if(r.et&&(need.size||typesP.size)&&!need.has(r.et)&&!typesP.has(r.et)) why=`żaden Pokémon w talii nie używa Energii ${r.et}`;
+    else if(r.et&&!(r.et==="Darkness"&&names.has("Munkidori"))&&(need.size||typesP.size)&&!need.has(r.et)&&!typesP.has(r.et)) why=`żaden Pokémon w talii nie używa Energii ${r.et}`;
     else if(r.ev&&!names.has(r.ev)&&!(candy&&names.has(lineOf(c)[0]))) why=`w talii nie ma ${r.ev}, z którego ewoluuje`;
     if(why) bad.set(k,why); }
   return bad; }
@@ -68,8 +69,9 @@ function labPool(keys){ const names=new Set(Object.keys(keys).map(labNm)), w={};
     for(const [k,q] of Object.entries(ks)) add(k,q*(sim*sim*4+0.05)); }
   for(const d of Object.values(DECKS)) for(const [k,q] of Object.entries(labToKeys(d.cards))) add(k,0.02*q);
   for(const c of CARDS) if(c.basicE) add(c.k,0.05);
+  if(typeof LABV3!=="undefined"&&LABV3.metaPrior){ try{ const pr=LABV3.metaPrior(keys); for(const [k,sc] of pr.cardScores) add(k,sc.weight*1.2); }catch(e){} }
   const out=[]; for(const [k,v] of Object.entries(w)){ const c=BYKEY[k]; if(!c) continue;
-    if(LAB.onlyOk&&labBroken(c)&&!keys[k]) continue;
+    if((LAB.onlyOk||LAB.softLockTodo)&&labBroken(c)&&!keys[k]) continue;
     if(!labMarkOk(c)) continue; // seria wykluczona przez użytkownika
     if(c.c==="P"&&c.ev&&!names.has(c.ev)) continue; // ewolucja bez Pokémona, z którego ewoluuje
     out.push([k,Math.max(0.03,v-(keys[k]||0)*0.6)]); }
@@ -77,11 +79,18 @@ function labPool(keys){ const names=new Set(Object.keys(keys).map(labNm)), w={};
 function labPick(arr){ let s=0; for(const x of arr) s+=x[1]; let r=Math.random()*s; for(const x of arr){ r-=x[1]; if(r<=0) return x[0]; } return arr[arr.length-1][0]; }
 /* nowe wersje: −1 X, +1 Y (czasem dwie zamiany naraz); usuwamy chętniej karty, których podobne talie grają mniej */
 function labMutants(keys,n,tabu,st){ const B=LAB_BOLD[LAB.bold]||LAB_BOLD[2], pool0=labPool(keys).filter(([k])=>labCatOk(k)), out=[], seen=new Set([labSig(keys)]); let guard=0;
+  const effLocks=(LAB.softLockTodo&&typeof LABV3!=="undefined"&&LABV3.softLockTodo)?LABV3.softLockTodo(keys,LAB.locks).locks:LAB.locks;
   const pool=pool0.map(([k,v])=>[k,Math.pow(Math.max(B.fl,v),B.al)]); pool.W=labPool.lastW; const bad0=labSense(keys); st=st||{rej:0,ex:[]};
-  if(!Object.keys(keys).some(k=>!LAB.locks[k]&&labCatOk(k))||!pool.length) return out;
+  if(!Object.keys(keys).some(k=>!effLocks[k]&&labCatOk(k))||!pool.length) return out;
+  if(typeof LABV3!=="undefined"&&LABV3.packageMutants&&n>=4){
+    const diag=LABV3.diagnoseDeck?LABV3.diagnoseDeck(keys):null;
+    const pkgN=Math.max(1,Math.round(n*0.28));
+    for(const m of LABV3.packageMutants(keys,effLocks,pkgN,{tabu,onlyOk:LAB.onlyOk||LAB.softLockTodo,catOk:labCatOk,markOk:labMarkOk,preferGroups:diag?diag.targetGroups:[],senseRej:st})){
+      if(out.length>=pkgN||seen.has(m.sig)||tabu.has(m.sig)) continue;
+      seen.add(m.sig); out.push(m); } }
   while(out.length<n&&guard++<n*80){ const v={...keys}, ch=[]; const steps=B.st();
-    for(let s=0;s<steps;s++){ const fr=[]; for(const [k,q] of Object.entries(v)) if(q>0&&!LAB.locks[k]&&labCatOk(k)) fr.push([k,q]); if(!fr.length) break;
-      const r=labPick(fr.map(([k,q])=>[k,q/(0.25+(pool.W[k]||0)/q)])), a=labPick(pool); if(r===a||LAB.locks[a]) continue;
+    for(let s=0;s<steps;s++){ const fr=[]; for(const [k,q] of Object.entries(v)) if(q>0&&!effLocks[k]&&labCatOk(k)) fr.push([k,q]); if(!fr.length) break;
+      const r=labPick(fr.map(([k,q])=>[k,q/(0.25+(pool.W[k]||0)/q)])), a=labPick(pool); if(r===a||effLocks[a]) continue;
       const m=Math.random()<B.all?v[r]:1; for(let i=0;i<m;i++){ v[r]--; v[a]=(v[a]||0)+1; ch.push([r,a]); } if(!v[r]) delete v[r]; }
     if(!ch.length) continue; const sig=labSig(v); if(seen.has(sig)||tabu.has(sig)||!labLegal(v)) continue; seen.add(sig);
     let nb=null; for(const [k,why] of labSense(v)) if(!bad0.has(k)){ nb=[k,why]; break; } // sens sprawdzany na talii PO zamianie
@@ -100,7 +109,7 @@ const labOut=R=>R.games>=R.budget||(R.deadline&&Date.now()>R.deadline);
 const labMean=(a,n)=>{ n=Math.min(n,a?a.length:0); let s=0; for(let j=0;j<n;j++) s+=a[j]; return n?s/n:null; };
 /* ---------- Deck Lab: szukanie lepszej wersji talii ---------- */
 const labSpec=keys=>({keys,star:LAB.star,atk:LAB.atk||null});
-const labEntry=(keys,ch)=>({keys,ch:ch||[],sig:labSig(keys),spec:labSpec(keys),res:{}});
+const labEntry=(keys,ch,meta)=>Object.assign({keys,ch:ch||[],sig:labSig(keys),spec:labSpec(keys),res:{}},meta?{pkg:meta.pkg||null,pkgName:meta.pkgName||null,group:meta.group||null}:{});
 const labMk=(e,q)=>({a:e.spec,b:q.spec});
 function labScore(e,opps,n){ let s=0; for(const o of opps) s+=o.w*labMean(e.res[o.k],n); return s; }
 function labDiff(v,b,opps,n){ let D=0, V=0; for(const o of opps){ const a=v.res[o.k], c=b.res[o.k]; let s=0, s2=0; for(let j=0;j<n;j++){ const d=a[j]-c[j]; s+=d; s2+=d*d; } const m=s/n, va=Math.max(0,s2/n-m*m)/Math.max(1,n-1); D+=o.w*m; V+=o.w*o.w*va; } return {D,se:Math.sqrt(V)}; }
@@ -113,7 +122,7 @@ function* labSearch(R){ const O=R.opps, S0=labBlk(O,0); let base=R.start, stale=
   R.phase="Gram wersję wyjściową"; R.rep=S0; yield* labNeed([base],S0,LAB_SEL,labMk); if(R.stop){ R.phase="Zatrzymano"; R.done=true; return; }
   labWeights(O,S0,base); R.startScore=labScore(base,S0,LAB_SEL); R.cur=base; R.curScore=R.startScore;
   const tabu=new Set();
-  while(!R.stop&&!labOut(R)&&stale<R.stale){ R.round++; const cands=labMutants(base.keys,LAB_CANDS,tabu,R.sense||(R.sense={rej:0,ex:[]})).map(m=>labEntry(m.keys,m.ch)); if(!cands.length){ R.note="Brak kart do zamiany – odblokuj więcej kart, dodaj kategorie albo wyłącz filtr „tylko działające”."; break; }
+  while(!R.stop&&!labOut(R)&&stale<R.stale){ R.round++; const cands=labMutants(base.keys,LAB_CANDS,tabu,R.sense||(R.sense={rej:0,ex:[]})).map(m=>labEntry(m.keys,m.ch,m)); if(!cands.length){ R.note="Brak kart do zamiany – odblokuj więcej kart, dodaj kategorie albo wyłącz filtr „tylko działające”."; break; }
     R.checked+=cands.length; let alive=cands;
     for(const st of LAB_STAGES){ R.phase=`Runda ${R.round}: ${alive.length} ${alive.length===1?"wersja":"wersje"} × ${st.n} partii z każdym rywalem`;
       yield* labNeed(alive,S0,st.n,labMk); if(R.stop) break;
@@ -124,13 +133,13 @@ function* labSearch(R){ const O=R.opps, S0=labBlk(O,0); let base=R.start, stale=
       const C=labBlk(O,R.round); R.phase=`Runda ${R.round}: potwierdzam najlepszą zmianę na ${LAB_CONF} nowych partiach z każdym rywalem`;
       yield* labNeed([base,best],C,LAB_CONF,labMk); if(R.stop) break; const d=labDiff(best,base,C,LAB_CONF);
       R.top=[{ch:best.ch,D:d.D,se:d.se,n:LAB_CONF}];
-      if(d.D>2*d.se&&d.D>0.005){ R.acc.push({ch:best.ch,D:d.D,se:d.se,round:R.round}); base=best; R.cur=best; R.curScore+=d.D; stale=0; tabu.clear(); continue; } }
+      if(d.D>2*d.se&&d.D>0.005){ R.acc.push({ch:best.ch,D:d.D,se:d.se,round:R.round,pkg:best.pkg||null,pkgName:best.pkgName||null,group:best.group||null}); base=best; R.cur=best; R.curScore+=d.D; stale=0; tabu.clear(); continue; } }
     stale++; for(const c of cands) tabu.add(c.sig); }
   if(!R.stop&&R.acc.length){ const F=labBlk(O,999); R.phase="Sprawdzam wynik na zupełnie nowych partiach"; yield* labNeed([R.start,R.cur],F,LAB_LAST,labMk);
     if(!R.stop){ R.rep=F; R.repN=LAB_LAST; R.startScore=labScore(R.start,F,LAB_LAST); R.curScore=labScore(R.cur,F,LAB_LAST); } }
   R.phase=R.stop?"Zatrzymano":R.note?"Koniec":labOut(R)?"Koniec – wykorzystano czas":"Koniec – kolejne zmiany już nic nie dają"; R.top=[]; R.done=true; }
 function labSum(R){ if(R.typ==="taktyki") return imitSum(R); if(R.typ==="karta") return labTcSum(R); if(R.typ==="bot") return botSum(R); if(R.typ==="poziomy") return botLvlSum(R); const S={typ:"lab",phase:R.phase,done:!!R.done,games:R.games,budget:R.budget,round:R.round,checked:R.checked,startScore:R.startScore,curScore:R.curScore,note:R.note||"",err:R.err||"",
-  acc:R.acc.map(a=>({ch:a.ch,D:a.D,se:a.se})),top:(R.top||[]).slice(0,3),sense:R.sense||null,ms:R.ms||0,name:R.name,star:R.star,atk:R.atk,goal:R.goal,keys:R.cur?R.cur.keys:null,
+  acc:R.acc.map(a=>({ch:a.ch,D:a.D,se:a.se,pkg:a.pkg||null,pkgName:a.pkgName||null,group:a.group||null})),top:(R.top||[]).slice(0,3),sense:R.sense||null,ms:R.ms||0,name:R.name,star:R.star,atk:R.atk,goal:R.goal,baseKeys:R.start?R.start.keys:null,keys:R.cur?R.cur.keys:null,softLockTodo:!!LAB.softLockTodo,
   repN:R.repN||LAB_SEL,opps:R.opps.map((o,i)=>{ const k=R.rep?R.rep[i].k:o.k; return {name:o.name,a:labMean(R.start.res[k],LAB_LAST),b:R.cur?labMean(R.cur.res[k],LAB_LAST):null}; })}; return S; }
 /* ---------- trening bota: wagi strojone grą samego ze sobą (nowe wagi kontra obecne, każda para talii z mety w obie strony) ---------- */
 const BOTW_SPACE={sGust:[0,20,2],sSalv:[0,15,1.5],sSearch:[0,12,1],sDraw:[0.3,2,0.15],sAccel:[0,10,1],sESearch:[0,10,1],sSwitch:[0,12,1],sMin:[0,4,0.5],swRatio:[1,2.5,0.15],retMax:[0,5,1],atLine:[0,150,15],atStep:[0,80,10],atAct:[0,80,10],atMiss:[0,30,3],iDrawHand:[4,12,1],bOther:[0,8,1],atKO:[0,200,20],atDoom:[0,100,10],retDoom:[0,1,1],bExLate:[0,3,1],laPz:[100,600,50],laHp:[0,150,15],laE:[0,40,4],laEvo:[0,60,8],laNoAct:[0,400,50],laHand:[0,10,1],laTh:[0,400,40],laThP:[0,150,15],laTho:[0,1.5,0.15],tgEvo:[0,150,15],tgEng:[0,120,10],tgE:[0,40,5],laMap:[0,300,25],bsMin:[100,300,25],ngMin:[100,250,15],sqK:[1,8,1],sqN:[0,300,20],sqTop:[1,12,1]}; /* la*: look 3 */
@@ -328,7 +337,7 @@ async function labServerRun(json){ const job=JSON.parse(json); for(let i=0;i<480
   else if(job.typ==="karta"){ await labLoadEff(); LAB.base={...job.base}; LAB.star=job.star; LAB.atk=job.atk||null; LAB.name=job.nazwa||"Talia"; LAB.locks={}; for(const k of job.locks||[]) LAB.locks[k]=true; LAB.noMarks=new Set(job.noMarks||[]); LAB.onlyOk=job.onlyOk!==false; LAB.goal="avg"; R=labTcRun(job); R.name=String(job.nazwa||"").split(":")[0]; it=labTcSearch(R); }
   else { await labLoadEff(); for(let i=0;i<40&&!(LAB.eff&&LAB.eff.zmieniono!==undefined);i++) await new Promise(r=>setTimeout(r,250));
     LAB.base={...job.base}; LAB.star=job.star; LAB.atk=job.atk||null; LAB.name=job.nazwa||"Talia"; LAB.locks={}; for(const k of job.locks||[]) LAB.locks[k]=true;
-    LAB.noMarks=new Set(job.noMarks||[]); LAB.onlyOk=job.onlyOk!==false; LAB.goal=job.goal==="min"?"min":"avg"; LAB.bold=Math.max(1,Math.min(4,job.bold|0||2)); LAB.cats=new Set(job.cats&&job.cats.length?job.cats:LAB_CATS.map(x=>x[0]));
+    LAB.noMarks=new Set(job.noMarks||[]); LAB.onlyOk=job.onlyOk!==false; LAB.softLockTodo=job.softLockTodo!==false; LAB.goal=job.goal==="min"?"min":"avg"; LAB.bold=Math.max(1,Math.min(4,job.bold|0||2)); LAB.cats=new Set(job.cats&&job.cats.length?job.cats:LAB_CATS.map(x=>x[0]));
     R=labMakeRun(job.opps||[],Math.max(0,Math.min(2,job.budget|0))); it=labSearch(R); }
   LAB.run=R; R.t0=performance.now();
   try{ for(;;){ const nx=it.next(); if(nx.done) break; const T=nx.value;
@@ -364,7 +373,33 @@ function labRunHtml(S,o){ if(!S) return ""; o=o||{};
   if(bot) h+=botWynik(S);
   if(!bot&&S.startScore!=null) h+=`<p class="labsc">Wygrane z wybranymi rywalami: <b>${mPct(S.startScore)}</b> → <b class="${S.curScore>S.startScore+.005?"ok":""}">${mPct(S.curScore)}</b>${S.goal==="min"?` <small>(liczone z naciskiem na najsłabsze pojedynki)</small>`:""}</p>`;
   if(bot) h+=`<p class="hint" style="font-size:12px">Nowa wersja bota gra przeciw obecnej i przeciw botowi pierwotnemu na ${S.pary} parach talii${S.ludzie?` (w tym ${S.ludzie} z partii, w których ludzie wygrali z botem)`:""}. Zostaje tylko wtedy, gdy wygrywa wyraźnie częściej.</p>`;
-  if(S.acc&&S.acc.length) h+=`<h4>${bot?"Zmiany w bocie, które pomogły":"Zmiany, które pomogły"}</h4>${bot?"":labNetDiffHtml(S.acc)}<ol class="labacc">${S.acc.map(a=>`<li>${chT(a.ch)} <b class="ok">${labPct(a.D)}</b> <small>±${(a.se*200).toFixed(1)}</small>${a.imit?` <small>· bliżej graczy o ${Math.round(a.imit*100)} pkt</small>`:""}</li>`).join("")}</ol>`;
+  if(S.acc&&S.acc.length){
+    let v3Items="";
+    if(bot){ v3Items=S.acc.map(a=>`<li>${chT(a.ch)} <b class="ok">${labPct(a.D)}</b> <small>±${(a.se*200).toFixed(1)}</small>${a.imit?` <small>· bliżej graczy o ${Math.round(a.imit*100)} pkt</small>`:""}</li>`).join(""); }
+    else {
+      let cur=S.baseKeys?{...S.baseKeys}:null;
+      const prior=(cur&&typeof LABV3!=="undefined"&&LABV3.metaPrior)?LABV3.metaPrior(cur):null;
+      v3Items=S.acc.map(a=>{
+        let extra="";
+        if(cur&&typeof LABV3!=="undefined"&&LABV3.explainSwap){
+          const nx={...cur};
+          for(const [r,x] of (a.ch||[])){ if(nx[r]>0){ nx[r]--; if(!nx[r]) delete nx[r]; } nx[x]=(nx[x]||0)+1; }
+          const ex=LABV3.explainSwap(cur,nx,{D:a.D,se:a.se,prior,pkgName:a.pkgName,group:a.group,softLocked:S.softLockTodo});
+          extra=` <span class="labv3-badge ${esc(ex.badgeCls)}">${esc(ex.label)}</span>`
+            +(ex.biasWarn&&ex.biasWarn.bias?`<div class="labv3-bwarn">⚠ ${esc(ex.biasWarn.message)}</div>`:"")
+            +`<span class="labv3-why">${esc(ex.text)}</span>`;
+          cur=nx;
+        }
+        return `<li>${chT(a.ch)} <b class="ok">${labPct(a.D)}</b> <small>±${(a.se*200).toFixed(1)}</small>${extra}</li>`;
+      }).join("");
+      if(S.baseKeys&&S.keys&&typeof labSwapBiasWarn==="function"){
+        const netB=labSwapBiasWarn(S.baseKeys,S.keys);
+        if(netB&&netB.bias) h+=`<h4>${bot?"Zmiany w bocie, które pomogły":"Zmiany, które pomogły"}</h4><p class="labv3-bwarn">⚠ ${esc(netB.message)}</p>${labNetDiffHtml(S.acc)}<ol class="labacc">${v3Items}</ol>`;
+        else h+=`<h4>${bot?"Zmiany w bocie, które pomogły":"Zmiany, które pomogły"}</h4>${labNetDiffHtml(S.acc)}<ol class="labacc">${v3Items}</ol>`;
+      } else h+=`<h4>${bot?"Zmiany w bocie, które pomogły":"Zmiany, które pomogły"}</h4>${labNetDiffHtml(S.acc)}<ol class="labacc">${v3Items}</ol>`;
+    }
+    if(bot) h+=`<h4>Zmiany w bocie, które pomogły</h4><ol class="labacc">${v3Items}</ol>`;
+  }
   if(bot&&S.imitN!=null) h+=`<p class="hint" style="font-size:12px">Nauka od ludzi: ${S.imitOn?`włączona (${S.imitN} wygranych partii)`:`jeszcze wyłączona – ${S.imitN}/${IMIT_MIN} wygranych partii z zapisem ruchów`}.</p>`;
   else if(S.round) h+=`<p class="hint">${S.done?"Żadna zmiana nie dała pewnej poprawy.":"Na razie żadna zmiana nie dała pewnej poprawy."}</p>`;
   if(!S.done&&S.top&&S.top.length) h+=`<h4>Teraz sprawdzam</h4><ul class="labtop">${S.top.map(t=>`<li>${chT(t.ch)} <b class="${t.D>0?"ok":"bad"}">${labPct(t.D)}</b> <small>po ${t.n.toLocaleString("pl-PL")} partiach</small></li>`).join("")}</ul>`;
@@ -422,7 +457,7 @@ function labCheck(){ if(!LAB.base) return false; if(labN(LAB.base)!==60){ toast(
   if(!LAB.cats.size){ toast("Zaznacz co najmniej jedną rzecz, którą Lab może zmieniać."); return false; } return true; }
 function labStart(){ if(!labCheck()) return; const R=LAB.run=labMakeRun(labOpps(),LAB.budget); renderLab(); labDriveLocal(R,labSearch(R),labRunPaint,()=>{ renderLab(); }); }
 async function labSrvStart(){ if(!labCheck()) return; const oi=labOpps();
-  const j=await labSrvPost("api/lab/zadanie",{typ:"lab",nazwa:LAB.name,base:LAB.base,star:LAB.star,atk:LAB.atk,locks:Object.keys(LAB.locks).filter(k=>LAB.locks[k]),opps:oi,rywale:oi.map(i=>TDECKS[i].name),goal:LAB.goal,budget:LAB.budget,bold:LAB.bold,cats:[...LAB.cats],onlyOk:LAB.onlyOk,noMarks:[...LAB.noMarks]});
+  const j=await labSrvPost("api/lab/zadanie",{typ:"lab",nazwa:LAB.name,base:LAB.base,star:LAB.star,atk:LAB.atk,locks:Object.keys(LAB.locks).filter(k=>LAB.locks[k]),opps:oi,rywale:oi.map(i=>TDECKS[i].name),goal:LAB.goal,budget:LAB.budget,bold:LAB.bold,cats:[...LAB.cats],onlyOk:LAB.onlyOk,softLockTodo:LAB.softLockTodo,noMarks:[...LAB.noMarks]});
   if(!j){ toast("Serwer nie przyjął zadania."); return; } toast("Wysłano na serwer – możesz zamknąć telefon."); LAB.view={id:j.id}; labPoll(); }
 function labSaveDeck(S){ if(!S||!S.keys) return; const id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const d={id,name:(S.name+" (Lab)").slice(0,60),cards:labToPids(S.keys),star:S.star,updated:Date.now()}; if(S.atk) d.atk=S.atk;
@@ -510,17 +545,21 @@ function labTcJob(){ const T=LAB.tc, ch=Object.entries(T.rem).filter(([,n])=>n>0
 async function labTcGo(where){ if(!labCheck()) return; const job=labTcJob();
   if(where==="srv"){ const j=await labSrvPost("api/lab/zadanie",job); if(!j){ toast("Serwer nie przyjął zadania."); return; } toast("Test karty wysłany na serwer."); LAB.view={id:j.id}; labPoll(); return; }
   const R=LAB.run=labTcRun(job); renderLab(); labDriveLocal(R,labTcSearch(R),labRunPaint,()=>renderLab()); }
-function renderLab(){ const el=$("#labMain"); if(!el) return; if(!READY){ el.innerHTML=`<p class="loading">Wczytuję karty…</p>`; return; } labLoadEff();
+function renderLab(){ const el=$("#labMain"); if(!el) return; if(!READY){ el.innerHTML=`<p class="loading">Wczytuję karty…</p>`; return; } labLoadEff(); if(typeof LABV3!=="undefined"&&LABV3.loadMeta36) LABV3.loadMeta36();
   const my=Object.values(DECKS).sort((a,b)=>(b.updated||0)-(a.updated||0)); if(!LAB.src) labSelect(my.length?"my:"+my[0].id:TDECKS.length?"td0":null);
   const opt=(v,l)=>`<option value="${esc(v)}"${v===LAB.src?" selected":""}>${esc(l)}</option>`, busy=LAB.run&&!LAB.run.done, dis=busy?" disabled":"";
   let h=labQwHtml(dis)+`<div class="gres"><label class="gside"><span>1. Talia do ulepszenia</span><select id="labSrc"${dis}>${my.length?`<optgroup label="Talie z Pokédexa">${my.map(d=>opt("my:"+d.id,d.name)).join("")}</optgroup>`:""}${TDECKS.length?`<optgroup label="Talie z turniejów">${TDECKS.map((d,i)=>opt("td"+i,d.name)).join("")}</optgroup>`:""}</select></label>`;
   if(!LAB.base){ el.innerHTML=h+`<p class="hint">Brak talii.</p></div><div id="labSrv">${labSrvHtml()}</div>`; labPoll(); return; }
-  const n=labN(LAB.base), items=Object.entries(LAB.base).map(([k,q])=>({k,q,c:BYKEY[k]})).filter(x=>x.c), lockN=items.filter(x=>LAB.locks[x.k]).reduce((a,x)=>a+x.q,0);
+  const slInfo=(typeof LABV3!=="undefined"&&LABV3.softLockTodo)?LABV3.softLockTodo(LAB.base,LAB.locks):null; LAB.softLockInfo=slInfo;
+  const slSet=new Set(LAB.softLockTodo&&slInfo?slInfo.allTodoKeys:[]);
+  const n=labN(LAB.base), items=Object.entries(LAB.base).map(([k,q])=>({k,q,c:BYKEY[k]})).filter(x=>x.c), lockN=items.filter(x=>LAB.locks[x.k]||slSet.has(x.k)).reduce((a,x)=>a+x.q,0);
   const ord={P:0,T:1,E:2}; items.sort((a,b)=>(ord[a.c.c]-ord[b.c.c])||(b.q-a.q)||a.c.n.localeCompare(b.c.n));
-  h+=`<p class="hint">${n}/60 kart · gwiazda: <b>${esc(LAB.star?labNm(LAB.star):"brak")}</b>${n!==60?` · <span class="bad">talia musi mieć 60 kart</span>`:""}</p></div>
+  const diagHtml=(typeof LABV3!=="undefined"&&LABV3.diagnoseHtml)?LABV3.diagnoseHtml(LAB.base,LAB.softLockTodo?slInfo:null):"";
+  h+=`<p class="hint">${n}/60 kart · gwiazda: <b>${esc(LAB.star?labNm(LAB.star):"brak")}</b>${n!==60?` · <span class="bad">talia musi mieć 60 kart</span>`:""}</p></div>${diagHtml}
   <div class="gres"><h3>2. Karty nietykalne 🔒</h3><p class="hint">Stuknij kartę, żeby ją zablokować. Zablokowanych kart Lab nie ruszy, a resztę będzie podmieniał. Zablokowane: <b>${lockN}</b> · do zmiany: <b>${n-lockN}</b></p>
+   <label class="labchk"><input type="checkbox" id="labSoftLock"${LAB.softLockTodo?" checked":""}${dis}> Chroń karty nieobsługiwane przez silnik${slInfo&&slInfo.todoCopies?` <small class="hint">(${slInfo.todoCopies} szt.)</small>`:""}</label>
    <div class="labbtns"><button class="btn" type="button" data-lablk="line"${dis}>🔒 Linia gwiazdy</button><button class="btn" type="button" data-lablk="poke"${dis}>🔒 Wszystkie Pokémony</button><button class="btn" type="button" data-lablk="none"${dis}>🔓 Odblokuj wszystko</button></div>
-   <div class="labcards">${items.map(x=>`<button type="button" class="labcard${LAB.locks[x.k]?" on":""}" data-labk="${esc(x.k)}" aria-pressed="${!!LAB.locks[x.k]}"${dis}><span class="lq">${x.q}×</span><span class="ln">${esc(x.c.n)}${x.k===LAB.star?" ⭐":""}${labBroken(x.c)?` <small class="bad" title="Efekt tej karty jeszcze nie działa w Gym">⚠</small>`:""}</span><span class="ll">${LAB.locks[x.k]?"🔒":"🔓"}</span></button>`).join("")}</div>
+   <div class="labcards">${items.map(x=>`<button type="button" class="labcard${LAB.locks[x.k]||slSet.has(x.k)?" on":""}" data-labk="${esc(x.k)}" aria-pressed="${!!(LAB.locks[x.k]||slSet.has(x.k))}"${dis}><span class="lq">${x.q}×</span><span class="ln">${esc(x.c.n)}${x.k===LAB.star?" ⭐":""}${labBroken(x.c)?` <small class="bad" title="Efekt tej karty jeszcze nie działa w Gym">⚠</small>`:""}</span><span class="ll">${LAB.locks[x.k]?"🔒":(slSet.has(x.k)?"🛡":"🔓")}</span></button>`).join("")}</div>
    <p class="labml">Co Lab może zmieniać:</p><div class="labopps">${LAB_CATS.map(([id,n])=>`<button type="button" class="labopp${LAB.cats.has(id)?" on":""}" data-labcat="${id}" aria-pressed="${LAB.cats.has(id)}"${dis}>${n}</button>`).join("")}</div>
    ${items.some(x=>labBroken(x.c))?`<p class="hint" style="font-size:12px">⚠ = efekt karty jeszcze nie działa w Gym, więc w symulacji ta karta jest słabsza niż naprawdę.</p>`:""}</div>`;
   const oi=new Set(labOpps()), tot=TDECKS.reduce((a,d)=>a+(parseInt(d.lists,10)||0),0)||1;
@@ -582,7 +621,7 @@ document.addEventListener("click",async e=>{ const t=e.target.closest("[data-lab
   else if(t.hasAttribute("data-labbot")){ const mn=Math.min(BOT_SRV_MAX,LAB.botMin); if(!confirm(`Trenować bota na serwerze (${botMinTxt(mn)})?\n\nJeśli nowa wersja wygra wyraźnie częściej, zastąpi bota poziomu Mistrz u wszystkich graczy.`)) return; const j=await labSrvPost("api/lab/zadanie",{typ:"bot",minuty:mn}); if(j){ toast("Trening bota wysłany na serwer."); LAB.view={id:j.id}; } else toast("Serwer nie przyjął zadania."); labPoll(); return; }
   if(LAB.run&&LAB.run.done) LAB.run=null;
   renderLab(); });
-document.addEventListener("change",e=>{ if(e.target.id==="labBotLook"){ LAB.botLook=e.target.checked; lsSet("lab-botlook",LAB.botLook?"1":"0"); return; } if(e.target.id==="labBotThr"){ LAB.botThr=+e.target.value; lsSet("lab-botthr",LAB.botThr); labSrvPaint(); return; } if(e.target.id==="labSrc"){ labSelect(e.target.value); renderLab(); } else if(e.target.id==="labOk"){ LAB.onlyOk=e.target.checked; } else if(e.target.id==="labBold"){ LAB.bold=+e.target.value; lsSet("lab-bold",LAB.bold); renderLab(); } });
+document.addEventListener("change",e=>{ if(e.target.id==="labBotLook"){ LAB.botLook=e.target.checked; lsSet("lab-botlook",LAB.botLook?"1":"0"); return; } if(e.target.id==="labBotThr"){ LAB.botThr=+e.target.value; lsSet("lab-botthr",LAB.botThr); labSrvPaint(); return; } if(e.target.id==="labSrc"){ labSelect(e.target.value); renderLab(); } else if(e.target.id==="labOk"){ LAB.onlyOk=e.target.checked; } else if(e.target.id==="labSoftLock"){ LAB.softLockTodo=e.target.checked; lsSet("lab-softlock",LAB.softLockTodo?"1":"0"); renderLab(); } else if(e.target.id==="labBold"){ LAB.bold=+e.target.value; lsSet("lab-bold",LAB.bold); renderLab(); } });
 /* hashchange dla labRoute wywołuje główny route() */
 document.addEventListener("input",e=>{ if(e.target.id==="labTcQ"){ LAB.tc.q=e.target.value; const r=$("#labTcRes"); if(r) r.innerHTML=labTcRes(); } else if(e.target.id==="labQwQ"){ LAB.qw.q=e.target.value; const r=$("#labQwRes"); if(r) r.innerHTML=labQwRes(); } });
 /* ==== koniec Deck Lab ==== */
