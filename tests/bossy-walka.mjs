@@ -14,7 +14,7 @@ let pg = await nowa(1280, 800);
 for (const diff of ["junior", "pro"]) { await wszystkie(pg, diff);
   for (const id of ["fire-3", "league-3", "johto-3", "fire-1"]) {
     const o = await pg.evaluate(async id => { const g = CAMP.data.gyms.concat(campLigi()).find(g => g.steps.some(s => s.id === id)); await campStartStep(g.id, g.steps.findIndex(s => s.id === id)); const G = GP.G, p = G.P[1], pole = [p.act, ...p.bench].filter(Boolean).flatMap(f => [f.c, ...(f.under || []), ...(f.att || [])]), all = [...p.hand, ...p.deck, ...p.prizes, ...(p.disc || []), ...pole].filter(Boolean), b = all.filter(c => c.boss && c.c === "P"); return { krok: GP.camp.step.id, n: all.length, b: b.map(c => c.k), start: b.some(c => p.hand.some(x => x.k === c.k) || pole.some(x => x.k === c.k)), ace: all.filter(c => c.ace && c.boss).map(c => c.k).join(), art: b.map(c => PRINTS[c.k].art).join(), wBazie: CARDS.some(c => /^boss-/.test(c.k)) }; }, id);
-    ok(`${diff} ${id}: 60 kart, ${id === "fire-1" ? "bez karty bossa" : "karta bossa na starcie"}`, o.krok === id && o.n === 60 && !o.wBazie && (id === "fire-1" ? !o.b.length : o.b.join() === `boss-${id}-${diff}` && o.ace === (diff === "pro" ? "boss-ace-" + id : "") && o.start && o.art === `img/boss/${id}${diff === "pro" ? "-pro" : ""}.webp`), o);
+    ok(`${diff} ${id}: 60 kart, ${id === "fire-1" ? "bez karty bossa" : "karta bossa na starcie"}`, o.krok === id && o.n === 60 && !o.wBazie && (id === "fire-1" ? !o.b.length : o.b.join() === `boss-${id}-${diff}` && o.ace === (diff === "pro" ? "boss-ace-" + id : "") && o.start && /^blob:/.test(o.art)), o);
     if (id === "fire-3" && diff === "junior") await zrzut(pg, "walka");
     await pg.evaluate(() => { campBackToMap(); renderGym(); });
   } }

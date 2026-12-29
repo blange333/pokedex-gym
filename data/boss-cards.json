@@ -93,7 +93,18 @@
     "ex": true
    },
    "trainer": "Blaine",
-   "place": "Cinnabar Gym"
+   "place": "Cinnabar Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/me/me06/020/high.webp",
+    "kadr": [
+     50,
+     80,
+     500,
+     306
+    ],
+    "autor": "GOSSAN",
+    "karta": "me06-020"
+   }
   },
   {
    "id": "boss-elec-3",
@@ -187,7 +198,18 @@
     "ex": true
    },
    "trainer": "Lt. Surge",
-   "place": "Vermilion Gym"
+   "place": "Vermilion Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv02/064/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Teeziro",
+    "karta": "sv02-064"
+   }
   },
   {
    "id": "boss-dark-3",
@@ -279,7 +301,18 @@
     "ex": true
    },
    "trainer": "Sabrina",
-   "place": "Shadow Gym"
+   "place": "Shadow Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/me/me01/056/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Bun Toujo",
+    "karta": "me01-056"
+   }
   },
   {
    "id": "boss-dragon-3",
@@ -363,7 +396,18 @@
     "ex": true
    },
    "trainer": "Lance",
-   "place": "Indigo Plateau"
+   "place": "Indigo Plateau",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv03.5/149/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Sanosuke Sakuma",
+    "karta": "sv03.5-149"
+   }
   },
   {
    "id": "boss-league-1",
@@ -457,7 +501,18 @@
     "ex": true
    },
    "trainer": "Bruno",
-   "place": "Indigo Plateau"
+   "place": "Indigo Plateau",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv03.5/068/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Ryuta Fuse",
+    "karta": "sv03.5-068"
+   }
   },
   {
    "id": "boss-league-2",
@@ -541,7 +596,18 @@
     "ex": true
    },
    "trainer": "Cynthia",
-   "place": "Sinnoh League"
+   "place": "Sinnoh League",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/swsh/swsh9/109/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Nurikabe",
+    "karta": "swsh9-109"
+   }
   },
   {
    "id": "boss-league-3",
@@ -635,7 +701,18 @@
     "ex": true
    },
    "trainer": "Ash",
-   "place": "Indigo Plateau"
+   "place": "Indigo Plateau",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/swsh/swshp/SWSH039/high.webp",
+    "kadr": [
+     50,
+     80,
+     500,
+     306
+    ],
+    "autor": "Hitoshi Ariga",
+    "karta": "swshp-SWSH039"
+   }
   },
   {
    "id": "boss-water-3",
@@ -729,7 +806,18 @@
     "ex": true
    },
    "trainer": "Lorelei",
-   "place": "Wave Gym"
+   "place": "Wave Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/swsh/swsh1/41/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "MAHOU",
+    "karta": "swsh1-41"
+   }
   },
   {
    "id": "boss-grass-3",
@@ -821,7 +909,18 @@
     "ex": true
    },
    "trainer": "Erika",
-   "place": "Celadon Gym"
+   "place": "Celadon Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv03/002/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Haru Akasaka",
+    "karta": "sv03-002"
+   }
   },
   {
    "id": "boss-psychic-3",
@@ -913,7 +1012,18 @@
     "ex": true
    },
    "trainer": "Caitlin",
-   "place": "Unova League"
+   "place": "Unova League",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv10.5w/043/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Mousho",
+    "karta": "sv10.5w-043"
+   }
   },
   {
    "id": "boss-fighting-3",
@@ -1007,7 +1117,18 @@
     "ex": true
    },
    "trainer": "Brock",
-   "place": "Pewter Gym"
+   "place": "Pewter Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv03.5/095/high.webp",
+    "kadr": [
+     50,
+     80,
+     500,
+     306
+    ],
+    "autor": "Shin Nagasawa",
+    "karta": "sv03.5-095"
+   }
   },
   {
    "id": "boss-johto-1",
@@ -1099,7 +1220,18 @@
     "ex": true
    },
    "trainer": "Misty",
-   "place": "Cerulean Gym"
+   "place": "Cerulean Gym",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sv/sv03.5/054/high.webp",
+    "kadr": [
+     50,
+     80,
+     500,
+     306
+    ],
+    "autor": "Taira Akitsu",
+    "karta": "sv03.5-054"
+   }
   },
   {
    "id": "boss-johto-2",
@@ -1193,7 +1325,18 @@
     "ex": true
    },
    "trainer": "Gary",
-   "place": "Indigo Plateau"
+   "place": "Indigo Plateau",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/sm/sm9/25/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Hitoshi Ariga",
+    "karta": "sm9-25"
+   }
   },
   {
    "id": "boss-johto-3",
@@ -1285,7 +1428,18 @@
     "ex": true
    },
    "trainer": "Harrison",
-   "place": "Silver Conference"
+   "place": "Silver Conference",
+   "obraz": {
+    "url": "https://assets.tcgdex.net/en/swsh/swsh3/24/high.webp",
+    "kadr": [
+     91,
+     100,
+     459,
+     286
+    ],
+    "autor": "Ryuta Fuse",
+    "karta": "swsh3-24"
+   }
   }
  ],
  "stadiums": [
