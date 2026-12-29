@@ -2,6 +2,7 @@
 // test_bot_tactics_yt.mjs – deterministyczne testy reguł YT w 09c-gym-engine.js (ytIono, ytEng, ytStall, ytDenyEx, bSpr).
 // Uruchomienie: node tests/test_bot_tactics_yt.mjs
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -267,6 +268,87 @@ check("T09 bSpr: ogranicza słabe Basici <=70 HP przeciwko zagrożeniu spreadem"
   })()`);
   assert.equal(res.off, true, `bez bSpr bot wystawiłby ${res.weak}`);
   assert.equal(res.on, false, `z bSpr bot nie powinien wystawiać ${res.weak} przeciwko Dragapult ex`);
+});
+
+// 6. Odporność na rotację (2028+): czysto strukturalne rozpoznawanie silników i darmowego odwrotu
+check("Rotacja 2028: ytEng wykrywa fikcyjną kartę Chrono Owl ex wyłącznie po tekście Zdolności", () => {
+  const res = ev(P, `(() => {
+    const vanilla2 = CARDS.find(c => c && c.c === "P" && (c._prizes || 1) === 2 && !(c.ab || []).length && (c.hp || 0) <= 210 && (c.hp || 0) >= 120 && c.stage === "Basic");
+    if (!vanilla2) throw new Error("Brak zwykłego 2-nagrodowca");
+    const run = (ytEng, supMode) => {
+      const { g, p0, p1 } = __YT.newGame({ ytEng, sqV: 0, ngV: 0, bmV: 0, ytStall: 0 });
+      p0.act = __YT.mk("Dragapult ex", { e: ["Fire", "Psychic"] }, 0);
+      p1.act = __YT.mk(vanilla2, { e: ["Fire", "Fire"] }, 1);
+      p1.act.dmg = Math.max(0, p1.act.c.hp - 180);
+      const chronoOwl = {
+        c: "P", n: "Chrono Owl ex", stage: "Basic", hp: 200, t: ["Colorless"], rc: 1,
+        _prizes: 2, ex: true, at: [], _atks: [], _dmg: 0, _S: {}, _roles: [], _owner: 1,
+        ab: [{ ty: "Ability", n: "Chrono Draw", e: "Once during your turn, you may draw 2 cards." }],
+      };
+      if (supMode === "sup") chronoOwl._sup = chronoOwl.ab[0].e;
+      p1.bench = [__YT.mk(chronoOwl, { dmg: 10 }, 1)];
+      p0.hand = [__YT.card("Boss's Orders", 0)];
+      __YT.setPrizes(p0, 4); __YT.setPrizes(p1, 4);
+      return g.botAdvice(0).gust;
+    };
+    return { off: run(0, "sup"), onSup: run(1, "sup"), onAbOnly: run(1, "ab") };
+  })()`);
+  assert.equal(res.off, null, `bez ytEng nie powinien wyciągać Chrono Owl ex, dostał ${res.off}`);
+  assert.equal(res.onSup, "Chrono Owl ex", `z ytEng i _sup powinien wyciągnąć Chrono Owl ex, dostał ${res.onSup}`);
+  assert.equal(res.onAbOnly, "Chrono Owl ex", `z ytEng i samym polem ab powinien wyciągnąć Chrono Owl ex, dostał ${res.onAbOnly}`);
+});
+
+check("Rotacja 2028: ytStall wykrywa fikcyjną kartę Gravity Field Mon i chroni Basici przed Boss Stallem", () => {
+  const res = ev(P, `(() => {
+    const mkMon = (o) => Object.assign({
+      c: "P", stage: "Basic", hp: 200, t: ["Colorless"], rc: 1,
+      _prizes: 1, at: [], _atks: [], _dmg: 0, _S: {}, _roles: [], _owner: 1, ab: [], _sup: "",
+    }, o);
+    const run = (withGravity, withStage1) => {
+      const { g, p0, p1 } = __YT.newGame({ ytStall: 1, sqV: 0, ngV: 0, bmV: 0 });
+      p0.act = __YT.mk("Dreepy", { e: ["Psychic"] }, 0);
+      p1.act = __YT.mk("Dreepy", {}, 1);
+      const anchor = mkMon({ n: "Anchor Tortoise", rc: 3 });
+      p1.bench = [__YT.mk(anchor, {}, 1)];
+      if (withGravity) {
+        const grav = mkMon({
+          n: "Gravity Field Mon", rc: 2,
+          ab: [{ ty: "Ability", n: "Gravity Field", e: "Your Basic Pokémon in play have no Retreat Cost." }],
+          _sup: "Your Basic Pokémon in play have no Retreat Cost.",
+        });
+        p1.bench.push(__YT.mk(grav, {}, 1));
+      }
+      if (withStage1) {
+        const s1 = mkMon({ n: "Heavy Golem 2028", stage: "Stage 1", rc: 3 });
+        p1.bench.push(__YT.mk(s1, {}, 1));
+      }
+      p0.hand = [__YT.card("Boss's Orders", 0)];
+      p1.hand = [__YT.card("Dreepy", 1), __YT.card("Dreepy", 1)];
+      __YT.setPrizes(p0, 4); __YT.setPrizes(p1, 4);
+      return g.botAdvice(0).gust;
+    };
+    return { noGravity: run(false, false), withGravity: run(true, false), withGravityAndStage1: run(true, true) };
+  })()`);
+  assert.equal(res.noGravity, "Anchor Tortoise", `bez Gravity Field Mon powinien stallować Anchor Tortoise, dostał ${res.noGravity}`);
+  assert.equal(res.withGravity, null, `z Gravity Field Mon nie powinien stallować Basiców, dostał ${res.withGravity}`);
+  assert.equal(res.withGravityAndStage1, "Heavy Golem 2028", `z Gravity Field Mon powinien wybrać Stage 1, dostał ${res.withGravityAndStage1}`);
+});
+
+check("Kod yt* w 09c-gym-engine.js nie zawiera sztywnych nazw kart z 2026 roku", () => {
+  const src = fs.readFileSync(path.join(ROOT, "src", "js", "09c-gym-engine.js"), "utf8");
+  assert.equal(src.includes("YT_ENG_RE"), false, "YT_ENG_RE nie powinno istnieć w 09c-gym-engine.js");
+  const ytLines = src
+    .split("\n")
+    .filter(line => /\bYT_[A-Z0-9_]+|\byt[A-Z]\w*/.test(line))
+    .map(line => line.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/, ""));
+  const ytCode = ytLines.join("\n");
+  const forbidden = [
+    "Fezandipiti", "Pidgeot", "Drakloak", "Kirlia", "Latias", "Noctowl", "Bibarel",
+    "Squawkabilly", "Mew ex", "Gardevoir", "Zoroark", "Ogerpon", "Dudunsparce",
+    "Lunatone", "Genesect", "Iono", "Judge", "Unfair Stamp",
+  ];
+  const hits = forbidden.filter(name => new RegExp("\\b" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(ytCode));
+  assert.deepEqual(hits, [], `wykryto sztywne nazwy kart w kodzie yt*: ${hits.join(", ")}`);
 });
 
 console.log(`test_bot_tactics_yt: OK (${passed} testów, 0 błędów JS)`);

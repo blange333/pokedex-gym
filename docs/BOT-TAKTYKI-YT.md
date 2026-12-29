@@ -20,10 +20,10 @@ Dokumentacja wdrożenia **Tor 2 (Część 2)**: katalog 16 taktyk turniejowych P
 | ID | Priorytet | Kategoria | Reguła | Status w `09c-gym-engine.js` |
 | --- | --- | --- | --- | --- |
 | T01 | P0 | disruption | Timing `Iono`/`Judge`/`Unfair Stamp`: premiuj gdy `o.hand >= 5` lub `o.prizes <= 2`; nie marnuj gdy `o.hand <= 2 && o.prizes >= 4`. | **Wdrożone** (`ytIono: 1`, `supBest` + `xItemPlan`) |
-| T02 | P0 | gust | Engine sniping: dodatkowa premia w `tgVal` dla silników dobierania/wsparcia na ławce (`Fezandipiti ex`, `Pidgeot ex`, `Drakloak`, `Kirlia`, `Latias ex`, `Noctowl`, `Bibarel`, `Squawkabilly ex`, `Mew ex`, plus role `_S` i obecne talie mety). | **Wdrożone** (`ytEng: 1`, `tgVal` + `ytIsEng`) |
+| T02 | P0 | gust | Engine sniping: dodatkowa premia w `tgVal` dla silników dobierania/wsparcia na ławce wykrywanych **w 100% strukturalnie** po polach i tekście Zdolności (bez żadnych nazw kart). | **Wdrożone** (`ytEng: 1`, `tgVal` + `ytIsEng`) |
 | T03 | P0 | gust | Przegrywając w nagrodach, zachowuj slot Supportera używając itemowego gusta (`Counter Catcher`) zamiast `Boss's Orders`. | Katalog (przyszła iteracja) |
 | T04 | P0 | prize_map | Zostawienie rannego 2-nagrodowca pod multi-KO, gdy rywal ma gotowe `Fezandipiti ex` lub `Unfair Stamp`. | Katalog (przyszła iteracja) |
-| T05 | P0 | checkmate | Boss Stall / Retreat Lock: bez korzystnego KO i przy `o.hand <= 3` wyciągnij wsparcie bez energii z `rcOf(d) >= 2` (z pominięciem Basiców pod `Latias ex`). | **Wdrożone** (`ytStall: 1`, `gustPlan0`) |
+| T05 | P0 | checkmate | Boss Stall / Retreat Lock: bez korzystnego KO i przy `o.hand <= 3` wyciągnij wsparcie bez energii z `rcOf(d) >= 2` (z pominięciem Basiców pod dowolną Zdolnością darmowego wycofania `/Basic Pok[eé]mon in play have no Retreat Cost/i`). | **Wdrożone** (`ytStall: 1`, `gustPlan0`) |
 | T06 | P0 | sequencing | Dobieraj zdolnościami zanim przeszukasz talię (topdeck przed Nest/Ultra Ball/Fighting Gong). | Katalog (częściowo już w `botTurn0`) |
 | T07 | P1 | prize_map | Deny 2-2-2: przy `o.prizes <= 2` nie dokładaj pasywnych 2-nagrodowych `ex` na ławkę, jeśli nie są potrzebne do ataku/KO (nie blokuje gdy ławka pusta). | **Wdrożone** (`ytDenyEx: 1`, `benchUp`) |
 | T08 | P1 | sequencing | Odchudź stół (`Night Stretcher`, ewolucje, energia) przed resetem/odrzuceniem ręki (`Iono`/`Research`). | Katalog (przyszła iteracja) |
@@ -40,9 +40,10 @@ Dokumentacja wdrożenia **Tor 2 (Część 2)**: katalog 16 taktyk turniejowych P
 
 - Wszystkie 5 parametrów znajduje się w `BOTW_DEF` i domyślnie ma wartość `1`:
   `bSpr:1, ..., ytIono:1, ytEng:1, ytStall:1, ytDenyEx:1`.
-- W obecnym zbiorze `data/cards.json` aktywnymi kartami disruption są m.in. `Judge` (`_S.draw.both`), `Unfair Stamp` (`_S.ustamp`) oraz `Team Rocket's Archer` (`_S.ustamp`); reguła `ytIono` obsługuje również `Iono` po nazwie (`/^Iono$/i`) i flagę `D.both && !D.harl`.
-- `ytIsEng(c)` łączy flagi `_S` (`draw`, `search`, `tutor`, `accel`, `adrena`, `lunar`, `skyline`), tekst `_sup` o redukcji kosztu wycofania oraz listę `YT_ENG_RE` (`Fezandipiti ex`, `Pidgeot ex`, `Drakloak`, `Kirlia`, `Latias ex`, `Noctowl`, `Bibarel`, `Squawkabilly ex`, `Mew ex`, `Gardevoir ex`, `N's Zoroark ex`, `Teal Mask Ogerpon ex`, `Dudunsparce`, `Lunatone`, `Genesect ex`).
-- Testy jednostkowe: [`tests/test_bot_tactics_yt.mjs`](../tests/test_bot_tactics_yt.mjs) — **9/9 testów OK, 0 błędów JS** (deterministyczna weryfikacja `ytIono` dla `Judge` i `Unfair Stamp`, `ytEng` dla `Fezandipiti ex` i `Noctowl` z `Jewel Seeker`, `ytStall`, `ytDenyEx` wraz z ochroną przed pustą ławką oraz `bSpr`).
+- W obecnym zbiorze `data/cards.json` aktywnymi kartami disruption są m.in. `Judge` (`_S.draw.both`), `Unfair Stamp` (`_S.ustamp`) oraz `Team Rocket's Archer` (`_S.ustamp`); reguła `ytIono` jest **w 100% strukturalna** (flaga `D.both` lub wzorzec tasowania rąk obu graczy bez `D.harl`, zero sztywnych nazw kart).
+- `ytIsEng(c)` jest **w 100% strukturalne i odporne na każdą przyszłą rotację** (ZERO nazw konkretnych kart): wykrywa silniki na Ławce po polach `c._S` (`abDraw`, `abSearch`, `abAcc`, `abFreeRc` oraz istniejące role `draw`/`search`/`tutor`/`accel`/`adrena`/`lunar`/`skyline`), `c._roles` (`draw`, `searchP`, `accel`) i tekście Zdolności (`c._sup`, fallback `c.ab` dla `ty === "Ability"`): dobieranie, wyszukiwanie w talii, przegląd wierzchu talii na rękę, akceleracja Energii oraz darmowe wycofanie drużyny.
+- `ytStall` sprawdza darmowe wycofanie Basiców strukturalnie (`S.abFreeRc`, `S.skyline` lub `/Basic Pok[eé]mon in play have no Retreat Cost/i` w tekście Zdolności dowolnego Pokémona rywala na stole).
+- Testy jednostkowe: [`tests/test_bot_tactics_yt.mjs`](../tests/test_bot_tactics_yt.mjs) — **12/12 testów OK, 0 błędów JS** (deterministyczna weryfikacja `ytIono`, `ytEng`, `ytStall`, `ytDenyEx`, `bSpr`, test odporności na rotację 2028 dla fikcyjnych kart `Chrono Owl ex` i `Gravity Field Mon` oraz strażnik braku sztywnych nazw kart z 2026 r. w kodzie `yt*`).
 - Zgodność przy wyłączonych flagach (`ytIono:0, ytEng:0, ytStall:0, ytDenyEx:0, bSpr:0`): `pages-live` vs `origin/main:index.html` (`tests/boty-node.js zgodne`, `n=100`) = **100/100 identycznych partii, `bledy: [0,0]`**.
 
 ## 3. Użycie narzędzia `tools/yt-taktyki.py`
