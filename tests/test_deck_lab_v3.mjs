@@ -90,6 +90,33 @@ check("Zero hardcoded card names or static HP/package tables in 12d-deck-lab-v3.
     "Hilda",
     "Lillie's Determination",
     "Adrena-Brain",
+    "Precious Trolley",
+    "Energy Search",
+    "Excited Dive",
+    "Cheren",
+    "Friends in Paldea",
+    "Firebreather",
+    "Dusknoir",
+    "Dusclops",
+    "Duskull",
+    "Greninja",
+    "Starmie",
+    "Skarmory",
+    "Talonflame",
+    "Alakazam",
+    "Zoroark",
+    "Lucario",
+    "Rayquaza",
+    "Cynthia",
+    "Arven",
+    "Team Rocket",
+    "Gladion",
+    "Great Tusk",
+    "Raging Bolt",
+    "Roaring Moon",
+    "Flutter Mane",
+    "Miraidon",
+    "Koraidon",
   ];
   for (const term of forbidden) {
     eq(SRC_12D.includes(term), false, `Found forbidden hardcoded token in 12d-deck-lab-v3.js: ${term}`);
@@ -452,6 +479,177 @@ check("Test 2 (fictional 2028 rotation): discovers HP thresholds, PMI/Lift, cros
     eq(Object.values(m.keys).reduce((a, b) => a + b, 0), 60, `2028 mutant ${m.pkgName} != 60`);
   }
   console.log(`    rot2028 hp=[${bms.join(",")}] meta=[${hoSk.name} lift=${hoSk.lift}] sem=${semPkgs.length} mutants=${muts28.length}`);
+});
+
+/* ==================== 4. Deck Lab v3.1 regression tests ==================== */
+check("v3.1: zero foreign Pokemon lines injected, _inferPackageGroup never marks evo/attacker as konsystencja", () => {
+  // Real 2026 Dragapult deck must NOT receive foreign evolution lines (e.g., Froakie/Frogadier/Greninja, Staryu/Starmie, Duskull/Dusclops/Dusknoir, Team Rocket's, etc.)
+  const byName = new Map();
+  for (const c of realCardsData) {
+    const cur = byName.get(c.n);
+    if (!cur || ((c.e || "").length > (cur.e || "").length)) byName.set(c.n, c);
+  }
+  const dragKeys = {};
+  for (const [q, rawName] of realT36[0].list) {
+    const nm = rawName.replace(/^(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal) Energy$/, "Basic $1 Energy");
+    const c = byName.get(nm);
+    if (c) dragKeys[c.k] = (dragKeys[c.k] || 0) + q;
+  }
+  const pkgs = realCtx.LABV3.discoverPackages(dragKeys);
+  const deckPokeNames = new Set(Object.keys(dragKeys).filter((k) => realByKey[k] && realByKey[k].c === "P").map((k) => realByKey[k].n));
+  for (const p of pkgs.filter((x) => x.source === "meta")) {
+    for (const sp of p.cards) {
+      const c = realByKey[sp.k];
+      if (c && c.c === "P" && (c.stage === "Stage 1" || c.stage === "Stage 2" || c.ev)) {
+        ok(deckPokeNames.has(c.n) || deckPokeNames.has(c.ev), `Foreign evo Pokemon ${c.n} leaked into meta pkg ${p.name}`);
+      }
+    }
+  }
+  const allMeta = realCtx.LABV3.discoverMetaPackages();
+  for (const p of allMeta) {
+    if (p.hasEvo || p.hasAttacker) {
+      ok(p.group !== "konsystencja", `Evolution/attacker meta pkg ${p.name} wrongly grouped as konsystencja`);
+    }
+  }
+});
+
+check("v3.1: protects existing ACE SPEC from being displaced or removed", () => {
+  const aceA = { k: "ace-a", n: "Alpha Emblem", c: "T", sub: "Tool", ace: true, e: "The Pokémon this card is attached to gets +100 HP." };
+  const aceB = { k: "ace-b", n: "Omega Emblem", c: "T", sub: "Item", ace: true, e: "Search your deck for up to 3 Basic Pokémon and put them onto your Bench." };
+  const cats = Object.assign({}, MOCK_CARDS, { "ace-a": aceA, "ace-b": aceB });
+  const mMeta = {
+    decks: [
+      { id: "m1", name: "M1", lists: 100, list: [[4, "Alpha Seed"], [4, "Alpha Mid"], [3, "Alpha Drake ex"], [1, "Omega Emblem"], [4, "Call Signal"]] },
+      { id: "m2", name: "M2", lists: 100, list: [[4, "Alpha Seed"], [4, "Alpha Mid"], [3, "Alpha Drake ex"], [1, "Omega Emblem"], [4, "Call Signal"]] },
+    ],
+    use: {},
+  };
+  const aceCtx = makeSandbox({
+    BYKEY: cats,
+    META_DATA: mMeta,
+    TDECKS: [],
+    LAB: { eff: { todo: {}, czesciowo: {} }, locks: {}, onlyOk: true, softLockTodo: true, star: "p-a3", noMarks: new Set() },
+  });
+  const baseWithAce = Object.assign({}, MOCK_BASE_60, { "ace-a": 1, "t-fill-8": 1 });
+  const muts = aceCtx.LABV3.packageMutants(baseWithAce, {}, 10, {});
+  ok(muts.length >= 2, "Expected legal mutants");
+  for (const m of muts) {
+    eq(m.keys["ace-a"] || 0, 1, `Existing ACE SPEC removed by ${m.pkgName}`);
+    eq(m.keys["ace-b"] || 0, 0, `Foreign ACE SPEC injected by ${m.pkgName}`);
+  }
+});
+
+check("v3.1: weak Supporters, Energy Search, bloated/dead/missing Energy diagnosis & senseIssues removal priority", () => {
+  const weakCards = {
+    "p-b":    { k: "p-b",    n: "Volt Pup",      c: "P", stage: "Basic", hp: 80, t: ["Lightning"], _dmg: 90, _atks: [{ need: { Lightning: 1 }, eff: 90 }] },
+    "p-s2":   { k: "p-s2",   n: "Volt Alpha ex", c: "P", stage: "Stage 2", ev: "Volt Pup Mid", hp: 310, ex: true, t: ["Lightning"], _dmg: 220, _atks: [{ need: { Lightning: 1, Fire: 1 }, eff: 220 }] },
+    "p-s1":   { k: "p-s1",   n: "Volt Pup Mid",  c: "P", stage: "Stage 1", ev: "Volt Pup", hp: 110, t: ["Lightning"], _dmg: 60 },
+    "t-wdraw":{ k: "t-wdraw",n: "Tiny Draw",     c: "T", sub: "Supporter", e: "Draw 3 cards." },
+    "t-heal": { k: "t-heal", n: "Warm Tea",      c: "T", sub: "Supporter", e: "Heal 70 damage from your Active Pokémon." },
+    "t-sdraw":{ k: "t-sdraw",n: "Grand Refresh", c: "T", sub: "Supporter", e: "Shuffle your hand into your deck. Then, draw 6 cards." },
+    "t-es":   { k: "t-es",   n: "Zap Finder",    c: "T", sub: "Item", e: "Search your deck for a Basic Energy card, reveal it, and put it into your hand." },
+    "t-ps":   { k: "t-ps",   n: "Mon Finder",    c: "T", sub: "Item", e: "Search your deck for a Pokémon, reveal it, and put it into your hand." },
+    "t-dead": { k: "t-dead", n: "Ghost Belt",    c: "T", sub: "Tool", e: "The Ghost's Pokémon this card is attached to gets +70 HP." },
+    "e-l":    { k: "e-l",    n: "Basic Lightning Energy", c: "E", basicE: true, t: ["Lightning"], _etype: "Lightning" },
+    "e-f":    { k: "e-f",    n: "Basic Fire Energy",      c: "E", basicE: true, t: ["Fire"], _etype: "Fire" },
+    "e-m":    { k: "e-m",    n: "Basic Metal Energy",     c: "E", basicE: true, t: ["Metal"], _etype: "Metal" },
+    "t-fi1":  { k: "t-fi1",  n: "Small Balm 1",  c: "T", sub: "Item", e: "Heal 30 damage from 1 of your Pokémon." },
+    "t-fi2":  { k: "t-fi2",  n: "Small Balm 2",  c: "T", sub: "Item", e: "Heal 30 damage from 1 of your Pokémon." },
+    "t-fi3":  { k: "t-fi3",  n: "Small Balm 3",  c: "T", sub: "Item", e: "Heal 30 damage from 1 of your Pokémon." },
+    "t-fi4":  { k: "t-fi4",  n: "Small Balm 4",  c: "T", sub: "Item", e: "Heal 30 damage from 1 of your Pokémon." },
+    "t-fi5":  { k: "t-fi5",  n: "Small Balm 5",  c: "T", sub: "Item", e: "Heal 30 damage from 1 of your Pokémon." },
+    "t-fi6":  { k: "t-fi6",  n: "Small Balm 6",  c: "T", sub: "Item", e: "Heal 30 damage from 1 of your Pokémon." },
+  };
+  const weakDeck = {
+    "p-b": 4, "p-s1": 1, "p-s2": 3,
+    "t-wdraw": 4, "t-heal": 4,
+    "t-es": 4, "t-ps": 1, "t-dead": 1,
+    "t-fi1": 4, "t-fi2": 4, "t-fi3": 4, "t-fi4": 4, "t-fi5": 4, "t-fi6": 2,
+    "e-l": 12, "e-m": 4,
+  }; // total = 60
+  eq(Object.values(weakDeck).reduce((a, b) => a + b, 0), 60);
+  const wCtx = makeSandbox({
+    BYKEY: weakCards,
+    META_DATA: { decks: [], use: {} },
+    TDECKS: [],
+    LAB: { eff: { todo: {}, czesciowo: {} }, locks: {}, onlyOk: true, softLockTodo: true, star: "p-s2", noMarks: new Set() },
+    labSense: () => new Map([["t-dead", "brak Pokémonów Ghost's"], ["e-m", "nieużywana Energia Metal"]]),
+  });
+  const diag = wCtx.LABV3.diagnoseDeck(weakDeck);
+  const codes = new Set(diag.symptoms.map((s) => s.code));
+  ok(codes.has("low_sup"), "Weak Supporters (draw-3 / heal) must trigger low_sup");
+  ok(codes.has("low_search"), "Energy Search must NOT mask low_search");
+  ok(codes.has("bloated_energy"), ">12 Energy without turbo must trigger bloated_energy");
+  ok(codes.has("dead_energy"), "Unused Metal Energy must trigger dead_energy");
+  ok(codes.has("missing_energy_type"), "Missing Fire Energy must trigger missing_energy_type");
+  ok(codes.has("slow_evo"), "4-1-3 without evo-skip must trigger slow_evo");
+  const muts = wCtx.LABV3.packageMutants(weakDeck, {}, 6, { preferGroups: diag.targetGroups });
+  ok(muts.length >= 1, "Expected at least 1 mutant");
+  const firstRem = new Set(muts[0].ch.map(([r]) => r));
+  ok(firstRem.has("t-dead") || firstRem.has("e-m"), "senseIssues dead card must be prioritized for removal");
+});
+
+check("v3.1: self-bench Ability skips missing pre-evo check, broken line unlocks Stage 1, prize HP & classifySwap", () => {
+  // 1) labSense skips self-bench Ability when Mega is in play
+  const startIdx = SRC_12.indexOf("const LAB_TY=");
+  const endIdx = SRC_12.indexOf("/* legalność wersji talii:");
+  const labSenseBlock = SRC_12.slice(startIdx, endIdx);
+  const sbCards = {
+    "p-sb": { k: "p-sb", n: "Sky Bird ex", c: "P", stage: "Stage 2", ev: "Mid Bird", ex: true, t: ["Colorless"],
+              ab: [{ n: "Dive In", e: "Once during your turn, if this Pokémon is in your hand, and if you have any Colorless Mega Evolution Pokémon ex in play, you may use this Ability. Put this Pokémon onto your Bench." }] },
+    "p-mg": { k: "p-mg", n: "Mega Col", c: "P", stage: "Basic", ex: true, mega: true, t: ["Colorless"] },
+  };
+  const sCtx = vm.createContext({ BYKEY: sbCards, lineOf: (c) => [c.n], Set, Map, Object, Array, String, RegExp });
+  vm.runInContext(labSenseBlock, sCtx);
+  eq(sCtx.labSense({ "p-sb": 2, "p-mg": 2 }).has("p-sb"), false, "Self-bench Ability with Mega in play must not be flagged");
+  eq(sCtx.labSense({ "p-sb": 2 }).has("p-sb"), true, "Self-bench Ability requiring Mega without Mega in play should be flagged");
+
+  // 2) labLockLine unlocks under-represented Stage 1 in broken Stage 2 line
+  const lockFnStart = SRC_12.indexOf("function labLockLine()");
+  const lockFnEnd = SRC_12.indexOf("function labSaveLocks");
+  const lockCode = SRC_12.slice(lockFnStart, lockFnEnd);
+  const lnCards = {
+    "l0": { k: "l0", n: "Seed", c: "P", stage: "Basic" },
+    "l1": { k: "l1", n: "Bud", c: "P", stage: "Stage 1", ev: "Seed" },
+    "l2": { k: "l2", n: "Bloom ex", c: "P", stage: "Stage 2", ev: "Bud", ex: true },
+  };
+  const labObj = { star: "l2", base: { l0: 4, l1: 1, l2: 2 }, locks: {} };
+  const lCtx = vm.createContext({ BYKEY: lnCards, LAB: labObj, lineOf: () => ["Seed", "Bud", "Bloom ex"], labSaveLocks: () => {}, Set, Object, Array, String, Math });
+  vm.runInContext(lockCode, lCtx);
+  lCtx.labLockLine();
+  eq(!!labObj.locks.l0, true, "Intact Basic should remain locked");
+  eq(!!labObj.locks.l1, false, "Under-copied Stage 1 (4-1-2, no skip) should stay unlocked for additions");
+  eq(!!labObj.locks.l2, true, "Star Stage 2 should remain locked");
+
+  // 3) metaHpBenchmarksByPrize & copy-attack mainAttacker & weak classifySwap
+  const byP = realCtx.LABV3.metaHpBenchmarksByPrize();
+  ok(Array.isArray(byP[2]) && byP[2].length >= 1 && Array.isArray(byP[3]) && byP[3].length >= 1, "Expected 2-prize and 3-prize HP benchmarks");
+  const weakSwap = Object.assign({}, MOCK_BASE_60, { "t-fill-8": 1, "t-weird": 1 });
+  const lowArchPrior = {
+    archetypeCount: 10,
+    archetypeSim: 0.25,
+    scoreOf: () => ({ rate: 0.1, globalRate: 0.05, count: 1, globalCount: 1, weight: 0.2 }),
+  };
+  const cls = V3.classifySwap(MOCK_BASE_60, weakSwap, { D: 0.03, se: 0.01 }, lowArchPrior);
+  ok(cls.tag !== "potwierdzona", `Weak 10% match with sim=0.25 must not be potwierdzona, got ${cls.tag}`);
+
+  // 4) mainAttacker resolves copy-attack damage instead of switching to support/secondary Pokemon
+  const cpCards = {
+    "cp-star": { k: "cp-star", n: "Owner's Ace ex", c: "P", stage: "Stage 1", ev: "Owner's Cub", ex: true, _owner: "Owner's", hp: 280, t: ["Darkness"],
+                 at: [{ n: "Mirror Move", cost: ["Darkness", "Darkness"], e: "Choose 1 of your Benched Owner's Pokémon's attacks and use it as this attack." }] },
+    "cp-sub":  { k: "cp-sub",  n: "Owner's Cub",    c: "P", stage: "Basic", _owner: "Owner's", hp: 70, t: ["Darkness"], _dmg: 20 },
+    "cp-big":  { k: "cp-big",  n: "Owner's Giant",  c: "P", stage: "Basic", _owner: "Owner's", hp: 130, t: ["Dragon"], _dmg: 250 },
+    "e-d":     { k: "e-d",     n: "Basic Darkness Energy", c: "E", basicE: true, t: ["Darkness"], _etype: "Darkness" },
+  };
+  const cpCtx = makeSandbox({
+    BYKEY: cpCards,
+    META_DATA: { decks: [], use: {} },
+    TDECKS: [],
+    LAB: { eff: { todo: {}, czesciowo: {} }, locks: {}, onlyOk: true, softLockTodo: true, star: "cp-star", noMarks: new Set() },
+  });
+  const cpDiag = cpCtx.LABV3.diagnoseDeck({ "cp-star": 4, "cp-sub": 4, "cp-big": 2, "e-d": 8 });
+  eq(cpDiag.mainAttacker.name, "Owner's Ace ex", "mainAttacker must remain the chosen star");
+  eq(cpDiag.bestDmg, 250, "Copy-attack damage should resolve to Benched Owner's Giant (250)");
 });
 
 console.log(`test_deck_lab_v3: OK (${passed} checks, ${assertions} assertions)`);
