@@ -192,6 +192,7 @@
    "js/12-deck-lab.js",
    "js/12b-deck-lab-credibility.js",
    "js/12c-deck-lab-ab.js",
+   "js/12d-deck-lab-v3.js",
    "js/13-gym-play-mp.js",
    {
     "path": "js/13c-mp2.js",
