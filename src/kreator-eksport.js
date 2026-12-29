@@ -48,6 +48,7 @@ export async function exportCardBlob(card, imgDataUrlMap, mime = "image/png", ba
   const needFiles = new Set();
   const T0 = { stadium: "Stadium", supporter: "Supporter", item: "Item", tool: "Tool", tm: "Item", ace: "AceSpec", energy: "Energy" }[rm.typ];
   needFiles.add("plyty/" + (T0 || rm.t) + ".webp");
+  if (!T0) needFiles.add("plyty/fan/" + rm.t + ".webp");
   if (rm.ab && rm.ab.length) needFiles.add("ability.webp");
   for (const [, f] of KV.KROJE) needFiles.add("font/" + f);
   for (const ty of KV.TYPY) needFiles.add("energie/" + ty + (ty === "Darkness" || ty === "Metal" ? ".svg" : ".webp"));

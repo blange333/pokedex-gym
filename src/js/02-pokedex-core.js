@@ -19,8 +19,16 @@ function buildFilters(){
   document.querySelectorAll("[data-mf]").forEach(b=>b.onclick=()=>{MF[b.dataset.mf]=!MF[b.dataset.mf];refresh()});
   let mfT=null; const mfNum=()=>{clearTimeout(mfT);mfT=setTimeout(()=>{MF.atkOp=$("#mfAtkOp").value;MF.atkN=$("#mfAtkN").value;MF.rcOp=$("#mfRcOp").value;MF.rc=$("#mfRc").value;refresh()},250)};
   for(const id of ["#mfAtkOp","#mfAtkN","#mfRcOp","#mfRc"]){ $(id).addEventListener("input",mfNum); $(id).addEventListener("change",mfNum); }
-  buildSub();
+  buildSub(); buildFan();
 }
+/* Karty z kreatora: filtr wspólny dla Pokédexu i edytora talii, także w trybie prostym. Bez własnych kart grupa jest ukryta. */
+const fanMoje=()=>CARDS.filter(c=>c.fan&&!c.obca).length;
+function buildFan(){ const g=$("#gFan"), f=$("#fFan"); if(!g||!f) return; const n=fanMoje(); g.hidden=!n; if(!n) S.fan="";
+  f.innerHTML=[["","Wszystkie"],["tak",`Tylko fanowskie (${n})`],["nie","Bez fanowskich"]].map(([v,l])=>`<button type="button" class="chip" data-fan="${v}" aria-pressed="${(S.fan||"")===v}">${l}</button>`).join("");
+  f.querySelectorAll("button").forEach(b=>b.onclick=()=>{ S.fan=b.dataset.fan; refresh(); });
+  const fs=$("#fSet"), o=fs&&fs.querySelector('option[value="FAN"]'); if(fs&&n&&!o&&SETS.FAN){ const x=document.createElement("option"); x.value="FAN"; x.textContent=`${SETS.FAN.n} (FAN)`; fs.append(x); } else if(o&&!n){ if(S.set==="FAN"){ S.set=""; fs.value=""; } o.remove(); } }
+let fanT=null; /* wiele kart naraz (start strony, import) = jedno odświeżenie */
+function fanZmiana(){ if(typeof READY==="undefined"||!READY) return; clearTimeout(fanT); fanT=setTimeout(()=>{ buildFan(); const n=S.shown; refresh(); while(S.shown<Math.min(n,LIST.length)) renderMore(); },60); }
 function buildSub(){
   const fs=$("#fSub"),fr=$("#fRule");fs.innerHTML="";fr.innerHTML="";
   const cat=S.cat;
@@ -37,11 +45,14 @@ function syncChips(){
   document.querySelectorAll("#viewSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===VIEW)));
   document.body.classList.toggle("vlist",VIEW==="list"&&!S.alb&&!S.arc); $("#grid").style.setProperty("--tile",TILE+"px"); if($("#arcGrid")) $("#arcGrid").style.setProperty("--tile",TILE+"px"); if($("#sizeR")) $("#sizeR").value=TILE;
   [["#fSub",S.sub],["#fRule",S.rule],["#fType",S.type],["#fMark",S.mark],["#mfAtkT",MF.atkT],["#mfWeak",MF.weak]].forEach(([sel,set])=>document.querySelectorAll(sel+" .chip").forEach(b=>b.setAttribute("aria-pressed",set.has(b.dataset.v))));
+  document.querySelectorAll("#fFan [data-fan]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fan===(S.fan||""))));
   $("#fPrints").setAttribute("aria-pressed",S.prints);$("#fInDeck").setAttribute("aria-pressed",S.inDeck);
   document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang)); { const ls=document.getElementById("langSel"); if(ls) ls.value=S.lang; const kl=document.getElementById("kntLang"); if(kl) kl.value=S.lang; document.querySelectorAll("[data-gymlang]").forEach(x=>{ x.textContent=S.lang==="en"?"EN":"PL"; x.setAttribute("aria-pressed",String(S.lang==="en")); }); }
   $("#sortSel").value=S.sort;
 }
 function matches(c){
+  if(c.obca) return false; /* karta rywala z pokoju multi: tylko na czas gry */
+  if(S.fan&&(S.fan==="tak")!==!!c.fan) return false;
   if(S.cat&&c.c!==S.cat) return false;
   if(S.type.size&&!(c.t||[]).some(t=>S.type.has(t))) return false;
   if(ADV){
@@ -78,7 +89,7 @@ function compute(){
   if(S.alb&&S.albH){ const hv=albHave(), w=S.albH==="h"; LIST=out.filter(x=>hv.has(x.p.id)===w); return; }
   LIST=out;
 }
-function activeFilters(){ return (S.q?1:0)+(S.cat?1:0)+S.type.size+(ADV?S.sub.size+S.rule.size+S.mark.size+(S.set?1:0)+(S.hpMin?1:0)+(S.hpMax?1:0)+(S.prints?1:0)+(S.inDeck?1:0)+moreCount():0); }
+function activeFilters(){ return (S.q?1:0)+(S.cat?1:0)+(S.fan?1:0)+S.type.size+(ADV?S.sub.size+S.rule.size+S.mark.size+(S.set?1:0)+(S.hpMin?1:0)+(S.hpMax?1:0)+(S.prints?1:0)+(S.inDeck?1:0)+moreCount():0); }
 function paintReset(){ const n=activeFilters(), b=$("#resetTop"); if(!b) return; b.disabled=!n; b.innerHTML=(typeof uiIcon==="function"?uiIcon("close")+" ":"")+(n?`Wyczyść filtry (${n})`:"Wyczyść filtry"); b.title=n?"Pokaż znowu wszystkie karty":"Żaden filtr nie jest włączony"; }
 function refresh(){ syncChips(); paintReset(); compute(); S.shown=0; $("#grid").innerHTML=""; renderMore();
   const nU=new Set(LIST.map(x=>x.c.k)).size;

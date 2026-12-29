@@ -101,7 +101,7 @@
     for (const a of c.at || []) if (a.e) FAN_ZDANIA.set(a.e, zdania(a.e));
     prepFanCard(c);
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
-    ensureSet();
+    ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return c;
   }
 
@@ -114,7 +114,7 @@
       if (ix >= 0) CARDS.splice(ix, 1);
     }
     REGISTERED.delete(k);
-    ensureSet();
+    ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return !!rec;
   }
 
@@ -379,7 +379,7 @@
     let n = 0;
     for (const f of fanCards) {
       if (!f || !f.k || REGISTERED.has(f.k)) continue;
-      fanDodaj(f, f.img_url || "");
+      const obca = fanDodaj(f, f.img_url || ""); if (obca) obca.obca = 1;
       ROOM_TEMP.add(f.k);
       n++;
     }

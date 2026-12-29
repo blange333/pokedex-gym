@@ -286,6 +286,9 @@ jobs:
       - name: Pytania z samym napisem to przyciski, a nie karty
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/wybor-przyciski.mjs
 
+      - name: Filtr kart fanowskich w Pokédexie i edytorze talii
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/filtr-fanowskie.mjs
+
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
 
