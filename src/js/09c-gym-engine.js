@@ -362,7 +362,7 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     p.prizes=p.deck.splice(p.deck.length-6,6); }
   function finishSetup(){ let wt=null; for(const p of P){ const o=P[1-p.i]; if(!o.mull) continue; if(H!=null&&p.i===H){ wt={p,k:o.mull}; continue; } draw(p,o.mull); } /* bugi-b2: mulligan – dobranie opcjonalne */
     if(wt){ const base=wt.p.hand.find(Boolean)||wt.p.deck[wt.p.deck.length-1]; const fin2=()=>{ cur=(opt.first!=null?opt.first:(r()<.5?0:1)); first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); };
-      if(base&&!(typeof GP!=="undefined"&&GP&&GP.pvp)){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n,rew:1}); /* rew: okno pokazuje rewers, nie kartę */
+      if(base&&!(typeof GP!=="undefined"&&GP&&GP.pvp)){ const ops=[]; for(let n=wt.k;n>=0;n--) ops.push({c:Object.assign({},base,{n:n?`Dobierz ${n} ${n===1?"kartę":n<5?"karty":"kart"}`:"Nie dobieraj",k:"mull#"+n}),y:n,tx:1}); /* tx: sam napis jest wyborem, więc okno pokazuje przyciski, a nie karty */
         pick(`Rywal miał mulligan ×${wt.k}: możesz dobrać ${wt.k===1?"1 dodatkową kartę":"do "+wt.k+" dodatkowych kart"}.`,ops,1,1,sel=>{ const n=sel[0].y; if(n) draw(wt.p,n); lg&&lg(n?`Mulligan rywala: dobierasz ${n} ${n===1?"dodatkową kartę":"dodatkowe karty"}.`:"Mulligan rywala: nie dobierasz dodatkowych kart."); fin2(); }); return; }
       draw(wt.p,wt.k); fin2(); return; } // zasady: za każdy mulligan rywala 1 karta (opcjonalnie – bot i gracz zawsze biorą)
     cur=(opt.first!=null?opt.first:(r()<.5?0:1)); first=cur; lg&&lg(`<b>${esc(P[cur].name)}</b> zaczyna grę.`); }
@@ -613,11 +613,14 @@ const digOk=(d,x)=>!!x&&(d.any||(d.poke&&x.c==="P"&&(!d.poke.type||(x.t||[]).inc
     if(o&&all(o).includes(d)&&d.c.stage==="Basic"){ const cw=all(o).map(g=>!wtOff(g)&&(g.c._sup||"").match(/As long as you have at least (\d+) other (.+?) in play, all of your Basic \{([GRWLPFDMNC])\} Pokémon take (\d+) less damage/i)&&{g,m:(g.c._sup||"").match(/As long as you have at least (\d+) other (.+?) in play, all of your Basic \{([GRWLPFDMNC])\} Pokémon take (\d+) less damage/i)}).find(z=>z&&all(o).filter(h=>h!==z.g&&h.c.n===z.m[2]).length>=+z.m[1]&&(d.c.t||[]).includes(z.m[3]==="C"?"Colorless":SYMT[z.m[3]])); if(cw) x=Math.max(0,x-+cw.m[4]); } // seria 25: Curly Wall
     return x; }
 /* @if !cf11 */
-  const atkL=f=>{ if(pwrSave(f)||handLk(f)||slack(f)||frig(f)||RUL.cantAtk(f)) return []; let b=(f.c._atks||[]).filter(a=>T===2||!/only if you go second, and only during your first turn/i.test(a.e||a.t||"")); /* seria 127 */ if(f.tool&&f.tool._tmAt&&!(STAD&&STAD.c.n==="Jamming Tower")&&(f.tool.n!=="Core Memory"||f.c.n==="Mega Zygarde ex")) b=b.concat(f.tool._tmAt.map(a=>Object.assign({},a,{_from:f.tool.n}))); /* boty 07 */ if((f.under||[]).length){ const q0=P.find(x=>x.act===f||x.bench.includes(f)); if(q0&&all(q0).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^Each of your evolved Pokémon can use any attack from its previous Evolutions/i.test(x.e||"")))) b=b.concat(f.under.filter(c=>c&&c.c==="P").flatMap(c=>(c._atks||[]).map(a=>Object.assign({},a,{_from:c.n})))); } /* seria 62: Memory Dive */ if(!(f.c.ab||[]).some(a=>/can use the attacks of any of your Benched Pokémon/i.test(a.e||""))) return b; const q=P.find(x=>x.act===f); if(!q) return b; // seria 10: Mew ex
+  const atkL0=f=>{ if(pwrSave(f)||handLk(f)||slack(f)||frig(f)||RUL.cantAtk(f)) return []; let b=(f.c._atks||[]).filter(a=>T===2||!/only if you go second, and only during your first turn/i.test(a.e||a.t||"")); /* seria 127 */ if(f.tool&&f.tool._tmAt&&!(STAD&&STAD.c.n==="Jamming Tower")&&(f.tool.n!=="Core Memory"||f.c.n==="Mega Zygarde ex")) b=b.concat(f.tool._tmAt.map(a=>Object.assign({},a,{_from:f.tool.n}))); /* boty 07 */ if((f.under||[]).length){ const q0=P.find(x=>x.act===f||x.bench.includes(f)); if(q0&&all(q0).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^Each of your evolved Pokémon can use any attack from its previous Evolutions/i.test(x.e||"")))) b=b.concat(f.under.filter(c=>c&&c.c==="P").flatMap(c=>(c._atks||[]).map(a=>Object.assign({},a,{_from:c.n})))); } /* seria 62: Memory Dive */ if(!(f.c.ab||[]).some(a=>/can use the attacks of any of your Benched Pokémon/i.test(a.e||""))) return b; const q=P.find(x=>x.act===f); if(!q) return b; // seria 10: Mew ex
 /* @else */
-  const atkL=f=>{ if(pwrSave(f)||handLk(f)||slack(f)||frig(f)||RUL.cantAtk(f)) return []; let b=(f.c._atks||[]).filter(a=>T===2||!/only if you go second, and only during your first turn/i.test(a.e||a.t||"")); /* seria 127 */ if(f.tool&&f.tool._tmAt&&!toolOff(f.tool)&&(f.tool.n!=="Core Memory"||f.c.n==="Mega Zygarde ex")) b=b.concat(f.tool._tmAt.map(a=>Object.assign({},a,{_from:f.tool.n}))); /* boty 07 */ if((f.under||[]).length){ const q0=P.find(x=>x.act===f||x.bench.includes(f)); if(q0&&all(q0).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^Each of your evolved Pokémon can use any attack from its previous Evolutions/i.test(x.e||"")))) b=b.concat(f.under.filter(c=>c&&c.c==="P").flatMap(c=>(c._atks||[]).map(a=>Object.assign({},a,{_from:c.n})))); } /* seria 62: Memory Dive */ if(!(f.c.ab||[]).some(a=>/can use the attacks of any of your Benched Pokémon/i.test(a.e||""))) return b; const q=P.find(x=>x.act===f); if(!q) return b; // seria 10: Mew ex
+  const atkL0=f=>{ if(pwrSave(f)||handLk(f)||slack(f)||frig(f)||RUL.cantAtk(f)) return []; let b=(f.c._atks||[]).filter(a=>T===2||!/only if you go second, and only during your first turn/i.test(a.e||a.t||"")); /* seria 127 */ if(f.tool&&f.tool._tmAt&&!toolOff(f.tool)&&(f.tool.n!=="Core Memory"||f.c.n==="Mega Zygarde ex")) b=b.concat(f.tool._tmAt.map(a=>Object.assign({},a,{_from:f.tool.n}))); /* boty 07 */ if((f.under||[]).length){ const q0=P.find(x=>x.act===f||x.bench.includes(f)); if(q0&&all(q0).some(g=>!wtOff(g)&&(g.c.ab||[]).some(x=>/^Each of your evolved Pokémon can use any attack from its previous Evolutions/i.test(x.e||"")))) b=b.concat(f.under.filter(c=>c&&c.c==="P").flatMap(c=>(c._atks||[]).map(a=>Object.assign({},a,{_from:c.n})))); } /* seria 62: Memory Dive */ if(!(f.c.ab||[]).some(a=>/can use the attacks of any of your Benched Pokémon/i.test(a.e||""))) return b; const q=P.find(x=>x.act===f); if(!q) return b; // seria 10: Mew ex
 /* @endif */
     return b.concat(q.bench.flatMap(g=>(g.c._atks||[]).map(a=>Object.assign({},a,{_from:g.c.n})))); };
+  /* taki sam cudzy atak (np. kilka Slowbro na Ławce) pokazujemy raz; różne ataki o tej samej nazwie zostają */
+  const atkSig=a=>[a.n,a.base,a.bonus,a.times?1:0,a.cost,JSON.stringify(a.need||{}),a.e].join("|"), uniqA=L=>{ if(!L.some(a=>a._from)) return L; const S=new Set(L.filter(a=>!a._from).map(atkSig)); return L.filter(a=>{ if(!a._from) return true; const k=atkSig(a); if(S.has(k)) return false; S.add(k); return true; }); };
+  const atkL=f=>uniqA(atkL0(f));
 /* @if cf11 */
   const atks=f=>atkL(f).filter(a=>{ const fx=atkFx(a); return a.base>0||a.bonus>0||fx.corrode||fx.drag||fx.perHand||fx.perOH||fx.perEAll||fx.copy||fx.seek||fx.salvo||fx.tt||fx.koCond||fx.koSix||fx.hack||fx.memLock||fx.hydra||(CF41.matcha()&&fx.matcha); }); /* 41: S120 Matcha Spin */
 /* @else */
@@ -1120,7 +1123,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(atkFx(b.a).copy&&!b.a._cp){ const cp=atkFx(b.a).copy, L=cp==="@tera"?(o.act&&o.act.c.tera?(o.act.c._atks||[]).filter(a=>!atkFx(a).copy).map(a=>Object.assign({},a,{_cp:1,_from:o.act.c})):[]):p.bench.filter(g=>cp==="*"||g.c.n.startsWith(cp+" ")).flatMap(g=>(g.c._atks||[]).filter(a=>!atkFx(a).copy).map(a=>Object.assign({},a,{_cp:1,_from:g.c})));  // seria 13
       if(!L.length){ lg&&lg(`${esc(p.name)}: ${nm(f.c)} – „${esc(b.a.n)}” nic nie robi (brak ataków do skopiowania).`); return; }
       const run=a=>{ lg&&lg(`${esc(p.name)}: ${nm(f.c)} używa „${esc(b.a.n)}” – kopiuje atak „${esc(a.n)}” (${nm(a._from)}).`); attack(p,o,a); };
-      if(p.i===H) return pickOne(`„${b.a.n}”: który atak ${atkFx(b.a).copy==="@tera"?"rywala":"z Ławki"} użyć?`,L.map((a,i)=>({c:Object.assign({},a._from,{n:`${a.n} – ${a._from.n}`,k:a._from.k+"#"+i}),a})),s1=>run(s1.a));
+      if(p.i===H) return pickOne(`„${b.a.n}”: który atak ${atkFx(b.a).copy==="@tera"?"rywala":"z Ławki"} użyć?`,uniqA(L).map((a,i)=>({c:Object.assign({},a._from,{n:`${a.n} – ${a._from.n}`,k:a._from.k+"#"+i}),a,tx:a._from.n})),s1=>run(s1.a));
       let best=L[0],bv=-1; for(const a of L){ const v=dmgOf(f,a,o.act,p,o); if(v>bv){bv=v;best=a;} } return run(best); }
     if(atkFx(b.a).seek&&!b.a._cp){ const c=p.deck.length?p.deck.pop():null; // seria 17: Seek Inspiration
       if(!c){ lg&&lg(`${esc(p.name)}: ${nm(f.c)} – „${esc(b.a.n)}”: talia pusta, nic się nie dzieje.`); return; }
@@ -1128,7 +1131,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       const L=c.c==="P"&&!(c.ex||c.mega)?(c._atks||[]).filter(a=>!atkFx(a).copy&&!atkFx(a).seek).map(a=>Object.assign({},a,{_cp:1,_from:c})):[];
       if(!L.length){ lg&&lg("… to nie Pokémon bez Rule Box – atak nic więcej nie robi."); return; }
       const run=a=>{ lg&&lg(`… używa ataku „${esc(a.n)}” (${nm(a._from)}).`); attack(p,o,a); };
-      if(p.i===H) return pickOne(`„${b.a.n}”: który atak ${c.n} użyć?`,L.map((a,i)=>({c:Object.assign({},c,{n:`${a.n} – ${c.n}`,k:c.k+"#s"+i}),a})),s1=>run(s1.a));
+      if(p.i===H) return pickOne(`„${b.a.n}”: który atak ${c.n} użyć?`,L.map((a,i)=>({c:Object.assign({},c,{n:`${a.n} – ${c.n}`,k:c.k+"#s"+i}),a,tx:1})),s1=>run(s1.a));
       let best=L[0],bv=-1; for(const a of L){ const v=dmgOf(f,a,o.act,p,o); if(v>bv){bv=v;best=a;} } return run(best); }
     { const fq=atkFx(b.a); if(fq.optDE&&!b.a._ask){ const X=fq.optDE; /* bugi-b2: Metallic Hammer – „You may discard” */
       if(p.i===H&&optDEk(f,X)>0) return ynPick(`${b.a.n}: odrzucić ${X.ty?Math.min(X.n,optDEk(f,X))+" Energii "+X.ty:"wszystkie Energie ("+optDEk(f,X)+")"} z ${f.c.n} i zadać o ${X.b} więcej obrażeń?`,f.c,y=>attack(p,o,Object.assign({},b.a,{_ask:1,_optY:y?1:0})));
@@ -1326,7 +1329,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       if(hum) return pickOne("Claw of Darkness: którą kartę z ręki rywala odrzucić?",L.map(c=>({c})),s1=>fin(s1.c)); fin(L.slice().sort((x,y)=>cVal(o,y)-cVal(o,x))[0]); });
     if(fx.memLock) q.push(nx=>{ const d=o.act; if(!d||d.dmg>=hpOf(d)||rocky(d)||(d.rest===T-1&&d.restA==="all")) return nx(); const L=atkL(d); if(!L.length) return nx();
       const fin=a=>{ d.rest=T-1; d.restA=a.n; lg&&lg(`… ${nm(d.c)} nie użyje „${esc(a.n)}” w następnej turze.`); nx(); };
-      if(hum) return pickOne("Który atak zablokować?",L.map(a=>({f:d,c:Object.assign({},d.c,{n:`${d.c.n}: ${a.n}`}),a})),s1=>fin(s1.a)); const b=bestAtk(d,o,p); fin(b?b.a:L[L.length-1]); });
+      if(hum) return pickOne("Który atak zablokować?",L.map(a=>({f:d,c:Object.assign({},d.c,{n:`${d.c.n}: ${a.n}`}),a,tx:1})),s1=>fin(s1.a)); const b=bestAtk(d,o,p); fin(b?b.a:L[L.length-1]); });
 /* @if !cf11 */
     if(fx.healTera) q.push(nx=>{ for(const g of all(p)) if(g.c.tera&&g.dmg>0&&!hLock(p,g)){ lg&&lg(`… ${nm(g.c)} leczy ${g.dmg}.`); g.dmg=0; } nx(); }); /* boty 07 */
     if(fx.healAll) q.push(nx=>{ for(const g of all(p)){ if(g.dmg>0&&!hLock(p,g)){ const h=Math.min(hx(fx.healAll),g.dmg); g.dmg-=h; lg&&lg(`… ${nm(g.c)} leczy ${h}.`); } } nx(); });
@@ -2832,7 +2835,7 @@ function fxBranchVal(ctx,L){ let v=0; for(const it of L){ if(it.n.op!=="choose_c
 /* @endif */
 function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||[]; const run=i=>fxRun(ctx,opts[i]||[],nx); const lab=i=>(q.options&&q.options[i]&&q.options[i].label)||("opcja "+(i+1));
   if(p.i!==H){ const sc=opts.map(L=>fxBranchVal(ctx,L)); let b=0; sc.forEach((v,i)=>{ if(v>sc[b]) b=i; }); fxLog(`… ${esc(p.name)} wybiera: ${lab(b)}.`); return run(b); }
-  return pick(q.prompt||"Wybierz opcję",opts.map((L,i)=>({c:Object.assign({},c,{n:lab(i),k:(c.k||"")+"#opt"+i}),y:i})),1,1,sel=>{ fxLog(`Wybierasz: ${lab(sel[0].y)}.`); run(sel[0].y); }); }
+  return pick(q.prompt||"Wybierz opcję",opts.map((L,i)=>({c:Object.assign({},c,{n:lab(i),k:(c.k||"")+"#opt"+i}),y:i,tx:1})),1,1,sel=>{ fxLog(`Wybierasz: ${lab(sel[0].y)}.`); run(sel[0].y); }); }
 /* flow-4g2-eng-end */
 /* @if cf11 */
 /* flow-cf11-eng-start */
@@ -2984,7 +2987,7 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
     if(!o.act){ if(o.koNT!==T||!o.bench.length||o.i===H) return; promote(o,p); }
     f.flT=T; const L=atkInfo(f,p,o).filter(x=>x.ok); if(!L.length||!o.act) return;
     lg&&lg(`… ${nm(f.c)}: Festival Lead – drugi atak.`);
-    if(p.i===H) return pick("Festival Lead: zaatakować drugi raz?",L.map(x=>({c:Object.assign({},f.c,{n:`${x.a.n} – ${x.xs}`,k:f.c.k+"#fl"+x.i}),a:x.a})),0,1,sel=>{ if(sel[0]) attack(p,o,sel[0].a); });
+    if(p.i===H) return pick("Festival Lead: zaatakować drugi raz?",L.map(x=>({c:Object.assign({},f.c,{n:`${x.a.n} – ${x.xs}`,k:f.c.k+"#fl"+x.i}),a:x.a,tx:1,dm:x.xs})),0,1,sel=>{ if(sel[0]) attack(p,o,sel[0].a); });
     const b=bestAtk(f,p,o); if(b&&b.x>0) attack(p,o,b.a); }
   const uniqE=d=>[...new Map(d.att.filter(x=>x&&x.c==="E").map(x=>[x.k,x])).values()]; // różne karty Energii przyłączone do Pokémona
   const lastE=d=>{ for(let i=d.att.length-1;i>=0;i--) if(d.att[i]&&d.att[i].c==="E") return d.att[i]; return null; };
@@ -3531,7 +3534,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     max=Math.min(max,options.length); min=Math.min(min,max); if(!options.length) title+=" – nie ma pasujących kart"; PEND={title,options,min,max,then,p:H}; } /* p = kto wybiera (Multiplayer) */
   function choose(idx){ const P0=PEND; if(!P0) return; PEND=null; P0.then(idx.filter(i=>P0.options[i]).map(i=>P0.options[i])); afterHuman(); }
   function afterHuman(){ const p=P[H]; if(!PEND){ benchChecks(); } }
+  /* zaległy wybór z Amulet of Hope / Final Chain; true = pokazano pytanie */
+  function amuletPick(p){ if(OVER||PEND||!p.amuQ||!p.amuQ.length) return false; const Q=p.amuQ.shift(), D=p.deck.filter(Boolean); if(!D.length) return amuletPick(p); const h0=H, ty={P:0,T:1,E:2}; H=p.i;
+    pick(`${Q.nz}: weź z talii ${Q.n===1?"kartę":"do "+Q.n+" kart"} na rękę`,D.sort((a,b)=>ty[a.c]-ty[b.c]||a.n.localeCompare(b.n)).map(c=>({c})),0,Q.n,sel=>{ const got=sel.map(s=>s.c); for(const c of got) p.deck.splice(p.deck.indexOf(c),1); p.hand.push(...got); shuffleArr(p.deck,r); lg&&lg(`${esc(Q.nz)}: ${esc(p.name)} bierze z talii ${got.length} ${got.length===1?"kartę":got.length?"karty":"kart"}${!opt.pvp&&got.length?` (${got.map(x=>nm(x)).join(", ")})`:""}.`); }); H=h0; return true; }
   function benchChecks(){ checkWin();
+    for(const p of opt.pvp?[P[cur],P[1-cur]]:H!=null?[P[H]]:[]) if(p&&amuletPick(p)) return;
     if(opt.pvp){ /* Multiplayer: nowego Aktywnego wystawia właściciel, na obu urządzeniach tak samo (najpierw gracz, którego będzie tura) */
       for(const p of [P[cur],P[1-cur]]) if(!OVER&&!p.act&&p.bench.length&&!PEND){ const h0=H; H=p.i; pick("Wybierz nowego Aktywnego Pokémona",p.bench.map(f=>({f,c:f.c})),1,1,sel=>{ const f=sel[0].f; p.bench.splice(p.bench.indexOf(f),1); p.act=f; lg&&lg(`${esc(p.name)}: nowy Aktywny ${nm(f.c)}.`); }); H=h0; }
       return; }
@@ -3602,6 +3609,8 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(c.sub==="Item"){ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); lg&&lg(`${esc(p.name)}: zagrywa ${nm(c)}.`); addBuff(p,B); }
       else if(c.sub==="Supporter"&&p.sup!==T&&(!B.last||p.hand.filter(Boolean).length===1)){ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); p.sup=T; p.supN=c.n; lg&&lg(`${esc(p.name)}: Supporter ${nm(c)}.`); addBuff(p,B); } } }
   function amuletFx(o,d){ const fc=!wtOff(d)&&/If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for a card and put it into your hand/i.test(d.c._sup||""); const n=d.tool&&toolFx(d.tool).amulet||(fc?1:0); if(!n) return; const got=[]; // seria 22: Final Chain
+    /* człowiek wybiera karty sam (amuletPick w benchChecks: po ataku, przed wystawieniem nowego Aktywnego); w kopii do planowania (LA_IN) i w partiach botów automat */
+    if(!LA_IN&&(opt.pvp||opt.human!=null&&o.i===opt.human)){ (o.amuQ||(o.amuQ=[])).push({n,nz:d.tool&&toolFx(d.tool).amulet?d.tool.n:d.c.n}); return; }
     for(let i=0;i<n;i++){ let b=null,bv=-1; for(const c of o.deck){ if(!c) continue; const v=cVal(o,c)+(c.c==="P"?1:0); if(v>bv){bv=v;b=c;} } if(!b) break; o.deck.splice(o.deck.indexOf(b),1); got.push(b); }
     o.hand.push(...got); shuffleArr(o.deck,r); lg&&lg(`${d.tool&&toolFx(d.tool).amulet?nm(d.tool):nm(d.c)}: ${esc(o.name)} bierze z talii ${got.length} ${got.length===1?"kartę":"karty"}${o.i===H?` (${got.map(x=>nm(x)).join(", ")})`:""}.`); }
   function adrenaPlan(p,o,f,A){ if(!f.e.some(u=>unitFits(u,A.type))) return null; const src=all(p).filter(g=>g.dmg>0).sort((a,b)=>b.dmg-a.dmg)[0]; if(!src) return null;
@@ -4236,7 +4245,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
       else if(S.adrena){ const A=S.adrena; pickOne("Z którego Twojego Pokémona zabrać znaczniki obrażeń?",all(p).filter(g=>g.dmg>0).map(g=>({f:g,c:g.c})),s1=>{ const src=s1.f, kM=Math.min(A.n*10,src.dmg); /* zgł. 182146: wybór liczby znaczników */
         const go=k=>pickOne(`Na którego Pokémona rywala przenieść ${k/10} ${k===10?"znacznik":"znaczniki"}?`,(cage("ability")?[o.act]:[o.act,...o.bench]).filter(Boolean).map(g=>({f:g,c:g.c})),s2=>adrenaDo(p,o,{src,tgt:s2.f,k},"Ty"));
         if(kM<=10) return go(kM);
-        pickOne("Ile znaczników obrażeń przenieść?",Array.from({length:kM/10},(_,i)=>i+1).reverse().map(i=>({c:Object.assign({},src.c,{n:`${i} ${i===1?"znacznik":"znaczniki"} (${i*10})`,k:src.c.k+"#adr"+i}),i})),s3=>go(s3.i*10)); }); }
+        pickOne("Ile znaczników obrażeń przenieść?",Array.from({length:kM/10},(_,i)=>i+1).reverse().map(i=>({c:Object.assign({},src.c,{n:`${i} ${i===1?"znacznik":"znaczniki"} (${i*10})`,k:src.c.k+"#adr"+i}),i,tx:1})),s3=>go(s3.i*10)); }); }
       else if(S.swopp){ if(o.act&&o.bench.length){ lg&&lg(`… ${nm(o.act.c)} wraca na Ławkę rywala.`); const old=o.act; clearSt(old); lsEnd(old); o.act=null; promote(o,p); o.bench.push(old); } }
       else if(S.sseek){ const c=p.deck[p.deck.length-1]; if(c) ynPick(`${f.c.ab[0].n}: wierzchnia karta talii – ${nm(c)}. Odrzucić ją?`,c,y=>{ /* bugi-b3 */ if(y&&p.deck[p.deck.length-1]===c){ p.discard.push(p.deck.pop()); lg&&lg(`… ${nm(c)} odrzucona.`); } }); } /* seria 112 */
       else if(S.lcharge){ const L=lchL(p,f); if(L.length) pickOne("Którą Energię przyłączyć do Aktywnego?",L.map(c=>({c})),s1=>lchDo(p,s1.c,"Ty")); }
@@ -4245,7 +4254,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
       else if(S.awings){ draw(p,1); draw(o,1); lg&&lg(`Ty: ${esc(f.c.ab[0].n)} – każdy gracz dobiera kartę.`); }
       else if(S.cinv){ if(o.bench.length&&flip(f.c.ab[0].n)) pickOne("Którego Pokémona rywala wyciągnąć na Aktywnego?",o.bench.map(g=>({f:g,c:g.c})),s1=>{ gustIn(p,o,s1.f); if(o.act&&!S.cinvNC) applyCond(o.act,["confused"]); }); }
       else if(S.awing){ const L=awingL(o); if(L.length) pickOne("Którego Pokémona rywala cofnąć w ewolucji?",L.map(g=>({f:g,c:g.c})),s1=>awingDo(o,s1.f)); } /* seria 108 */
-      else if(S.sslime){ const d=o.act; if(d&&flip(f.c.ab[0].n)) pickOne("Jaki stan specjalny nałożyć?",SSL.map(x=>({c:Object.assign({},d.c,{n:x[1],id:"ssl-"+x[0],k:"ssl-"+x[0]}),k:x[0]})),s1=>sslDo(d,s1.k)); }
+      else if(S.sslime){ const d=o.act; if(d&&flip(f.c.ab[0].n)) pickOne("Jaki stan specjalny nałożyć?",SSL.map(x=>({c:Object.assign({},d.c,{n:x[1],id:"ssl-"+x[0],k:"ssl-"+x[0]}),k:x[0],tx:1})),s1=>sslDo(d,s1.k)); }
       else if(S.theart){ if(thOk(f,S)) thDo(f,S,"Ty"); } /* seria 106 */
       else if(S.bwind){ const L=bwindL(o); if(L.length&&flip(f.c.ab[0].n)) pickOne("Którą Energię rywala odesłać na rękę?",L.map(x=>({c:x})),s1=>bwindDo(o,s1.c)); } /* seria 105 */
       else if(S.gfin){ const L=gfinL(p,f,S); if(L.length) pickOne("Którego Pokémona z kupki odrzuconych położyć na Ławkę?",L.map(x=>({c:x})),s1=>gfinDo(p,s1.c,"Ty")); } /* seria 102 */

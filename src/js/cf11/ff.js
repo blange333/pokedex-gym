@@ -136,6 +136,7 @@ function makeRuntime(env){
     const ff=q.ff, p=ctx.p, o=ctx.o;
     if(!o.act||!o.bench.length) return nx();
     if(ctx.kind==="attack"&&env.rocky(o.act)) return nx();
+    if(ctx.kind==="attack"&&ff.k==="oppPick"&&o.act.dmg>=env.hp(o.act)) return nx(); /* znokautowany nie schodzi na Ławkę: rywal i tak wystawia nowego Aktywnego (jak fx.pushD); inaczej pytanie zostawało po nokaucie i partia stawała */
     const swap=b=>{
       if(!b||!o.bench.includes(b)) return nx();
       const old=o.act; env.clearSt(old); env.lsEnd(old);
