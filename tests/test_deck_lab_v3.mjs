@@ -652,4 +652,49 @@ check("v3.1: self-bench Ability skips missing pre-evo check, broken line unlocks
   eq(cpDiag.bestDmg, 250, "Copy-attack damage should resolve to Benched Owner's Giant (250)");
 });
 
+check("v3.1: self-KO utility Ability off-type Pokemon does not trigger missing off-type Energy suggestion", () => {
+  const koCards = {
+    "ko-b":   { k: "ko-b",   n: "Ember Cub",    c: "P", stage: "Basic",   hp: 70,  t: ["Fire"], _dmg: 20, _atks: [{ need: { Fire: 1 }, eff: 20 }] },
+    "ko-s1":  { k: "ko-s1",  n: "Ember Claw",   c: "P", stage: "Stage 1", ev: "Ember Cub", hp: 100, t: ["Fire"], _dmg: 60, _atks: [{ need: { Fire: 1 }, eff: 60 }] },
+    "ko-s2":  { k: "ko-s2",  n: "Ember Drake ex", c: "P", stage: "Stage 2", ev: "Ember Claw", ex: true, hp: 320, t: ["Fire"], _dmg: 210, _atks: [{ need: { Fire: 2 }, eff: 210 }] },
+    "ko-ub":  { k: "ko-ub",  n: "Wisp Seed",    c: "P", stage: "Basic",   hp: 60,  t: ["Psychic"], _dmg: 30, _atks: [{ need: { Psychic: 1 }, eff: 30 }] },
+    "ko-u1":  { k: "ko-u1",  n: "Wisp Mid",     c: "P", stage: "Stage 1", ev: "Wisp Seed", hp: 90, t: ["Psychic"], _dmg: 50, _atks: [{ need: { Psychic: 2 }, eff: 50 }],
+                ab: [{ n: "Burst Hex", e: "Once during your turn, you may put 5 damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out." }] },
+    "ko-u2":  { k: "ko-u2",  n: "Wisp Shade",   c: "P", stage: "Stage 2", ev: "Wisp Mid", hp: 160, t: ["Psychic"], _dmg: 150, _atks: [{ need: { Psychic: 2, Colorless: 1 }, eff: 150 }],
+                ab: [{ n: "Burst Hex", e: "Once during your turn, you may put 13 damage counters on 1 of your opponent's Pokémon. If you use this Ability, this Pokémon is Knocked Out." }] },
+    "ko-ef":  { k: "ko-ef",  n: "Basic Fire Energy",    c: "E", basicE: true, t: ["Fire"], _etype: "Fire" },
+    "ko-ep":  { k: "ko-ep",  n: "Basic Psychic Energy", c: "E", basicE: true, t: ["Psychic"], _etype: "Psychic" },
+    "ko-dr":  { k: "ko-dr",  n: "Ash Refresh",  c: "T", sub: "Supporter", e: "Shuffle your hand into your deck and draw 6 cards." },
+    "ko-gs":  { k: "ko-gs",  n: "Flame Call",   c: "T", sub: "Supporter", e: "Switch in 1 of your opponent's Benched Pokémon to the Active Spot." },
+    "ko-sr":  { k: "ko-sr",  n: "Ball Finder",  c: "T", sub: "Item", e: "Search your deck for a Pokémon.", _roles: ["searchP"] },
+    "ko-sw":  { k: "ko-sw",  n: "Pivot Step",   c: "T", sub: "Item", e: "Switch your Active Pokémon with 1 of your Benched Pokémon." },
+    "ko-f1":  { k: "ko-f1",  n: "Filler 1",     c: "T", sub: "Item", e: "Heal 10 damage." },
+    "ko-f2":  { k: "ko-f2",  n: "Filler 2",     c: "T", sub: "Item", e: "Heal 10 damage." },
+    "ko-f3":  { k: "ko-f3",  n: "Filler 3",     c: "T", sub: "Item", e: "Heal 10 damage." },
+    "ko-f4":  { k: "ko-f4",  n: "Filler 4",     c: "T", sub: "Item", e: "Heal 10 damage." },
+    "ko-f5":  { k: "ko-f5",  n: "Filler 5",     c: "T", sub: "Item", e: "Heal 10 damage." },
+    "ko-f6":  { k: "ko-f6",  n: "Filler 6",     c: "T", sub: "Item", e: "Heal 10 damage." },
+  };
+  const koDeck = {
+    "ko-b": 4, "ko-s1": 2, "ko-s2": 3,
+    "ko-ub": 2, "ko-u1": 2, "ko-u2": 2,
+    "ko-ef": 8,
+    "ko-dr": 4, "ko-gs": 3, "ko-sr": 4, "ko-sw": 2,
+    "ko-f1": 4, "ko-f2": 4, "ko-f3": 4, "ko-f4": 4, "ko-f5": 4, "ko-f6": 4,
+  }; // total = 60
+  eq(Object.values(koDeck).reduce((a, b) => a + b, 0), 60);
+  const koCtx = makeSandbox({
+    BYKEY: koCards,
+    META_DATA: { decks: [], use: {} },
+    TDECKS: [],
+    LAB: { eff: { todo: {}, czesciowo: {} }, locks: {}, onlyOk: true, softLockTodo: true, star: null, noMarks: new Set() },
+  });
+  const koDiag = koCtx.LABV3.diagnoseDeck(koDeck);
+  eq(koDiag.energyBalance.missingTypes.includes("Psychic"), false, "Self-KO utility Psychic line must not trigger missing Psychic Energy");
+  eq(koDiag.energyBalance.skewedTypes.includes("Psychic"), false, "Self-KO utility Psychic line must not trigger skewed Psychic Energy");
+  eq(koDiag.symptoms.some((s) => s.code === "missing_energy_type"), false, "Deck must not report missing_energy_type for self-KO utility Ability");
+  const koMuts = koCtx.LABV3.packageMutants(koDeck, {}, 10, { preferGroups: koDiag.targetGroups });
+  eq(koMuts.some((m) => (m.keys["ko-ep"] || 0) > 0), false, "No mutant should inject Basic Psychic Energy for self-KO utility Ability");
+});
+
 console.log(`test_deck_lab_v3: OK (${passed} checks, ${assertions} assertions)`);

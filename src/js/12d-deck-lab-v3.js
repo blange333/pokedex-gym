@@ -171,6 +171,17 @@
     });
   }
 
+  function _hasSelfKoSupportAbility(c){
+    if (!c || c.c !== "P" || !Array.isArray(c.ab) || !c.ab.length) return false;
+    return c.ab.some(a => {
+      const tx = a && a.e ? String(a.e) : "";
+      if (/\{[GRWLPFDM]\}/.test(tx)) return false;
+      return /if you use this Ability,\s*this Pok[eé]mon is Knocked Out/i.test(tx) ||
+        /Knock(?:ed)? Out this Pok[eé]mon/i.test(tx) ||
+        /put (?:\d+\s+|up to \d+\s+)?damage counters?\b[^.]*opponent/i.test(tx);
+    });
+  }
+
   function _evoGraph(){
     const stamp = _catalogStamp();
     if (_evoGraphCache && _evoGraphStamp === stamp) return _evoGraphCache;
@@ -2343,8 +2354,9 @@
         for (const t of atkNeeds){ neededAttackTypes.add(t); neededEnergyTypes.add(t); }
         const abNeeds = _abilityEnergyTypes(c);
         for (const t of abNeeds){ neededAbilityTypes.add(t); neededEnergyTypes.add(t); }
+        const isSelfKoUtil = _hasSelfKoSupportAbility(c);
         const isPrimaryAtk = k === starK || starLineNames.has(_canonName(c.n)) ||
-          (q >= 2 && (_cardDmg(c) >= 60 || !!copyOwnerHere) && (c.ex || c.mega || c.stage === "Stage 2" || c.stage === "Stage 1" || !copyOwnerHere));
+          (!isSelfKoUtil && q >= 2 && (_cardDmg(c) >= 60 || !!copyOwnerHere) && (c.ex || c.mega || c.stage === "Stage 2" || c.stage === "Stage 1" || !copyOwnerHere));
         if (isPrimaryAtk){
           const ownHere = _cardOwner(c);
           const isCopiedTech = copyOwners.size > 0 && !copyOwnerHere &&
@@ -2481,18 +2493,34 @@
       evoLines.push(Object.assign({}, lr, { broken, slow }));
     }
 
+    const atkScore = (a) => {
+      let s = 0;
+      if (a.isStar) s += 10000;
+      else if (a.inStarLine && (a.stage === "Stage 2" || a.stage === "Stage 1" || a.isEx)) s += 2000;
+      if (a.qty >= 2) s += 200;
+      if (a.stage === "Stage 2") s += 300;
+      else if (a.stage === "Stage 1") s += 150;
+      if (a.isEx) s += 200;
+      if (a.dmg >= 120) s += 300;
+      else if (a.dmg >= 60) s += 100;
+      else if (!a.isStar && !a.isCopy) s -= 400;
+      return s;
+    };
+    attackers.sort((a, b) => (atkScore(b) - atkScore(a)) || (b.dmg - a.dmg) || (b.qty - a.qty));
+    const mainAtkKey = attackers[0] ? attackers[0].k : null;
+
     // Re-filter primaryAtkNeeds in case copy-attacker appeared after copied Pokemon in iteration order
     const reqEnergyForCheck = new Set(neededAbilityTypes);
     for (const a of attackers){
+      const ac = _byKey(a.k);
       if (a.isCopy) {
-        const ac = _byKey(a.k);
         if (ac) for (const t of _attackEnergyNeeds(ac)) reqEnergyForCheck.add(t);
         continue;
       }
       const isCopied = copyOwners.size > 0 && [...copyOwners].some(co => co === "*" || (a.owner && co === a.owner));
       if (isCopied && !a.isStar && !a.inStarLine) continue;
+      if (ac && _hasSelfKoSupportAbility(ac) && a.k !== mainAtkKey && !a.isStar && !a.inStarLine) continue;
       if (a.isStar || a.inStarLine || (a.qty >= 2 && (a.dmg >= 60 || a.isEx))){
-        const ac = _byKey(a.k);
         if (ac) for (const t of _attackEnergyNeeds(ac)) reqEnergyForCheck.add(t);
       }
     }
@@ -2524,21 +2552,6 @@
       }
     }
     const maxBoost = Math.max(maxToolBoost, maxSupBoost, maxItemBoost);
-
-    const atkScore = (a) => {
-      let s = 0;
-      if (a.isStar) s += 10000;
-      else if (a.inStarLine && (a.stage === "Stage 2" || a.stage === "Stage 1" || a.isEx)) s += 2000;
-      if (a.qty >= 2) s += 200;
-      if (a.stage === "Stage 2") s += 300;
-      else if (a.stage === "Stage 1") s += 150;
-      if (a.isEx) s += 200;
-      if (a.dmg >= 120) s += 300;
-      else if (a.dmg >= 60) s += 100;
-      else if (!a.isStar && !a.isCopy) s -= 400;
-      return s;
-    };
-    attackers.sort((a, b) => (atkScore(b) - atkScore(a)) || (b.dmg - a.dmg) || (b.qty - a.qty));
 
     const senseRaw = _senseMap(keys);
     return {
