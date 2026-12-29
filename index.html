@@ -17437,15 +17437,21 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     if(k==="trainer"){ const c=a.hi!=null?p.hand[a.hi]:null; return c&&c.sub==="Supporter"?"sup":"item"; }
     if(k==="evolve"||k==="candy"||k==="dive") return "evo";
     if(k==="energy") return "en"; if(k==="retreat") return "ret"; if(k==="attack") return "atk"; return "oth"; }
-  function sqStratPick(raw,p,cap){ const B={ab:[],sup:[],evo:[],item:[],en:[],ret:[],atk:[],oth:[]};
+  function sqStratPick(raw,p,cap,polSort){ const B={ab:[],sup:[],evo:[],item:[],en:[],ret:[],atk:[],oth:[]};
     const attF=attacker(p);
     for(const it of raw) B[it.bk||"oth"].push(it);
-    /* Energia: max 3 cele (attacker, Aktywny, najlepszy potrzebujący z ławki) – nigdy 10 akcji wypychających Supportery! */
-    if(B.en.length>3){ const eSc=it=>{ const f=it._f; if(!f) return 0; let s=0; if(f===attF) s+=200; if(f===p.act) s+=100; const ta=topAtk(f,p); if(ta&&eNeed(f,ta)>0) s+=50+potential(f)/5-eNeed(f,ta)*10; return s; };
-      B.en.sort((a,b)=>eSc(b)-eSc(a)||a.i-b.i); B.en=B.en.slice(0,3); }
-    if(B.ret.length>2){ const rSc=it=>{ const f=it._f; if(!f) return 0; const ba=bestAtk(f,p,P[1-p.i]); return (f===attF?120:0)+(ba?ba.x+(ba.ko?500:0):0)-rcOf(f)*15; };
-      B.ret.sort((a,b)=>rSc(b)-rSc(a)||a.i-b.i); B.ret=B.ret.slice(0,2); }
-    for(const k of ["ab","sup","evo","item","atk","oth"]) B[k].sort((a,b)=>b.pr-a.pr||a.i-b.i);
+    if(polSort){
+      for(const k of ["ab","sup","evo","item","en","ret","atk","oth"]) B[k].sort((a,b)=>b.pr-a.pr||a.i-b.i);
+      if(B.en.length>3) B.en=B.en.slice(0,3);
+      if(B.ret.length>2) B.ret=B.ret.slice(0,2);
+    } else {
+      /* Energia: max 3 cele (attacker, Aktywny, najlepszy potrzebujący z ławki) – nigdy 10 akcji wypychających Supportery! */
+      if(B.en.length>3){ const eSc=it=>{ const f=it._f; if(!f) return 0; let s=0; if(f===attF) s+=200; if(f===p.act) s+=100; const ta=topAtk(f,p); if(ta&&eNeed(f,ta)>0) s+=50+potential(f)/5-eNeed(f,ta)*10; return s; };
+        B.en.sort((a,b)=>eSc(b)-eSc(a)||a.i-b.i); B.en=B.en.slice(0,3); }
+      if(B.ret.length>2){ const rSc=it=>{ const f=it._f; if(!f) return 0; const ba=bestAtk(f,p,P[1-p.i]); return (f===attF?120:0)+(ba?ba.x+(ba.ko?500:0):0)-rcOf(f)*15; };
+        B.ret.sort((a,b)=>rSc(b)-rSc(a)||a.i-b.i); B.ret=B.ret.slice(0,2); }
+      for(const k of ["ab","sup","evo","item","atk","oth"]) B[k].sort((a,b)=>b.pr-a.pr||a.i-b.i);
+    }
     const order=["ab","sup","evo","item","en","ret","atk","oth"], out=[], idx={ab:0,sup:0,evo:0,item:0,en:0,ret:0,atk:0,oth:0};
     let prog=1; while(out.length<cap&&prog){ prog=0; for(const k of order){ if(out.length>=cap) break; if(idx[k]<B[k].length){ out.push(B[k][idx[k]++]); prog=1; } } }
     return out; }
@@ -17490,12 +17496,13 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
               } } } finally{ ACTR=a0; H=null; } } catch(e){} laLoad(S1); H=null; LA_IN=1; }
         if(vars&&vars.length>1) for(const v of vars) out.push(usePol?{key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null,_pol:[pMeta[0],[pMeta[1],pMeta[2],pMeta[3],pMeta[4],pMeta[5],pMeta[6],1],pMeta[7],pMeta[8],v.vc||v.c||null]}:{key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null});
         else out.push(usePol?{key,pr,bk,i:out.length,_f:a.f||null,_pol:[pMeta[0],[pMeta[1],pMeta[2],pMeta[3],pMeta[4],pMeta[5],pMeta[6],0],pMeta[7],pMeta[8],null]}:{key,pr,bk,i:out.length,_f:a.f||null}); }
-      if(usePol&&out.length){ const st=polStatePrep(valFeat(pi)), lPass=polLogit(st,8,POL_ZERO_NUM,null,null,null); let mx=lPass;
+      if(usePol&&out.length){ const st=polStatePrep(valFeat(pi)), lPass=W.polV===2&&d0===1?polLogit(st,8,POL_ZERO_NUM,null,null,null):0; let mx=lPass;
         for(const it of out){ const q=it._pol; it._pl=polLogit(st,q[0],q[1],polCardEmb(q[2]),polCardEmb(q[3]),polCardEmb(q[4])); if(it._pl>mx) mx=it._pl; }
-        out.sort((x,y)=>y._pl-x._pl||x.i-y.i);
-        if(W.polV>=2&&d0===1){ let es=Math.exp(lPass-mx); for(const it of out) es+=Math.exp(it._pl-mx); const pPass=Math.exp(lPass-mx)/es;
-          if(pPass>0.85) cap=Math.min(cap,4); else if(pPass<0.45) cap=cap+3; }
-        out=out.slice(0,cap); }
+        if(W.polV===3){ for(const it of out) it.pr=it._pl; out=sqStratPick(out,curP,cap,1); }
+        else { out.sort((x,y)=>y._pl-x._pl||x.i-y.i);
+          if(W.polV===2&&d0===1){ let es=Math.exp(lPass-mx); for(const it of out) es+=Math.exp(it._pl-mx); const pPass=Math.exp(lPass-mx)/es;
+            if(pPass>0.85) cap=Math.min(cap,4); else if(pPass<0.45) cap=cap+3; }
+          out=out.slice(0,cap); } }
       else if(W.sqStrat) out=sqStratPick(out,curP,cap); else { out.sort((x,y)=>y.pr-x.pr||x.i-y.i); out=out.slice(0,cap); } } }
     catch(e){ out=[]; } finally{ LA_IN=0; } return out; }
   function sqStat(vs,vb){ const n=vs.length; let m=0,q=0; for(let k=0;k<n;k++){ const d=vs[k]-vb[k]; m+=d; q+=d*d; } m/=n; const sd=n>1?Math.sqrt(Math.max(0,q-n*m*m)/(n-1)):0; return {m,t:n>1?(sd>1e-9?m/(sd/Math.sqrt(n)):(m>0?1e9:0)):(m>0?1e9:0)}; }

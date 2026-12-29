@@ -142,6 +142,7 @@ print(json.dumps({"rows": rows, "ck": ck_samples}))
 }
 
 async function main() {
+  const unitOnly = process.argv.includes("--unit");
   const newHtml = path.join(ROOT, "dist", "pages-live", "index.html");
   assert(fs.existsSync(newHtml), "brak dist/pages-live/index.html (uruchom build.py)");
 
@@ -185,7 +186,9 @@ async function main() {
     console.log(`[1b] cechyKarty vs pol-a2-4000.jsonl P.C: ok=${ckChk.ok}, diff=${ckChk.diff}, miss=${ckChk.miss}` + (ckChk.diffs.length ? ` (${ckChk.diffs.join(", ")})` : ""));
     assert(ckChk.ok > 0 && ckChk.diff === 0, `rozbieżność cechyKarty: ${JSON.stringify(ckChk)}`);
 
+    if (!unitOnly) {
     // 2) polV=1 i polV=2 realnie zmieniają kolejność kandydatów w sqCands (+ test pPass budżetu d=1)
+    // oraz polV=3 zachowuje stratyfikację kubełków sqStratPick i sortuje wewnątrz kubełków wg POL_NET
     const ord = ev(P, `(() => {
       let states = 0, reord1 = 0, cut2 = 0, ext2 = 0, eqOrderCheck = 0, badSort = 0;
       const sampleSeeds = [[0,1,11001],[2,3,11002],[4,5,11003],[1,4,11004]];
@@ -243,6 +246,119 @@ async function main() {
     assert(ord.badSort === 0, "złe sortowanie po logicie POL_NET!");
     assert(ord.eqOrderCheck === ord.states, `pPass cap mismatch: ${ord.eqOrderCheck}/${ord.states}`);
     assert(ord.cut2 + ord.ext2 > 0, `polV=2 nie zadziałał na cap (cut2=${ord.cut2}, ext2=${ord.ext2})`);
+    }
+
+    // 2b) Lekki unit test polV=3 (sqCands only, szybki przebieg z sqV=0/mcN=0/look=0) + bit-w-bit polV=0 vs origin/main
+    const P0 = loadPage(baseHtml);
+    await ready(P0);
+    const runUnit3 = `(() => {
+      const BK_ALL = ["ab","sup","evo","item","en","ret","atk","oth"];
+      const BK_KEY = ["sup","evo","ab","en"];
+      const seenBk = { sup: 0, evo: 0, ab: 0, en: 0 };
+      let states = 0, bkKeepOk = 0, bkSortOk = 0, bkSortBad = 0, capOk = 0, reordVs0 = 0, reordVs1 = 0, prMatchBad = 0, errCnt = 0;
+      const snap0 = [];
+      const seeds = [[0,1,11001],[2,3,11002],[4,5,11003],[1,4,11004],[0,3,11005],[2,5,11006]];
+      for (const [ta, tb, seed] of seeds) {
+        const mk = (ti) => {
+          const s = duelSide(tdDeck(ti));
+          s.W = Object.assign(botLvlW("trudny"), { polV: 0, sqStrat: 1, sqV: 0, mcN: 0 });
+          if (typeof PLANY !== "undefined" && TDECKS[ti] && PLANY[TDECKS[ti].id]) s.PLAN = PLANY[TDECKS[ti].id];
+          s.look = 0;
+          return s;
+        };
+        const g = makeGame(mk(ta), mk(tb), seed, null);
+        if (g.over) continue;
+        for (const p of g.P) g.setupSide(p);
+        g.finishSetup();
+        let steps = 0;
+        while (!g.over && steps < 10) {
+          g.startTurn();
+          if (g.over) break;
+          steps++;
+          const pi = g.cur, cap = 9;
+          g.P[pi].W.polV = 0; const c0 = g.sqCands(pi, cap, 1);
+          snap0.push(c0.map(x => [x.key, x.bk, x.pr, x.i]));
+          g.P[pi].W.polV = 1; const c1 = g.sqCands(pi, cap, 1);
+          g.P[pi].W.polV = 3; const c3 = g.sqCands(pi, cap, 1);
+          const c3All = g.sqCands(pi, 99, 1);
+          g.P[pi].W.polV = 0;
+          if (c3.length >= 2) {
+            states++;
+            if (c0.map(x => x.key).join("||") !== c3.map(x => x.key).join("||")) reordVs0++;
+            if (c1.map(x => x.key).join("||") !== c3.map(x => x.key).join("||")) reordVs1++;
+            const byBkAll = {}, byBk3 = {};
+            for (const k of BK_ALL) { byBkAll[k] = []; byBk3[k] = []; }
+            for (const it of c3All) byBkAll[it.bk || "oth"].push(it);
+            for (const it of c3) {
+              byBk3[it.bk || "oth"].push(it);
+              if (it.pr !== it._pl) prMatchBad++;
+            }
+            let keep = true;
+            for (const k of BK_ALL) {
+              if (byBkAll[k].length > 0 && byBk3[k].length === 0) keep = false;
+              if (BK_KEY.includes(k) && byBkAll[k].length > 0 && byBk3[k].length > 0) seenBk[k]++;
+            }
+            if (keep) bkKeepOk++;
+            if (byBk3.en.length <= 3 && byBk3.ret.length <= 2) capOk++;
+            let sOk = true;
+            for (const k of BK_ALL) {
+              const a = byBk3[k];
+              for (let i = 1; i < a.length; i++) {
+                if (a[i]._pl > a[i-1]._pl || (a[i]._pl === a[i-1]._pl && a[i].i < a[i-1].i)) { sOk = false; bkSortBad++; }
+              }
+              const expTop = byBkAll[k].slice().sort((x, y) => y._pl - x._pl || x.i - y.i).slice(0, a.length);
+              for (let i = 0; i < a.length; i++) {
+                if (a[i].key !== expTop[i].key) { sOk = false; bkSortBad++; }
+              }
+            }
+            if (sOk) bkSortOk++;
+          }
+          errCnt += g.sqSt().err || 0;
+          g.botTurn();
+          g.endTurn();
+        }
+      }
+      return { states, bkKeepOk, bkSortOk, bkSortBad, capOk, reordVs0, reordVs1, prMatchBad, seenBk, errCnt, snap0 };
+    })()`;
+    const u3 = ev(P, runUnit3);
+    const runChk0 = `(() => {
+      const mk = (ti) => {
+        const s = duelSide(tdDeck(ti));
+        s.W = Object.assign(botLvlW("trudny"), { polV: 0 });
+        if (typeof PLANY !== "undefined" && TDECKS[ti] && PLANY[TDECKS[ti].id]) s.PLAN = PLANY[TDECKS[ti].id];
+        s.look = 1;
+        return s;
+      };
+      const L = [], log = { push(x) { L.push(String(x)); } };
+      const g = makeGame(mk(0), mk(1), 9001, log);
+      if (!g.over) {
+        for (const p of g.P) g.setupSide(p);
+        g.finishSetup();
+        for (let k = 0; k < 2 && !g.over; k++) {
+          g.startTurn(); if (g.over) break; g.botTurn(); g.endTurn();
+        }
+      }
+      return { L, vf0: g.valFeat(0).map(x => +x.toFixed(6)), vf1: g.valFeat(1).map(x => +x.toFixed(6)) };
+    })()`;
+    const c0New = ev(P, runChk0);
+    const c0Base = ev(P0, runChk0);
+    const snapEq = JSON.stringify(c0New) === JSON.stringify(c0Base);
+    console.log(`[2b] polV=3 sqCands: states=${u3.states}, bkKeep=${u3.bkKeepOk}/${u3.states}, bkSort=${u3.bkSortOk}/${u3.states}, capOk=${u3.capOk}/${u3.states}, reordVs0=${u3.reordVs0}, reordVs1=${u3.reordVs1}, seenBk=${JSON.stringify(u3.seenBk)}, polV0EqBase=${snapEq}(log=${c0New.L.length}/${c0Base.L.length}), err=${u3.errCnt}`);
+    assert(snapEq, "polV=0 sqCands różni się od origin/main!");
+    assert(u3.states >= 12, `za mało stanów polV=3: ${u3.states}`);
+    assert(u3.bkKeepOk === u3.states, `polV=3 zgubił kubełek: ${u3.bkKeepOk}/${u3.states}`);
+    assert(u3.bkSortOk === u3.states && u3.bkSortBad === 0, `polV=3 złe sortowanie w kubełku: bad=${u3.bkSortBad}`);
+    assert(u3.capOk === u3.states, `polV=3 przekroczył limit en<=3/ret<=2: ${u3.capOk}/${u3.states}`);
+    assert(u3.prMatchBad === 0, `polV=3 pr !== _pl: ${u3.prMatchBad}`);
+    assert(u3.errCnt === 0, `polV=3 błędy JS: ${u3.errCnt}`);
+    assert(u3.seenBk.sup > 0 && u3.seenBk.evo > 0 && u3.seenBk.ab > 0 && u3.seenBk.en > 0, `nie przetestowano wszystkich kubełków sup/evo/ab/en: ${JSON.stringify(u3.seenBk)}`);
+    assert(u3.reordVs0 > 0, "polV=3 nie zmienił kolejności względem polV=0!");
+    assert(u3.reordVs1 > 0, "polV=3 identyczny jak płaskie polV=1!");
+
+    if (unitOnly) {
+      console.log("test_ml_polnet_3c (--unit): OK");
+      return;
+    }
 
     // 3) Równolegle (3 workery): 6 par -> polV=0 vs origin/main (bit-w-bit) + 12 partii mistrz (6x polV=1, 6x polV=2) + pomiar ms/turę
     const nd = ev(P, "TDECKS.length");
