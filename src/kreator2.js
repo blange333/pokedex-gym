@@ -12,7 +12,7 @@ const cl = o => JSON.parse(JSON.stringify(o)), BAZA = "./tools/karty/", SZKICE =
 const en = () => (document.documentElement.lang || "pl").toLowerCase().startsWith("en"), t = (p, e) => (en() ? e : p);
 /* Biblioteka obrazów: własne stworzenia, przedmioty i miejsca. STARE nie są już do wyboru, ale zrobione wcześniej karty dalej ich używają. */
 const STW = ["st-fire-1", "st-fire-2", "st-water-1", "st-grass-1", "st-grass-2", "st-elec-1", "st-psychic-1", "st-fighting-1", "st-dark-1", "st-metal-1", "st-dragon-1", "st-colorless-1", "st-colorless-2", "st-colorless-3"];
-const PRZ = ["ace-elec-3", "ace-psychic-3", "ace-league-1"];
+const PRZ = ["ace-elec-3", "ace-psychic-3", "ace-league-1", "ace-fire-3", "ace-water-3", "ace-grass-3", "ace-fighting-3", "ace-dark-3", "ace-dragon-3", "ace-league-2", "ace-league-3", "ace-johto-1", "ace-johto-2", "ace-johto-3"];
 const MIE = ["stad-fire-3", "stad-water-3", "stad-grass-3", "stad-elec-3", "stad-psychic-3", "stad-fighting-3", "stad-dark-3", "stad-dragon-3"];
 const STARE = ["fire-3", "water-3", "grass-3", "elec-3", "psychic-3", "fighting-3", "dark-3", "dragon-3", "league-1", "league-2", "league-3", "johto-1", "johto-2", "johto-3"];
 const BIB = typ => (typ === "stadium" ? [...MIE, ...PRZ, ...STW] : typ === "item" || typ === "tool" ? [...PRZ, ...STW, ...MIE] : [...STW, ...PRZ, ...MIE]);
@@ -35,8 +35,8 @@ const tre = (typ, n, il, k, o = {}) => ({ schema: "fancard/v1", typ, n, e: "", e
 const WZ = {
   pierwsza: () => pok("Sparky", "Lightning", "st-elec-1", 90, "Fighting", { at: [at("Spark Jump", ["Lightning", "Colorless"], 40)] }),
   pokemon: () => pok("New Pokémon", "Colorless", "st-colorless-1", 70, "Fighting", { at: [at("Tackle", ["Colorless"], 20)] }),
-  supporter: () => tre("supporter", "Coach's Advice", "st-fighting-1", kl("dobierz_trener", { ile: 3 })), item: () => tre("item", "Super Snack", "st-dark-1", kl("leczenie_trener", { ile: 40 })),
-  ace: () => tre("tool", "Victory Belt", "ace-league-1", kl("tool_nagroda"), { ace: true }),
+  supporter: () => tre("supporter", "Coach's Advice", "st-fighting-1", kl("dobierz_trener", { ile: 3 })), item: () => tre("item", "Super Snack", "ace-fighting-3", kl("leczenie_trener", { ile: 40 })),
+  ace: () => tre("tool", "Victory Cape", "ace-dragon-3", kl("tool_nagroda"), { ace: true }),
   tool: () => tre("tool", "Lucky Shell", "ace-psychic-3", kl("tool_hp", { ile: 50 })), stadium: () => tre("stadium", "Lava Arena", "stad-fire-3", kl("stadion_hp_stage2", { ile: 30 }), { t: "Fire" }),
   lawka: () => pok("Splash Hippo", "Water", "st-water-1", 90, "Lightning", { at: [at("Long Splash", ["Water"], 30, [kl("lawka", { ile: 20 })])] }),
   mur: () => pok("Steady Ram", "Fighting", "st-fighting-1", 130, "Grass", { rc: 3, ab: [{ n: "Spiky Hide", e: "", klocki: [kl("kolce", { ile: 2 })] }], at: [at("Bucket Swing", ["Fighting", "Fighting", "Colorless"], 70)] }),
