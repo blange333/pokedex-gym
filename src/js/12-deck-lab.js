@@ -44,14 +44,14 @@ function labReq(c){ if(c._req!==undefined) return c._req; const e=c.e||"", q={};
   return c._req=Object.keys(q).length?q:null; }
 function labSense(keys){ const P=[], names=new Set(), typesP=new Set(), need=new Set(); let tera=0,mega=0,anc=0,fut=0;
   for(const [k,q] of Object.entries(keys)){ if(q<=0) continue; const c=BYKEY[k]; if(!c) continue; names.add(c.n);
-    if(c.c==="P"){ P.push(c); (c.t||[]).forEach(t=>typesP.add(t)); for(const a of c._atks||[]) for(const t of Object.keys(a.need||{})) need.add(t); if(c.tera) tera=1; if(c.mega) mega=1; if(LAB_ANC.test(c.n)) anc=1; if(LAB_FUT.test(c.n)) fut=1; } }
+    if(c.c==="P"){ P.push(c); (c.t||[]).forEach(t=>typesP.add(t)); for(const a of c._atks||[]) for(const t of Object.keys(a.need||{})) need.add(t); for(const ab of c.ab||[]) for(const m of String(ab&&ab.e||"").matchAll(/\{([GRWLPFDMN])\}/g)) if(LAB_TY[m[1]]) need.add(LAB_TY[m[1]]); if(c.tera) tera=1; if(c.mega) mega=1; if(LAB_ANC.test(c.n)) anc=1; if(LAB_FUT.test(c.n)) fut=1; } }
   const candy=names.has("Rare Candy"), bad=new Map();
   for(const [k,q] of Object.entries(keys)){ if(q<=0) continue; const c=BYKEY[k], r=c&&labReq(c); if(!r) continue; let why="";
     if(r.own&&!r.own.some(o=>P.some(p=>p.n.startsWith(o+" ")))) why=`w talii nie ma Pokémonów ${r.own.join(" ani ")}`;
     else if(r.ty&&!r.ty.some(t=>typesP.has(t))) why=`w talii nie ma Pokémonów typu ${r.ty.join(" ani ")}`;
     else if(r.tera&&!tera) why="w talii nie ma Pokémonów Tera"; else if(r.mega&&!mega) why="w talii nie ma Pokémonów Mega";
     else if(r.anc&&!anc) why="w talii nie ma Pokémonów Ancient"; else if(r.fut&&!fut) why="w talii nie ma Pokémonów Future";
-    else if(r.et&&!(r.et==="Darkness"&&names.has("Munkidori"))&&(need.size||typesP.size)&&!need.has(r.et)&&!typesP.has(r.et)) why=`żaden Pokémon w talii nie używa Energii ${r.et}`;
+    else if(r.et&&(need.size||typesP.size)&&!need.has(r.et)&&!typesP.has(r.et)) why=`żaden Pokémon w talii nie używa Energii ${r.et}`;
     else if(r.ev&&!names.has(r.ev)&&!(candy&&names.has(lineOf(c)[0]))) why=`w talii nie ma ${r.ev}, z którego ewoluuje`;
     if(why) bad.set(k,why); }
   return bad; }
