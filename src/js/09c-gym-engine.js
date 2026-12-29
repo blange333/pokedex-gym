@@ -3531,7 +3531,11 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     max=Math.min(max,options.length); min=Math.min(min,max); if(!options.length) title+=" – nie ma pasujących kart"; PEND={title,options,min,max,then,p:H}; } /* p = kto wybiera (Multiplayer) */
   function choose(idx){ const P0=PEND; if(!P0) return; PEND=null; P0.then(idx.filter(i=>P0.options[i]).map(i=>P0.options[i])); afterHuman(); }
   function afterHuman(){ const p=P[H]; if(!PEND){ benchChecks(); } }
+  /* zaległy wybór z Amulet of Hope / Final Chain; true = pokazano pytanie */
+  function amuletPick(p){ if(OVER||PEND||!p.amuQ||!p.amuQ.length) return false; const Q=p.amuQ.shift(), D=p.deck.filter(Boolean); if(!D.length) return amuletPick(p); const h0=H, ty={P:0,T:1,E:2}; H=p.i;
+    pick(`${Q.nz}: weź z talii ${Q.n===1?"kartę":"do "+Q.n+" kart"} na rękę`,D.sort((a,b)=>ty[a.c]-ty[b.c]||a.n.localeCompare(b.n)).map(c=>({c})),0,Q.n,sel=>{ const got=sel.map(s=>s.c); for(const c of got) p.deck.splice(p.deck.indexOf(c),1); p.hand.push(...got); shuffleArr(p.deck,r); lg&&lg(`${esc(Q.nz)}: ${esc(p.name)} bierze z talii ${got.length} ${got.length===1?"kartę":got.length?"karty":"kart"}${!opt.pvp&&got.length?` (${got.map(x=>nm(x)).join(", ")})`:""}.`); }); H=h0; return true; }
   function benchChecks(){ checkWin();
+    for(const p of opt.pvp?[P[cur],P[1-cur]]:H!=null?[P[H]]:[]) if(p&&amuletPick(p)) return;
     if(opt.pvp){ /* Multiplayer: nowego Aktywnego wystawia właściciel, na obu urządzeniach tak samo (najpierw gracz, którego będzie tura) */
       for(const p of [P[cur],P[1-cur]]) if(!OVER&&!p.act&&p.bench.length&&!PEND){ const h0=H; H=p.i; pick("Wybierz nowego Aktywnego Pokémona",p.bench.map(f=>({f,c:f.c})),1,1,sel=>{ const f=sel[0].f; p.bench.splice(p.bench.indexOf(f),1); p.act=f; lg&&lg(`${esc(p.name)}: nowy Aktywny ${nm(f.c)}.`); }); H=h0; }
       return; }
@@ -3602,6 +3606,8 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(c.sub==="Item"){ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); lg&&lg(`${esc(p.name)}: zagrywa ${nm(c)}.`); addBuff(p,B); }
       else if(c.sub==="Supporter"&&p.sup!==T&&(!B.last||p.hand.filter(Boolean).length===1)){ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); p.sup=T; p.supN=c.n; lg&&lg(`${esc(p.name)}: Supporter ${nm(c)}.`); addBuff(p,B); } } }
   function amuletFx(o,d){ const fc=!wtOff(d)&&/If this Pokémon is Knocked Out by damage from an attack from your opponent's Pokémon, search your deck for a card and put it into your hand/i.test(d.c._sup||""); const n=d.tool&&toolFx(d.tool).amulet||(fc?1:0); if(!n) return; const got=[]; // seria 22: Final Chain
+    /* człowiek wybiera karty sam (amuletPick w benchChecks: po ataku, przed wystawieniem nowego Aktywnego); w kopii do planowania (LA_IN) i w partiach botów automat */
+    if(!LA_IN&&(opt.pvp||opt.human!=null&&o.i===opt.human)){ (o.amuQ||(o.amuQ=[])).push({n,nz:d.tool&&toolFx(d.tool).amulet?d.tool.n:d.c.n}); return; }
     for(let i=0;i<n;i++){ let b=null,bv=-1; for(const c of o.deck){ if(!c) continue; const v=cVal(o,c)+(c.c==="P"?1:0); if(v>bv){bv=v;b=c;} } if(!b) break; o.deck.splice(o.deck.indexOf(b),1); got.push(b); }
     o.hand.push(...got); shuffleArr(o.deck,r); lg&&lg(`${d.tool&&toolFx(d.tool).amulet?nm(d.tool):nm(d.c)}: ${esc(o.name)} bierze z talii ${got.length} ${got.length===1?"kartę":"karty"}${o.i===H?` (${got.map(x=>nm(x)).join(", ")})`:""}.`); }
   function adrenaPlan(p,o,f,A){ if(!f.e.some(u=>unitFits(u,A.type))) return null; const src=all(p).filter(g=>g.dmg>0).sort((a,b)=>b.dmg-a.dmg)[0]; if(!src) return null;

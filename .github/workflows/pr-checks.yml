@@ -280,6 +280,9 @@ jobs:
       - name: Rysowanie kart custom w przeglądarce
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/karta-widok.mjs
 
+      - name: Amulet of Hope – wybór kart po nokaucie
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/amulet.mjs
+
       - name: Multiplayer – dwóch graczy, powrót do gry, wyjście z pokoju
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/multi-dwoch.mjs
 
