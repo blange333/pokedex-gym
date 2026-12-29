@@ -33755,7 +33755,7 @@ document.body.classList.add("knt-lok");
         if (fan.portret && String(fan.portret).startsWith("po-")) { const r = await KF.loadImage(fan.portret); if (r && r.blob) mapa.set(fan.portret, await KF.blobToDataUrl(r.blob)); }
         /* zdjęcia nie ma na tym urządzeniu (wyłączone wysyłanie): karta dostaje obraz zastępczy, ale go nie zapamiętuje */
         const brak = fan.il && fan.il.rodzaj === "zdjecie" && !mapa.has(fan.il.id), bezP = /^po-/.test(fan.portret || "") && !mapa.has(fan.portret);
-        const url = await K.cardImageDataUrl({ ...fan, ...(brak ? { il: { rodzaj: "biblioteka", id: "league-1", kadr: [0.5, 0.5, 1] } } : {}), ...(bezP ? { portret: "" } : {}) }, mapa);
+        const url = await K.cardImageDataUrl({ ...fan, ...(brak ? { il: { rodzaj: "biblioteka", id: "st-colorless-1", kadr: [0.5, 0.5, 1] } } : {}), ...(bezP ? { portret: "" } : {}) }, mapa);
         if (url && (brak || bezP)) { if (rec && rec.pr) rec.pr.art = url; ostatni = true; continue; }
         if (!url) continue;
         fan.cardImgDataUrl = url;

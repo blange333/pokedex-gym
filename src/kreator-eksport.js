@@ -9,7 +9,7 @@ export function toRenderModel(card, extra = {}) {
     n: card.n || "Fan Card",
     boss: false,
     lv: (card.moc && card.moc.mocna ? "MOCNA · " : "") + "Fan-made",
-    il: card.il && card.il.id ? card.il.id : "fire-3"
+    il: card.il && card.il.id ? card.il.id : "st-colorless-1"
   };
   if (base.typ !== "pokemon") {
     return { ...base, ...(card.ace && ACE_SUB[base.typ] ? { typ: "ace", sub: ACE_SUB[base.typ] } : {}), t: card.t || undefined, e: card.e || "Draw 2 cards.", ...extra };

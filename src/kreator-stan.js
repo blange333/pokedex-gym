@@ -6,17 +6,17 @@ export const DRAFT_KEY = "ptcg-kreator-draft-v1";
 const cl = o => JSON.parse(JSON.stringify(o));
 
 export function starterTemplate(typ = "pokemon") {
-  if (typ === "supporter") return { schema: "fancard/v1", typ: "supporter", n: "Tosia's Cheer", autor: "Tosia", e: "Draw 3 cards.", epl: "Dobierz 3 karty.", il: { rodzaj: "biblioteka", id: "league-1", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "dobierz_trener", ile: 3 }] };
-  if (typ === "item") return { schema: "fancard/v1", typ: "item", n: "Super Snack", autor: "Tosia", e: "Heal 40 damage from 1 of your Pokémon.", epl: "Wylecz 40 obrażeń z 1 swojego Pokémona.", il: { rodzaj: "biblioteka", id: "grass-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "leczenie_trener", ile: 40 }] };
-  if (typ === "tool") return { schema: "fancard/v1", typ: "tool", n: "Lucky Scarf", autor: "Tosia", e: "The Pokémon this card is attached to gets +30 HP.", epl: "Pokémon z tym narzędziem ma +30 PŻ.", il: { rodzaj: "biblioteka", id: "water-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "tool_hp", ile: 30 }] };
-  if (typ === "stadium") return { schema: "fancard/v1", typ: "stadium", n: "Tosia's Arena", autor: "Tosia", t: "Fire", e: "Each Stage 2 Pokémon in play (both yours and your opponent's) gets -30 HP.", epl: "Każdy Pokémon Stage 2 w grze ma o 30 PŻ mniej.", il: { rodzaj: "biblioteka", id: "fire-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "stadion_hp_stage2", ile: 30 }] };
+  if (typ === "supporter") return { schema: "fancard/v1", typ: "supporter", n: "Tosia's Cheer", autor: "Tosia", e: "Draw 3 cards.", epl: "Dobierz 3 karty.", il: { rodzaj: "biblioteka", id: "st-fighting-1", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "dobierz_trener", ile: 3 }] };
+  if (typ === "item") return { schema: "fancard/v1", typ: "item", n: "Super Snack", autor: "Tosia", e: "Heal 40 damage from 1 of your Pokémon.", epl: "Wylecz 40 obrażeń z 1 swojego Pokémona.", il: { rodzaj: "biblioteka", id: "st-dark-1", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "leczenie_trener", ile: 40 }] };
+  if (typ === "tool") return { schema: "fancard/v1", typ: "tool", n: "Lucky Scarf", autor: "Tosia", e: "The Pokémon this card is attached to gets +30 HP.", epl: "Pokémon z tym narzędziem ma +30 PŻ.", il: { rodzaj: "biblioteka", id: "ace-psychic-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "tool_hp", ile: 30 }] };
+  if (typ === "stadium") return { schema: "fancard/v1", typ: "stadium", n: "Tosia's Arena", autor: "Tosia", t: "Fire", e: "Each Stage 2 Pokémon in play (both yours and your opponent's) gets -30 HP.", epl: "Każdy Pokémon Stage 2 w grze ma o 30 PŻ mniej.", il: { rodzaj: "biblioteka", id: "stad-fire-3", kadr: [0.5, 0.5, 1] }, klocki: [{ id: "stadion_hp_stage2", ile: 30 }] };
   return {
     schema: "fancard/v1", typ: "pokemon", n: "Tosia's Sparky", autor: "Tosia",
     etap: "Basic", odmiana: null, ewolucja: null,
     hp: 90, t: "Lightning", w: "Fighting", rc: 1,
     ab: [],
     at: [{ n: "Spark Jump", cost: ["Lightning", "Colorless"], d: "40", e: "", klocki: [] }],
-    il: { rodzaj: "biblioteka", id: "elec-3", kadr: [0.5, 0.5, 1] },
+    il: { rodzaj: "biblioteka", id: "st-elec-1", kadr: [0.5, 0.5, 1] },
     portret: ""
   };
 }
@@ -90,6 +90,7 @@ export function powerParts(card, catalog) {
   L.push({ typ: "zycie", v: Math.max(0, ((Number(card.hp) || 70) - 60) / 20), p: "zycie" });
   for (const a of card.ab || []) for (const x of a.klocki || []) b(x, "zdolnosc", 0);
   (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); });
+  if (card.odmiana === "tera") L.push({ typ: "tera", v: 1, p: "zycie" });
   if (card.r) L.push({ typ: "odpornosc", v: 0.5, p: "slabosc" });
   if (card.rc === 0) L.push({ typ: "wycofanie", v: 0.8, p: "slabosc" }); else if (card.rc >= 3) L.push({ typ: "wycofanie", v: -0.5, p: "slabosc" });
   return L;
