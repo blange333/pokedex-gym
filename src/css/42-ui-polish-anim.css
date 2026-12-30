@@ -9,6 +9,8 @@
   --z-log: 45;
   --z-ov: 60;
   --z-peek: 65;
+  --z-modal: 100;   /* okna z krzyżykiem (odrzucone, karta, przebieg): nad całym stołem, pod animacjami */
+  --z-toast: 105;
   --z-fx: 110;
   --z-ghost: 2000;
   --z-zoom: 2100;
@@ -41,6 +43,11 @@
 .gb-ov.peek .gb-peekback { z-index: var(--z-peek); }
 .gb-zoom              { z-index: var(--z-zoom); }
 .gb-banner            { z-index: var(--z-banner); }
+body.gym-mode .modal  { z-index: var(--z-modal); }
+body.gym-mode .toast  { z-index: var(--z-toast); }
+/* karta otwarta z listy (np. z odrzuconych) leży nad tą listą */
+body:has(#ioModal:not([hidden])) #cardModal { z-index: 31; }
+body.gym-mode:has(#ioModal:not([hidden])) #cardModal { z-index: calc(var(--z-modal) + 1); }
 
 /* Zablokuj interakcję ze spodem, gdy otwarty jest dowolny nie-peek overlay (.gb-ov) */
 #gymMain:has(.gb-ov:not(.peek)) .gb-strip {
