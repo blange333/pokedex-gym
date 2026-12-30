@@ -1,4 +1,27 @@
-const BOTW_DEF={hmS:2,rtE:1,skA:0,skD:0,gcV:1,imV:0,tpV:1,mcN:0,mcD:0,mlV:0,laMl:1000,mcK:0,emV:1,emThr:0.01,bmV:1,bmThr:0.02,plAt:0,plB:0,plTg:0,sGust:12,sSalv:9,sSearch:6,sDraw:1,sAccel:4,sESearch:5,sSwitch:6,sMin:0.5,swRatio:1.3,retMax:9,atLine:60,atStep:30,atAct:25,atMiss:10,iDrawHand:8,bOther:8,atKO:0,atDoom:0,retDoom:0,bExLate:0,mSup:0,mGust:0,mRet:0,mItem:0,mAtk:0,mE:0,laPz:300,laHp:60,laE:12,laEvo:15,laNoAct:200,laHand:3,laTh:150,laThP:60,laTho:0.5,tgV:1,tgEvo:60,tgEng:40,tgE:15,mSpread:0,pmV:1,laMap:100,bsV:1,bsMin:150,ngV:1,ngMin:140,bSpr:0,bSprOther:2,bSprHp:70,skV:1,sSeek:10,hkV:1,dcV:1,zkV:1,sk2V:1,sqV:0,sqK:4,sqN:120,sqTop:8,sqL:6,sqM:0.01,sqZ:1.5,sqD:3,sqB:4,sqC:9,sqK2:3,sqE:4,sqR:3,sqKb:3,sqNb:330,sqW:0.5,sqZb:0.9,sqTR:5,sqLam:0.5,sqLA:0,sqFix:0,sqStrat:0,sqReplan:0,sqAtk:0,evV:1,vnV:0,bwV:1}; /* la*: ocena pozycji w myśleniu do przodu (look 3) */
+const BOTW_DEF={hmS:2,rtE:1,skA:0,skD:0,gcV:1,imV:0,tpV:1,mcN:0,mcD:0,mlV:0,laMl:1000,mcK:0,emV:1,emThr:0.01,bmV:1,bmThr:0.02,plAt:0,plB:0,plTg:0,sGust:12,sSalv:9,sSearch:6,sDraw:1,sAccel:4,sESearch:5,sSwitch:6,sMin:0.5,swRatio:1.3,retMax:9,atLine:60,atStep:30,atAct:25,atMiss:10,iDrawHand:8,bOther:8,atKO:0,atDoom:0,retDoom:0,bExLate:0,mSup:0,mGust:0,mRet:0,mItem:0,mAtk:0,mE:0,laPz:300,laHp:60,laE:12,laEvo:15,laNoAct:200,laHand:3,laTh:150,laThP:60,laTho:0.5,tgV:1,tgEvo:60,tgEng:40,tgE:15,mSpread:0,pmV:1,laMap:100,bsV:1,bsMin:150,ngV:1,ngMin:140,bSpr:0,bSprOther:2,bSprHp:70,skV:1,sSeek:10,hkV:1,dcV:1,zkV:1,sk2V:1,sqV:0,sqK:4,sqN:120,sqTop:8,sqL:6,sqM:0.01,sqZ:1.5,sqD:3,sqB:4,sqC:9,sqK2:3,sqE:4,sqR:3,sqKb:3,sqNb:330,sqW:0.5,sqZb:0.9,sqTR:5,sqLam:0.5,sqLA:0,sqFix:0,sqStrat:0,sqReplan:0,sqAtk:0,evV:1,vnV:0,bwV:1,polV:3}; /* la*: ocena pozycji w myśleniu do przodu (look 3) */
+/* Paczka 3C: Policy Net (zgodny 1:1 z train_pol.py forward_q) */
+const POL_BK={ab:0,sup:1,evo:2,item:3,en:4,ret:5,atk:6,oth:7}, POL_ZERO_NUM=new Float64Array(7);
+function polEmbVec(ck){ const M=typeof POL_NET!=="undefined"?POL_NET:null; if(!M||!ck||ck.length!==M.n_ck) return null;
+  const E=M.E, nC=M.n_ck, Wc=M.Wc, sWc=M.sWc, bc=M.bc, mu=M.mu_c, sd=M.sd_c, out=new Float64Array(E);
+  for(let j=0;j<E;j++){ let acc=0, off=j*nC; for(let i=0;i<nC;i++) acc+=Wc[off+i]*(((+ck[i]||0)-mu[i])/sd[i]); const v=acc*sWc+bc[j]; out[j]=v>0?v:0; }
+  return out; }
+function polStatePrep(s){ const M=POL_NET, HS=M.HS, H2=M.H2, nS=M.n_s, Ws=M.Ws, sWs=M.sWs, bs=M.bs, mu=M.mu_s, sd=M.sd_s, hs=new Float64Array(HS);
+  for(let j=0;j<HS;j++){ let acc=0, off=j*nS; for(let i=0;i<nS;i++) acc+=Ws[off+i]*((s[i]-mu[i])/sd[i]); const v=acc*sWs+bs[j]; hs[j]=v>0?v:0; }
+  const W2=M.W2, sW2=M.sW2, b2=M.b2, row=HS*3, p2s=new Float64Array(H2), W2eff=new Float64Array(H2*HS);
+  for(let j=0;j<H2;j++){ const off=j*row; let acc=0; for(let k=0;k<HS;k++){ const hk=hs[k]; acc+=W2[off+k]*hk; W2eff[j*HS+k]=sW2*(W2[off+HS+k]+W2[off+2*HS+k]*hk); } p2s[j]=b2[j]+sW2*acc; }
+  return {hs,p2s,W2eff}; }
+function polLogit(st,bk,num,e1,e2,e3){ const M=POL_NET, E=M.E, nNum=M.n_num, HA=M.HA, H2=M.H2, o1=9+nNum, o2=o1+E, o3=o2+E, nA=o3+E, Wa=M.Wa, sWa=M.sWa, ba=M.ba, a=new Float64Array(nA);
+  if(bk>=0&&bk<9) a[bk]=1;
+  for(let i=0;i<nNum;i++) a[9+i]=num[i];
+  if(e1) for(let i=0;i<E;i++) a[o1+i]=e1[i];
+  if(e2) for(let i=0;i<E;i++) a[o2+i]=e2[i];
+  if(e3) for(let i=0;i<E;i++) a[o3+i]=e3[i];
+  const ha=new Float64Array(HA);
+  for(let j=0;j<HA;j++){ let acc=0, off=j*nA; for(let i=0;i<nA;i++) acc+=Wa[off+i]*a[i]; const v=acc*sWa+ba[j]; ha[j]=v>0?v:0; }
+  const p2s=st.p2s, W2eff=st.W2eff, w3=M.w3; let z=0;
+  for(let j=0;j<H2;j++){ let acc=p2s[j], off=j*HA; for(let k=0;k<HA;k++) acc+=W2eff[off+k]*ha[k]; if(acc>0) z+=acc*w3[j]; }
+  return z*M.sw3; }
+function polScore(s,bk,num,ck1,ck2,ck3){ if(typeof POL_NET==="undefined"||!POL_NET) return 0; return polLogit(polStatePrep(s),bk,num,polEmbVec(ck1),polEmbVec(ck2),polEmbVec(ck3)); }
 let BOTW={...BOTW_DEF}, BOTW_INFO=null;
 let EVF=null; const evF=()=>EVF||(typeof CARDS!=="undefined"&&CARDS.length?(EVF=new Set(CARDS.filter(c=>c&&c.ev).map(c=>c.ev))):new Set()); /* boty E1: nazwy, z których coś ewoluuje */
 /* poziomy trudności: Lider Sali (normalny) = bot pierwotny, Mistrz (trudny) = wagi z nocnego treningu, niższe = pomyłki (siła s skalibrowana nocą) */
@@ -3311,15 +3334,21 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     if(k==="trainer"){ const c=a.hi!=null?p.hand[a.hi]:null; return c&&c.sub==="Supporter"?"sup":"item"; }
     if(k==="evolve"||k==="candy"||k==="dive") return "evo";
     if(k==="energy") return "en"; if(k==="retreat") return "ret"; if(k==="attack") return "atk"; return "oth"; }
-  function sqStratPick(raw,p,cap){ const B={ab:[],sup:[],evo:[],item:[],en:[],ret:[],atk:[],oth:[]};
+  function sqStratPick(raw,p,cap,polSort){ const B={ab:[],sup:[],evo:[],item:[],en:[],ret:[],atk:[],oth:[]};
     const attF=attacker(p);
     for(const it of raw) B[it.bk||"oth"].push(it);
-    /* Energia: max 3 cele (attacker, Aktywny, najlepszy potrzebujący z ławki) – nigdy 10 akcji wypychających Supportery! */
-    if(B.en.length>3){ const eSc=it=>{ const f=it._f; if(!f) return 0; let s=0; if(f===attF) s+=200; if(f===p.act) s+=100; const ta=topAtk(f,p); if(ta&&eNeed(f,ta)>0) s+=50+potential(f)/5-eNeed(f,ta)*10; return s; };
-      B.en.sort((a,b)=>eSc(b)-eSc(a)||a.i-b.i); B.en=B.en.slice(0,3); }
-    if(B.ret.length>2){ const rSc=it=>{ const f=it._f; if(!f) return 0; const ba=bestAtk(f,p,P[1-p.i]); return (f===attF?120:0)+(ba?ba.x+(ba.ko?500:0):0)-rcOf(f)*15; };
-      B.ret.sort((a,b)=>rSc(b)-rSc(a)||a.i-b.i); B.ret=B.ret.slice(0,2); }
-    for(const k of ["ab","sup","evo","item","atk","oth"]) B[k].sort((a,b)=>b.pr-a.pr||a.i-b.i);
+    if(polSort){
+      for(const k of ["ab","sup","evo","item","en","ret","atk","oth"]) B[k].sort((a,b)=>b.pr-a.pr||a.i-b.i);
+      if(B.en.length>3) B.en=B.en.slice(0,3);
+      if(B.ret.length>2) B.ret=B.ret.slice(0,2);
+    } else {
+      /* Energia: max 3 cele (attacker, Aktywny, najlepszy potrzebujący z ławki) – nigdy 10 akcji wypychających Supportery! */
+      if(B.en.length>3){ const eSc=it=>{ const f=it._f; if(!f) return 0; let s=0; if(f===attF) s+=200; if(f===p.act) s+=100; const ta=topAtk(f,p); if(ta&&eNeed(f,ta)>0) s+=50+potential(f)/5-eNeed(f,ta)*10; return s; };
+        B.en.sort((a,b)=>eSc(b)-eSc(a)||a.i-b.i); B.en=B.en.slice(0,3); }
+      if(B.ret.length>2){ const rSc=it=>{ const f=it._f; if(!f) return 0; const ba=bestAtk(f,p,P[1-p.i]); return (f===attF?120:0)+(ba?ba.x+(ba.ko?500:0):0)-rcOf(f)*15; };
+        B.ret.sort((a,b)=>rSc(b)-rSc(a)||a.i-b.i); B.ret=B.ret.slice(0,2); }
+      for(const k of ["ab","sup","evo","item","atk","oth"]) B[k].sort((a,b)=>b.pr-a.pr||a.i-b.i);
+    }
     const order=["ab","sup","evo","item","en","ret","atk","oth"], out=[], idx={ab:0,sup:0,evo:0,item:0,en:0,ret:0,atk:0,oth:0};
     let prog=1; while(out.length<cap&&prog){ prog=0; for(const k of order){ if(out.length>=cap) break; if(idx[k]<B[k].length){ out.push(B[k][idx[k]++]); prog=1; } } }
     return out; }
@@ -3340,15 +3369,20 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       const c=me.W.evV===2?(x=>Math.abs(x)>=5e5?(x>0?5000:-5000):Math.max(-1500,Math.min(1500,x))):(x=>Math.max(-1500,Math.min(1500,x)));
       v=(1-w)*c(v1)+w*c(v2); }
     catch(e){ v=null; } finally{ LA_IN=0; LA_REC=null; } return v==null||v!==v?null:v; }
-  function sqCands(S,pi,seq,ds,p,cap){ laLoad(S); r0=rng32(ds|0); sqHide(pi); H=null; LA_IN=1; let out=[]; try{ const m={n:0,ended:0,rand:0}; sqApply(pi,seq,m);
-      if(!OVER&&!PEND&&!m.ended&&cur===pi&&P[pi].act){ const curP=P[pi], W=curP.W, seen=new Set(seq.map(x=>x.replace(/#\d+$/,""))); const L=akcjeLegalne(pi);
+  const polEmbCache=new Map();
+  function polCardEmb(c){ if(!c) return null; const key=c.k||c.n; if(key&&polEmbCache.has(key)) return polEmbCache.get(key);
+    let ck; try{ ck=cechyKarty(c); }catch(e){ return null; } const e=polEmbVec(ck); if(key&&e) polEmbCache.set(key,e); return e; }
+  function sqCands(S,pi,seq,ds,p,cap,d){ laLoad(S); r0=rng32(ds|0); sqHide(pi); H=null; LA_IN=1; let out=[]; try{ const m={n:0,ended:0,rand:0}; sqApply(pi,seq,m);
+      if(!OVER&&!PEND&&!m.ended&&cur===pi&&P[pi].act){ const curP=P[pi], W=curP.W, usePol=W.polV>0&&typeof POL_NET!=="undefined"&&POL_NET, d0=d==null?seq.length+1:d, seen=new Set(seq.map(x=>x.replace(/#\d+$/,""))); const L=akcjeLegalne(pi);
+      const act0=usePol?curP.act:null, attF0=usePol?attacker(curP):null;
       let atkCnt=0, hasU0=false; if(W.sqAtk){ for(const a of L) if(a.k==="attack"){ atkCnt++; const fa=atkL(curP.act)[a.ai]; if(sqAtkUseful(curP.act,fa)) hasU0=true; } }
       for(const a of L){ const isAtk=W.sqAtk&&a.k==="attack"&&(atkCnt>=2||hasU0);
         if(!SQ_K2.has(a.k)&&!isAtk) continue;
         const key=sqKey(a); if(seen.has(key)) continue; seen.add(key); const pr=isAtk?3:sqPr2(a,curP), bk=sqBucket(a,curP); let vars=null;
+        let pMeta=null; if(usePol){ const hc=a.hi!=null?curP.hand[a.hi]:null, f=a.f||(bk==="atk"?act0:null); let hpF=0,nE=0,need=0; if(f){ const mh=Math.max(1,hpOf(f)); hpF=Math.max(0,mh-f.dmg)/mh; nE=f.att.length; const ta=topAtk(f,curP); need=ta?eNeed(f,ta):0; } pMeta=[POL_BK[bk]==null?7:POL_BK[bk],f&&f===act0?1:0,f&&f===attF0?1:0,hpF,nE/5,need/4,pr/5,hc,f?f.c:null]; }
         if(a.k==="trainer"||a.k==="ability"||a.k==="stadium"||a.k==="tool"){ const S1=laSnap(), rn=rN; try{ const a0=ACTR; ACTR=pi; H=pi; try{ const b=legal().find(x=>x.id===a.id&&x.k===a.k&&x.label===a.label); if(b){ act(b.id); const q=PEND;
               if(q&&q.min===1&&q.max===1&&q.options.length>=2&&q.options.length<=5&&q.options.every(o=>o.f)){
-                vars=q.options.map((o,j)=>({j,n:o.f.c.n,sc:(o.f===attacker(curP)?100:0)+potential(o.f)}));
+                vars=q.options.map((o,j)=>usePol?{j,n:o.f.c.n,vc:o.f.c,sc:(o.f===attacker(curP)?100:0)+potential(o.f)}:{j,n:o.f.c.n,sc:(o.f===attacker(curP)?100:0)+potential(o.f)});
                 if(W.sqStrat&&vars.length>3){ vars.sort((x,y)=>y.sc-x.sc); vars=vars.slice(0,3); }
               } else if(W.sqStrat&&q&&(q.min===1||W.bwV>=1&&q.min===0&&bwIsFromDiscard(q.title||""))&&q.max===1&&q.options.length>=2&&q.options.every(o=>o.c&&!o.f)&&(W.bwV>=1?!bwIsOd(q.title||""):!/odrzuc|Odrzuć|spód|wtasow/i.test(q.title||""))){
                 const scO=q.options.map((o,j)=>({j,n:o.c.n,c:o.c,v:sqTutFallback(curP,o.c)})).sort((x,y)=>y.v-x.v);
@@ -3357,9 +3391,16 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
                 for(const x of scO){ if(pick.length>=2) break; if(!pick.some(y=>y.j===x.j)) pick.push(x); }
                 if(pick.length>1) vars=pick;
               } } } finally{ ACTR=a0; H=null; } } catch(e){} laLoad(S1); H=null; LA_IN=1; }
-        if(vars&&vars.length>1) for(const v of vars) out.push({key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null});
-        else out.push({key,pr,bk,i:out.length,_f:a.f||null}); }
-      if(W.sqStrat) out=sqStratPick(out,curP,cap); else { out.sort((x,y)=>y.pr-x.pr||x.i-y.i); out=out.slice(0,cap); } } }
+        if(vars&&vars.length>1) for(const v of vars) out.push(usePol?{key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null,_pol:[pMeta[0],[pMeta[1],pMeta[2],pMeta[3],pMeta[4],pMeta[5],pMeta[6],1],pMeta[7],pMeta[8],v.vc||v.c||null]}:{key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null});
+        else out.push(usePol?{key,pr,bk,i:out.length,_f:a.f||null,_pol:[pMeta[0],[pMeta[1],pMeta[2],pMeta[3],pMeta[4],pMeta[5],pMeta[6],0],pMeta[7],pMeta[8],null]}:{key,pr,bk,i:out.length,_f:a.f||null}); }
+      if(usePol&&out.length){ const st=polStatePrep(valFeat(pi)), lPass=W.polV===2&&d0===1?polLogit(st,8,POL_ZERO_NUM,null,null,null):0; let mx=lPass;
+        for(const it of out){ const q=it._pol; it._pl=polLogit(st,q[0],q[1],polCardEmb(q[2]),polCardEmb(q[3]),polCardEmb(q[4])); if(it._pl>mx) mx=it._pl; }
+        if(W.polV===3){ for(const it of out) it.pr=it._pl; out=sqStratPick(out,curP,cap,1); }
+        else { out.sort((x,y)=>y._pl-x._pl||x.i-y.i);
+          if(W.polV===2&&d0===1){ let es=Math.exp(lPass-mx); for(const it of out) es+=Math.exp(it._pl-mx); const pPass=Math.exp(lPass-mx)/es;
+            if(pPass>0.85) cap=Math.min(cap,4); else if(pPass<0.45) cap=cap+3; }
+          out=out.slice(0,cap); } }
+      else if(W.sqStrat) out=sqStratPick(out,curP,cap); else { out.sort((x,y)=>y.pr-x.pr||x.i-y.i); out=out.slice(0,cap); } } }
     catch(e){ out=[]; } finally{ LA_IN=0; } return out; }
   function sqStat(vs,vb){ const n=vs.length; let m=0,q=0; for(let k=0;k<n;k++){ const d=vs[k]-vb[k]; m+=d; q+=d*d; } m/=n; const sd=n>1?Math.sqrt(Math.max(0,q-n*m*m)/(n-1)):0; return {m,t:n>1?(sd>1e-9?m/(sd/Math.sqrt(n)):(m>0?1e9:0)):(m>0?1e9:0)}; }
 /* @if bot_worker */
@@ -3373,7 +3414,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(seenSt&&m0.h) seenSt.add(m0.h);
       let front=[{seq:[],vals:vb,stop:0}], all=[]; const dbg=W.sqDbg?{T,rd,vb:+(vb.reduce((x,y)=>x+y,0)/K).toFixed(1),n:[]}:null;
       for(let d=1;d<=D&&front.length;d++){ const ch=[];
-        for(const nd of front){ if(nd.stop) continue; const cs=sqCands(S,pi,nd.seq,ds,p,cap);
+        for(const nd of front){ if(nd.stop) continue; const cs=sqCands(S,pi,nd.seq,ds,p,cap,d);
           for(const c of cs){ if(bud<K) break; const seq=nd.seq.concat([c.key]), vals=[], mk={}; let bad=0, dup=0;
             for(let k=0;k<K;k++){ const v=sqLeaf(S,pi,seq,ds,k,k===0?mk:null); bud--; SQ_ST.r++;
               if(v==null){ bad=1; break; }
@@ -3410,7 +3451,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
       if(seenSt&&m0.h) seenSt.add(m0.h);
       let front=[{seq:[],vals:vb,stop:0}], all=[]; const dbg=W.sqDbg?{T,rd,vb:+(vb.reduce((x,y)=>x+y,0)/K).toFixed(1),n:[]}:null;
       for(let d=1;d<=D&&front.length;d++){ const ch=[];
-        for(const nd of front){ if(nd.stop) continue; const cs=sqCands(S,pi,nd.seq,ds,p,cap);
+        for(const nd of front){ if(nd.stop) continue; const cs=sqCands(S,pi,nd.seq,ds,p,cap,d);
           for(const c of cs){ if(bud<K) break; const seq=nd.seq.concat([c.key]), vals=[], mk={}; let bad=0, dup=0;
             for(let k=0;k<K;k++){ const v=sqLeaf(S,pi,seq,ds,k,k===0?mk:null); bud--; SQ_ST.r++;
               if(v==null){ bad=1; break; }
@@ -4313,7 +4354,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
 /* @if bot_worker */
     planRec:on=>{ PLrec=on?[]:null; }, planGet:()=>PLrec, planSet:l=>{ PLin=l&&l.length?{l,i:0,bad:false}:null; }, planSt:()=>({n:PLn,b:PLb}),
 /* @endif */
-    sqSt:()=>SQ_ST, valFeat:i=>valFeat(i), laEval:i=>laEval(i), akcjeLegalne:i=>akcjeLegalne(i), wykonaj:a=>wykonaj(a), stanGry:w=>stanGry(w), claudeView:(i)=>claudeView(i), stadium:()=>STAD?{c:STAD.c,c2:STAD.c2,o:P.indexOf(STAD.p)}:null, setStad:(c,i)=>{ STAD=c?{c,p:P[i||0]}:null; }, /* seria 76: testy */ benchMax:i=>benchMax(P[i])};
+    sqSt:()=>SQ_ST, sqCands:(pi,cap,d)=>{ const S0=laSnap(); try{ return sqCands(S0,pi,[],((seed|0)^Math.imul(T+1,0x9E3779B1))|0,P[pi],cap,d); } finally{ laLoad(S0); } }, valFeat:i=>valFeat(i), laEval:i=>laEval(i), akcjeLegalne:i=>akcjeLegalne(i), wykonaj:a=>wykonaj(a), stanGry:w=>stanGry(w), claudeView:(i)=>claudeView(i), stadium:()=>STAD?{c:STAD.c,c2:STAD.c2,o:P.indexOf(STAD.p)}:null, setStad:(c,i)=>{ STAD=c?{c,p:P[i||0]}:null; }, /* seria 76: testy */ benchMax:i=>benchMax(P[i])};
   /* R1 stan gry jako dane (v:1). widok = 0/1 (ukrywa rękę rywala tego gracza) albo null (pełny). Czyste: bez r(), lg() i zmian stanu. */
   function stanGry(widok){
     const kar=c=>c?{n:c.n,k:c.k,c:c.c,r:(c.c==="P"?c.stage:c.sub)||null}:null;

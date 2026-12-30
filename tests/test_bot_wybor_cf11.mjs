@@ -135,16 +135,17 @@ function patchForHooks(src) {
   const nDecks = ev(ctxNew, "TDECKS.length");
   assert.ok(nDecks >= 2, "Za mało talii TDECKS");
   const parityCases = [
-    [101, 0, 1, "normalny", { bwV: 0 }],
-    [202, 1, 2 % nDecks, "normalny", { bwV: 0 }],
-    [303, 2 % nDecks, 0, "normalny", { bwV: 0 }],
-    [404, 0, 1, "trudny", { bwV: 0, sqNb: 30, sqR: 1 }],
-    [505, 1, 2 % nDecks, "trudny", { bwV: 0, sqNb: 30, sqR: 1 }],
-    [606, 2 % nDecks, 0, "trudny", { bwV: 0, sqNb: 30, sqR: 1 }]
+    [101, 0, 1, "normalny", { bwV: 0, polV: 0 }],
+    [202, 1, 2 % nDecks, "normalny", { bwV: 0, polV: 0 }],
+    [303, 2 % nDecks, 0, "normalny", { bwV: 0, polV: 0 }],
+    [404, 0, 1, "trudny", { bwV: 0, polV: 0, sqNb: 30, sqR: 1 }],
+    [505, 1, 2 % nDecks, "trudny", { bwV: 0, polV: 0, sqNb: 30, sqR: 1 }],
+    [606, 2 % nDecks, 0, "trudny", { bwV: 0, polV: 0, sqNb: 30, sqR: 1 }]
   ];
   for (const [seed, ta, tb, lvl, extraW] of parityCases) {
     const baseW = Object.assign({}, extraW);
     delete baseW.bwV;
+    delete baseW.polV;
     const rA = runOneGame(ctxBase, seed, ta, tb, lvl, baseW);
     const rB = runOneGame(ctxNew, seed, ta, tb, lvl, extraW);
     assert.equal(rB.w, rA.w, `parity w seed=${seed}`);
