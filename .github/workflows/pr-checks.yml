@@ -364,6 +364,9 @@ jobs:
       - name: Edytor CardFlow v2 (przeglądarka)
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor5.mjs
 
+      - name: Edytor kart – widok klocków, przeciąganie, układ na komputer
+        run: PW_DIR="$RUNNER_TEMP/pw" node tests/edytor-klocki.mjs
+
       - name: Wgrywanie przyjętych propozycji do pliku kart
         run: PW_DIR="$RUNNER_TEMP/pw" node tests/propozycje-wgraj.mjs
 
