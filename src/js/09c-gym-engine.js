@@ -1,4 +1,4 @@
-const BOTW_DEF={hmS:2,rtE:1,skA:0,skD:0,gcV:1,imV:0,tpV:1,mcN:0,mcD:0,mlV:0,laMl:1000,mcK:0,emV:1,emThr:0.01,bmV:1,bmThr:0.02,plAt:0,plB:0,plTg:0,sGust:12,sSalv:9,sSearch:6,sDraw:1,sAccel:4,sESearch:5,sSwitch:6,sMin:0.5,swRatio:1.3,retMax:9,atLine:60,atStep:30,atAct:25,atMiss:10,iDrawHand:8,bOther:8,atKO:0,atDoom:0,retDoom:0,bExLate:0,mSup:0,mGust:0,mRet:0,mItem:0,mAtk:0,mE:0,laPz:300,laHp:60,laE:12,laEvo:15,laNoAct:200,laHand:3,laTh:150,laThP:60,laTho:0.5,tgV:1,tgEvo:60,tgEng:40,tgE:15,mSpread:0,pmV:1,laMap:100,bsV:1,bsMin:150,ngV:1,ngMin:140,bSpr:0,bSprOther:2,bSprHp:70,skV:1,sSeek:10,hkV:1,dcV:1,zkV:1,sk2V:1,sqV:0,sqK:4,sqN:120,sqTop:8,sqL:6,sqM:0.01,sqZ:1.5,sqD:3,sqB:4,sqC:9,sqK2:3,sqE:4,sqR:3,sqKb:3,sqNb:330,sqW:0.5,sqZb:0.9,sqTR:5,sqLam:0.5,sqLA:0,sqFix:0,sqStrat:0,sqReplan:0,sqAtk:0,evV:1,vnV:0}; /* la*: ocena pozycji w myśleniu do przodu (look 3) */
+const BOTW_DEF={hmS:2,rtE:1,skA:0,skD:0,gcV:1,imV:0,tpV:1,mcN:0,mcD:0,mlV:0,laMl:1000,mcK:0,emV:1,emThr:0.01,bmV:1,bmThr:0.02,plAt:0,plB:0,plTg:0,sGust:12,sSalv:9,sSearch:6,sDraw:1,sAccel:4,sESearch:5,sSwitch:6,sMin:0.5,swRatio:1.3,retMax:9,atLine:60,atStep:30,atAct:25,atMiss:10,iDrawHand:8,bOther:8,atKO:0,atDoom:0,retDoom:0,bExLate:0,mSup:0,mGust:0,mRet:0,mItem:0,mAtk:0,mE:0,laPz:300,laHp:60,laE:12,laEvo:15,laNoAct:200,laHand:3,laTh:150,laThP:60,laTho:0.5,tgV:1,tgEvo:60,tgEng:40,tgE:15,mSpread:0,pmV:1,laMap:100,bsV:1,bsMin:150,ngV:1,ngMin:140,bSpr:0,bSprOther:2,bSprHp:70,skV:1,sSeek:10,hkV:1,dcV:1,zkV:1,sk2V:1,sqV:0,sqK:4,sqN:120,sqTop:8,sqL:6,sqM:0.01,sqZ:1.5,sqD:3,sqB:4,sqC:9,sqK2:3,sqE:4,sqR:3,sqKb:3,sqNb:330,sqW:0.5,sqZb:0.9,sqTR:5,sqLam:0.5,sqLA:0,sqFix:0,sqStrat:0,sqReplan:0,sqAtk:0,evV:1,vnV:0,bwV:0}; /* la*: ocena pozycji w myśleniu do przodu (look 3) */
 let BOTW={...BOTW_DEF}, BOTW_INFO=null;
 let EVF=null; const evF=()=>EVF||(typeof CARDS!=="undefined"&&CARDS.length?(EVF=new Set(CARDS.filter(c=>c&&c.ev).map(c=>c.ev))):new Set()); /* boty E1: nazwy, z których coś ewoluuje */
 /* poziomy trudności: Lider Sali (normalny) = bot pierwotny, Mistrz (trudny) = wagi z nocnego treningu, niższe = pomyłki (siła s skalibrowana nocą) */
@@ -3295,6 +3295,9 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
   function sqHash(pi){ const p=P[pi], o=P[1-pi];
     const fm=f=>f?(f.c.n+":"+f.dmg+":"+f.e.length+(f.tool?":"+f.tool.n:"")+(f.used===T?"u":"")):"-";
     return fm(p.act)+"|"+p.bench.map(fm).sort().join(",")+"|"+p.hand.filter(Boolean).map(c=>c.n).sort().join(",")+"|"+p.discard.length+":"+p.deck.length+":"+(p.sup===T?1:0)+(p.att===T?1:0)+(p.ret===T?1:0)+(p.stad===T?1:0)+(p.acad===T?1:0)+"|"+fm(o.act)+":"+o.bench.length+":"+(STAD?STAD.c.n:""); }
+  const bwIsFromDiscard=ti=>/kupki odrzuconych|ze stosu odrzuconych|z odrzuconych|from.*discard/i.test(ti);
+  const bwIsEnemyTitle=ti=>/rywala|przeciwnika|opponent/i.test(ti);
+  const bwIsOd=ti=>!bwIsFromDiscard(ti)&&!bwIsEnemyTitle(ti)&&/odrzuc|odrzuć|spód|wtasow|discard|bottom|shuffle.*into/i.test(ti);
   function sqTutFallback(p,c){ if(!c) return 0; const v0=cVal(p,c); if(v0>0) return v0;
     const S=c._S||{}, o=P[1-p.i];
     if(c.c==="T"){ let v=0.8; if(S.candy&&candyAny(p)) v=Math.max(v,6); if(c._roles&&c._roles.includes("gust")&&o&&o.bench.length) v=Math.max(v,4);
@@ -3347,7 +3350,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
               if(q&&q.min===1&&q.max===1&&q.options.length>=2&&q.options.length<=5&&q.options.every(o=>o.f)){
                 vars=q.options.map((o,j)=>({j,n:o.f.c.n,sc:(o.f===attacker(curP)?100:0)+potential(o.f)}));
                 if(W.sqStrat&&vars.length>3){ vars.sort((x,y)=>y.sc-x.sc); vars=vars.slice(0,3); }
-              } else if(W.sqStrat&&q&&q.min===1&&q.max===1&&q.options.length>=2&&q.options.every(o=>o.c&&!o.f)&&!/odrzuc|Odrzuć|spód|wtasow/i.test(q.title||"")){
+              } else if(W.sqStrat&&q&&(q.min===1||W.bwV>=1&&q.min===0&&bwIsFromDiscard(q.title||""))&&q.max===1&&q.options.length>=2&&q.options.every(o=>o.c&&!o.f)&&(W.bwV>=1?!bwIsOd(q.title||""):!/odrzuc|Odrzuć|spód|wtasow/i.test(q.title||""))){
                 const scO=q.options.map((o,j)=>({j,n:o.c.n,c:o.c,v:sqTutFallback(curP,o.c)})).sort((x,y)=>y.v-x.v);
                 const topP=scO.find(x=>x.c.c==="P"), topO=scO.find(x=>x.c.c!=="P"), pick=[];
                 if(topP) pick.push(topP); if(topO&&(!topP||topO.j!==topP.j)) pick.push(topO);
@@ -4340,8 +4343,90 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
   /* R3a: legalne akcje także dla bota (ta sama ścieżka co człowiek: legal()/act()). Pola dodatkowe: karta (nazwa karty z ręki), cel (nazwa Pokémona), karta2 (Rare Candy: Stage 2). */
   function akcjeLegalne(i){ if(i==null) i=cur; if(OVER||PEND||i!==cur) return []; const h=H; H=i; let L; try{ L=legal(); } finally{ H=h; }
     const p=P[i]; for(const a of L){ const c=a.hi!=null?p.hand[a.hi]:null; a.karta=c?c.n:null; a.cel=a.f?a.f.c.n:null; if(a.s2!=null&&p.hand[a.s2]) a.karta2=p.hand[a.s2].n; } return L; }
-  function botWybor(){ const P0=PEND; if(!P0) return; const p=P[H], od=/odrzuc|Odrzuć|spód|wtasow/i.test(P0.title||"");
-    const tpk=p.W.sqV===2&&/wierzch/i.test(P0.title||"")&&all(p).some(f=>atkL(f).some(a=>atkFx(a).seek)), dcn=p.W.sqFix&&od?dcNeed(p):0, dqq=dcn?dcQ(p):null;
+  function bwCardPot(c){ if(!c||c.c!=="P") return 0; let m=0; for(const a of c._atks||[]){ const fx=atkFx(a), x=fx.perHand?fx.perHand*6:fx.perOH?fx.perOH*5:fx.perEAll?fx.perEAll*4:fx.copy?150:fx.salvo?fx.salvo.n*fx.salvo.d:fx.tt?50:fx.koCond?150:fx.koSix?100:fx.hack?15:fx.memLock?20:(a.eff||0); if(x>m) m=x; } return m; }
+  function bwScoreF(p,oppP,f,ti){
+    const isEnemy=!!(f&&(f===oppP.act||oppP.bench.includes(f)));
+    const rem=Math.max(0,hpOf(f)-f.dmg), pz=f.c._prizes||1, hasAb=(f.c.ab||[]).some(a=>a&&a.ty==="Ability");
+    if(isEnemy){
+      if(/wyciągn|zamień|aktywn|switch|gust|active/i.test(ti)){
+        const ba=p.act?bestAtk(p.act,p,oppP,f):null, ko=!!(ba&&ba.x>=rem&&rem>0);
+        return (ko?pz*400+200:Math.min(ba?ba.x:0,rem)*0.5)+Math.max(0,300-rem)*0.3+rcOf(f)*25+(hasAb?60:0)+f.e.length*40+pz*30;
+      }
+      const oppBa=bestAtk(f,oppP,p), isDiscE=/energi/i.test(ti)&&/odrzuc|odrzuć|discard|usuń|remove/i.test(ti);
+      if(isDiscE) return f.e.length*120+(oppBa?oppBa.x+(oppBa.ko?300:0):0)+potential(f)*0.6+pz*40+(f===oppP.act?30:0);
+      let koEst=rem>0&&rem<=30, m;
+      if(/pokonaj|knock out/i.test(ti)) koEst=true;
+      else if((m=ti.match(/(\d+)\s*obraż/i))) koEst=rem>0&&+m[1]>=rem;
+      else if((m=ti.match(/(\d+)\s*znacznik/i))) koEst=rem>0&&(+m[1]*10)>=rem;
+      return (koEst?pz*500:0)+f.e.length*80+(oppBa?oppBa.x+(oppBa.ko?200:0):0)+potential(f)*0.4+pz*60+Math.max(0,250-rem)*0.3+(hasAb?40:0);
+    }
+    if(/ulecz|lecz|heal|usuń.*obraż/i.test(ti)) return f.dmg>0?f.dmg*(1+f.dmg/Math.max(1,hpOf(f)))+(f===p.act?120:0)+pz*40:0;
+    if(/przyłącz|dołącz|przenieś.*energ|komu.*energ|attach|energy/i.test(ti)&&!/z którego|from which/i.test(ti)){
+      const ta=topAtk(f,p), need=ta?eNeed(f,ta):99, maxNeed=atks(f).reduce((m,a)=>Math.max(m,eNeed(f,a)),0);
+      const pot=potential(f), isAtt=f===attacker(p), isAct=f===p.act, inL=li(p,f.c)>=0;
+      const scalesE=atks(f).some(a=>{ const fx=atkFx(a); return fx.perE||fx.perEAll||fx.perEBoth; });
+      if(need===1) return 400+pot*0.6+(isAtt?180:0)+(isAct?100:0)+(inL?40:0);
+      if(need>0&&need<99) return Math.max(10,220-need*35+pot*0.5+(isAtt?150:0)+(isAct?80:0)+(inL?40:0));
+      if(maxNeed>0||scalesE) return 30+pot*0.2+(isAtt?40:0)+(isAct?20:0)+(scalesE?25:0);
+      return 0;
+    }
+    const isSwapAct=/zamień|zamienić|na aktywnego|na twojego aktywnego|switch|active|ławk/i.test(ti)&&!/dostaje.*obraż|obrażeń/i.test(ti);
+    if(isSwapAct&&f===p.act) return 0;
+    const ba=bestAtk(f,p,oppP);
+    return (ba?ba.x+(ba.ko?500:0):0)+rem/10+potential(f)*0.2;
+  }
+  function bwCardVal(p,oppP,c,od,tpk,dqq,inPlayN){
+    if(!c) return 0;
+    if(!od&&tpk&&seekV(p,oppP,p.act,c)>0) return 1e5+seekV(p,oppP,p.act,c);
+    const R=c._roles||[], S=c._S||{}, isEvoMatch=c.c==="P"&&((c.ev&&inPlayN.has(c.ev))||(c.stage==="Stage 2"&&p.hand.some(x=>x&&x._S&&x._S.candy)&&all(p).some(g=>g.c.stage==="Basic"&&candyBase(p,c)===g.c.n)));
+    if(od){
+      let v=sqTutFallback(p,c);
+      if(c.ace) v+=8;
+      if(R.includes("gust")) v+=5;
+      if(R.includes("recover")||S.recover||S.reshuf) v+=4;
+      if(isEvoMatch) v+=5;
+      if(dqq&&dcFit(dqq,c)) v-=25;
+      if(c.c==="E"){
+        const fAtt=attacker(p), wantE=!!fAtt&&eNeed(fAtt,topAtk(fAtt,p))>0, eCnt=p.hand.filter(x=>x&&x.c==="E").length;
+        if(wantE&&eCnt===1) v+=1.5;
+        else if(!wantE) v-=1.2+(eCnt>1?(eCnt-1)*0.8:0);
+        else v-=(eCnt-1)*1.5;
+      } else {
+        const dup=p.hand.filter(x=>x&&x.n===c.n).length;
+        if(dup>=2) v-=(dup-1)*2.5;
+        if(c.c==="P"&&c.stage==="Basic"&&!isEvoMatch&&li(p,c)<0&&!wanted(p).includes(c.n)&&!(c.ab||[]).some(a=>a&&a.ty==="Ability")&&!R.length) v-=1;
+      }
+      return v;
+    }
+    const v0=cVal(p,c);
+    let v=sqTutFallback(p,c);
+    if(c.c==="P"){
+      if(v0===0&&isEvoMatch) v+=4;
+      else if(v0===0&&li(p,c)>=0) v+=1.5;
+      const abTxt=(c.ab||[]).map(a=>a&&a.e||"").join(" ");
+      if(R.includes("draw")||S.draw||/draw \d+|draw cards/i.test(abTxt)) v+=0.6;
+      if(R.includes("searchP")||S.search||S.tutor||/search your deck/i.test(abTxt)) v+=0.5;
+      if(R.includes("accel")||(S.accel&&!S.accel.self)||/attach .*Energy.*from your/i.test(abTxt)) v+=0.5;
+      else if((c.ab||[]).some(a=>a&&a.ty==="Ability")) v+=0.2;
+      v+=Math.min(bwCardPot(c),300)/1000+(c.hp||0)/10000;
+    } else if(c.c==="T"){
+      if(c.ace) v+=1.2;
+      if(R.includes("gust")) v+=0.4;
+      if(R.includes("recover")||S.recover||S.reshuf) v+=0.3;
+    }
+    return v;
+  }
+  function botWybor(){ const P0=PEND; if(!P0) return; const p=P[H], ti=P0.title||"";
+    if(p.W&&p.W.bwV>=1){
+      const oppP=P[1-H], fromDisc=bwIsFromDiscard(ti), od=bwIsOd(ti);
+      const tpk=p.W.sqV===2&&/wierzch/i.test(ti)&&all(p).some(f=>atkL(f).some(a=>atkFx(a).seek)), dcn=p.W.sqFix&&od?dcNeed(p):0, dqq=dcn?dcQ(p):null;
+      const inPlayN=new Set(all(p).map(g=>g.c.n));
+      const sc=P0.options.map((o,i)=>({i,v:o.f?bwScoreF(p,oppP,o.f,ti):bwCardVal(p,oppP,o.c,od,tpk,dqq,inPlayN)})).sort((a,b)=>od?a.v-b.v:b.v-a.v);
+      const n=od?P0.min:fromDisc?Math.max(P0.min,Math.min(P0.max,P0.options.length)):Math.max(P0.min,Math.min(P0.max,sc.filter(x=>x.v>0).length||P0.min));
+      choose(sc.slice(0,n).map(x=>x.i)); return;
+    }
+    const od=/odrzuc|Odrzuć|spód|wtasow/i.test(ti);
+    const tpk=p.W.sqV===2&&/wierzch/i.test(ti)&&all(p).some(f=>atkL(f).some(a=>atkFx(a).seek)), dcn=p.W.sqFix&&od?dcNeed(p):0, dqq=dcn?dcQ(p):null;
     const cv=c=>od?(cVal(p,c)+(p.W.sqFix&&c&&c.c==="E"?1:0)-(dqq&&dcFit(dqq,c)?25:0)):(tpk&&seekV(p,P[1-H],p.act,c)>0?1e5+seekV(p,P[1-H],p.act,c):(p.W.sqFix?sqTutFallback(p,c):cVal(p,c)));
     const sc=P0.options.map((o,i)=>({i,v:o.f?(o.f===p.act?0:(bestAtk(o.f,p,P[1-H])||{x:0}).x+(o.f.c.hp||0)/10):cv(o.c)})).sort((a,b)=>od?a.v-b.v:b.v-a.v);
     const n=od?P0.min:Math.max(P0.min,Math.min(P0.max,sc.filter(x=>x.v>0).length||P0.min)); choose(sc.slice(0,n).map(x=>x.i)); }
