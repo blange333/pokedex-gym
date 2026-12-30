@@ -36,9 +36,10 @@ export function syncCardFromBlocks(state, catalog) {
     state.at = texts.at.map(a => { const z = mnozy(a), d = String(a.d ?? ""); return z ? { ...a, d: (z.id === "monety_x" ? z.za : z.ile) + "×" } : d.includes("×") ? { ...a, d: d.replace("×", "") } : a; });
     state.ab = texts.ab;
   } else {
-    state.e = texts.e;
+    if (state.v2 && !["item", "supporter"].includes(state.typ)) delete state.v2; if (state.v2) state.klocki = [];
+    state.e = state.v2 ? tekstV2(state.v2, "trainer", "") : texts.e;
     if (!KL.ACE_TYP.includes(state.typ)) delete state.ace; else if (KL.aceKlocek(state, KL.byId(catalog))) state.ace = true; else if (!state.ace) delete state.ace;
-    state.epl = texts.epl;
+    if (!state.v2) state.epl = texts.epl;
   }
   state.moc = KL.calcPower(state, catalog);
 }
@@ -92,9 +93,9 @@ export async function saveCard(card, { image, photoUrl = "", reg = null, db = KF
 /* Z czego składa się siła karty. Suma jest zawsze równa KL.calcPower (pilnuje tego test). p = część karty, i = numer ataku. */
 export function powerParts(card, catalog) {
   const map = KL.byId(catalog), L = [], b = (x, p, i) => L.push({ typ: "klocek", id: x.id, v: KL.blockPower(map.get(x.id), x), p, i });
-  if ((card.typ || "pokemon") !== "pokemon") { for (const x of card.klocki || []) b(x, "atak", 0); return L; }
+  if ((card.typ || "pokemon") !== "pokemon") { for (const x of card.klocki || []) b(x, "atak", 0); if (card.v2) L.push({ typ: "klocek", id: "v2", v: KL.mocV2(card.v2) * KL.krotnosc(card.v2, "trainer"), p: "atak", i: 0 }); return L; }
   L.push({ typ: "zycie", v: Math.max(0, ((Number(card.hp) || 70) - 60) / 20), p: "zycie" });
-  for (const a of card.ab || []) { for (const x of a.klocki || []) b(x, "zdolnosc", 0); if (a.v2) L.push({ typ: "klocek", id: "v2", v: KL.mocV2(a.v2) * 1.6, p: "zdolnosc", i: 0 }); }
+  for (const a of card.ab || []) { for (const x of a.klocki || []) b(x, "zdolnosc", 0); if (a.v2) L.push({ typ: "klocek", id: "v2", v: KL.mocV2(a.v2) * KL.krotnosc(a.v2, "ability"), p: "zdolnosc", i: 0 }); }
   (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); if (a.v2) L.push({ typ: "klocek", id: "v2", v: KL.mocV2(a.v2), p: "atak", i }); });
   if (card.odmiana === "tera") L.push({ typ: "tera", v: 1, p: "zycie" });
   if (card.r) L.push({ typ: "odpornosc", v: 0.5, p: "slabosc" });

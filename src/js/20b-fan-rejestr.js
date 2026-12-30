@@ -30,6 +30,8 @@
     };
   }
 
+  /* zdolność ciągła: lista efektów, które silnik sprawdza przy każdym liczeniu (fanPas w 09c) */
+  const stale = v => v.effects.map(x => ({ op: String(x.action).replace(/^p_/, ""), n: +x.n || 0, kogo: x.kogo === "team" ? "team" : "self", co: x.co || "", stan: { Burned: "burn", Poisoned: "poison", Asleep: "asleep", Confused: "confused", Paralyzed: "paralyzed" }[x.stan] || "", war: [v.condition, x.condition].filter(Boolean) }));
   function toEngineCard(fan, imgUrl) {
     const typ = fan.typ || "pokemon";
     const k = fan.k || ("fan-" + Date.now().toString(36));
@@ -41,7 +43,7 @@
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
       r: fan.r ? [{ type: fan.r, value: "-30" }] : [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
       ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "", ...(a.v2 ? { fx: 1 } : {}) })),
-      ...((fan.ab || [])[0] && fan.ab[0].v2 ? { abfx: "§" + (fan.ab[0].n || "Ability"), abv: fan.ab[0].v2.effects.map(({ action, target, n }) => ({ action, target, n })) } : {}),
+      ...((fan.ab || [])[0] && fan.ab[0].v2 && fan.ab[0].v2.rodzaj === "stala" ? { pas: stale(fan.ab[0].v2) } : (fan.ab || [])[0] && fan.ab[0].v2 ? { abfx: "§" + (fan.ab[0].n || "Ability"), abv: fan.ab[0].v2.effects.map(({ action, target, n }) => ({ action, target, n })) } : {}),
       at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: dmgZapis(a), e: a.e || "", epl: a.epl || "" })),
       ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
       mega: fan.odmiana === "mega" ? 1 : 0,
@@ -50,7 +52,7 @@
     } : {
       k, n: fan.n || "Fan Trainer", c: typ === "energy" ? "E" : "T",
       sub: SUB_MAP[typ] || "Item", s: SUB_MAP[typ] || "Item",
-      e: fan.e || "", epl: fan.epl || "", ...(fan.ace && ["item", "tool", "stadium"].includes(typ) ? { ace: true } : {}),
+      e: fan.e || "", epl: fan.epl || "", ...(fan.ace && ["item", "tool", "stadium"].includes(typ) ? { ace: true } : {}), ...(fan.v2 && ["item", "supporter"].includes(typ) ? { trfx: "§karta", abv: fan.v2.effects.map(({ action, target, n }) => ({ action, target, n })) } : {}),
       p: [pid], fan: true, mocna: !!(fan.moc && fan.moc.mocna), autor: fan.autor || ""
     };
     // Druk w kształcie zwykłego druku (s/n/no/r/im), żeby talia, szczegóły i eksporty nie wywracały się na SETS[p.s].
@@ -68,7 +70,7 @@
       }
       const ab = (c.ab || []).filter(a => !a.fx).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
       c._tx = [c.e || "", ab, at].join(" ");
-      c._sup = c.c === "P" ? ab : (c.e || "");
+      c._sup = c.c === "P" ? ab : c.trfx ? "" : (c.e || ""); if (c.trfx) c._tx = "";
       c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
       if (typeof xSim === "function") xSim(c);
       c._roles = typeof ROLES !== "undefined" ? ROLES.filter(r => r.re.test(c._sup)).map(r => r.id) : [];
@@ -91,7 +93,7 @@
   }
 
   /* Działania ułożone z klocków: opis v2 przeliczony na przepływ silnika. Bez niego gra czytałaby tekst karty. */
-  const FAN_FLOW = [];
+  const FAN_FLOW = [], liczStale = () => { if (typeof FAN_PAS !== "undefined") FAN_PAS.n = [...REGISTERED.values()].filter(x => x.c.pas).length; };
   async function fanFlow(fan, c) { try { const M = await import("./src/kreator-klocki.js"), f = await M.przeplyw(fan, c); if (REGISTERED.get(c.k) && REGISTERED.get(c.k).c === c && f) FLOWX.saved.set(c.k, f); } catch (e) { console.warn("własna karta: klocki", e); } }
   const fanGotowe = async () => { while (FAN_FLOW.length) await FAN_FLOW.shift(); };
 
@@ -110,7 +112,7 @@
     const Z = (c.sub === "Item" || c.sub === "Supporter") && (fan.klocki || []).length === 2 ? zdania(c.e) : [];
     if (Z.length === 2) c.cz = Z.map((e, i) => { const x = { ...c, e, czI: 1, k: c.k + "#" + (i + 1), n: i ? c.n + " (2)" : c.n }; delete x.cz; prepFanCard(x, false); return x; });
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
-    if ((fan.at || []).some(a => a.v2) || (fan.ab || []).some(a => a.v2)) FAN_FLOW.push(fanFlow(fan, c));
+    liczStale(); if (fan.v2 || (fan.at || []).some(a => a.v2) || (fan.ab || []).some(a => a.v2 && a.v2.rodzaj !== "stala")) FAN_FLOW.push(fanFlow(fan, c));
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return c;
   }
@@ -123,7 +125,7 @@
       const ix = CARDS.findIndex(x => x && x.k === k);
       if (ix >= 0) CARDS.splice(ix, 1);
     }
-    REGISTERED.delete(k); if (rec && typeof FLOWX !== "undefined") FLOWX.saved.delete(k);
+    REGISTERED.delete(k); if (rec && typeof FLOWX !== "undefined") FLOWX.saved.delete(k); liczStale();
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return !!rec;
   }

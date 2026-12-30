@@ -33,7 +33,7 @@
    "fix_trzy": true,
    "fix_karty2": true,
    "mp2": true,
-   "edytor5": false,
+   "edytor5": true,
    "strona_testowa": false,
    "konta_pin": false,
    "propozycje": false,
@@ -175,6 +175,12 @@
     "path": "js/01d-panel-admina.js",
     "flags": [
      "konta_pin"
+    ]
+   },
+   {
+    "path": "js/01e-opiekun.js",
+    "flags": [
+     "!pages"
     ]
    },
    "js/03-decks-store.js",

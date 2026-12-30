@@ -21,7 +21,7 @@ function ustKto(){ const k=pgKod(), ok=pgRepOk(), sig=k+"|"+ok; if(sig===ustKtoS
 setInterval(()=>{ if(!document.hidden) ustKto(); },1000);
 function ustWyslij(d){ return fetch(ZBIERACZ_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Kod":pgKod()},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
 /* @else */
-function ustKodHtml(){ return `<p class="hint">Tutaj kod nie jest potrzebny: talie i album zapisują się na tym serwerze. Kod działa na stronie publicznej.</p>`; }
+function ustKodHtml(){ return `<p class="hint">Tutaj kod nie jest potrzebny: talie i album zapisują się na tym serwerze. Kod działa na stronie publicznej.</p>${window.OPIEKUN?`<p class="hint">${OPIEKUN.ok()?"Jesteś zalogowany jako opiekun kart.":"Karty zmienia tylko opiekun."}</p><button type="button" class="btn" data-opiekun data-ustzam>${OPIEKUN.ok()?"Wyloguj opiekuna":"Zaloguj opiekuna"}</button>`:""}`; }
 const ustMozna=()=>true;
 function ustWyslij(d){ return fetch("api/gym/game",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).then(r=>r.ok).catch(()=>false); }
 /* @endif */

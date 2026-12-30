@@ -526,6 +526,7 @@ function atkFx(a){ if(ATK_FX.has(a)) return ATK_FX.get(a); const t=(a.e||"").rep
   if(/^Choose 1 of your opponent's Active Pokémon's attacks\. During your opponent's next turn, that Pokémon can't use that attack/i.test(t)) fx.memLock=1; // seria 20: Memory Lock / Torment
   xAtkFx(a,t,fx); ATK_FX.set(a,fx); return fx; }
 const TOOLFX0=c=>toolFx(c);
+const FAN_PAS={n:0}; /* ile własnych kart ma zdolność ciągłą z klocków; 0 = silnik nic nie sprawdza */
 const PZ_TOOL=/^If your opponent's Pokémon is Knocked Out by damage from an attack used by the Pokémon this card is attached to, take 1 more Prize card/i,  /* ACE SPEC z kreatora kart: Narzędzie, Item, Stadion */
   PZ_STAD=/^When a player's Active Pokémon is Knocked Out by damage from an attack from their opponent's Pokémon, that opponent takes 1 more Prize card/i;
 const ft1=a=>/If you go first, you can use this attack during your first turn/i.test(a&&(a.e||a.t)||""); /* seria 59: g291 */ const debut=f=>!!f&&/^If you go first, this Pokémon can use attacks during your first turn/i.test(f.c._sup||""); /* seria 123: Debut Performance */

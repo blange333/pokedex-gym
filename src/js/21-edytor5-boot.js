@@ -19,7 +19,7 @@
     try{ mod=mod||await import("./src/edytor5.js"); await mod.mount(el,{cards:()=>CARDS,flows,save:false,prop:{ konto:()=>pgKonto(), stan:()=>pgKontoStan(), zaloguj:()=>{ const b=document.createElement("button"); b.dataset.pgkod=""; b.hidden=true; document.body.append(b); b.click(); b.remove(); },
       api:async(m,p,b)=>{ try{ const r=await fetch(pgBase()+"/propozycje"+p,{method:m,cache:"no-store",headers:{"X-Kod":pgKod(),...(b?{"Content-Type":"application/json"}:{})},body:b?JSON.stringify(b):undefined}); return {st:r.status,d:await r.json().catch(()=>({}))}; }catch(e){ return {st:0,d:{}}; } } }}); }
 /* @else */
-    try{ mod=mod||await import("./src/edytor5.js"); await mod.mount(el,{cards:()=>CARDS,flows,save:!window.TYLKO_ODCZYT}); }
+    try{ mod=mod||await import("./src/edytor5.js"); await mod.mount(el,{cards:()=>CARDS,flows,get save(){ return !window.TYLKO_ODCZYT&&(!window.OPIEKUN||OPIEKUN.ok()); },opiekun:window.TYLKO_ODCZYT?null:window.OPIEKUN||null}); }
 /* @endif */
     catch(e){ console.error(e); el.textContent="The editor didn't load. Reload the page."; }
   }
