@@ -248,20 +248,24 @@ async function main() {
     assert(ord.cut2 + ord.ext2 > 0, `polV=2 nie zadziałał na cap (cut2=${ord.cut2}, ext2=${ord.ext2})`);
     }
 
-    // 2b) Lekki unit test polV=3 (sqCands only, szybki przebieg z sqV=0/mcN=0/look=0) + bit-w-bit polV=0 vs origin/main
+    // 2b) Domyślne polV: 3 w BOTW_DEF + lekki unit test polV=3 (sqCands only, szybki przebieg z sqV=0/mcN=0/look=0) + bit-w-bit jawne polV=0 vs origin/main
+    const defChk = ev(P, `({ def: BOTW_DEF.polV, botw: BOTW.polV, trudny: botLvlW("trudny").polV, trudnySq: botLvlW("trudny").sqV, norm: botLvlW("normalny").polV, normSq: botLvlW("normalny").sqV, off: Object.assign(botLvlW("trudny"), { polV: 0 }).polV })`);
+    assert(defChk.def === 3 && defChk.botw === 3 && defChk.trudny === 3 && defChk.norm === 3, `domyślne polV != 3: ${JSON.stringify(defChk)}`);
+    assert(defChk.trudnySq > 0 && defChk.normSq === 0, `sqV mismatch (polV=3 ma działać tylko w sqCands/sqBeam dla trudny/mistrz): ${JSON.stringify(defChk)}`);
+    assert(defChk.off === 0, `jawne { polV: 0 } nie wyłącza POL_NET: ${JSON.stringify(defChk)}`);
     const P0 = loadPage(baseHtml);
     await ready(P0);
     const runUnit3 = `(() => {
       const BK_ALL = ["ab","sup","evo","item","en","ret","atk","oth"];
       const BK_KEY = ["sup","evo","ab","en"];
       const seenBk = { sup: 0, evo: 0, ab: 0, en: 0 };
-      let states = 0, bkKeepOk = 0, bkSortOk = 0, bkSortBad = 0, capOk = 0, reordVs0 = 0, reordVs1 = 0, prMatchBad = 0, errCnt = 0;
+      let states = 0, bkKeepOk = 0, bkSortOk = 0, bkSortBad = 0, capOk = 0, reordVs0 = 0, reordVs1 = 0, prMatchBad = 0, defMatchBad = 0, errCnt = 0;
       const snap0 = [];
       const seeds = [[0,1,11001],[2,3,11002],[4,5,11003],[1,4,11004],[0,3,11005],[2,5,11006]];
       for (const [ta, tb, seed] of seeds) {
         const mk = (ti) => {
           const s = duelSide(tdDeck(ti));
-          s.W = Object.assign(botLvlW("trudny"), { polV: 0, sqStrat: 1, sqV: 0, mcN: 0 });
+          s.W = Object.assign(botLvlW("trudny"), { sqStrat: 1, sqV: 0, mcN: 0 });
           if (typeof PLANY !== "undefined" && TDECKS[ti] && PLANY[TDECKS[ti].id]) s.PLAN = PLANY[TDECKS[ti].id];
           s.look = 0;
           return s;
@@ -276,12 +280,14 @@ async function main() {
           if (g.over) break;
           steps++;
           const pi = g.cur, cap = 9;
+          if (g.P[pi].W.polV !== 3) defMatchBad++;
+          const cDef = g.sqCands(pi, cap, 1);
           g.P[pi].W.polV = 0; const c0 = g.sqCands(pi, cap, 1);
           snap0.push(c0.map(x => [x.key, x.bk, x.pr, x.i]));
           g.P[pi].W.polV = 1; const c1 = g.sqCands(pi, cap, 1);
           g.P[pi].W.polV = 3; const c3 = g.sqCands(pi, cap, 1);
           const c3All = g.sqCands(pi, 99, 1);
-          g.P[pi].W.polV = 0;
+          if (cDef.length !== c3.length || cDef.some((x, i) => x.key !== c3[i].key || x.pr !== c3[i].pr || x.bk !== c3[i].bk)) defMatchBad++;
           if (c3.length >= 2) {
             states++;
             if (c0.map(x => x.key).join("||") !== c3.map(x => x.key).join("||")) reordVs0++;
@@ -318,7 +324,7 @@ async function main() {
           g.endTurn();
         }
       }
-      return { states, bkKeepOk, bkSortOk, bkSortBad, capOk, reordVs0, reordVs1, prMatchBad, seenBk, errCnt, snap0 };
+      return { states, bkKeepOk, bkSortOk, bkSortBad, capOk, reordVs0, reordVs1, prMatchBad, defMatchBad, seenBk, errCnt, snap0 };
     })()`;
     const u3 = ev(P, runUnit3);
     const runChk0 = `(() => {
@@ -343,8 +349,9 @@ async function main() {
     const c0New = ev(P, runChk0);
     const c0Base = ev(P0, runChk0);
     const snapEq = JSON.stringify(c0New) === JSON.stringify(c0Base);
-    console.log(`[2b] polV=3 sqCands: states=${u3.states}, bkKeep=${u3.bkKeepOk}/${u3.states}, bkSort=${u3.bkSortOk}/${u3.states}, capOk=${u3.capOk}/${u3.states}, reordVs0=${u3.reordVs0}, reordVs1=${u3.reordVs1}, seenBk=${JSON.stringify(u3.seenBk)}, polV0EqBase=${snapEq}(log=${c0New.L.length}/${c0Base.L.length}), err=${u3.errCnt}`);
+    console.log(`[2b] default polV=${defChk.def} & polV=3 sqCands: states=${u3.states}, bkKeep=${u3.bkKeepOk}/${u3.states}, bkSort=${u3.bkSortOk}/${u3.states}, capOk=${u3.capOk}/${u3.states}, reordVs0=${u3.reordVs0}, reordVs1=${u3.reordVs1}, defEq3Bad=${u3.defMatchBad}, seenBk=${JSON.stringify(u3.seenBk)}, polV0EqBase=${snapEq}(log=${c0New.L.length}/${c0Base.L.length}), err=${u3.errCnt}`);
     assert(snapEq, "polV=0 sqCands różni się od origin/main!");
+    assert(u3.defMatchBad === 0, `domyślne polV != jawne polV=3: ${u3.defMatchBad}`);
     assert(u3.states >= 12, `za mało stanów polV=3: ${u3.states}`);
     assert(u3.bkKeepOk === u3.states, `polV=3 zgubił kubełek: ${u3.bkKeepOk}/${u3.states}`);
     assert(u3.bkSortOk === u3.states && u3.bkSortBad === 0, `polV=3 złe sortowanie w kubełku: bad=${u3.bkSortBad}`);
