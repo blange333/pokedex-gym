@@ -306,6 +306,21 @@ export function blockPower(spec, inst) {
   return 0;
 }
 
+/* Siła działania ułożonego z klocków: przybliżenie w tej samej skali co klocki z katalogu. */
+export function mocV2(v) {
+  if (v && v.rodzaj === "stala") return Math.round(v.effects.reduce((s, x) => { const T = x.kogo === "team", m = { p_dmg: x.n / 10 * (T ? 1.6 : 1), p_tarcza: x.n / 10 * (T ? 2 : 1), p_hp: x.n / 10 * (T ? 1.4 : 0.5), p_leczy: x.n / 10 * (T ? 1.6 : 0.8), p_wycof: T ? 2.5 : 0.8, p_kolce: x.n * 1.2, p_stan: { Paralyzed: 5, Confused: 2.5, Asleep: 2.5 }[x.stan] || 1.5, p_lawka: 2.5, p_zakaz: { play_item: 4.5, play_item_tool: 5.5 }[x.co] || 1.5 }[x.action] || 0; return s + m * (v.condition ? 0.7 : 1) * (x.condition ? 0.7 : 1); }, 0) * 10) / 10;
+  let s = 0; const cz = g => (!g ? 1 : g.var === "heads" ? 0.5 : 0.7);
+  for (const x of (v && v.effects) || []) { const n = typeof x.n === "number" ? x.n : 2, swoj = ["this_pokemon", "own_active"].includes(x.target); let m = 0;
+    switch (x.action) { case "damage": m = swoj ? -n / 10 * 0.4 : x.target === "opp_active" ? n / 10 * 0.67 : n / 10 * 0.7 * (x.count || 1); if (x.scale) m *= x.op === "x" ? 1.2 : 2; break; case "counters": m = n * 0.7 * (x.target === "all_pokemon" ? 3 : 1); break; case "status": m = { Paralyzed: 3, Confused: 2, Asleep: 1.8, Burned: 1.5, Poisoned: 1.2 }[x.cond] || 1.5; if (swoj) m = -m; break;
+      case "heal": m = n / 10 * 0.35 * (x.target === "all_pokemon" ? 3 : 1); break; case "draw": m = (x.target === "opp_player" ? -1 : 1) * n * 1.1 * (x.scale ? 2 : 1); break; case "draw_until": m = Math.max(1, n - 2) * 0.9; break; case "search_deck": m = n * 1.6; break; case "move_cards": m = n * 1.2; break; case "shuffle_into_deck": m = -0.5; break;
+      case "discard": m = swoj || x.target === "own_player" ? -1.2 * (x.what === "energy" ? n : 1.5) : 2.2 * (x.what === "energy" ? n : 2); break; case "switch": m = 0.6; break; case "gust": m = 3; break; case "lock": m = swoj ? -2 : x.what === "retreat" ? 1.2 : 3; break; case "attack_fails": m = -2; break; case "reduce_damage": m = n / 10 * 0.8; break; case "prevent_damage": m = 5; break; }
+    s += m * cz(v.condition) * cz(x.condition); }
+  return Math.round(s * 10) / 10;
+}
+
+/* zdolność raz na turę nic nie kosztuje, a Trenera zagrywa się obok ataku, więc te same klocki są tam warte więcej */
+export const krotnosc = (v, kd) => (v.rodzaj === "stala" || kd === "attack" ? 1 : kd === "ability" ? 1.6 : 1.45);
+
 export function calcPower(card, catalog) {
   const map = byId(catalog);
   const typ = card.typ || "pokemon";
@@ -323,6 +338,7 @@ export function calcPower(card, catalog) {
     pts += Math.max(0, (hp - 60) / 20);
     for (const ab of (card.ab || [])) {
       for (const b of (ab.klocki || [])) pts += blockPower(map.get(b.id), b);
+      if (ab.v2) pts += mocV2(ab.v2) * krotnosc(ab.v2, "ability");
     }
     for (const at of (card.at || [])) {
       const dmg = parseInt(at.d, 10) || 0;
@@ -330,6 +346,7 @@ export function calcPower(card, catalog) {
       const expected = costN * 30;
       pts += Math.max(0, (dmg - expected) / 15) + Math.min(dmg, expected) / 30;
       for (const b of (at.klocki || [])) pts += blockPower(map.get(b.id), b);
+      if (at.v2) pts += mocV2(at.v2);
     }
     if (card.odmiana === "tera") pts += 1;   // ochrona na Ławce
     if (card.r) pts += 0.5;
@@ -337,6 +354,7 @@ export function calcPower(card, catalog) {
     else if (card.rc >= 3) pts -= 0.5;
   } else {
     for (const b of (card.klocki || [])) pts += blockPower(map.get(b.id), b);
+    if (card.v2) pts += mocV2(card.v2) * krotnosc(card.v2, "trainer");
   }
   const punkty = Math.max(0, Math.round(pts * 10) / 10);
   return { punkty, budzet, mocna: punkty > budzet };

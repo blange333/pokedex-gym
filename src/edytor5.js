@@ -1,11 +1,12 @@
-/* Edytor CardFlow v2 („zdanie jest edytorem”), flaga edytor5. Interfejs w języku z ustawień: w kodzie jest po angielsku, a h() tłumaczy napisy słownikiem edytor5-pl.js.
+/* Edytor CardFlow v2, flaga edytor5: dwa widoki tego samego szkicu, zdania („zdanie jest edytorem”) i klocki (edytor5-klocki.js). Interfejs w języku z ustawień: w kodzie jest po angielsku, a h() tłumaczy napisy słownikiem edytor5-pl.js.
    Treść kart (zdania, nazwy) zawsze po angielsku: idzie przez raw(), czyli jako gotowy węzeł tekstu.
    Widok: lista kart, zdanie z polami, panel od dołu, przegląd zmian. Szkice zostają w tej przeglądarce (localStorage);
    na serwer trafia tylko szkic po „Save draft” i nigdy ze strony testowej. Silnik i zapis: edytor5-silnik.js. Zdania i porównanie z kartą: cardflow-zdania.js. */
 import { sentences, compare, plain } from "./cardflow-zdania.js";
 import { pl, plWynik, BRAK } from "./edytor5-pl.js";
+import { klocki, wstaw, CSS as CSS_K } from "./edytor5-klocki.js";
 
-const KEY = "cf5-drafts", HASH = "#flow-edit";
+const KEY = "cf5-drafts", WIDOK = "cf5-widok", HASH = "#flow-edit";
 const cl = o => JSON.parse(JSON.stringify(o)), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const TY = { Grass: "#5a9e4b", Fire: "#e0703a", Water: "#4f93c9", Lightning: "#d9b02c", Psychic: "#a070c0", Fighting: "#b5683c", Darkness: "#45606b", Metal: "#8a979e", Dragon: "#b89a2c", Colorless: "#b9b9ad" };
 const EN = [["G", "Grass"], ["R", "Fire"], ["W", "Water"], ["L", "Lightning"], ["P", "Psychic"], ["F", "Fighting"], ["D", "Darkness"], ["M", "Metal"]];
@@ -25,7 +26,7 @@ export function reorder(v, order) {
     x.i = i;
   });
 }
-const isCost = v => !!(v.requires && v.effects[0] && v.effects[0].role === "cost" && v.requires.value === v.effects[0].n);
+export const isCost = v => !!(v.requires && v.effects[0] && v.effects[0].role === "cost" && v.requires.value === v.effects[0].n);
 export const rowsOf = v => sentences(v, { split: 1 }).groups.filter(g => g.length);
 export function moveRow(v, p, d) {
   const R = rowsOf(v), q = p + d, min = isCost(v) ? 1 : 0;
@@ -68,8 +69,15 @@ export const emptyV2 = t => ({ card: t.n, kind: t.kd, sentences: t.src ? [t.src]
 
 /* ===== słowniki ===== */
 const G = (subject, predicate, o) => ({ subject, predicate, ...o }), cmp = (s, v, op, value) => G(s, "cmp", { var: v, op, value });
-const ql = (o, n) => o === "<=" ? n + " or fewer" : o === ">=" ? n + " or more" : o === ">" ? (n + 1) + " or more" : "Exactly " + n;
-function CONDS(v) {
+export const ql = (o, n) => o === "<=" ? n + " or fewer" : o === ">=" ? n + " or more" : o === ">" ? (n + 1) + " or more" : "Exactly " + n;
+const STALA_KROKI = [["Hit harder", [[[["p_dmg", { target: "this_pokemon", n: 30, kogo: "self" }]], "More damage"]]], ["Protection", [[[["p_tarcza", { target: "this_pokemon", n: 20, kogo: "self" }]], "Take less damage"], [[["p_hp", { target: "this_pokemon", n: 40, kogo: "self" }]], "More HP"], [[["p_leczy", { target: "this_pokemon", n: 20, kogo: "self" }]], "Heal between turns"], [[["p_lawka", { target: "this_pokemon" }]], "Bench shield"]]], ["Limits", [[[["p_wycof", { target: "this_pokemon", kogo: "team" }]], "No Retreat Cost"], [[["p_kolce", { target: "this_pokemon", n: 2 }]], "Counters on the attacker"], [[["p_stan", { target: "this_pokemon", stan: "Burned" }]], "Special Condition for the attacker"], [[["p_zakaz", { target: "this_pokemon", co: "play_item" }]], "Opponent can't play cards"]]]];
+/* zdolność ciągła zna tylko warunki, które silnik sprawdza przy każdym liczeniu */
+const CONDS_STALA = () => [["This Pokémon", [[G("this_pokemon", "is_active"), "In the Active Spot"], [G("this_pokemon", "on_bench"), "On the Bench"], [cmp("this_pokemon", "damage_counters", ">", 0), "Damaged"], [cmp("this_pokemon", "damage_counters", "==", 0), "Undamaged"], [cmp("this_pokemon", "energy_count", ">=", 2), "Attached Energy"], [G("this_pokemon", "tool_attached"), "Has a Tool"], [G("this_pokemon", "has_special_condition"), "Special Condition"]]],
+  ["Opponent's Active", [[G("opp_active", "has_tag", { tag: "ex" }), "Pokémon ex"], [G("opp_active", "is_evolution"), "Evolution"], [cmp("opp_active", "damage_counters", ">", 0), "Damaged"], [G("opp_active", "tool_attached"), "Has a Tool"], [G("opp_active", "has_special_condition"), "Special Condition"]]],
+  ["Prizes", [[cmp("own_player", "prize_count", "<=", 3), "Yours"], [cmp("opp_player", "prize_count", "<=", 3), "Opponent's"], [cmp("own_player", "prize_count", ">", { subject: "opp_player", var: "prize_count" }), "You have more"]]],
+  ["Other", [[cmp("own_hand", "hand_size", "==", 0), "Your hand is empty"], [cmp("opp_player", "hand_size", "<=", 3), "Opponent's hand"], [cmp("opp_player", "bench_count", ">=", 3), "Opponent's Bench"], [cmp("own_player", "bench_count", ">=", 3), "Your Bench"], [G("stadium", "in_play", { kind: "Stadium" }), "Stadium in play"]]]];
+export function CONDS(v) {
+  if (v.rodzaj === "stala") return CONDS_STALA();
   const n = v.flip && v.flip.n, R = [];
   if (Number.isInteger(n)) R.push(["Coin", [[cmp("own_player", "heads", ">=", 1), n === 1 ? "Heads" : "At least 1 heads"], [cmp("own_player", "heads", "<=", 0), n === 1 ? "Tails" : "All tails"], ...(n > 1 ? [[cmp("own_player", "heads", "==", n), "All heads"]] : [])]]);
   R.push(["Opponent's Active", [[G("opp_active", "has_tag", { tag: "ex" }), "Pokémon ex"], [G("opp_active", "is_evolution"), "Evolution"], [cmp("opp_active", "damage_counters", ">", 0), "Damaged"], [G("opp_active", "tool_attached"), "Has a Tool"], [G("opp_active", "has_special_condition"), "Special Condition"]]],
@@ -79,23 +87,24 @@ function CONDS(v) {
   return R;
 }
 const S_ = (per, subject) => subject ? { per, subject } : { per };
-const SCALES = v => [...(v.flip ? [["Coin", [[S_("heads"), "Heads"]]]] : []), ["Energy", [[S_("energy_count", "this_pokemon"), "This Pokémon"], [S_("energy_count", "opp_active"), "Opponent's Active"], [S_("energy_count", "both_players"), "All Pokémon"]]], ["Damage counters", [[S_("damage_counters", "this_pokemon"), "This Pokémon"], [S_("damage_counters", "opp_active"), "Opponent's Active"], [S_("damage_counters", "opp_all"), "All of opponent's"]]], ["Bench", [[S_("bench_count", "own_player"), "Yours"], [S_("bench_count", "opp_player"), "Opponent's"], [S_("bench_count", "both_players"), "Both"]]], ["Cards in hand", [[S_("hand_size", "own_player"), "Yours"], [S_("hand_size", "opp_player"), "Opponent's"]]]];
-const FILTERS = [["Any", [["", "Any card"]]], ["Pokémon", [["Pokémon", "Any Pokémon"], ["Basic Pokémon", "Basic"], ["Evolution Pokémon", "Evolution"], ["Pokémon ex", "Pokémon ex"], ["Pokémon without Rule Box", "No Rule Box"]]], ["Energy", [["Energy", "Any Energy"], ["Basic Energy", "Basic"], ["Special Energy", "Special"]]], ["Basic Energy type", EN.map(([k, t]) => [`Basic {${k}} Energy`, t])], ["Trainer", [["Trainer", "Any Trainer"], ["Supporter", "Supporter"], ["Item", "Item"], ["Pokémon Tool", "Pokémon Tool"], ["Stadium", "Stadium"]]]];
-const ST = { Burned: "2 damage counters each Checkup, then flip", Poisoned: "1 damage counter each Checkup", Asleep: "Can't attack or retreat, heads wakes it up", Paralyzed: "Can't attack or retreat for a turn", Confused: "Flips to attack, tails damages itself" };
+export const SCALES = v => [...(v.flip ? [["Coin", [[S_("heads"), "Heads"]]]] : []), ["Energy", [[S_("energy_count", "this_pokemon"), "This Pokémon"], [S_("energy_count", "opp_active"), "Opponent's Active"], [S_("energy_count", "both_players"), "All Pokémon"]]], ["Damage counters", [[S_("damage_counters", "this_pokemon"), "This Pokémon"], [S_("damage_counters", "opp_active"), "Opponent's Active"], [S_("damage_counters", "opp_all"), "All of opponent's"]]], ["Bench", [[S_("bench_count", "own_player"), "Yours"], [S_("bench_count", "opp_player"), "Opponent's"], [S_("bench_count", "both_players"), "Both"]]], ["Cards in hand", [[S_("hand_size", "own_player"), "Yours"], [S_("hand_size", "opp_player"), "Opponent's"]]]];
+export const FILTERS = [["Any", [["", "Any card"]]], ["Pokémon", [["Pokémon", "Any Pokémon"], ["Basic Pokémon", "Basic"], ["Evolution Pokémon", "Evolution"], ["Pokémon ex", "Pokémon ex"], ["Pokémon without Rule Box", "No Rule Box"]]], ["Energy", [["Energy", "Any Energy"], ["Basic Energy", "Basic"], ["Special Energy", "Special"]]], ["Basic Energy type", EN.map(([k, t]) => [`Basic {${k}} Energy`, t])], ["Trainer", [["Trainer", "Any Trainer"], ["Supporter", "Supporter"], ["Item", "Item"], ["Pokémon Tool", "Pokémon Tool"], ["Stadium", "Stadium"]]]];
+export const ST = { Burned: "2 damage counters each Checkup, then flip", Poisoned: "1 damage counter each Checkup", Asleep: "Can't attack or retreat, heads wakes it up", Paralyzed: "Can't attack or retreat for a turn", Confused: "Flips to attack, tails damages itself" };
 const LAST = w => ({ type: "lasting", window: w });
-function TPL(kd) {
+export function TPL(kd) {
+  if (kd === "passive") return STALA_KROKI;
   const atk = kd === "attack", self = atk || kd === "ability" ? "this_pokemon" : "own_active", me = { target: "own_player" };
   return [
-    ...(atk ? [["Damage", [[[["damage", { target: "opp_active", op: "+", n: 30 }]], "More damage"], [[["damage", { target: "opp_bench", scope: "chosen", count: 1, n: 20 }]], "Hit the Bench"], [[["damage", { target: "this_pokemon", n: 10 }]], "Damage itself"], [[["counters", { target: "opp_active", n: 1 }]], "Damage counters"], [[["attack_fails", { target: "this_pokemon" }]], "Attack fails"]]]] : []),
+    ...(atk ? [["Damage", [[[["damage", { target: "opp_active", op: "+", n: 30 }]], "More damage"], [[["damage", { target: "opp_bench", scope: "chosen", count: 1, n: 20, ignore: ["weakness", "resistance"] }]], "Hit the Bench"], [[["damage", { target: "this_pokemon", n: 10 }]], "Damage itself"], [[["counters", { target: "opp_active", n: 1 }]], "Damage counters"], [[["attack_fails", { target: "this_pokemon" }]], "Attack fails"]]]] : []),
     ["Status", Object.keys(ST).map(k => [[["status", { target: "opp_active", cond: k }]], k])],
     ["Get cards", [[[["draw", { ...me, n: 2 }]], "Draw"], [[["draw_until", { ...me, n: 6 }]], "Draw until"], [[["search_deck", { ...me, n: 1, filter: "Pokémon", to: "hand" }], ["reveal", { ...me, what: "chosen_card", if_succeeded: 0 }], ["shuffle_deck", { ...me, who: "own", after: 0 }]], "Search your deck"], [[["move_cards", { ...me, from: "discard", to: "hand", n: 1, filter: "Pokémon" }]], "From discard pile"], [[["shuffle_into_deck", { ...me, what: "hand" }]], "Shuffle hand into deck"]]],
     ["Discard", [[[["discard", { target: self, what: "energy", n: 1 }]], "Energy"], [[["discard", { ...me, what: "card_from_hand", n: 1 }]], "From your hand"], [[["discard", { ...me, what: "top_of_deck", n: 1 }]], "Top of your deck"], [[["discard", { ...me, what: "stadium" }]], "Stadium"]]],
     ["Switch", [[[["switch", { target: "own_active", from: "bench", n: 1 }]], "Switch yours"], [[["gust", { target: "opp_bench", scope: "chosen" }]], "Switch opponent's"]]],
     ["Limits", [...(atk ? [[[["lock", { target: "defender", what: "retreat", when: LAST("opp_next_turn") }]], "Opponent can't retreat"], [[["lock", { target: "this_pokemon", what: "attack", when: LAST("own_next_turn") }]], "Can't attack next turn"]] : []), [[["lock", { target: "opp_player", what: "play_item", when: LAST("opp_next_turn") }]], "No Item cards"]]],
-    ["Protection", [[[["heal", { target: self, n: 30 }]], "Heal"], ...(self === "this_pokemon" ? [[[["reduce_damage", { target: "this_pokemon", n: 30, when: LAST("opp_next_turn") }]], "Take less damage"], [[["prevent_damage", { target: "this_pokemon", source: { owner: "opp", from: "attacks" }, when: LAST("opp_next_turn") }]], "Prevent all damage"]] : [])]]];
+    ["Protection", [[[["heal", { target: self, n: 30 }]], "Heal"], ...(self === "this_pokemon" ? [[[["reduce_damage", { target: "this_pokemon", n: 30, when: LAST("opp_next_turn") }]], "Take less damage"], [[["prevent_damage", { target: "this_pokemon", source: { owner: "opp", from: "attacks" }, when: LAST("opp_next_turn") }], ["prevent_effects", { target: "this_pokemon", from: ["attacks"], who: "opp", exclude_damage: false, when: LAST("opp_next_turn") }]], "Prevent all damage"]] : [])]]];
 }
-const NICE = { opp_active: "Opponent's Active", opp_bench: "Opponent's Bench", opp_player: "Opponent", own_active: "Your Active", own_bench: "Your Bench", own_player: "You", this_pokemon: "This Pokémon", both_players: "Both players", all_pokemon: "All Pokémon", n: "Amount", what: "What", target: "Target", action: "Action", cond: "Condition", condition: "Condition", scale: "For each", filter: "Filter", ignore: "Ignores", notes: "Note", players: "Players", owner: "Owner", may: "Optional", op: "Operation", count: "Times", predicate: "Check", subject: "Who", value: "Value", var: "Of", during: "During", if_succeeded: "If step succeeds" };
-const words = s => NICE[s] || String(s).replace(/_/g, " ").replace(/^./, m => m.toUpperCase());
+export const NICE = { opp_active: "Opponent's Active", opp_bench: "Opponent's Bench", opp_player: "Opponent", own_active: "Your Active", own_bench: "Your Bench", own_player: "You", this_pokemon: "This Pokémon", both_players: "Both players", all_pokemon: "All Pokémon", n: "Amount", what: "What", target: "Target", action: "Action", cond: "Condition", condition: "Condition", scale: "For each", filter: "Filter", ignore: "Ignores", notes: "Note", players: "Players", owner: "Owner", may: "Optional", op: "Operation", count: "Times", predicate: "Check", subject: "Who", value: "Value", var: "Of", during: "During", if_succeeded: "If step succeeds" };
+export const words = s => NICE[s] || String(s).replace(/_/g, " ").replace(/^./, m => m.toUpperCase());
 
 /* ===== wyniki rzutu lub warunku ===== */
 const DOES = { search_deck: "search the deck", move_cards: "take from the discard pile", shuffle_into_deck: "shuffle into the deck", switch: "switch your Active", gust: "switch opponent's Active", prevent_damage: "no damage taken", reduce_damage: "less damage taken", discard: "discard", energy_attach: "attach Energy", energy_move: "move Energy" };
@@ -248,21 +257,55 @@ const CSS = `
 | .sc{flex:none;min-width:44px;text-align:center;font:700 22px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
 | .sc small{display:block;font:500 12px/1.2 var(--f-body);color:var(--muted)}
 | .empty{padding:28px 16px;text-align:center;color:var(--muted)}
+| .obr{width:100%;aspect-ratio:63/88;border-radius:4.5%;background-color:var(--soft)}
+| .bok,| .praw{display:none}
+|.desk{--gora:61px}
+|.desk .w{max-width:none}
+|.desk .uk{display:grid;grid-template-columns:minmax(0,1fr) 330px;max-width:1500px;margin:0 auto;align-items:start}
+|.desk .uk.szer{grid-template-columns:290px minmax(0,1fr) 330px}
+|.desk .uk.sama{grid-template-columns:minmax(0,1fr);max-width:900px}
+|.desk .uk.sama>.bok{display:none}
+|.desk .bok .tabs{grid-template-columns:repeat(4,auto)}
+|.desk .bok .tabs button{padding:0 2px;font-size:13px}
+|.desk .bar .w{max-width:1500px;justify-content:center}
+|.desk .bar .pri{flex:0 1 340px}
+|.desk .praw:has(>.veil:not([hidden])) .obr{max-width:150px}
+|.desk .app{padding-bottom:110px!important;min-width:0;width:100%;margin:0}
+|.desk .bok>*{flex:none}
+|.desk .uk.szer:not(.sama)>.bok,|.desk .uk:not(.sama)>.praw{display:flex;flex-direction:column;gap:12px;position:sticky;top:var(--gora);height:calc(100vh - var(--gora) - 70px);overflow:auto;padding:14px 16px}
+|.desk .uk.szer>.bok{border-right:1px solid var(--soft)}
+|.desk .bok .row[aria-current=true]{background:var(--c);color:var(--cf)}
+|.desk .bok .row[aria-current=true] .s{color:inherit}
+|.desk .praw>*{flex:none}
+|.desk .obr{max-width:290px;align-self:center}
+|.desk .praw .veil{position:static;display:block;background:none}
+|.desk .praw .sh{max-width:none;max-height:none;overflow:visible;border-radius:14px;border:2px solid var(--cl)}
+|.desk .praw .sh .hd{position:static}
+|.desk .praw .sh:focus-visible{outline:none}
 `;
 
 /* ===== widok ===== */
 let inst = null;
 export async function mount(root, env) { if (!inst) inst = view(root, env); await inst.ready; inst.nav(); return inst; }
 export function hide() { if (inst) inst.close(); }
+/* samo układanie jednego opisu (kreator kart): bez listy, zapisu i adresu strony; wynik oddaje env.solo.koniec */
+export function solo(root, env) { const s = view(root, env); s.ready.then(() => s.start()); return s; }
 
 function view(root, env) {
-  if (!document.getElementById("ed5css")) { const s = document.createElement("style"); s.id = "ed5css"; s.textContent = CSS.replace(/\.([a-z])/g, ".e5-$1").replace(/^\|/gm, "#ed5").replace(/,\| /g, ",#ed5 ") + "body.ed5-on>*:not(#ed5):not(#pgKodDlg){display:none!important}body:not(.ed5-on)>#ed5{display:none}"; document.head.append(s); }
-  root.id = "ed5"; root.setAttribute("data-no-i18n", "");
-  const jest_en = () => (typeof window.I18N_IS_EN === "function" ? window.I18N_IS_EN() : true), spr = (f, s) => { const x = !jest_en() || window.ED5_SPR ? f(s) : s; return jest_en() ? s : x; }, /* ED5_SPR: testy sprawdzają tłumaczenia także po angielsku */ tl = s => (typeof s !== "string" ? s : spr(pl, s)), raw = s => document.createTextNode(s == null ? "" : String(s));
+  const SO = env.solo || null, mojaKlasa = SO ? "ed5s-on" : "ed5-on", mojeId = SO ? "ed5s" : "ed5", widac = () => document.body.classList.contains(mojaKlasa) && (SO || !document.body.classList.contains("ed5s-on"));
+  if (!document.getElementById("ed5css")) { const s = document.createElement("style"); s.id = "ed5css"; s.textContent = (CSS + CSS_K).replace(/\.([a-z])/g, ".e5-$1").replace(/^\|/gm, ":is(#ed5,#ed5s)").replace(/,\|/g, ",:is(#ed5,#ed5s)") + "body.ed5-on>*:not(#ed5):not(#pgKodDlg):not(#opDlg){display:none!important}body:not(.ed5-on)>#ed5{display:none}body.ed5s-on.ed5s-on>*:not(#ed5s):not(#ed5s){display:none!important}body.ed5s-on.ed5s-on.ed5s-on>#ed5s{display:block!important}"; document.head.append(s); }
+  root.id = mojeId; root.setAttribute("data-no-i18n", "");
+  let wymusPl = false; const jest_en = () => !wymusPl && (typeof window.I18N_IS_EN === "function" ? window.I18N_IS_EN() : true), spr = (f, s) => { const x = !jest_en() || window.ED5_SPR ? f(s) : s; return jest_en() ? s : x; }, /* ED5_SPR: testy sprawdzają tłumaczenia także po angielsku */ tl = s => (typeof s !== "string" ? s : spr(pl, s)), raw = s => document.createTextNode(s == null ? "" : String(s));
   const h = (t, p, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p || {})) { if (k === "on") e.onclick = v; else if (k === "cls") e.className = (v || "").split(" ").filter(Boolean).map(x => "e5-" + x).join(" "); else if (v === true) e.setAttribute(k, ""); else if (v !== false && v != null) e.setAttribute(k, k === "aria-label" || k === "placeholder" ? tl(v) : v); } for (const c of ch.flat()) if (c != null && c !== false) e.append(tl(c)); return e; };
   const btn = (p, ...c) => h("button", { type: "button", ...p }, ...c);
-  const back = btn({ cls: "ib back", "aria-label": "Back" }, "←"), h1 = h("h1"), sub = h("p"), app = h("main", { cls: "w app" }), barw = h("div", { cls: "w" }), barEl = h("div", { cls: "bar", hidden: true }, barw), sh = h("section", { cls: "sh", role: "dialog", "aria-modal": "true", "aria-labelledby": "ed5t", tabindex: "-1" }), veil = h("div", { cls: "veil", hidden: true }, sh), hdr = h("header", { cls: "hdr" }, h("div", { cls: "w" }, back, h("div", { cls: "t" }, h1, sub)));
-  back.style.fontSize = "24px"; root.replaceChildren(hdr, app, barEl, veil);
+  const uk = h("div", { cls: "uk" }), bok = h("aside", { cls: "bok" }), praw = h("aside", { cls: "praw" }), obr = h("div", { cls: "obr", role: "img" }), back = btn({ cls: "ib back", "aria-label": "Back" }, "←"), h1 = h("h1"), sub = h("p"), app = h("main", { cls: "w app" }), barw = h("div", { cls: "w" }), barEl = h("div", { cls: "bar", hidden: true }, barw), sh = h("section", { cls: "sh", role: "dialog", "aria-modal": "true", "aria-labelledby": "ed5t", tabindex: "-1" }), veil = h("div", { cls: "veil", hidden: true }, sh), hdr = h("header", { cls: "hdr" }, h("div", { cls: "w" }, back, h("div", { cls: "t" }, h1, sub)));
+  back.style.fontSize = "24px"; uk.append(bok, app, praw); root.replaceChildren(hdr, uk, barEl, veil);
+  /* od 960 px panel stoi z prawej pod obrazkiem karty, od 1240 px z lewej jest też lista */
+  const deskQ = matchMedia("(min-width:960px)"), szerM = matchMedia("(min-width:1240px)"), szerQ = { get matches() { return szerM.matches && !SO; } }, desk = () => deskQ.matches;
+  let widok = SO ? "klocki" : "zdania"; try { if (localStorage.getItem(WIDOK) === "klocki") widok = "klocki"; } catch (e) {}
+  function uklad() { root.classList.toggle("e5-desk", desk()); uk.classList.toggle("e5-szer", szerQ.matches); if (desk()) { if (veil.parentNode !== praw) praw.replaceChildren(obr, veil); } else if (veil.parentNode !== root) root.append(veil); }
+  uklad(); for (const q of [deskQ, szerM]) q.addEventListener("change", () => { uklad(); if (widac() && DATA.length) { close(); draw(); } });
+  function obrazek(c) { const x = c && env.cards().find(z => z.k === c.k), p = x && (x.prints || [])[0]; obr.hidden = !p; if (p && obr.dataset.k !== c.k) { obr.dataset.k = c.k; obr.style.cssText = typeof bg === "function" ? bg(p, "l") : ""; } if (c) obr.setAttribute("aria-label", c.n); return obr; }
   const $r = ref => root.querySelector(`[data-ref="${ref}"]`);
   /* ---- stan ---- */
   let DATA = [], BY = new Map(), ED = {}, H = {}, tab = "fix", q = "", shown = 40, openRow = -1, msg = "", last = "", ly = 0, ret = null, refresh = null, warn = "", eng = null, engErr = false, cmpRes = null, busy = false;
@@ -272,7 +315,7 @@ function view(root, env) {
   const theme = () => { const d = document.documentElement.dataset, dark = d.theme ? d.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; root.classList.toggle("e5-dark", dark); root.classList.toggle("e5-gb", d.skin === "gb"); };
   theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin"] });
   try { matchMedia("(prefers-color-scheme:dark)").addEventListener("change", theme); } catch (e) {}
-  const ready = (async () => {
+  const ready = SO ? (async () => { await null; DATA = [SO.c]; BY = new Map([[SO.c.id, SO.c]]); st0.set(SO.c.id, "none"); ED[SO.c.id] = cl(SO.v); await engP(); })() : (async () => {
     h1.textContent = tl("Cards"); app.replaceChildren(h("p", { cls: "empty" }, "Loading cards…"));
     try { DATA = buildItems(PR ? env.cards().filter(c => !c.fan) : env.cards(), await env.flows()); } catch (e) { warn = "The cards didn't load. Check your connection and reload the page."; }
     BY = new Map(DATA.map(c => [c.id, c])); for (const c of DATA) st0.set(c.id, c.v ? check(c, c.v).state : "none");
@@ -284,8 +327,8 @@ function view(root, env) {
   const allOf = c => { const L = DATA.filter(x => x.k === c.k && (x === c || ED[x.id] || stale(x))).map(x => [x, cur(x)]); return L.sort((a, b) => (a[0] === c ? -1 : b[0] === c ? 1 : 0)); };
   const orig = c => c.v || emptyV2(c), cur = c => ED[c.id] || orig(c), ctx = c => ({ d: c.d, kind: c.kd }), check = (c, v) => compare(v, c.src, ctx(c)), text = (c, v) => sentences(v, ctx(c)).steps.map(plain).join(" ");
   const good = s => s === "same" || s === "wording";
-  function keep() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k of Object.keys(o)) if (BY.has(k)) delete o[k]; localStorage.setItem(KEY, JSON.stringify({ ...o, ...ED })); warn = ""; } catch (e) { warn = "This browser can't store the draft. It's lost when you close the page."; } }
-  function put(c, v) { if (same(v, cur(c))) return; (H[c.id] = H[c.id] || []).push(ED[c.id] ? cl(ED[c.id]) : null); if (same(v, orig(c))) delete ED[c.id]; else ED[c.id] = v; keep(); }
+  function keep() { if (SO) return; try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const k of Object.keys(o)) if (BY.has(k)) delete o[k]; localStorage.setItem(KEY, JSON.stringify({ ...o, ...ED })); warn = ""; } catch (e) { warn = "This browser can't store the draft. It's lost when you close the page."; } }
+  function put(c, v) { if (same(v, cur(c))) return; (H[c.id] = H[c.id] || []).push(ED[c.id] ? cl(ED[c.id]) : null); if (!SO && same(v, orig(c))) delete ED[c.id]; else ED[c.id] = v; keep(); }
   function change(c, f) { const v = cl(cur(c)); f(v); put(c, v); draw(); }
   /* ---- panel od dołu ---- */
   function sheet(title, build) {
@@ -295,11 +338,11 @@ function view(root, env) {
   }
   function reveal() {
     root.querySelectorAll(".e5-act").forEach(e => e.classList.remove("e5-act")); if (veil.hidden) return; const e = ret && $r(ret); app.style.paddingBottom = sh.offsetHeight + 40 + "px"; if (!e) return; e.classList.add("e5-act");
-    const b = e.getBoundingClientRect(), top = sh.getBoundingClientRect().top - 14, hd = hdr.getBoundingClientRect().bottom + 8; if (b.bottom > top) scrollBy(0, Math.min(b.bottom - top, b.top - hd)); else if (b.top < hd) scrollBy(0, b.top - hd);
+    const b = e.getBoundingClientRect(), top = desk() ? innerHeight - 90 : sh.getBoundingClientRect().top - 14, hd = hdr.getBoundingClientRect().bottom + 8; if (b.bottom > top) scrollBy(0, Math.min(b.bottom - top, b.top - hd)); else if (b.top < hd) scrollBy(0, b.top - hd);
   }
   function close() { if (veil.hidden) return; veil.hidden = true; refresh = null; app.style.paddingBottom = ""; reveal(); const e = ret && $r(ret); if (e) e.focus({ preventScroll: true }); }
   veil.onclick = e => { if (e.target === veil) close(); };
-  document.addEventListener("keydown", e => { if (veil.hidden || !document.body.classList.contains("ed5-on")) return; if (e.key === "Escape") close(); if (e.key === "Tab") { const L = [...sh.querySelectorAll("button:not(:disabled)")], a = L[0], b = L[L.length - 1], x = document.activeElement; if (e.shiftKey && (x === a || x === sh)) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && x === b) { e.preventDefault(); a.focus(); } } });
+  document.addEventListener("keydown", e => { if (veil.hidden || !widac()) return; if (e.key === "Escape") close(); if (e.key === "Tab" && !desk()) { const L = [...sh.querySelectorAll("button:not(:disabled)")], a = L[0], b = L[L.length - 1], x = document.activeElement; if (e.shiftKey && (x === a || x === sh)) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && x === b) { e.preventDefault(); a.focus(); } } });
   const live = (c, f) => { change(c, f); if (refresh) refresh(); reveal(); }, pick = (c, f) => { change(c, f); close(); };
   const op = (label, on, go, hint, tag) => btn({ cls: "op", "aria-pressed": String(!!on), "data-f": "x" + (label.data || label), on: go }, h("span", {}, label, hint && h("small", {}, hint)), tag && h("i", {}, tag));
   const ops = (...x) => h("div", { cls: "ops" }, ...x);
@@ -339,7 +382,15 @@ function view(root, env) {
       ops(op("Up to this many", !any && !!x.up_to, () => live(c, w => { if (any) { delete w.effects[i].notes; setCount(w, i, 1, true); } else setCount(w, i, null, !x.up_to); }), "You can take fewer cards")), h("p", { cls: "cap" }, "Which cards"), ...topics(FILTERS, y => (x.filter || "") === y, x.filter, tr, y => live(c, w => { const z = w.effects[i]; if (y) z.filter = y; else delete z.filter; }))];
   }
   const TITLE = { damage: "Damage", heal: "Healing", reduce_damage: "Less damage", draw: "Draw", status: "Special Condition", lock: "Can't do", discard: "Discard", attack_fails: "Attack does nothing", search_deck: "Search your deck", move_cards: "From your discard pile", shuffle_into_deck: "Shuffle into deck", draw_until: "Draw until", switch: "Switch", gust: "Switch opponent's Pokémon", counters: "Damage counters", look_top: "Look at cards", prevent_damage: "Prevent damage" };
+  /* pola klocków zdolności ciągłej */
+  function stalaSheet(c, i) {
+    const a0 = cur(c).effects[i].action; sheet({ p_dmg: "More damage", p_tarcza: "Take less damage", p_hp: "More HP", p_leczy: "Heal between turns", p_wycof: "No Retreat Cost", p_kolce: "Counters on the attacker", p_stan: "Special Condition for the attacker", p_lawka: "Bench shield", p_zakaz: "Opponent can't play cards" }[a0], () => {
+      const x = cur(c).effects[i], set = f => live(c, w => f(w.effects[i])), kr = a0 === "p_kolce" ? 1 : 10, mx = { p_kolce: 10, p_hp: 150 }[a0] || 100;
+      return [typeof x.n === "number" && stepper(x.n, kr, mx, kr, n => set(y => { y.n = n; }), "amount"), x.kogo && ops(op("Only this Pokémon", x.kogo === "self", () => set(y => { y.kogo = "self"; })), op("All your Pokémon", x.kogo === "team", () => set(y => { y.kogo = "team"; }))),
+        x.stan && ops(...Object.entries(ST).map(([k, t]) => op(k, x.stan === k, () => set(y => { y.stan = k; }), t))), x.co && ops(...[["play_item", "Item cards"], ["play_item_tool", "Items and Tools"], ["play_stadium", "Stadiums"]].map(([k, t]) => op(t, x.co === k, () => set(y => { y.co = k; })))), a0 === "p_lawka" && h("p", {}, "Nothing to set here. You can add a condition."), done()]; });
+  }
   function actSheet(c, i) {
+    if (cur(c).effects[i].action.startsWith("p_")) return stalaSheet(c, i);
     const a = cur(c).effects[i].action, PER10 = { damage: 1, heal: 1, reduce_damage: 1 }, tr = {}, te = {};
     sheet(TITLE[a] || words(a), () => {
       const v = cur(c), x = v.effects[i], o = c.v && c.v.effects[i], set = f => live(c, w => f(w.effects[i])), go = f => pick(c, w => f(w.effects[i]));
@@ -386,7 +437,7 @@ function view(root, env) {
     if (!ok) return sheet("Details", () => locked(cur(c).effects[i]));
     sheet("Target", () => {
       const x = cur(c).effects[i], z = x.target === "chosen" ? "any" : x.target === "opp_bench" ? "ob" : ["opp_active", "defender"].includes(x.target) ? "oa" : ["this_pokemon", "own_active"].includes(x.target) ? "ya" : x.target === "all_pokemon" ? x.players === "opp" ? "eo" : "all" : x.target === "opp_player" ? "op" : "", each = z === "ob" && !x.scope && !x.count;
-      const to = k => () => { if (k !== z) live(c, w => { const y = w.effects[i], cnt = y.count || 1; for (const f of ["scope", "owner", "count", "players", "notes"]) delete y[f]; if (k !== "oa") { delete y.op; delete y.ignore; } if (k === "any") Object.assign(y, { target: "chosen", owner: "opp", count: cnt }); else if (k === "ob") Object.assign(y, { target: "opp_bench", scope: "chosen", count: cnt }); else if (k === "oa") y.target = a === "lock" ? "defender" : "opp_active"; else if (k === "ya") y.target = self; else if (k === "all" || k === "eo") Object.assign(y, { target: "all_pokemon", players: k === "eo" ? "opp" : "own" }); }); };
+      const to = k => () => { if (k !== z) live(c, w => { const y = w.effects[i], cnt = y.count || 1; for (const f of ["scope", "owner", "count", "players", "notes"]) delete y[f]; if (k !== "oa") { delete y.op; delete y.ignore; } if (k === "any") Object.assign(y, { target: "chosen", owner: "opp", count: cnt }); else if (k === "ob") Object.assign(y, { target: "opp_bench", scope: "chosen", count: cnt }, a === "damage" && { ignore: ["weakness", "resistance"] }); else if (k === "oa") y.target = a === "lock" ? "defender" : "opp_active"; else if (k === "ya") y.target = self; else if (k === "all" || k === "eo") Object.assign(y, { target: "all_pokemon", players: k === "eo" ? "opp" : "own" }); }); };
       const b = (k, t, cls) => btn({ cls, "data-f": k, disabled: !ok.includes(k), "aria-pressed": String(z === k), on: to(k) }, t), why = { status: "Special Conditions only affect Active Pokémon.", heal: "Healing works on your own Pokémon.", reduce_damage: "This effect protects this Pokémon only.", prevent_damage: "This effect protects this Pokémon only.", lock: "This effect works on Active Pokémon." }[a];
       return [h("div", { cls: "mat" }, ok.includes("any") && b("any", "Any of opponent's Pokémon", "be"), ok.includes("eo") && b("eo", "Each of opponent's Pokémon", "be"), ok.includes("op") && b("op", "Opponent (player)", "be"), b("ob", "Opponent's Bench", "be"), b("oa", "Opponent's Active"), b("ya", self === "own_active" ? "Your Active" : "This Pokémon"), btn({ cls: "be", disabled: true }, "Your Bench"), ok.includes("all") && b("all", "Each of your Pokémon", "be")),
         z === "ob" && ops(op("Choose how many", !each, () => each && live(c, w => Object.assign(w.effects[i], { scope: "chosen", count: 1 }))), op("Each Benched Pokémon", each, () => live(c, w => { delete w.effects[i].scope; delete w.effects[i].count; }))),
@@ -394,7 +445,7 @@ function view(root, env) {
     });
   }
   function addSheet(c) {
-    const tr = {}; sheet("Add step", () => topics(TPL(c.kd), () => false, false, tr, L => { openRow = -1; const i = cur(c).effects.length; pick(c, w => { addSteps(w, L); }); if (L[0][1].n) { actSheet(c, i); ret = `s${i}.d`; reveal(); } else { const e = $r(`s${i}.d`); if (e) { e.scrollIntoView({ block: "center" }); e.focus({ preventScroll: true }); } } }));
+    const tr = {}; sheet("Add step", () => topics(TPLS(c.kd), () => false, false, tr, L => { openRow = -1; const i = cur(c).effects.length; pick(c, w => { addSteps(w, L); }); if (L[0][1].n) { actSheet(c, i); ret = `s${i}.d`; reveal(); } else { const e = $r(`s${i}.d`); if (e) { e.scrollIntoView({ block: "center" }); e.focus({ preventScroll: true }); } } }));
   }
   function openRef(c, ref) {
     if (ref === "flip") return flipSheet(c); if (ref === "cond") return topCond(c); if (ref === "req") return condSheet(c, w => w.requires, (w, g) => { w.requires = g; }, "req", "Play condition");
@@ -406,36 +457,60 @@ function view(root, env) {
     for (const m of s.matchAll(/\[([kdc])@([^:]*):([^\]]*)\]([.,]?)/g)) { e.append(s.slice(p, m.index)); e.append(btn({ cls: "sl " + m[1], "data-ref": m[2], "aria-haspopup": "dialog", on: () => openRef(c, m[2]) }, raw((m[3].startsWith("<") ? "custom condition" : m[3]) + m[4]))); p = m.index + m[0].length; }
     e.append(s.slice(p)); if (tail) e.append(h("span", { cls: "tail" }, raw(tail))); return e;
   }
+  /* przyciski wybranego kroku, wspólne dla zdań i klocków */
+  function pasek(c, at, i) {
+    const v = cur(c), G = rowsOf(v), R = G.length, cost = isCost(v);
+    const x = v.effects[i], fixed = cost && at === 0, prev = at > 0 ? G[at - 1][0] : -1, hasIf = Number.isInteger(x.if_succeeded);
+        return (h("div", { cls: "tb" }, R > 1 && btn({ "data-ref": "up", "aria-label": "Move step up", disabled: fixed || at <= (cost ? 1 : 0), on: () => { openRow = at - 1; change(c, w => { moveRow(w, at, -1); }); } }, "↑"), R > 1 && btn({ "data-ref": "down", "aria-label": "Move step down", disabled: fixed || at === R - 1, on: () => { openRow = at + 1; change(c, w => { moveRow(w, at, 1); }); } }, "↓"),
+      !fixed && !x.condition && btn({ on: () => stepCond(c, i) }, "+ Condition"), at > 0 && !(cost && at === 1) && v.rodzaj !== "stala" && btn({ "data-ref": "ifdo", "aria-pressed": String(hasIf), on: () => change(c, w => { const y = w.effects[i]; if (hasIf) delete y.if_succeeded; else { y.if_succeeded = prev; delete y.after; } }) }, hasIf ? "Remove “If you do”" : "+ “If you do”"), btn({ on: () => { openRow = -1; change(c, w => deleteRow(w, at)); } }, "Delete step")));
+  }
   function editor(c) {
     const v = cur(c), k = check(c, v), g = sentences(v, { ...ctx(c), split: 1 }), n = v.effects.length, dirty = !!ED[c.id], cost = isCost(v), R = g.groups.filter(x => x.length).length;
-    h1.textContent = c.n; sub.textContent = [c.a && tl(c.kd === "ability" ? "Ability: " : "Attack: ") + c.a + (c.d ? ", " + c.d : ""), c.set].filter(Boolean).join(" · ");
-    const box = h("section", { cls: "box" }, h("h2", {}, "In game")); if (!n) box.append(h("p", {}, c.v ? "No steps yet. Add the first one below." : "This card has no steps yet. Build them below to match the card text."));
+    h1.textContent = c.n; sub.textContent = [c.a && !(SO && SO.trener) && tl(["ability", "passive"].includes(c.kd) ? "Ability: " : "Attack: ") + c.a + (c.d ? ", " + c.d : ""), c.set].filter(Boolean).join(" · ");
+    const przel = h("div", { cls: "gl" }, h("h2", {}, "In game"), !(SO && SO.stala) && h("div", { cls: "wid", role: "group", "aria-label": "Editor view" }, ...[["zdania", "Sentences"], ["klocki", "Blocks"]].map(([k, x]) => btn({ "data-ref": "wid" + k, "aria-pressed": String(widok === k), on: () => { if (widok === k) return; widok = k; try { localStorage.setItem(WIDOK, k); } catch (e) {} close(); openRow = -1; draw(); } }, x))));
+    const box = h("section", { cls: "box" }, przel); if (widok === "klocki") klockiBox(c, v, g, box); else {
+    if (!n) box.append(h("p", {}, c.v ? "No steps yet. Add the first one below." : "This card has no steps yet. Build them below to match the card text."));
     let r = -1; g.steps.forEach((s, p) => {
       const i = g.idx[p], isRow = g.groups[p].length > 0; if (isRow) r++; const at = r, row = h("div", { cls: "st" }); if (R > 1 && isRow) row.append(h("span", { cls: "num" }, String(at + 1)));
       let e; if (g.forms[i]) e = h("div", { cls: "sen" }, h("dl", { cls: "form" }, ...fields(v.effects[i])), h("span", { cls: "tail" }, "This step has no sentence yet. It stays unchanged when you save.")); else e = sentence(c, s);
       if (isRow && openRow === at) {
-        const x = v.effects[i], fixed = cost && at === 0, prev = at > 0 ? g.groups.filter(y => y.length)[at - 1][0] : -1, hasIf = Number.isInteger(x.if_succeeded);
-        e.append(h("div", { cls: "tb" }, R > 1 && btn({ "data-ref": "up", "aria-label": "Move step up", disabled: fixed || at <= (cost ? 1 : 0), on: () => { openRow = at - 1; change(c, w => { moveRow(w, at, -1); }); } }, "↑"), R > 1 && btn({ "data-ref": "down", "aria-label": "Move step down", disabled: fixed || at === R - 1, on: () => { openRow = at + 1; change(c, w => { moveRow(w, at, 1); }); } }, "↓"),
-          !fixed && !x.condition && btn({ on: () => stepCond(c, i) }, "+ Condition"), at > 0 && !(cost && at === 1) && btn({ "data-ref": "ifdo", "aria-pressed": String(hasIf), on: () => change(c, w => { const y = w.effects[i]; if (hasIf) delete y.if_succeeded; else { y.if_succeeded = prev; delete y.after; } }) }, hasIf ? "Remove “If you do”" : "+ “If you do”"), btn({ on: () => { openRow = -1; change(c, w => deleteRow(w, at)); } }, "Delete step")));
+        e.append(pasek(c, at, i));
       }
       row.append(e); if (isRow) row.append(btn({ cls: "ib dots", "data-ref": "m" + at, "aria-label": "Step options", "aria-expanded": String(openRow === at), on: () => { openRow = openRow === at ? -1 : at; draw(); } }, "⋯")); box.append(row);
     });
     box.append(h("div", { cls: "chips" }, btn({ cls: "chip", "data-ref": "add", on: () => addSheet(c) }, "+ Step"), !v.flip && btn({ cls: "chip", on: () => { change(c, w => { w.flip = { n: 1 }; if (!w.condition && n) w.condition = cmp("own_player", "heads", ">=", 1); }); flipSheet(c); ret = "flip"; reveal(); } }, "+ Coin flip"), !v.condition && n > 0 && btn({ cls: "chip", on: () => topCond(c) }, "+ Condition"), !v.requires && c.kd === "trainer" && n > 0 && btn({ cls: "chip", on: () => openRef(c, "req") }, "+ Play condition")));
+    }
     const out = [box];
-    if (good(k.state)) out.push(h("div", { cls: "note ok", role: "status" }, h("span", {}, k.state === "same" ? "Same as the card text" : "Same meaning as the card text")));
+    if (SO) { if (SO.pominiete.length) out.push(h("div", { cls: "note bad" }, h("span", {}, "Some effects have no block, so they were left out."))); if (n) out.push(h("section", { cls: "box" }, h("h2", {}, "Text on your card"), h("p", { cls: "src", lang: "en" }, raw(SO.tekst ? SO.tekst(v) : k.text)))); }
+    else if (good(k.state)) out.push(h("div", { cls: "note ok", role: "status" }, h("span", {}, k.state === "same" ? "Same as the card text" : "Same meaning as the card text")));
     else {
       const p = h("p", { cls: "src", lang: "en" }); if (k.state === "form" && !dirty || !n) p.append(c.src); else for (const [o, w] of diff(k.text, c.src)) if (o !== "-") p.append(o === "+" ? h("mark", {}, raw(w)) : w, " ");
       const was = good(st0.get(c.id)); out.push(h("section", { cls: "box" }, h("h2", {}, "Card text"), p, n > 0 && h("div", { cls: "note bad", role: "status" }, h("span", {}, k.state === "form" ? "Some of this card can't be edited yet" : dirty && was ? "Different from the card text" : "Worded differently from the card"), dirty && was && btn({ on: () => { put(c, cl(orig(c))); draw(); } }, "Match card"))));
     }
-    const oc = outcomes(c, v); if (oc) out.push(h("section", { style: "display:flex;flex-direction:column;gap:8px" }, h("h2", {}, "Outcomes"), h("div", { cls: "oc" }, ...oc.R.flatMap(x => [h("div", {}, h("b", {}, x[0])), h("div", {}, raw(spr(plWynik, x[1]))), h("div", { cls: "p" }, x[2])])), oc.note && h("p", {}, oc.note)));
+    const oc = !(SO && SO.stala) && outcomes(c, v); if (oc) out.push(h("section", { style: "display:flex;flex-direction:column;gap:8px" }, h("h2", {}, "Outcomes"), h("div", { cls: "oc" }, ...oc.R.flatMap(x => [h("div", {}, h("b", {}, x[0])), h("div", {}, raw(spr(plWynik, x[1]))), h("div", { cls: "p" }, x[2])])), oc.note && h("p", {}, oc.note)));
     let why = ""; if (n) {
-      if (!eng && !engErr) engP(); const rec = eng && eng.recalc(c, v); why = rec && !rec.ok ? String(rec.why || "") : "";
-      out.push(h("section", { cls: "box" }, h("h2", {}, "Game check"), h("p", { role: "status" }, engErr ? "The game check didn't load. Reload the page to try again." : !rec ? "Checking…" : rec.ok ? "The game can play this " + (dirty ? "draft." : "card.") : "The game can't play this " + (dirty ? "draft" : "card") + " yet."), h("div", { cls: "two" }, btn({ cls: "bt", "data-ref": "try", disabled: !(rec && rec.ok), on: () => { if (!eng.tryOut(allOf(c))) { warn = "The board didn't open. Another draft of this card may not work in the game yet."; draw(); } } }, "Try it on the board"))));
+      if (!eng && !engErr) engP(); const rec = eng && licz(c, v); why = rec && !rec.ok ? String(rec.why || "") : "";
+      out.push(h("section", { cls: "box" }, h("h2", {}, "Game check"), h("p", { role: "status" }, engErr ? "The game check didn't load. Reload the page to try again." : !rec ? "Checking…" : rec.ok ? "The game can play this " + (dirty ? "draft." : "card.") : "The game can't play this " + (dirty ? "draft" : "card") + " yet."), !SO && h("div", { cls: "two" }, btn({ cls: "bt", "data-ref": "try", disabled: !(rec && rec.ok), on: () => { if (!eng.tryOut(allOf(c))) { warn = "The board didn't open. Another draft of this card may not work in the game yet."; draw(); } } }, "Try it on the board"))));
     }
-    const wasOpen = app.querySelector(".e5-adv"), adv = h("details", { cls: "adv", open: !!(wasOpen && wasOpen.open && last === HASH + "/" + c.id) }, h("summary", {}, "Advanced: card data"), why && h("p", { lang: "pl" }, raw(why)), h("pre", { tabindex: "0" }, raw(JSON.stringify(v, null, 1)))); out.push(adv); if (warn) out.unshift(h("div", { cls: "note bad", role: "alert" }, h("span", {}, warn)));
+    const wasOpen = app.querySelector(".e5-adv"), adv = h("details", { cls: "adv", open: !!(wasOpen && wasOpen.open && last === HASH + "/" + c.id) }, h("summary", {}, "Advanced: card data"), why && h("p", { lang: "pl" }, raw(why)), h("pre", { tabindex: "0" }, raw(JSON.stringify(v, null, 1)))); const kO = app.querySelector(".e5-kobr"); if (!desk() && !SO) out.push(h("details", { cls: "adv kobr", open: !!(kO && kO.open && last === HASH + "/" + c.id) }, h("summary", {}, "Show the card"), obrazek(c))); if (!SO) out.push(adv); if (warn) out.unshift(h("div", { cls: "note bad", role: "alert" }, h("span", {}, warn)));
     if (!dirty && isDraft(c)) out.unshift(h("div", { cls: "note bad" }, h("span", {}, "Saved draft. The game uses its older rules for this card until you approve it.")));
-    app.replaceChildren(...out);
-    bar(btn({ cls: "bt", disabled: !(H[c.id] || []).length, on: () => { const o = H[c.id].pop(); if (o) ED[c.id] = o; else delete ED[c.id]; keep(); openRow = -1; draw(); } }, "Undo"), btn({ cls: "bt pri", disabled: !dirty && !isDraft(c), on: () => { location.hash = HASH + "/" + c.id + "/review"; } }, dirty ? "Review changes" : isDraft(c) ? "Review draft" : "No changes"));
+    app.replaceChildren(...out); const uzyj = SO && btn({ cls: "bt pri", "data-ref": "uzyj", disabled: !n || !eng || !licz(c, v).ok, on: () => SO.koniec({ v: cl(cur(c)), epl: KLO.poPolsku(c, cur(c)) }) }, "Use on my card");
+    bar(btn({ cls: "bt", disabled: !(H[c.id] || []).length, on: () => { const o = H[c.id].pop(); if (o) ED[c.id] = o; else delete ED[c.id]; keep(); openRow = -1; draw(); } }, "Undo"), uzyj || btn({ cls: "bt pri", disabled: !dirty && !isDraft(c), on: () => { location.hash = HASH + "/" + c.id + "/review"; } }, dirty ? "Review changes" : isDraft(c) ? "Review draft" : "No changes"));
+  }
+  /* ---- widok klocków ---- */
+  const dodaj = (c, kroki, gdzie) => { let i = 0, ok = true; const przed = rowsOf(cur(c)).length; openRow = -1; change(c, w => { const b = addSteps(w, kroki), R = rowsOf(w); if (gdzie) ok = wstaw(w, R.length - 1, gdzie.at, gdzie.p); i = gdzie && ok ? rowsOf(w)[Math.min(gdzie.at, R.length - 1)][0] : b; }); if (refresh && !desk()) close(); if (rowsOf(cur(c)).length > przed && (kroki[0][1].n || kroki[0][1].stan || kroki[0][1].co || kroki[0][1].kogo)) { actSheet(c, i); ret = `s${i}.d`; reveal(); } };
+  /* wspólna klamra kilku kroków: warunek zmienia się we wszystkich naraz */
+  const warunekWielu = (c, L) => condSheet(c, w => w.effects[L[0]].condition, (w, g) => { for (const i of L) setGroup(w, i, "condition", g); }, `s${L[0]}.cond`);
+  const KLO = klocki({ h, btn, tl, raw, en: jest_en, root, kroki: (c, v) => sentences(v, { ...ctx(c), split: 1 }), TPL: kd => TPLS(kd), poPl: f => { wymusPl = true; try { return f(); } finally { wymusPl = false; } }, solo: !!SO, openRef: (c, ref) => { const m = /^s(\d+)\.form$/.exec(ref); if (m) { ret = ref; sheet("Details", () => locked(cur(c).effects[+m[1]])); ret = ref; reveal(); } else openRef(c, ref); },
+    wybrany: () => openRow, wybierz: at => { openRow = at; draw(); }, pasek: (at, i) => { const p = pasek(at0().c, at, i); p.prepend(btn({ on: () => { actSheet(at0().c, i); ret = `s${i}.d`; reveal(); } }, "Edit")); return p; }, warunek: warunekWielu, zamknij: () => close(), odswiez: () => { draw(); if (refresh) refresh(); }, karta: () => at0().c,
+    moneta: c => { change(c, w => { w.flip = { n: 1 }; if (!w.condition && w.effects.length) w.condition = cmp("own_player", "heads", ">=", 1); }); flipSheet(c); ret = "flip"; reveal(); },
+    udalo: (c, nr) => change(c, w => { const R = rowsOf(w), x = w.effects[R[nr][0]]; x.if_succeeded = R[nr - 1][0]; delete x.after; }), dodaj,
+    usun: nr => { openRow = -1; change(at0().c, w => deleteRow(w, nr)); }, przenies: (z, nr, p) => { openRow = -1; const c = at0().c, w = cl(cur(c)); if (wstaw(w, z, nr, p)) { put(c, w); msgK = ""; } else msgK = "This block can't go there, because some blocks have their own conditions."; draw(); } });
+  let msgK = ""; const at0 = () => at();
+  function klockiBox(c, v, g, box) {
+    const k = h("div", { cls: "kl" + (desk() ? " zp" : "") }); if (desk()) k.append(KLO.paleta(c, v)); k.append(KLO.plotno(c, v, g)); box.append(k); if (msgK) box.append(h("p", { role: "status" }, msgK)); msgK = "";
+    if (!desk()) box.append(h("div", { cls: "chips" }, btn({ cls: "chip", "data-ref": "add", on: () => sheet("Add a block", () => [KLO.paleta(c, cur(c), true)]) }, "+ Block")));
+    box.append(h("p", { cls: "tail" }, desk() ? "Drag blocks to arrange them, or click a field to change it." : "Tap a field to change it. Drag a block by its dots to move it."));
   }
   /* ---- propozycje graczy ---- */
   const data = ms => new Date(ms).toLocaleDateString(jest_en() ? "en-GB" : "pl-PL", { day: "numeric", month: "short", year: "numeric" });
@@ -444,7 +519,7 @@ function view(root, env) {
   function zaloguj(po) { PR.zaloguj(); const t = setInterval(async () => { if (document.getElementById("pgKodDlg")) return; clearInterval(t); await stanPR(); prL = null; prP = null; if (po && ktoJa()) po(); else draw(); }, 300); }
   const zapros = () => h("div", { cls: "box" }, h("p", {}, !pst ? "Proposals couldn't be loaded. Check your internet and reload the page." : !otwarte() ? "Proposals aren't open yet." : "Log in to propose changes and vote."), otwarte() && btn({ cls: "bt", on: () => zaloguj() }, "Log in"));
   const STP = { nowa: "Open", przyjeta: "Accepted", odrzucona: "Rejected", wycofana: "Withdrawn" }, wynik = p => (p.za - p.przeciw > 0 ? "+" : "") + String(p.za - p.przeciw).replace("-", "−");
-  async function wczytajPR() { const r = await PR.api("GET", "?status=" + (prO === "nowa" ? "nowa" : "zamkniete")); prErr = r.st === 200 ? "" : blad(r); prL = r.st === 200 ? r.d.propozycje : []; if (!at() && tab === "prop") draw(); }
+  async function wczytajPR() { const r = await PR.api("GET", "?status=" + (prO === "nowa" ? "nowa" : "zamkniete")); prErr = r.st === 200 ? "" : blad(r); prL = r.st === 200 ? r.d.propozycje : []; if (tab === "prop" && (!at() || szerQ.matches)) draw(); }
   function listaPR(s) {
     if (!otwarte() || !ktoJa()) return [zapros()]; if (!prL) { wczytajPR(); return [h("p", { cls: "empty" }, "Loading proposals…")]; }
     const L = prL.filter(p => !s || (p.nazwa + " " + p.atak + " " + p.autor + " " + p.po).toLowerCase().includes(s)), sw = (k, t) => btn({ "aria-pressed": String(prO === k), on: () => { prO = k; prL = null; draw(); } }, t);
@@ -478,17 +553,19 @@ function view(root, env) {
     const X = DATA.filter(x => x.k === c.k), open = X.some(x => ED[x.id]), bad = X.filter(toCheck); if (!eng && !engErr) engP(); h1.textContent = tl("Review draft"); sub.textContent = c.n;
     const no = eng ? X.filter(x => stale(x) && !(x.v && eng.fresh(x, x.flow.effects[x.ix]).ok)) : [], out = X.map(x => { const k = stateOf(x), g = good(k); return h("section", { cls: "box" }, h("h2", {}, x.a ? raw(x.a) : "Card effect"), x.v && h("p", { cls: "src", lang: "en" }, raw(text(x, cur(x)))), h("div", { cls: "note " + (g ? "ok" : "bad") }, h("span", {}, g ? "Same as the card text" : SAY[k])), !g && h("h2", {}, "Card text"), !g && h("p", { cls: "src", lang: "en" }, raw(x.src))); });
     out.push(h("section", { cls: "box" }, h("h2", {}, "Game check"), h("p", { role: "status" }, engErr ? "The game check didn't load. Reload the page to try again." : !eng ? "Checking…" : no.length ? "The game can't play this draft yet." : "The game can play this draft.")));
-    if (open) out.push(h("p", { role: "status" }, "This card has changes you haven't saved. Save or discard them before you approve it.")); if (!env.save) out.push(h("p", {}, "This is a test page. You can't approve cards here."));
+    if (open) out.push(h("p", { role: "status" }, "This card has changes you haven't saved. Save or discard them before you approve it.")); if (!env.save) out.push(h("p", {}, env.opiekun ? "Only the card keeper can save and approve cards. Log in to do it." : "This is a test page. You can't approve cards here."));
     if (msg) out.push(h("div", { cls: "note " + (OKMSG.includes(msg) ? "ok" : "bad"), role: "status" }, h("span", {}, msg))); app.replaceChildren(...out);
     const go = async () => { close(); busy = true; msg = ""; draw(); let r; try { r = await eng.approve(X); } catch (e) { console.error(e); r = { st: "error" }; } busy = false; if (r.st === "ok") for (const x of X) x.flow = r.flow;
       msg = { ok: "Card approved.", conflict: "Someone changed this card after you opened it. Reload the page and review it again.", big: "This card is too large to save.", nocompile: "The game can't play this draft yet." }[r.st] || "The card wasn't approved. Check your connection and try again."; if (at() && at().rev) draw(); };
-    bar(btn({ cls: "bt", on: () => { location.hash = HASH + "/" + c.id; } }, "Edit"), env.save && btn({ cls: "bt pri", disabled: !eng || busy || open || no.length > 0, on: () => sheet("Approve this card?", () => [h("p", {}, "The game will play this card the way it's described here, for everyone who uses this server."), bad.length > 0 && h("div", { cls: "note bad" }, h("span", {}, "The description doesn't fully match the card text.")), h("div", { cls: "two" }, btn({ cls: "bt", on: close }, "Cancel"), btn({ cls: "bt pri", on: go }, "Approve"))]) }, "Approve for the game"));
+    bar(btn({ cls: "bt", on: () => { location.hash = HASH + "/" + c.id; } }, "Edit"), opiekunBtn(), env.save && btn({ cls: "bt pri", disabled: !eng || busy || open || no.length > 0, on: () => sheet("Approve this card?", () => [h("p", {}, "The game will play this card the way it's described here, for everyone who uses this server."), bad.length > 0 && h("div", { cls: "note bad" }, h("span", {}, "The description doesn't fully match the card text.")), h("div", { cls: "two" }, btn({ cls: "bt", on: close }, "Cancel"), btn({ cls: "bt pri", on: go }, "Approve"))]) }, "Approve for the game"));
   }
+  /* serwer domowy: zapis tylko dla opiekuna kart */
+  const opiekunBtn = () => !env.save && env.opiekun && btn({ cls: "bt pri", "data-ref": "opiekun", on: async () => { if (await env.opiekun.zaloguj()) draw(); } }, "Log in to save");
   const OKMSG = ["Draft saved.", "Card approved."];
   function review(c) {
     if (!ED[c.id] && isDraft(c)) return approval(c);
     const v = cur(c), k = check(c, v), p = h("p", { cls: "src", lang: "en" }); h1.textContent = tl("Review changes"); sub.textContent = [c.n, c.a].filter(Boolean).join(", "); for (const [o, w] of diff(text(c, orig(c)), k.text)) p.append(o === "=" ? w : h(o === "-" ? "del" : "ins", {}, raw(w)), " ");
-    app.replaceChildren(h("section", { cls: "box" }, h("h2", {}, "Changes"), p), h("div", { cls: "note " + (good(k.state) ? "ok" : "bad") }, h("span", {}, good(k.state) ? "Same as the card text" : k.state === "form" ? "Some of this card can't be edited yet" : "Different from the card text")), good(k.state) ? "" : h("section", { cls: "box" }, h("h2", {}, "Card text"), h("p", { cls: "src", lang: "en" }, raw(c.src))), h("p", { role: "status" }, warn || (ED[c.id] ? PR ? "This draft is only in this browser until you send it." : env.save ? "This draft is only in this browser until you save it." : "This is a test page. Your draft stays in this browser and never reaches the game." : "No changes.")));
+    app.replaceChildren(h("section", { cls: "box" }, h("h2", {}, "Changes"), p), h("div", { cls: "note " + (good(k.state) ? "ok" : "bad") }, h("span", {}, good(k.state) ? "Same as the card text" : k.state === "form" ? "Some of this card can't be edited yet" : "Different from the card text")), good(k.state) ? "" : h("section", { cls: "box" }, h("h2", {}, "Card text"), h("p", { cls: "src", lang: "en" }, raw(c.src))), h("p", { role: "status" }, warn || (ED[c.id] ? PR ? "This draft is only in this browser until you send it." : env.save ? "This draft is only in this browser until you save it." : env.opiekun ? "This draft is only in this browser. Only the card keeper can save it to the server." : "This is a test page. Your draft stays in this browser and never reaches the game." : "No changes.")));
     if (!eng && !engErr) engP(); const ok = eng && eng.recalc(c, v).ok, R = cmpRes && cmpRes.id === c.id && same(cmpRes.v, v) ? cmpRes : null, g = x => x + (x === 1 ? " game" : " games");
     const T = { diff: r => `${r.diffs} of 16 games went differently with your draft.`, nodiff: r => `The effect was used in ${g(r.used)}, but the draft didn't change any of them.`, unused: () => "The card never used this effect in 16 games, so the draft wasn't tested.", error: r => `The game reported an error in ${g(r.errors)}.`, nocompile: () => "The game can't play this draft yet." };
     if (ED[c.id]) app.append(h("section", { cls: "box" }, h("h2", {}, "Test games"), h("p", { role: "status", cls: "cmp" }, R ? R.r ? T[R.r.status](R.r) : "Playing…" : "Plays the same 16 games with the current card and with your draft."), h("div", { cls: "two" }, btn({ cls: "bt", disabled: !ok || busy, on: async () => { const my = cmpRes = { id: c.id, v: cl(v), r: null }; busy = true; draw(); try { my.r = await eng.compare(allOf(c), i => { const e = app.querySelector(".e5-cmp"); if (e && at() && at().rev && at().c === c) e.textContent = tl(`Playing game ${i + 1} of 16…`); }); } catch (e) { console.error(e); my.r = { status: "error", errors: 16 }; } busy = false; if (at() && at().rev) draw(); } }, "Compare 16 games"))));
@@ -496,23 +573,26 @@ function view(root, env) {
     const go = async () => { close(); busy = true; msg = ""; draw(); let r; try { r = await eng.saveDraft(c, v, env.cards().find(x => x.k === c.k)); } catch (e) { r = { st: "error" }; } busy = false;
       if (r.st === "ok") { for (const x of DATA) if (x.k === c.k) x.flow = r.flow; c.ix = r.ix; c.v = cl(v); delete ED[c.id]; H[c.id] = []; st0.set(c.id, check(c, c.v).state); keep(); }
       msg = { ok: "Draft saved.", conflict: "Someone changed this card after you opened it. Reload the page, then make your change again.", big: "This card is too large to save." }[r.st] || "The draft wasn't saved. Check your connection and try again."; if (at() && at().rev) draw(); };
-    bar(btn({ cls: "bt", on: () => { location.hash = HASH + "/" + c.id; } }, "Edit"), ED[c.id] && btn({ cls: "bt", on: () => { put(c, cl(orig(c))); location.hash = HASH + "/" + c.id; } }, jest_en() ? "Discard" : "Discard changes"), PR && otwarte() && btn({ cls: "bt pri", disabled: !ED[c.id] || !ok || busy, on: () => wyslijPR(c) }, ktoJa() ? "Send proposal" : "Log in to send"), env.save && btn({ cls: "bt pri", disabled: !ED[c.id] || !eng || busy, on: () => { if (c.flow && c.flow.approved === true) sheet("Save draft?", () => [h("p", {}, "This card is approved for the game. Saving a draft removes the approval, and the game uses its older rules for this card until someone approves it again."), h("div", { cls: "two" }, btn({ cls: "bt", on: close }, "Cancel"), btn({ cls: "bt pri", on: go }, "Save draft"))]); else go(); } }, "Save draft"));
+    bar(btn({ cls: "bt", on: () => { location.hash = HASH + "/" + c.id; } }, "Edit"), ED[c.id] && btn({ cls: "bt", on: () => { put(c, cl(orig(c))); location.hash = HASH + "/" + c.id; } }, jest_en() ? "Discard" : "Discard changes"), PR && otwarte() && btn({ cls: "bt pri", disabled: !ED[c.id] || !ok || busy, on: () => wyslijPR(c) }, ktoJa() ? "Send proposal" : "Log in to send"), ED[c.id] && opiekunBtn(), env.save && btn({ cls: "bt pri", disabled: !ED[c.id] || !eng || busy, on: () => { if (c.flow && c.flow.approved === true) sheet("Save draft?", () => [h("p", {}, "This card is approved for the game. Saving a draft removes the approval, and the game uses its older rules for this card until someone approves it again."), h("div", { cls: "two" }, btn({ cls: "bt", on: close }, "Cancel"), btn({ cls: "bt pri", on: go }, "Save draft"))]); else go(); } }, "Save draft"));
   }
   /* ---- lista ---- */
   const tags = c => { const T = [ED[c.id] ? "Not saved" : isDraft(c) && "Waiting for approval", toCheck(c) && (stateOf(c) === "form" ? "Can't be fully edited yet" : "Different from the card text")]; return T.some(Boolean) && h("span", { cls: "tags" }, T[0] && h("span", { cls: "tag" }, T[0]), T[1] && h("span", { cls: "tag bad" }, T[1])); };
-  function list() {
-    back.setAttribute("aria-label", tl("Back")); h1.textContent = tl("Cards"); bar(); const s = q.trim().toLowerCase();
-    const L = DATA.filter(c => !s || (c.n + " " + c.a + " " + c.src).toLowerCase().includes(s)).filter(c => tab === "all" || (tab === "ed" ? ED[c.id] || isDraft(c) : tab === "no" ? !c.v && !ED[c.id] : toCheck(c))); sub.textContent = tl(L.length === DATA.length ? DATA.length + " effects" : `${L.length} of ${DATA.length} effects`);
+  function list(host = app) {
+    const glowna = host === app;
+    back.setAttribute("aria-label", tl("Back")); if (glowna) { h1.textContent = tl("Cards"); bar(); } const s = q.trim().toLowerCase();
+    const L = DATA.filter(c => !s || (c.n + " " + c.a + " " + c.src).toLowerCase().includes(s)).filter(c => tab === "all" || (tab === "ed" ? ED[c.id] || isDraft(c) : tab === "no" ? !c.v && !ED[c.id] : toCheck(c))); if (glowna) sub.textContent = tl(L.length === DATA.length ? DATA.length + " effects" : `${L.length} of ${DATA.length} effects`);
     const T = [["fix", "To check"], ["ed", "Drafts"], PR ? ["prop", "Proposals"] : ["no", "No steps"], ["all", "All"]].map(([k, t]) => btn({ "aria-pressed": String(tab === k), on: () => { tab = k; shown = 40; if (k === "prop") prL = null; draw(); } }, t));
-    const pr = tab === "prop"; if (pr) sub.textContent = tl("Proposals from players"); const rows = L.length ? h("div", { cls: "rows" }, ...L.slice(0, shown).map(c => btn({ cls: "row", on: () => { openRow = -1; location.hash = HASH + "/" + c.id; } }, h("span", { cls: "mini", style: "--ty:" + (TY[c.t] || "#9aa0aa"), "aria-hidden": "true" }), h("span", { cls: "x" }, h("b", {}, raw(c.n)), h("span", { cls: "s", lang: "en" }, raw((c.a ? c.a + ": " : "") + c.src)), tags(c))))) : h("p", { cls: "empty" }, warn || (s ? "No cards match this search in this tab." : tab === "ed" ? "Cards you change will appear here." : tab === "no" ? "Every card has steps." : "Nothing to check."));
-    const more = !pr && L.length > shown && btn({ cls: "bt", on: () => { shown += 60; draw(); } }, `Show more (${L.length - shown})`), rest = [h("div", { cls: "tabs", role: "group", "aria-label": "List view" }, ...T), ...(pr ? listaPR(s) : [rows]), ...(more ? [more] : [])]; let inp = app.querySelector(".e5-q");
-    if (inp) { inp.placeholder = tl("Name, attack or card text"); inp.setAttribute("aria-label", tl("Search cards")); [...app.children].slice(1).forEach(e => e.remove()); app.append(...rest); } else { inp = h("input", { cls: "q", type: "search", placeholder: "Name, attack or card text", "aria-label": "Search cards" }); inp.value = q; inp.oninput = () => { q = inp.value; if (q && tab === "fix") tab = "all"; shown = 40; draw(); }; app.replaceChildren(inp, ...rest); }
+    const pr = tab === "prop"; if (pr && glowna) sub.textContent = tl("Proposals from players"); const rows = L.length ? h("div", { cls: "rows" }, ...L.slice(0, shown).map(c => btn({ cls: "row", "aria-current": !glowna && at() && at().c === c ? "true" : null, on: () => { openRow = -1; location.hash = HASH + "/" + c.id; } }, h("span", { cls: "mini", style: "--ty:" + (TY[c.t] || "#9aa0aa"), "aria-hidden": "true" }), h("span", { cls: "x" }, h("b", {}, raw(c.n)), h("span", { cls: "s", lang: "en" }, raw((c.a ? c.a + ": " : "") + c.src)), tags(c))))) : h("p", { cls: "empty" }, warn || (s ? "No cards match this search in this tab." : tab === "ed" ? "Cards you change will appear here." : tab === "no" ? "Every card has steps." : "Nothing to check."));
+    const more = !pr && L.length > shown && btn({ cls: "bt", on: () => { shown += 60; draw(); } }, `Show more (${L.length - shown})`), rest = [h("div", { cls: "tabs", role: "group", "aria-label": "List view" }, ...T), ...(pr ? listaPR(s) : [rows]), ...(more ? [more] : [])]; let inp = host.querySelector(".e5-q");
+    if (inp) { inp.placeholder = tl("Name, attack or card text"); inp.setAttribute("aria-label", tl("Search cards")); [...host.children].slice(1).forEach(e => e.remove()); host.append(...rest); } else { inp = h("input", { cls: "q", type: "search", placeholder: "Name, attack or card text", "aria-label": "Search cards" }); inp.value = q; inp.oninput = () => { q = inp.value; if (q && tab === "fix") tab = "all"; shown = 40; draw(); }; host.replaceChildren(inp, ...rest); }
   }
   function bar(...b) { barEl.hidden = !b.length; barw.replaceChildren(...b); }
-  const at = () => { const pm = PR && /^#flow-edit\/p\/(\d+)$/.exec(location.hash); if (pm) return { pr: +pm[1] }; const m = /^#flow-edit\/([\w-]+)(?:\/(\d+))?(\/review)?$/.exec(location.hash); if (!m) return null; const c = BY.get(m[1] + "/" + (m[2] || 0)) || DATA.find(x => x.k === m[1]); return c ? { c, rev: !!m[3] } : { none: env.cards().find(x => x.k === m[1]) }; };
-  function draw() { const a = at(), e = document.activeElement, f = e && e.dataset ? e.dataset.ref : null; if (!a) list(); else if (a.pr) propozycja(a.pr); else if (!a.c) { h1.textContent = a.none ? a.none.n : tl("Card not found"); sub.textContent = ""; bar(); app.replaceChildren(h("p", { cls: "empty" }, warn || (a.none ? "This card has no effect text to edit." : "This link doesn't match any card."))); } else if (a.rev) review(a.c); else editor(a.c); if (f && veil.hidden) { const x = $r(f); if (x && !x.disabled) x.focus({ preventScroll: true }); } last = a ? location.hash : ""; }
+  const at = () => { if (SO) return { c: SO.c }; const pm = PR && /^#flow-edit\/p\/(\d+)$/.exec(location.hash); if (pm) return { pr: +pm[1] }; const m = /^#flow-edit\/([\w-]+)(?:\/(\d+))?(\/review)?$/.exec(location.hash); if (!m) return null; const c = BY.get(m[1] + "/" + (m[2] || 0)) || DATA.find(x => x.k === m[1]); return c ? { c, rev: !!m[3] } : { none: env.cards().find(x => x.k === m[1]) }; };
+  /* w kreatorze pokazujemy tylko klocki, które gra umie wykonać; zdolność działa jak efekt ataku */
+  const licz = (c, v) => (SO && SO.stala ? { ok: v.effects.length > 0 } : SO ? eng.recalc({ ...c, kd: "attack" }, { ...v, kind: "attack", ...(SO.trener ? { effects: v.effects.map(x => (x.target === "own_active" && x.action !== "switch" ? { ...x, target: "this_pokemon" } : x)) } : {}) }) : eng.recalc(c, v)), umie = new Map(), TPLS = kd => (!SO || !eng || SO.stala ? TPL(kd) : TPL(kd).map(([t, L]) => [t, L.filter(([k]) => { const q = JSON.stringify(k); if (!umie.has(q)) { const w = emptyV2({ n: SO.c.n, kd: "attack", src: "" }); addSteps(w, k); umie.set(q, licz(SO.c, w).ok); } return umie.get(q); })]).filter(x => x[1].length));
+  function draw() { const a = at(), y0 = bok.scrollTop, e = document.activeElement, f = e && e.dataset ? e.dataset.ref : null; if (!a) list(); else if (a.pr) propozycja(a.pr); else if (!a.c) { h1.textContent = a.none ? a.none.n : tl("Card not found"); sub.textContent = ""; bar(); app.replaceChildren(h("p", { cls: "empty" }, warn || (a.none ? "This card has no effect text to edit." : "This link doesn't match any card."))); } else if (a.rev) review(a.c); else editor(a.c); if (f && veil.hidden) { const x = $r(f); if (x && !x.disabled) x.focus({ preventScroll: true }); } last = a ? location.hash : ""; if (desk()) { uk.classList.toggle("e5-sama", !a); const pc = a && (a.c || a.pr && prP && prP.p && BY.get(prP.p.karta + "/" + prP.p.efekt)); obrazek(pc || null); if (a && szerQ.matches) { list(bok); bok.scrollTop = y0; } } }
   function nav() { if (!location.hash.startsWith(HASH)) return; close(); const was = last, a = at(); if (!was) ly = scrollY; if (!a || was !== location.hash) { openRow = -1; msg = ""; if (a && a.pr) prP = null; } back.setAttribute("aria-label", tl("Back")); document.title = a && a.c ? a.c.n + tl(" – card editor") : tl("Card editor"); draw(); scrollTo(0, a ? 0 : ly); }
-  back.onclick = () => { const a = at(); if (!a) location.hash = "#flow"; else location.hash = a.c && a.rev ? HASH + "/" + a.c.id : HASH; };
+  back.onclick = () => { if (SO) { if ((H[SO.c.id] || []).length && !confirm(tl("Leave without using these blocks?"))) return; close(); SO.koniec(null); return; } const a = at(); if (!a) location.hash = "#flow"; else location.hash = a.c && a.rev ? HASH + "/" + a.c.id : HASH; };
   if (PR) stanPR().then(() => ready).then(() => { if (document.body.classList.contains("ed5-on")) draw(); });
-  return { ready, engine: async () => { await engP(); return eng; }, nav, close, items: () => DATA, brak: () => [...BRAK], open: openRef, cur, state: () => ({ ED, st0 }) };
+  return { start() { widok = "klocki"; back.setAttribute("aria-label", tl("Back")); draw(); scrollTo(0, 0); }, ready, engine: async () => { await engP(); return eng; }, nav, close, items: () => DATA, brak: () => [...BRAK], open: openRef, cur, state: () => ({ ED, st0 }) };
 }
