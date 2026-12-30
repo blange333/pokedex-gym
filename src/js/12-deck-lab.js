@@ -25,7 +25,19 @@ function labSelect(src){ const d=labSrcDeck(src); if(!d){ LAB.src=null; LAB.base
   LAB.locks={}; if(saved) for(const k of saved){ if(LAB.base[k]) LAB.locks[k]=true; } else labLockLine();
   LAB.softLockInfo=(typeof LABV3!=="undefined"&&LABV3.softLockTodo)?LABV3.softLockTodo(LAB.base,LAB.locks):null;
   if(LAB.run&&LAB.run.done) LAB.run=null; }
-function labLockLine(){ const st=BYKEY[LAB.star]; if(!st) return; const line=new Set(lineOf(st)); for(const k of Object.keys(LAB.base)){ const c=BYKEY[k]; if(c&&(line.has(c.n)||k===LAB.star)) LAB.locks[k]=true; } labSaveLocks(); }
+function labLockLine(){ const st=BYKEY[LAB.star]; if(!st) return; const line=new Set(lineOf(st)); const cnt={Basic:0,"Stage 1":0,"Stage 2":0}; let skip=0, hasS2=st.stage==="Stage 2";
+  const selfBench=c=>Array.isArray(c&&c.ab)&&c.ab.some(a=>{ const t=String(a&&a.e||""); return /if this Pok[eé]mon is in your hand[\s\S]{0,160}put this Pok[eé]mon onto your Bench/i.test(t)||/during your turn, you may put this Pok[eé]mon from your hand onto your Bench/i.test(t); });
+  for(const [k,q] of Object.entries(LAB.base||{})){ if(q<=0) continue; const c=BYKEY[k]; if(!c) continue;
+    if(c.c==="T"&&((c._S&&c._S.candy)||/skipping (?:the )?Stage 1|skip Stage 1/i.test(c.e||""))) skip+=q;
+    if(c.c==="P"&&line.has(c.n)){ if(c.stage==="Stage 2"&&!selfBench(c)) hasS2=true; if(cnt[c.stage]!=null) cnt[c.stage]+=q; } }
+  const bS1=hasS2?(cnt["Stage 1"]===0||(cnt["Stage 1"]<Math.min(3,Math.max(2,cnt["Stage 2"]))&&skip<2)||(cnt["Stage 1"]+skip<3)):(st.stage==="Stage 1"&&cnt["Stage 1"]<2);
+  const bS2=hasS2&&cnt["Stage 2"]<2, bBas=(hasS2||st.stage==="Stage 1")&&cnt.Basic<2;
+  for(const k of Object.keys(LAB.base)){ const c=BYKEY[k]; if(!c||!(line.has(c.n)||k===LAB.star)) continue;
+    if(c.c==="P"&&c.stage==="Stage 1"&&bS1) continue;
+    if(c.c==="P"&&c.stage==="Basic"&&bBas&&k!==LAB.star) continue;
+    if(c.c==="P"&&c.stage==="Stage 2"&&bS2&&k!==LAB.star) continue;
+    LAB.locks[k]=true; }
+  labSaveLocks(); }
 function labSaveLocks(src){ src=src||LAB.src; if(src) lsSet("lab-locks-"+src,JSON.stringify(Object.keys(LAB.locks).filter(k=>LAB.locks[k]))); }
 function labOpps(){ if(!LAB.opps) LAB.opps=new Set(TDECKS.map((d,i)=>i)); return [...LAB.opps].filter(i=>TDECKS[i]).sort((a,b)=>a-b); }
 /* ---------- kategorie kart, które Lab może zmieniać ---------- */
@@ -42,6 +54,7 @@ function labReq(c){ if(c._req!==undefined) return c._req; const e=c.e||"", q={};
     if(/Tera Pokémon/.test(e)) q.tera=1; if(/Mega Evolution Pokémon/.test(e)) q.mega=1; if(/Ancient Pokémon/.test(e)) q.anc=1; if(/Future Pokémon/.test(e)) q.fut=1; if(c.basicE) q.et=c._etype; }
   else if(c.ev) q.ev=c.ev;
   return c._req=Object.keys(q).length?q:null; }
+function labSelfBench(c,mega){ return Array.isArray(c&&c.ab)&&c.ab.some(a=>{ const t=String(a&&a.e||""); return (/if this Pok[eé]mon is in your hand[\s\S]{0,160}put this Pok[eé]mon onto your Bench/i.test(t)||/during your turn, you may put this Pok[eé]mon from your hand onto your Bench/i.test(t))&&(!/Mega Evolution/i.test(t)||mega); }); }
 function labSense(keys){ const P=[], names=new Set(), typesP=new Set(), need=new Set(); let tera=0,mega=0,anc=0,fut=0;
   for(const [k,q] of Object.entries(keys)){ if(q<=0) continue; const c=BYKEY[k]; if(!c) continue; names.add(c.n);
     if(c.c==="P"){ P.push(c); (c.t||[]).forEach(t=>typesP.add(t)); for(const a of c._atks||[]) for(const t of Object.keys(a.need||{})) need.add(t); for(const ab of c.ab||[]) for(const m of String(ab&&ab.e||"").matchAll(/\{([GRWLPFDMN])\}/g)) if(LAB_TY[m[1]]) need.add(LAB_TY[m[1]]); if(c.tera) tera=1; if(c.mega) mega=1; if(LAB_ANC.test(c.n)) anc=1; if(LAB_FUT.test(c.n)) fut=1; } }
@@ -52,7 +65,7 @@ function labSense(keys){ const P=[], names=new Set(), typesP=new Set(), need=new
     else if(r.tera&&!tera) why="w talii nie ma Pokémonów Tera"; else if(r.mega&&!mega) why="w talii nie ma Pokémonów Mega";
     else if(r.anc&&!anc) why="w talii nie ma Pokémonów Ancient"; else if(r.fut&&!fut) why="w talii nie ma Pokémonów Future";
     else if(r.et&&(need.size||typesP.size)&&!need.has(r.et)&&!typesP.has(r.et)) why=`żaden Pokémon w talii nie używa Energii ${r.et}`;
-    else if(r.ev&&!names.has(r.ev)&&!(candy&&names.has(lineOf(c)[0]))) why=`w talii nie ma ${r.ev}, z którego ewoluuje`;
+    else if(r.ev&&!names.has(r.ev)&&!(candy&&names.has(lineOf(c)[0]))&&!labSelfBench(c,mega)) why=`w talii nie ma ${r.ev}, z którego ewoluuje`;
     if(why) bad.set(k,why); }
   return bad; }
 /* legalność wersji talii: 60 kart, ≤4 tej samej nazwy (poza podstawową Energią), 1 ACE SPEC, co najmniej 1 Basic, blokady nietknięte */
@@ -88,8 +101,10 @@ function labMutants(keys,n,tabu,st){ const B=LAB_BOLD[LAB.bold]||LAB_BOLD[2], po
     for(const m of LABV3.packageMutants(keys,effLocks,pkgN,{tabu,onlyOk:LAB.onlyOk||LAB.softLockTodo,catOk:labCatOk,markOk:labMarkOk,preferGroups:diag?diag.targetGroups:[],senseRej:st})){
       if(out.length>=pkgN||seen.has(m.sig)||tabu.has(m.sig)) continue;
       seen.add(m.sig); out.push(m); } }
+  const starLine=(LAB.star&&BYKEY[LAB.star])?new Set(lineOf(BYKEY[LAB.star])):null;
+  const starLocked=!!(starLine&&Object.keys(LAB.locks).some(k=>LAB.locks[k]&&BYKEY[k]&&starLine.has(BYKEY[k].n)));
   while(out.length<n&&guard++<n*80){ const v={...keys}, ch=[]; const steps=B.st();
-    for(let s=0;s<steps;s++){ const fr=[]; for(const [k,q] of Object.entries(v)) if(q>0&&!effLocks[k]&&labCatOk(k)) fr.push([k,q]); if(!fr.length) break;
+    for(let s=0;s<steps;s++){ const fr=[]; for(const [k,q] of Object.entries(v)) if(q>0&&!effLocks[k]&&labCatOk(k)&&!(starLocked&&BYKEY[k]&&starLine.has(BYKEY[k].n))) fr.push([k,q]); if(!fr.length) break;
       const r=labPick(fr.map(([k,q])=>[k,q/(0.25+(pool.W[k]||0)/q)])), a=labPick(pool); if(r===a||effLocks[a]) continue;
       const m=Math.random()<B.all?v[r]:1; for(let i=0;i<m;i++){ v[r]--; v[a]=(v[a]||0)+1; ch.push([r,a]); } if(!v[r]) delete v[r]; }
     if(!ch.length) continue; const sig=labSig(v); if(seen.has(sig)||tabu.has(sig)||!labLegal(v)) continue; seen.add(sig);

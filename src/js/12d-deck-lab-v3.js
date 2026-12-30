@@ -14,7 +14,8 @@
     progi_hp: "progi HP",
     gust: "gust",
     ochrona: "ochrona",
-    ewolucja: "ewolucja"
+    ewolucja: "ewolucja",
+    atakujacy: "atakujący"
   };
 
   const ROLE_KEYS = ["konsystencja", "gust", "disruption", "recovery", "switch"];
@@ -31,6 +32,10 @@
   let _rolePoolStamp = "";
   let _hpBenchCache = null;
   let _hpBenchStamp = "";
+  let _hpPrizeCache = null;
+  let _hpPrizeStamp = "";
+  let _evoGraphCache = null;
+  let _evoGraphStamp = "";
 
   function _invalidateCaches(){
     _corpusCache = null;
@@ -41,6 +46,10 @@
     _rolePoolStamp = "";
     _hpBenchCache = null;
     _hpBenchStamp = "";
+    _hpPrizeCache = null;
+    _hpPrizeStamp = "";
+    _evoGraphCache = null;
+    _evoGraphStamp = "";
   }
 
   /* ---------- pomocnicze ---------- */
@@ -135,6 +144,419 @@
       }
     }
     return out;
+  }
+
+  function _getBasicEnergyType(c){
+    if (!c || !c.basicE) return "";
+    if (c._etype) return String(c._etype);
+    if (Array.isArray(c.t) && c.t[0]) return String(c.t[0]);
+    const m = String(c.n || "").match(/Basic (\w+) Energy/i);
+    return m ? m[1] : "";
+  }
+
+  function _prizeValue(c){
+    if (!c || c.c !== "P") return 1;
+    if (typeof c._prizes === "number" && c._prizes > 0) return c._prizes;
+    if (c.mega) return 3;
+    if (c.ex || /\bex\b|\bVMAX\b|\bVSTAR\b|\bV\b/.test(String(c.n || ""))) return 2;
+    return 1;
+  }
+
+  function _hasSelfBenchAbility(c){
+    if (!c || c.c !== "P" || !Array.isArray(c.ab)) return false;
+    return c.ab.some(a => {
+      const tx = a && a.e ? String(a.e) : "";
+      return /if this Pok[eé]mon is in your hand[\s\S]{0,160}put this Pok[eé]mon onto your Bench/i.test(tx) ||
+        /during your turn, you may put this Pok[eé]mon from your hand onto your Bench/i.test(tx);
+    });
+  }
+
+  function _hasSelfKoSupportAbility(c){
+    if (!c || c.c !== "P" || !Array.isArray(c.ab) || !c.ab.length) return false;
+    return c.ab.some(a => {
+      const tx = a && a.e ? String(a.e) : "";
+      if (/\{[GRWLPFDM]\}/.test(tx)) return false;
+      return /if you use this Ability,\s*this Pok[eé]mon is Knocked Out/i.test(tx) ||
+        /Knock(?:ed)? Out this Pok[eé]mon/i.test(tx) ||
+        /put (?:\d+\s+|up to \d+\s+)?damage counters?\b[^.]*opponent/i.test(tx);
+    });
+  }
+
+  function _evoGraph(){
+    const stamp = _catalogStamp();
+    if (_evoGraphCache && _evoGraphStamp === stamp) return _evoGraphCache;
+    const evFrom = new Map();
+    const evTo = new Map();
+    const stageByName = new Map();
+    const keyByName = new Map();
+    for (const { k, c } of _allCatalogCards()){
+      if (c.c !== "P") continue;
+      const nm = _canonName(c.n);
+      if (!keyByName.has(nm) || _cardScoreForDedup(c) > _cardScoreForDedup(_byKey(keyByName.get(nm)))){
+        keyByName.set(nm, k);
+      }
+      if (c.stage && !stageByName.has(nm)) stageByName.set(nm, c.stage);
+      if (c.ev){
+        const prev = _canonName(c.ev);
+        evFrom.set(nm, prev);
+        if (!evTo.has(prev)) evTo.set(prev, new Set());
+        evTo.get(prev).add(nm);
+      }
+    }
+    _evoGraphCache = { evFrom, evTo, stageByName, keyByName };
+    _evoGraphStamp = stamp;
+    return _evoGraphCache;
+  }
+
+  function _lineNames(cOrName){
+    const g = _evoGraph();
+    const start = _canonName(typeof cOrName === "string" ? cOrName : (cOrName && cOrName.n ? cOrName.n : ""));
+    if (!start) return new Set();
+    let rootNm = start;
+    const guard = new Set([rootNm]);
+    while (g.evFrom.has(rootNm)){
+      const p = g.evFrom.get(rootNm);
+      if (!p || guard.has(p)) break;
+      guard.add(p);
+      rootNm = p;
+    }
+    const out = new Set();
+    const stack = [rootNm];
+    while (stack.length){
+      const cur = stack.pop();
+      if (out.has(cur)) continue;
+      out.add(cur);
+      const nx = g.evTo.get(cur);
+      if (nx){
+        for (const ch of nx) if (!out.has(ch)) stack.push(ch);
+      }
+    }
+    return out;
+  }
+
+  function _lineRootName(cOrName){
+    const g = _evoGraph();
+    let rootNm = _canonName(typeof cOrName === "string" ? cOrName : (cOrName && cOrName.n ? cOrName.n : ""));
+    const guard = new Set([rootNm]);
+    while (rootNm && g.evFrom.has(rootNm)){
+      const p = g.evFrom.get(rootNm);
+      if (!p || guard.has(p)) break;
+      guard.add(p);
+      rootNm = p;
+    }
+    return rootNm;
+  }
+
+  function _cardReqOwners(c){
+    if (!c || c.c === "P") return [];
+    const tx = _cardText(c);
+    const out = new Set();
+    for (const m of tx.matchAll(/(?:^|[^A-Za-z])((?:(?!The\b)[A-Z][\w.]*\s+)?[A-Z][\w.]*'s) Pok[eé]mon/g)){
+      out.add(m[1].trim());
+    }
+    if (c._S && c._S.search && c._S.search.owner) out.add(String(c._S.search.owner));
+    return [...out];
+  }
+
+  function _cardReqTypes(c){
+    if (!c || c.c === "P") return [];
+    const tx = _cardText(c);
+    const out = new Set();
+    for (const m of tx.matchAll(/\{([GRWLPFDMN])\} Pok[eé]mon/g)){
+      if (ALL_SYM[m[1]]) out.add(ALL_SYM[m[1]]);
+    }
+    for (const m of tx.matchAll(/\b(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Dragon) Pok[eé]mon/g)){
+      out.add(m[1]);
+    }
+    return [...out];
+  }
+
+  function _cardReqCompat(c, ctx){
+    if (!c || c.c === "P") return true;
+    const reqOwn = _cardReqOwners(c);
+    if (reqOwn.length && !reqOwn.some(o => ctx.owners.has(o))) return false;
+    const reqTy = _cardReqTypes(c);
+    if (reqTy.length && !reqTy.some(t => ctx.deckTypes.has(t))) return false;
+    const tx = _cardText(c);
+    if (/Tera Pok[eé]mon/i.test(tx) && !ctx.hasTera) return false;
+    if (/Mega Evolution Pok[eé]mon/i.test(tx) && !ctx.hasMega) return false;
+    if (/Ancient Pok[eé]mon/i.test(tx) && !ctx.hasAnc) return false;
+    if (/Future Pok[eé]mon/i.test(tx) && !ctx.hasFut) return false;
+    if (c.basicE){
+      const et = _getBasicEnergyType(c);
+      if (et && (ctx.neededEnergyTypes.size || ctx.deckTypes.size) && !ctx.neededEnergyTypes.has(et) && !ctx.deckTypes.has(et)) return false;
+    }
+    return true;
+  }
+
+  function _attackEnergyNeeds(c){
+    const out = new Set();
+    if (!c || c.c !== "P") return out;
+    const atks = Array.isArray(c._atks) ? c._atks : [];
+    for (const a of atks){
+      if (!a) continue;
+      if (a.need){
+        for (const t of Object.keys(a.need)) if (t !== "Colorless") out.add(t);
+      }
+      const ae = String(a.e || "");
+      for (const m of ae.matchAll(/\{([GRWLPFDMN])\}/g)){
+        if (ENERGY_SYM[m[1]]) out.add(ENERGY_SYM[m[1]]);
+      }
+    }
+    const rawAtks = Array.isArray(c.at) ? c.at : [];
+    for (const a of rawAtks){
+      if (!a) continue;
+      for (const t of (Array.isArray(a.cost) ? a.cost : [])){
+        if (t && t !== "Colorless") out.add(t);
+      }
+      const ae = String(a.e || "");
+      for (const m of ae.matchAll(/\{([GRWLPFDMN])\}/g)){
+        if (ENERGY_SYM[m[1]]) out.add(ENERGY_SYM[m[1]]);
+      }
+    }
+    return out;
+  }
+
+  function _isCopyAttackCard(c){
+    if (!c || c.c !== "P") return "";
+    const atks = Array.isArray(c.at) ? c.at : [];
+    for (const a of atks){
+      const ae = String(a && a.e || "");
+      if (/choose 1 of your Benched .*?attacks and use it as this attack/i.test(ae)){
+        const om = ae.match(/your Benched ((?:Team )?[A-Z][\w.]*'s) Pok[eé]mon/i);
+        return om ? om[1] : "*";
+      }
+    }
+    return "";
+  }
+
+  function _isDynamicDamageCard(c){
+    if (!c || c.c !== "P") return false;
+    const atks = Array.isArray(c.at) ? c.at : (Array.isArray(c._atks) ? c._atks : []);
+    let bestVal = 0, bestDyn = false;
+    for (const a of atks){
+      if (!a) continue;
+      const dStr = String(a.d || "");
+      const v = typeof a.eff === "number" ? a.eff : (parseInt(dStr.replace(/[^\d]/g, ""), 10) || 0);
+      const dyn = /[+×x]$/.test(dStr) || !!a.times || (a.bonus > 0) || /for each/i.test(String(a.e || ""));
+      if (v > bestVal){ bestVal = v; bestDyn = dyn; }
+    }
+    return bestDyn;
+  }
+
+  function _searchKind(c){
+    if (!c || c.c !== "T") return null;
+    const S = c._S || {};
+    const cRoles = Array.isArray(c._roles) ? c._roles : [];
+    const tx = _cardText(c);
+    if (cRoles.includes("searchP") || (S.dig && S.dig.poke) ||
+        /search your deck for[^.]*?\bPok[eé]mon\b/i.test(tx) ||
+        /look at the (?:top|bottom) \d+ cards of your deck[^.]*?\bPok[eé]mon\b/i.test(tx)){
+      return "pokemon";
+    }
+    if (S.tutor || /search your deck for[^.]*?\b(?:Supporter|Item|Tool|Stadium|Trainer)\b/i.test(tx) ||
+        /look at the (?:top|bottom) \d+ cards of your deck[^.]*?\b(?:Supporter|Item|Tool|Stadium|Trainer)\b/i.test(tx)){
+      return "trainer";
+    }
+    if (cRoles.includes("searchE") || S.esearch || /search your deck for[^.]*?\bEnergy\b/i.test(tx)){
+      return "energy";
+    }
+    return null;
+  }
+
+  function _drawInfo(c){
+    if (!c || c.c !== "T") return { drawN: 0, isRefresh: false };
+    const tx = _cardText(c);
+    const isRefresh = /shuffle your hand into your deck|discard your hand/i.test(tx);
+    let drawN = 0;
+    for (const m of tx.matchAll(/draw (\d+) cards?/gi)){
+      const before = tx.slice(Math.max(0, m.index - 22), m.index);
+      if (/opponent\s*$|they\s*$/i.test(before)) continue;
+      const n = parseInt(m[1], 10) || 0;
+      if (n > drawN) drawN = n;
+    }
+    for (const m of tx.matchAll(/draw cards until you have (\d+) cards/gi)){
+      const before = tx.slice(Math.max(0, m.index - 22), m.index);
+      if (/opponent\s*$|they\s*$/i.test(before)) continue;
+      const n = parseInt(m[1], 10) || 0;
+      if (n > drawN) drawN = n;
+    }
+    if (!drawN && c._S && c._S.draw && c._S.draw.n){
+      drawN = Number(c._S.draw.n) || 0;
+    }
+    return { drawN, isRefresh };
+  }
+
+  function _trainerQuality(c){
+    if (!c || c.c !== "T") return { tier: 2, weakness: 0, kind: "other", drawN: 0, isRefresh: false, searchKind: null };
+    const tx = _cardText(c);
+    const S = c._S || {};
+    const cRoles = Array.isArray(c._roles) ? c._roles : [];
+    const sk = _searchKind(c);
+    const { drawN, isRefresh } = _drawInfo(c);
+    const hasGust = cRoles.includes("gust") || /switch(?: in)? 1 of your opponent's Benched Pok[eé]mon/i.test(tx);
+    const hasDisrupt = /(?:each player|your opponent) shuffles their hand|your opponent discards cards from their hand until/i.test(tx);
+    const hasSwitch = cRoles.includes("switch") || /switch your Active Pok[eé]mon|have no Retreat Cost|Retreat Cost.*(?:is )?(?:\{C\}+|\d+) less/i.test(tx);
+    const hasEvo = !!(S.candy || /skipping (?:the )?Stage 1|skip Stage 1|Evolution Pok[eé]mon|Stage 1 Pok[eé]mon|Stage 2 Pok[eé]mon/i.test(tx));
+    const hasDmg = /do (\d+) more damage|gets -(\d+) HP/i.test(tx) || !!(S.buff && S.buff.n);
+    const hasAccel = /\battach\b[^.]*\bEnergy\b/i.test(tx);
+    const hasRecoverPoke = /from your discard pile[^.]*\bPok[eé]mon\b/i.test(tx) || !!(S.recover && S.recover.p);
+    const hasRecoverEne = /from your discard pile[^.]*\bEnergy\b/i.test(tx);
+    const hasHeal = /\bheal (?:\d+|all) damage/i.test(tx);
+    const hasProtect = /prevent all damage counters.*(?:Benched|bench)|prevent all effects of attacks|gets \+\d+ HP|takes? 1 fewer Prize card|take \d+ less damage/i.test(tx);
+    const hasAbiLock = /have no Abilities|no effect/i.test(tx);
+    const hasCardDiscardTop = /^discard the top \d+ cards of your deck/i.test(tx.trim());
+    const hasConfuseOnly = /are now Confused/i.test(tx) && !hasGust && !hasDisrupt && !sk && !drawN;
+
+    if (c.sub === "Supporter"){
+      if (hasGust) return { tier: 3, weakness: 0, kind: "gust", drawN, isRefresh, searchKind: sk };
+      if (hasDmg || hasEvo) return { tier: 3, weakness: 0, kind: hasDmg ? "dmg" : "evo", drawN, isRefresh, searchKind: sk };
+      if (sk === "pokemon" || sk === "trainer") return { tier: 3, weakness: 0, kind: "search", drawN, isRefresh, searchKind: sk };
+      if (hasAccel) return { tier: 3, weakness: 0, kind: "energy_accel", drawN, isRefresh, searchKind: sk };
+      if (drawN >= 5 || (isRefresh && drawN >= 4)){
+        return { tier: 3, weakness: 0, kind: "strong_draw", drawN, isRefresh, searchKind: sk };
+      }
+      if (hasDisrupt) return { tier: 3, weakness: 0, kind: "disruption", drawN, isRefresh, searchKind: sk };
+      if (hasSwitch || hasProtect || hasRecoverPoke) return { tier: 2, weakness: 0, kind: "utility", drawN, isRefresh, searchKind: sk };
+      if (drawN === 4) return { tier: 2, weakness: 5, kind: "mid_draw", drawN, isRefresh, searchKind: sk };
+      if (drawN > 0 && drawN <= 3) return { tier: 1, weakness: 26, kind: "weak_draw", drawN, isRefresh, searchKind: sk };
+      if (sk === "energy" && !hasAccel) return { tier: 1, weakness: 24, kind: "energy_bulk", drawN, isRefresh, searchKind: sk };
+      if (hasHeal) return { tier: 0, weakness: 32, kind: "heal", drawN, isRefresh, searchKind: sk };
+      return { tier: 1, weakness: 14, kind: "other", drawN, isRefresh, searchKind: sk };
+    }
+
+    // Non-Supporter Trainer (Item / Tool / Stadium)
+    if (hasGust || hasEvo || hasDmg || hasDisrupt || hasSwitch || hasProtect || hasAbiLock || hasAccel || sk === "pokemon" || sk === "trainer" || hasRecoverPoke){
+      return { tier: 3, weakness: 0, kind: sk === "pokemon" ? "search" : "core", drawN, isRefresh, searchKind: sk };
+    }
+    if (hasCardDiscardTop) return { tier: 0, weakness: 30, kind: "self_mill", drawN, isRefresh, searchKind: sk };
+    if (hasConfuseOnly) return { tier: 0, weakness: 32, kind: "weak_status", drawN, isRefresh, searchKind: sk };
+    if (hasHeal) return { tier: 0, weakness: 34, kind: "heal", drawN, isRefresh, searchKind: sk };
+    if (sk === "energy") return { tier: 1, weakness: 28, kind: "energy_search", drawN, isRefresh, searchKind: sk };
+    if (hasRecoverEne) return { tier: 1, weakness: 20, kind: "energy_recover", drawN, isRefresh, searchKind: sk };
+    if (drawN > 0) return { tier: drawN >= 3 ? 2 : 1, weakness: drawN >= 3 ? 0 : 12, kind: "draw", drawN, isRefresh, searchKind: sk };
+    return { tier: 2, weakness: 4, kind: "other", drawN, isRefresh, searchKind: sk };
+  }
+
+  function _isEnergyTurboDeck(keys){
+    for (const [k, qRaw] of Object.entries(keys || {})){
+      if ((Number(qRaw) || 0) <= 0) continue;
+      const c = _byKey(k);
+      if (!c || c.c === "E") continue;
+      if (c.c === "T" && _trainerQuality(c).weakness >= 20) continue;
+      const tx = c.c === "P"
+        ? (Array.isArray(c.ab) ? c.ab.map(a => a && a.e || "").join(" ") : "") + " " +
+          (Array.isArray(c.at) ? c.at.map(a => a && a.e || "").join(" ") : "")
+        : _cardText(c);
+      if (/for each .*?Energy attached|for each .*?Energy you discard|from your discard pile.*Basic .*?Energy|attach .*?Energy cards? from your (?:deck|discard|hand)|attach a Basic Energy card from the top/i.test(tx)){
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function _isCardInDeckLine(c, ctx){
+    if (!c || c.c !== "P") return false;
+    const ln = _lineNames(c);
+    for (const nm of ln){
+      if (ctx.hasName(nm)) return true;
+    }
+    return false;
+  }
+
+  function _isPackageCompatibleWithDeck(pkg, ctx, baseKeys, prior){
+    if (!pkg || !Array.isArray(pkg.cards) || !pkg.cards.length) return false;
+    const corpus = _getCorpus();
+    const isMeta = pkg.source === "meta";
+    let addedNewPokeCopies = 0;
+    let curPokeCopies = 0;
+    for (const [k, qRaw] of Object.entries(baseKeys || {})){
+      const q = Number(qRaw) || 0;
+      if (q <= 0) continue;
+      const c = _byKey(k);
+      if (c && c.c === "P") curPokeCopies += q;
+    }
+
+    const pkgOwners = new Set();
+    let hasForeignEvoOrOwner = false;
+    let pkgAllExistingLines = true;
+    for (const sp of pkg.cards){
+      const k = (sp.k && _byKey(sp.k)) ? sp.k : _keyForName(sp.name, corpus.nameMap);
+      const c = k ? _byKey(k) : null;
+      if (!c) return false;
+      // Protect existing ACE SPEC: never propose a package containing a different ACE SPEC
+      if (c.ace && ctx.hasAce && !ctx.hasName(c.n)) return false;
+
+      if (c.c === "P"){
+        const own = _cardOwner(c);
+        if (own) pkgOwners.add(own);
+        const inDeckLine = _isCardInDeckLine(c, ctx);
+        const isEvoLine = c.stage === "Stage 1" || c.stage === "Stage 2" || !!c.ev;
+        const pkgHasEvoOfThis = pkg.cards.some(o => {
+          const ok = (o.k && _byKey(o.k)) ? o.k : _keyForName(o.name, corpus.nameMap);
+          const oc = ok ? _byKey(ok) : null;
+          return oc && oc.c === "P" && oc.ev && _canonName(oc.ev) === _canonName(c.n);
+        });
+        if (!inDeckLine){
+          pkgAllExistingLines = false;
+          if (isMeta){
+            // Foreign evolution line or foreign owner Pokemon is strictly blocked!
+            if (isEvoLine || pkgHasEvoOfThis) return false;
+            if (own && !ctx.owners.has(own)) return false;
+            // Foreign standalone Basic Pokemon: require archetype backing AND energy compatibility!
+            const sc = prior ? prior.scoreOf(k) : { rate: 0, inArchetype: false };
+            const needT = _attackEnergyNeeds(c);
+            const abT = _abilityEnergyTypes(c);
+            const eneCompat = (!needT.size || [...needT].some(t => ctx.deckEnergyTypes.has(t) || ctx.deckTypes.has(t))) &&
+                              (!abT.size || [...abT].some(t => ctx.deckEnergyTypes.has(t) || ctx.deckTypes.has(t)));
+            const isAttacker = !!(c.ex || c.mega || _cardDmg(c) >= 100);
+            if (!prior || prior.archetypeCount === 0) return false;
+            if (!sc.inArchetype || sc.rate < (isAttacker ? 0.33 : 0.25)) return false;
+            if (!eneCompat && !abT.size) return false;
+            hasForeignEvoOrOwner = true;
+          }
+          addedNewPokeCopies += Math.max(1, Number(sp.qty) || 1);
+        } else {
+          // Card shares a line with the deck, check owner consistency
+          if (own && !ctx.owners.has(own) && !ctx.hasName(c.n)) return false;
+          if (!ctx.hasName(c.n)) addedNewPokeCopies += Math.max(1, Number(sp.qty) || 1);
+        }
+      } else if (c.c === "T"){
+        const reqOwn = _cardReqOwners(c);
+        if (reqOwn.length && !reqOwn.some(o => ctx.owners.has(o))) return false;
+        const reqTy = _cardReqTypes(c);
+        if (reqTy.length && !reqTy.some(t => ctx.deckTypes.has(t))) return false;
+        const tx = _cardText(c);
+        if (/Tera Pok[eé]mon/i.test(tx) && !ctx.hasTera) return false;
+        if (/Mega Evolution Pok[eé]mon/i.test(tx) && !ctx.hasMega) return false;
+      } else if (c.c === "E"){
+        if (c.basicE){
+          const et = _getBasicEnergyType(c);
+          if (et && !ctx.neededEnergyTypes.has(et) && !ctx.deckTypes.has(et)){
+            // Only allow foreign Basic Energy if another card in the same package uses it
+            const pkgUsesIt = pkg.cards.some(o => {
+              const ok = (o.k && _byKey(o.k)) ? o.k : _keyForName(o.name, corpus.nameMap);
+              const oc = ok ? _byKey(ok) : null;
+              return oc && oc.c === "P" && (_abilityEnergyTypes(oc).has(et) || _attackEnergyNeeds(oc).has(et));
+            });
+            if (!pkgUsesIt) return false;
+          }
+        }
+      }
+    }
+
+    if (isMeta && addedNewPokeCopies > 0){
+      const maxPoke = Math.max(22, curPokeCopies + (pkgAllExistingLines ? 2 : 1));
+      if (curPokeCopies + addedNewPokeCopies > maxPoke && !pkgAllExistingLines) return false;
+      if (hasForeignEvoOrOwner && curPokeCopies + addedNewPokeCopies > 20) return false;
+    }
+
+    if (isMeta && pkgOwners.size){
+      for (const own of pkgOwners){
+        if (!ctx.owners.has(own) && !pkgAllExistingLines) return false;
+      }
+    }
+    return true;
   }
 
   function _cardOwner(c){
@@ -412,8 +834,22 @@
       for (const [k, why] of [...bad.entries()]){
         const c = _byKey(k);
         if (!c || !c.basicE) continue;
-        const et = c._etype || (String(c.n || "").match(/Basic (\w+) Energy/i) || [])[1];
+        const et = _getBasicEnergyType(c);
         if (et && abNeed.has(et) && String(why).includes(et)) bad.delete(k);
+      }
+    }
+    let hasMega = false;
+    for (const [k, qRaw] of Object.entries(keys || {})){
+      if ((Number(qRaw) || 0) <= 0) continue;
+      const c = _byKey(k);
+      if (c && c.c === "P" && c.mega){ hasMega = true; break; }
+    }
+    for (const [k, why] of [...bad.entries()]){
+      const c = _byKey(k);
+      if (!c || c.c !== "P" || !c.ev) continue;
+      if (_hasSelfBenchAbility(c)){
+        const tx = _cardText(c);
+        if (!/Mega Evolution/i.test(tx) || hasMega) bad.delete(k);
       }
     }
     return bad;
@@ -500,6 +936,11 @@
       hpCut: 0,
       pingDmg: 0,
       search: false,
+      searchKind: null,
+      drawN: 0,
+      isRefresh: false,
+      supTier: 2,
+      weakness: 0,
       evoSkip: false,
       evoSearch: false,
       protection: false,
@@ -573,16 +1014,24 @@
       if (/have no Retreat Cost|Retreat Cost.*(?:is )?(?:\{C\}+|\d+) less/i.test(tx)) meta.retreatFree = true;
     }
 
-    const isSearch = cRoles.includes("searchP") || cRoles.includes("searchE") ||
+    const sk = _searchKind(c);
+    const { drawN, isRefresh } = _drawInfo(c);
+    const tq = _trainerQuality(c);
+    meta.searchKind = sk;
+    meta.drawN = drawN;
+    meta.isRefresh = isRefresh;
+    meta.supTier = tq.tier;
+    meta.weakness = tq.weakness;
+    const isSearch = !!sk || cRoles.includes("searchP") || cRoles.includes("searchE") ||
       !!(S.search || S.tutor || S.dig || S.esearch) ||
-      /search your deck for (?:a|an|up to \d+|any number of) (?:[^.,]*?)(?:Pokémon|Supporter|Trainer|Item|Energy)/i.test(tx) ||
-      /look at the top \d+ cards of your deck.*(?:Supporter|Pokémon|Trainer|hand)/i.test(tx);
-    const isDraw = cRoles.includes("draw") || !!S.draw ||
+      /search your deck for (?:a|an|up to \d+|any number of) (?:[^.,]*?)(?:Pok[eé]mon|Supporter|Trainer|Item|Energy)/i.test(tx) ||
+      /look at the (?:top|bottom) \d+ cards of your deck.*(?:Supporter|Pok[eé]mon|Trainer|hand)/i.test(tx);
+    const isDraw = cRoles.includes("draw") || !!S.draw || drawN > 0 ||
       /(?<!opponent )(?<!they )\bdraws? (?:\d+|a) cards?\b|shuffle your hand into your deck.*draw \d+|draw cards until/i.test(tx);
     if (isSearch){
       meta.search = true;
-      roles.add("konsystencja");
-    } else if (isDraw){
+      if (sk !== "energy" || c.sub !== "Item") roles.add("konsystencja");
+    } else if (isDraw && tq.tier >= 2){
       roles.add("konsystencja");
     }
 
@@ -623,7 +1072,9 @@
   }
 
   function _inferPackageGroup(cardsSpec){
-    const counts = { progi_hp: 0, gust: 0, ewolucja: 0, ochrona: 0, konsystencja: 0 };
+    const counts = { progi_hp: 0, gust: 0, ewolucja: 0, ochrona: 0, atakujacy: 0, konsystencja: 0 };
+    let hasEvoPoke = false;
+    let hasAtkPoke = false;
     for (const sp of cardsSpec){
       const c = sp.c || _byKey(sp.k);
       if (!c) continue;
@@ -632,10 +1083,22 @@
       if (roles.has("gust")) counts.gust += 3;
       if (meta.evoSkip || meta.evoSearch) counts.ewolucja += 3;
       if (meta.protection || roles.has("switch") || roles.has("disruption")) counts.ochrona += 2;
-      if (roles.has("konsystencja") || roles.has("recovery")) counts.konsystencja += 1;
+      if (c.c === "P"){
+        const isEvo = c.stage === "Stage 1" || c.stage === "Stage 2" || !!c.ev;
+        const isAtk = !!(c.ex || c.mega || _cardDmg(c) >= 90);
+        if (isEvo){ hasEvoPoke = true; counts.ewolucja += 4; }
+        else if (isAtk){ hasAtkPoke = true; counts.atakujacy += 4; }
+        else if (roles.has("konsystencja") || roles.has("recovery")) counts.konsystencja += 1;
+        else if (_cardDmg(c) >= 60){ hasAtkPoke = true; counts.atakujacy += 2; }
+      } else {
+        if (roles.has("konsystencja") || roles.has("recovery")) counts.konsystencja += 1;
+      }
     }
-    let best = "konsystencja", bestV = 0;
-    for (const g of ["progi_hp", "gust", "ewolucja", "ochrona", "konsystencja"]){
+    let best = hasEvoPoke ? "ewolucja" : (hasAtkPoke ? "atakujacy" : "konsystencja");
+    let bestV = 0;
+    const order = ["progi_hp", "gust", "ewolucja", "ochrona", "atakujacy", "konsystencja"];
+    for (const g of order){
+      if ((hasEvoPoke || hasAtkPoke) && g === "konsystencja") continue;
       if (counts[g] > bestV){ best = g; bestV = counts[g]; }
     }
     return best;
@@ -758,12 +1221,40 @@
     return _corpusCache;
   }
 
-  /* ---------- 1. Dynamiczne progi HP z bieżącej mety ---------- */
-  function metaHpBenchmarks(){
-    const corpus = _getCorpus();
-    if (_hpBenchCache && _hpBenchStamp === corpus.stamp) return _hpBenchCache.slice();
+  /* ---------- 1. Dynamiczne progi HP z bieżącej mety (z podziałem na progi nagród) ---------- */
+  function _finalizeQuantiles(samples){
+    if (!samples.length) return [];
+    const sorted = samples.slice().sort((a, b) => a.v - b.v);
+    const raw = [_weightedQuantile(sorted, 0.5), _weightedQuantile(sorted, 0.75), _weightedQuantile(sorted, 0.9)];
+    const uniq = [];
+    for (const v of raw){
+      if (v > 0 && !uniq.includes(v)) uniq.push(v);
+    }
+    uniq.sort((a, b) => a - b);
+    if (uniq.length < 3){
+      for (const p of [0.25, 0.65, 0.85, 0.95, 0.1]){
+        if (uniq.length >= 3) break;
+        const v = _weightedQuantile(sorted, p);
+        if (v > 0 && !uniq.includes(v)) uniq.push(v);
+      }
+      uniq.sort((a, b) => a - b);
+    }
+    return uniq;
+  }
 
-    const samples = [];
+  function metaHpBenchmarksByPrize(){
+    const corpus = _getCorpus();
+    if (_hpPrizeCache && _hpPrizeStamp === corpus.stamp){
+      return {
+        1: _hpPrizeCache[1].slice(),
+        2: _hpPrizeCache[2].slice(),
+        3: _hpPrizeCache[3].slice(),
+        all: _hpPrizeCache.all.slice()
+      };
+    }
+
+    const byPrize = { 1: [], 2: [], 3: [] };
+    const allSamples = [];
     for (const rec of corpus.decks){
       const w = Math.max(1, rec.lists || 1);
       const attackers = [];
@@ -773,61 +1264,63 @@
         const c = k ? _byKey(k) : null;
         if (!c || c.c !== "P" || !(c.hp > 0)) continue;
         const dmg = _cardDmg(c);
+        const pz = _prizeValue(c);
         if (dmg >= 60 || c.ex || c.mega || c.stage === "Stage 2"){
           const stageW = (c.ex || c.mega) ? 3 : (c.stage === "Stage 2" ? 3 : (c.stage === "Stage 1" ? 2 : 1));
           const dmgW = dmg >= 80 ? 1.5 : 0.8;
-          attackers.push({ hp: c.hp, sc: stageW * dmgW * Math.min(q, 4) });
+          attackers.push({ hp: c.hp, pz, sc: stageW * dmgW * Math.min(q, 4) });
         }
       }
       if (!attackers.length){
         for (const [nm, q] of Object.entries(rec.byName)){
           const k = _keyForName(nm, corpus.nameMap);
           const c = k ? _byKey(k) : null;
-          if (c && c.c === "P" && c.hp > 0) attackers.push({ hp: c.hp, sc: q });
+          if (c && c.c === "P" && c.hp > 0) attackers.push({ hp: c.hp, pz: _prizeValue(c), sc: q });
         }
       }
       attackers.sort((a, b) => b.sc - a.sc);
       for (let i = 0; i < Math.min(2, attackers.length); i++){
-        samples.push({ v: attackers[i].hp, w: w * (i === 0 ? 1 : 0.5) });
+        const wt = w * (i === 0 ? 1 : 0.5);
+        allSamples.push({ v: attackers[i].hp, w: wt });
+        if (byPrize[attackers[i].pz]) byPrize[attackers[i].pz].push({ v: attackers[i].hp, w: wt });
       }
     }
 
-    if (!samples.length){
+    if (!allSamples.length){
       for (const { c } of _allCatalogCards()){
         if (c.c !== "P" || !(c.hp > 0)) continue;
         if (_cardDmg(c) >= 60 || c.ex || c.mega){
-          samples.push({ v: c.hp, w: (c.ex || c.mega) ? 2 : 1 });
+          const wt = (c.ex || c.mega) ? 2 : 1;
+          const pz = _prizeValue(c);
+          allSamples.push({ v: c.hp, w: wt });
+          if (byPrize[pz]) byPrize[pz].push({ v: c.hp, w: wt });
         }
       }
     }
 
-    if (!samples.length){
-      _hpBenchCache = [];
-      _hpBenchStamp = corpus.stamp;
-      return [];
-    }
-
-    samples.sort((a, b) => a.v - b.v);
-    const raw = [_weightedQuantile(samples, 0.5), _weightedQuantile(samples, 0.75), _weightedQuantile(samples, 0.9)];
-    const uniq = [];
-    for (const v of raw){
-      if (v > 0 && !uniq.includes(v)) uniq.push(v);
-    }
-    uniq.sort((a, b) => a - b);
-
-    // Jeśli dwa kwantyle zaokrągliły się identycznie, a w danych są inne progi HP, spróbuj rozszerzyć z P25/P95.
-    if (uniq.length < 3){
-      for (const p of [0.25, 0.65, 0.85, 0.95, 0.1]){
-        if (uniq.length >= 3) break;
-        const v = _weightedQuantile(samples, p);
-        if (v > 0 && !uniq.includes(v)) uniq.push(v);
-      }
-      uniq.sort((a, b) => a - b);
-    }
-
-    _hpBenchCache = uniq;
+    const res = {
+      1: _finalizeQuantiles(byPrize[1]),
+      2: _finalizeQuantiles(byPrize[2]),
+      3: _finalizeQuantiles(byPrize[3]),
+      all: _finalizeQuantiles(allSamples)
+    };
+    _hpPrizeCache = res;
+    _hpPrizeStamp = corpus.stamp;
+    _hpBenchCache = res.all;
     _hpBenchStamp = corpus.stamp;
-    return uniq.slice();
+    return {
+      1: res[1].slice(),
+      2: res[2].slice(),
+      3: res[3].slice(),
+      all: res.all.slice()
+    };
+  }
+
+  function metaHpBenchmarks(opts){
+    const byP = metaHpBenchmarksByPrize();
+    const pz = opts && (opts.prize === 1 || opts.prize === 2 || opts.prize === 3) ? opts.prize : 0;
+    if (pz && byP[pz] && byP[pz].length) return byP[pz];
+    return byP.all;
   }
 
   /* ---------- 2. Warstwa 2: dynamiczne pule ról z CARDS (ZERO nazw kart) ---------- */
@@ -1087,17 +1580,34 @@
     const maxPerCard = effN >= 10 ? 2 : 4;
     const deferred = [];
 
-    const buildPkg = (rp) => ({
-      id: "meta:" + _hashStr(rp.names.join("|")),
-      name: rp.names.join(" + "),
-      group: _inferPackageGroup(rp.specs),
-      source: "meta",
-      lift: +rp.lift.toFixed(2),
-      support: rp.support,
-      score: +rp.score.toFixed(2),
-      cards: rp.specs.map(s => ({ name: s.name, k: s.k, qty: s.qty, medianQty: s.medianQty })),
-      cond: _makeMetaCond(rp.specs)
-    });
+    const buildPkg = (rp) => {
+      const owners = new Set();
+      let hasPokemon = false, hasEvo = false, hasAttacker = false;
+      for (const s of rp.specs){
+        if (s.c && s.c.c === "P"){
+          hasPokemon = true;
+          if (s.c.stage === "Stage 1" || s.c.stage === "Stage 2" || s.c.ev) hasEvo = true;
+          if (s.c.ex || s.c.mega || _cardDmg(s.c) >= 90) hasAttacker = true;
+          const own = _cardOwner(s.c);
+          if (own) owners.add(own);
+        }
+      }
+      return {
+        id: "meta:" + _hashStr(rp.names.join("|")),
+        name: rp.names.join(" + "),
+        group: _inferPackageGroup(rp.specs),
+        source: "meta",
+        hasPokemon,
+        hasEvo,
+        hasAttacker,
+        owners: [...owners],
+        lift: +rp.lift.toFixed(2),
+        support: rp.support,
+        score: +rp.score.toFixed(2),
+        cards: rp.specs.map(s => ({ name: s.name, k: s.k, qty: s.qty, medianQty: s.medianQty })),
+        cond: _makeMetaCond(rp.specs)
+      };
+    };
 
     for (const rp of rawPackages){
       const exKey = rp.names.join("\x1f");
@@ -1125,6 +1635,11 @@
       _metaPkgCache = out;
       _metaPkgStamp = stamp;
     }
+    if (opts && (opts.deckKeys || opts.ctx)){
+      const dCtx = opts.ctx || _deckCtx(opts.deckKeys);
+      const dPrior = opts.prior || (opts.deckKeys ? metaPrior(opts.deckKeys) : null);
+      return out.filter(p => _isPackageCompatibleWithDeck(p, dCtx, opts.deckKeys || {}, dPrior));
+    }
     return out;
   }
 
@@ -1136,40 +1651,46 @@
   }
 
   function _hpAnalysis(ctx){
-    const benchmarks = metaHpBenchmarks();
+    const byPrize = metaHpBenchmarksByPrize();
+    const benchmarks = byPrize.all;
     const mainAtk = ctx.attackers[0] || null;
     const bestDmg = mainAtk ? mainAtk.dmg : 0;
+    const isDynamic = !!(mainAtk && (mainAtk.isDynamic || (mainAtk.isCopy && bestDmg === 0)));
+    const atkPrize = mainAtk ? mainAtk.prize : 2;
     const thresholds = benchmarks.map(hp => {
       const gap = hp - bestDmg;
       const boostedGap = hp - (bestDmg + ctx.maxBoost + ctx.pingReach);
       let status = "ok";
-      if (bestDmg === 0) status = "unknown";
+      if (bestDmg === 0 || (isDynamic && bestDmg < 80)) status = "dynamic";
       else if (gap > 0 && gap <= 50) status = "near";
       else if (gap > 50) status = "short";
-      return { hp, dmg: bestDmg, gap, boostedGap, status };
+      const prizeTier = byPrize[3].includes(hp) ? 3 : (byPrize[2].includes(hp) ? 2 : 1);
+      return { hp, dmg: bestDmg, gap, boostedGap, status, prizeTier };
     });
-    const nearMisses = thresholds.filter(t => t.status === "near");
-    return { benchmarks, mainAtk, bestDmg, thresholds, nearMisses };
+    const nearMisses = isDynamic && bestDmg < 80 ? [] : thresholds.filter(t => t.status === "near");
+    return { benchmarks, benchmarksByPrize: byPrize, atkPrize, mainAtk, bestDmg, isDynamic, thresholds, nearMisses };
   }
 
   function discoverSemanticPackages(keys, opts){
     const base = keys || {};
     const o = opts || {};
     const ctx = o.ctx || _deckCtx(base);
-    const prior = o.prior || null;
+    const prior = o.prior || metaPrior(base);
     const markOk = _markOkFn(o);
     const onlyOk = _onlyOkFlag(o);
     const catOk = typeof o.catOk === "function" ? o.catOk : (() => true);
     const pools = discoverRolePools({ markOk, onlyOk, catOk });
     const nameMap = _buildNameMap();
+    const evoG = _evoGraph();
     const out = [];
     const seen = new Set();
 
     const byWeight = (a, b) => (_priorWeight(prior, b.k) - _priorWeight(prior, a.k)) || a.name.localeCompare(b.name);
     const pushPkg = (reason, group, name, rawSpecs, condFn) => {
-      const specs = _clampPackageQty(rawSpecs.filter(Boolean), 4);
+      const validSpecs = rawSpecs.filter(s => s && s.c && !(s.c.ace && ctx.hasAce && !ctx.hasName(s.c.n)));
+      const specs = _clampPackageQty(validSpecs, 4);
       if (!specs.length) return;
-      const sigKey = specs.map(s => s.name).sort().join("|");
+      const sigKey = reason + ":" + specs.map(s => s.name).sort().join("|");
       if (seen.has(sigKey)) return;
       seen.add(sigKey);
       out.push({
@@ -1185,7 +1706,124 @@
       });
     };
 
-    // (1) Cross-type Energy: Pokémon ze zdolnością zawierającą symbol Energii {X} spoza typu głównego talii.
+    // (0a) Naprawa rozbitych linii ewolucji Stage 2 / Stage 1 (pomijając self-bench Ability).
+    const skippersSorted = pools.evoSkip.slice().sort(byWeight);
+    const evoSearchSorted = pools.evoSearch.slice().sort(byWeight);
+    for (const line of ctx.evoLines){
+      if (!line.broken && !line.slow) continue;
+      if (line.hasStage2){
+        const s1Need = Math.max(0, Math.min(2, Math.max(2, line.s2Count) - line.s1Count));
+        if (s1Need > 0 && line.s1Name){
+          const s1Key = evoG.keyByName.get(line.s1Name) || _keyForName(line.s1Name, nameMap);
+          const s1Card = s1Key ? _byKey(s1Key) : null;
+          if (s1Card && markOk(s1Card) && catOk(s1Key) && (!onlyOk || !_isTodo(s1Key))){
+            const specs = [{ name: _canonName(s1Card.n), k: s1Key, c: s1Card, qty: Math.min(2, s1Need) }];
+            if (skippersSorted.length && ctx.evoSkipCount < 3){
+              const sk = skippersSorted[0];
+              if (sk.name !== specs[0].name) specs.push({ name: sk.name, k: sk.k, c: sk.c, qty: 1 });
+            }
+            pushPkg(
+              "evo_repair",
+              "ewolucja",
+              specs.map(s => s.name).join(" + "),
+              specs,
+              (dCtx) => specs.some(s => dCtx.qtyName(s.name) < 4)
+            );
+          }
+        }
+        if (skippersSorted.length && ctx.evoSkipCount < 3){
+          const sk = skippersSorted[0];
+          const partner = evoSearchSorted.find(x => x.name !== sk.name && _cardReqCompat(x.c, ctx));
+          const specs = [{ name: sk.name, k: sk.k, c: sk.c, qty: Math.min(2, 4 - ctx.qtyName(sk.name)) }];
+          if (partner && ctx.qtyName(partner.name) < 4 && specs[0].qty < 2){
+            specs.push({ name: partner.name, k: partner.k, c: partner.c, qty: 1 });
+          }
+          if (specs[0].qty > 0){
+            pushPkg(
+              "evo_repair",
+              "ewolucja",
+              specs.map(s => s.name).join(" + "),
+              specs,
+              (dCtx) => dCtx.hasStage2 && specs.some(s => dCtx.qtyName(s.name) < 4)
+            );
+          }
+        }
+      }
+    }
+
+    // (0b) Naprawa balansu Energii: brakujący typ Energii wymagany przez ataki/zdolności Pokémonów w talii.
+    for (const et of ctx.missingEnergyTypes.concat(ctx.skewedEnergyTypes)){
+      const eneKey = _keyForName("Basic " + et + " Energy", nameMap);
+      const eneCard = eneKey ? _byKey(eneKey) : null;
+      if (!eneCard || !markOk(eneCard) || !catOk(eneKey)) continue;
+      const have = ctx.energyByType.get(et) || 0;
+      const wantAdd = have === 0 ? 2 : (have === 1 ? 2 : 1);
+      pushPkg(
+        "energy_fix",
+        "konsystencja",
+        eneCard.n,
+        [{ name: _canonName(eneCard.n), k: eneKey, c: eneCard, qty: wantAdd }],
+        (dCtx) => (dCtx.energyByType.get(et) || 0) < have + wantAdd
+      );
+    }
+
+    // (0c) Rdzeń archetypu z korpusu mety (tylko kompatybilne Trainery, Energie i własne linie).
+    if (prior && prior.archetypeCount > 0){
+      const minArchRate = prior.archetypeCount >= 3 ? 0.33 : 0.5;
+      const archCands = [...prior.byName.values()]
+        .filter(sc => sc.inArchetype && sc.rate >= minArchRate)
+        .sort((a, b) => (b.weight - a.weight) || a.name.localeCompare(b.name));
+      let archAdded = 0;
+      for (const sc of archCands){
+        if (archAdded >= 10) break;
+        const k = _keyForName(sc.name, nameMap);
+        const c = k ? _byKey(k) : null;
+        if (!c || !markOk(c) || !catOk(k) || (onlyOk && _isTodo(k))) continue;
+        if (c.ace && ctx.hasAce && !ctx.hasName(c.n)) continue;
+        const have = ctx.qtyName(sc.name);
+        const targetQ = c.basicE
+          ? Math.min(10, Math.max(1, Math.round(sc.avgQty || 1)))
+          : (c.ace ? 1 : Math.min(4, Math.max(1, Math.round(sc.avgQty || 1))));
+        const gap = targetQ - have;
+        if (gap <= 0) continue;
+
+        if (c.c === "P"){
+          const inLine = _isCardInDeckLine(c, ctx);
+          const own = _cardOwner(c);
+          if (own && !ctx.owners.has(own)) continue;
+          const isBasicUtil = c.stage === "Basic" && sc.rate >= 0.5 && !c.mega && _cardDmg(c) < 120 &&
+            (have >= 2 || (Array.isArray(c.ab) && c.ab.length > 0) || c.ex);
+          if (!inLine && !isBasicUtil) continue;
+          if (have >= 1 && !inLine && !(Array.isArray(c.ab) && c.ab.length > 0)) continue;
+          if (c.ev && !inLine) continue;
+        } else if (c.c === "T"){
+          if (!_cardReqCompat(c, ctx)) continue;
+          if (_trainerQuality(c).weakness >= 20) continue;
+        } else if (c.c === "E"){
+          if (c.basicE){
+            const et = _getBasicEnergyType(c);
+            if (!et || (!ctx.neededEnergyTypes.has(et) && !ctx.deckTypes.has(et))) continue;
+            if (ctx.energyCount >= 12 && (ctx.energyByType.get(et) || 0) >= 2) continue;
+          } else {
+            if (!_cardReqCompat(c, ctx)) continue;
+            if (ctx.energyCount >= 12 && !ctx.deadEnergyTypes.length) continue;
+          }
+        }
+
+        const addQ = c.ace ? 1 : Math.min(2, gap);
+        const grp = _inferPackageGroup([{ k, c, name: _canonName(c.n), qty: addQ }]);
+        pushPkg(
+          "arch_core",
+          grp,
+          _canonName(c.n),
+          [{ name: _canonName(c.n), k, c, qty: addQ }],
+          (dCtx) => dCtx.qtyName(sc.name) < targetQ
+        );
+        archAdded++;
+      }
+    }
+
+    // (1) Cross-type Energy: tylko jeśli karta już jest w talii, należy do archetypu lub brak korpusu archetypu.
     const deckTypes = ctx.deckTypes || new Set();
     const crossCands = pools.crossEnergy.slice().sort((a, b) => {
       const wDiff = _priorWeight(prior, b.k) - _priorWeight(prior, a.k);
@@ -1196,9 +1834,10 @@
     });
     let crossAdded = 0;
     for (const ce of crossCands){
-      if (crossAdded >= 4) break;
-      // Jeśli ewolucja, wymaga linii w talii (albo sama jest Basic).
+      if (crossAdded >= 3) break;
       if (ce.c.ev && !ctx.hasName(ce.c.ev) && !ctx.hasName(ce.name)) continue;
+      const cePrior = prior ? prior.scoreOf(ce.k) : { inArchetype: false };
+      if (!ctx.hasName(ce.name) && prior && prior.archetypeCount > 0 && !cePrior.inArchetype) continue;
       const foreign = ce.foreignTypes.filter(t => !deckTypes.has(t));
       const targetType = foreign[0] || ce.foreignTypes[0];
       if (!targetType) continue;
@@ -1222,9 +1861,9 @@
 
     // (2) Ewolucja + skip Stage 1 / evo search.
     if (ctx.hasStage2){
-      const skippers = pools.evoSkip.slice().sort(byWeight);
-      const evoSearchers = pools.evoSearch.slice().sort(byWeight);
-      const searchers = pools.konsystencja.filter(x => x.meta.search && x.cat === "T").sort(byWeight);
+      const skippers = pools.evoSkip.filter(x => _cardReqCompat(x.c, ctx)).slice().sort(byWeight);
+      const evoSearchers = pools.evoSearch.filter(x => _cardReqCompat(x.c, ctx)).slice().sort(byWeight);
+      const searchers = pools.konsystencja.filter(x => x.meta.searchKind === "pokemon" && x.cat === "T" && _cardReqCompat(x.c, ctx)).sort(byWeight);
       if (skippers.length){
         const sk = skippers[0];
         const partner = evoSearchers.find(x => x.name !== sk.name) || searchers.find(x => x.name !== sk.name);
@@ -1252,7 +1891,7 @@
         );
       }
     } else if (ctx.hasEvo){
-      const evoSearchers = pools.evoSearch.slice().sort(byWeight);
+      const evoSearchers = pools.evoSearch.filter(x => _cardReqCompat(x.c, ctx)).slice().sort(byWeight);
       if (evoSearchers.length){
         const e1 = evoSearchers[0];
         const e2 = evoSearchers.find(x => x.name !== e1.name);
@@ -1268,17 +1907,51 @@
       }
     }
 
+    // (2b) Silny draw (tier 3) i wyszukiwanie Pokémonów (nie szukanie samej Energii).
+    const strongDraw = pools.konsystencja
+      .filter(x => x.cat === "T" && x.c.sub === "Supporter" && x.meta.supTier >= 3 && _cardReqCompat(x.c, ctx) && ctx.qtyName(x.name) < (x.c.ace ? 1 : 4))
+      .sort((a, b) => (_priorWeight(prior, b.k) - _priorWeight(prior, a.k)) || (b.meta.drawN - a.meta.drawN) || a.name.localeCompare(b.name));
+    if (strongDraw.length){
+      const sd = strongDraw[0];
+      const addQ = sd.c.ace ? 1 : Math.min(2, 4 - ctx.qtyName(sd.name));
+      pushPkg(
+        "strong_draw",
+        "konsystencja",
+        sd.name,
+        [{ name: sd.name, k: sd.k, c: sd.c, qty: addQ }],
+        (dCtx) => dCtx.qtyName(sd.name) < (sd.c.ace ? 1 : 4)
+      );
+    }
+    const pokeSearchers = pools.konsystencja
+      .filter(x => x.cat === "T" && x.meta.searchKind === "pokemon" && _cardReqCompat(x.c, ctx) && ctx.qtyName(x.name) < (x.c.ace ? 1 : 4))
+      .sort(byWeight);
+    if (pokeSearchers.length){
+      const pick = pokeSearchers.slice(0, 2).filter((x, i) => i === 0 || (!x.c.ace && !pokeSearchers[0].c.ace));
+      pushPkg(
+        "core_search",
+        "konsystencja",
+        pick.map(x => x.name).join(" + "),
+        pick.map(x => ({ name: x.name, k: x.k, c: x.c, qty: 1 })),
+        (dCtx) => pick.some(x => dCtx.qtyName(x.name) < (x.c.ace ? 1 : 4))
+      );
+    }
+
     // (3) Archetyp / Właściciel / Tag (_owner, tera, mega).
     const allCards = _allCatalogCards().filter(({ k, c }) => markOk(c) && (!onlyOk || !_isTodo(k)) && catOk(k));
     if (ctx.owners.size){
       for (const owner of ctx.owners){
         const matches = [];
         for (const { k, c } of allCards){
+          if (c.ace && ctx.hasAce && !ctx.hasName(c.n)) continue;
           const tx = _cardText(c);
           const sameOwn = _cardOwner(c) === owner;
-          const refOwn = tx.includes(owner + " Pokémon") || tx.includes(owner + " ") || (c._S && c._S.search && c._S.search.owner === owner);
+          const refOwn = tx.includes(owner + " Pokémon") || tx.includes(owner + " Pokemon") || (c._S && c._S.search && c._S.search.owner === owner);
           if (refOwn || (sameOwn && c.c === "P" && !ctx.hasName(c.n) && !c.ev)){
-            if (!ctx.hasName(c.n)) matches.push({ k, name: _canonName(c.n), c });
+            if (c.c === "T" && ctx.qtyName(c.n) < (c.ace ? 1 : 4)){
+              matches.push({ k, name: _canonName(c.n), c });
+            } else if (!ctx.hasName(c.n) && c.c === "P"){
+              matches.push({ k, name: _canonName(c.n), c });
+            }
           }
         }
         matches.sort((a, b) => (b.c.c === "T" ? 1 : 0) - (a.c.c === "T" ? 1 : 0) || byWeight(a, b));
@@ -1296,7 +1969,7 @@
     }
     if (ctx.hasTera){
       const teraCards = allCards
-        .filter(({ c }) => c.c === "T" && _classifyCard(c).meta.teraSynergy && !ctx.hasName(c.n))
+        .filter(({ c }) => c.c === "T" && _classifyCard(c).meta.teraSynergy && !ctx.hasName(c.n) && _cardReqCompat(c, ctx))
         .map(({ k, c }) => ({ k, name: _canonName(c.n), c }))
         .sort(byWeight);
       if (teraCards.length){
@@ -1308,7 +1981,7 @@
     }
     if (ctx.hasMega){
       const megaCards = allCards
-        .filter(({ c }) => c.c === "T" && _classifyCard(c).meta.megaSynergy && !ctx.hasName(c.n))
+        .filter(({ c }) => c.c === "T" && _classifyCard(c).meta.megaSynergy && !ctx.hasName(c.n) && _cardReqCompat(c, ctx))
         .map(({ k, c }) => ({ k, name: _canonName(c.n), c }))
         .sort(byWeight);
       if (megaCards.length){
@@ -1326,6 +1999,7 @@
       const compatBoosters = pools.dmgBoost.filter(b => {
         if (b.cat !== "T") return false;
         if (!["Tool", "Supporter", "Stadium", "Item"].includes(b.sub)) return false;
+        if (b.c.ace && ctx.hasAce && !ctx.hasName(b.name)) return false;
         if (b.meta.boostNonRuleBox && !ctx.hasNonExAttacker) return false;
         if (b.meta.boostOnlyType && !ctx.deckTypes.has(b.meta.boostOnlyType)) return false;
         if (b.meta.boostOnlyOwner && !ctx.owners.has(b.meta.boostOnlyOwner)) return false;
@@ -1333,13 +2007,13 @@
         return (b.meta.dmgBoost > 0 || b.meta.hpCut > 0);
       });
       compatBoosters.sort((a, b) => {
+        const wDiff = _priorWeight(prior, b.k) - _priorWeight(prior, a.k);
+        if (wDiff !== 0) return wDiff;
         const va = Math.max(a.meta.dmgBoost, a.meta.hpCut);
         const vb = Math.max(b.meta.dmgBoost, b.meta.hpCut);
         const aCov = va >= targetGap ? 1 : 0;
         const bCov = vb >= targetGap ? 1 : 0;
         if (aCov !== bCov) return bCov - aCov;
-        const wDiff = _priorWeight(prior, b.k) - _priorWeight(prior, a.k);
-        if (wDiff !== 0) return wDiff;
         const aAce = a.c.ace ? 1 : 0;
         const bAce = b.c.ace ? 1 : 0;
         if (aAce !== bAce) return aAce - bAce;
@@ -1359,14 +2033,17 @@
 
     // (5) Pakiety z dynamicznych pul ról (konsystencja / gust / disruption / recovery / switch).
     const roleSpecs = [
-      { role: "konsystencja", group: "konsystencja", pickN: 2, filter: x => x.cat === "T" },
-      { role: "gust",         group: "gust",         pickN: 1, filter: x => x.cat === "T" },
-      { role: "disruption",   group: "ochrona",      pickN: 1, filter: x => x.cat === "T" },
-      { role: "recovery",     group: "konsystencja", pickN: 1, filter: x => x.cat === "T" },
-      { role: "switch",       group: "ochrona",      pickN: 2, filter: x => x.cat === "T" || (x.c.c === "P" && x.c.stage === "Basic") }
+      { role: "konsystencja", group: "konsystencja", pickN: 2, filter: x => x.cat === "T" && x.meta.weakness === 0 && _cardReqCompat(x.c, ctx) },
+      { role: "gust",         group: "gust",         pickN: 1, filter: x => x.cat === "T" && _cardReqCompat(x.c, ctx) },
+      { role: "disruption",   group: "ochrona",      pickN: 1, filter: x => x.cat === "T" && _cardReqCompat(x.c, ctx) },
+      { role: "recovery",     group: "konsystencja", pickN: 1, filter: x => x.cat === "T" && x.meta.weakness < 20 && _cardReqCompat(x.c, ctx) },
+      { role: "switch",       group: "ochrona",      pickN: 2, filter: x => (x.cat === "T" && _cardReqCompat(x.c, ctx)) || (x.c.c === "P" && x.c.stage === "Basic" && !_cardOwner(x.c) && (_priorWeight(prior, x.k) > 0 || !prior || prior.archetypeCount === 0)) }
     ];
     for (const rs of roleSpecs){
-      const arr = pools[rs.role].filter(rs.filter).filter(x => ctx.qtyName(x.name) < (x.c.ace ? 1 : 4)).sort(byWeight);
+      const arr = pools[rs.role].filter(rs.filter).filter(x => {
+        if (x.c.ace && ctx.hasAce && !ctx.hasName(x.name)) return false;
+        return ctx.qtyName(x.name) < (x.c.ace ? 1 : 4);
+      }).sort(byWeight);
       if (!arr.length) continue;
       const chosen = [];
       let hasAce = false;
@@ -1390,15 +2067,18 @@
     return out;
   }
 
-  /* ---------- Dwupoziomowy silnik odkrywania synergii ---------- */
+  /* ---------- Dwupoziomowy silnik odkrywania synergii (semantic FIRST + compatibility-gated meta) ---------- */
   function discoverPackages(keys, opts){
     const base = keys || {};
     const o = opts || {};
-    const metaPkgs = discoverMetaPackages({ markOk: o.markOk, onlyOk: o.onlyOk, limit: o.metaLimit || 24 });
-    const semPkgs = discoverSemanticPackages(base, o);
+    const ctx = o.ctx || _deckCtx(base);
+    const prior = o.prior || metaPrior(base);
+    const semPkgs = discoverSemanticPackages(base, Object.assign({}, o, { ctx, prior }));
+    const metaPkgsRaw = discoverMetaPackages({ markOk: o.markOk, onlyOk: o.onlyOk, limit: o.metaLimit || 24 });
+    const metaPkgs = metaPkgsRaw.filter(p => _isPackageCompatibleWithDeck(p, ctx, base, prior));
     const out = [];
     const seen = new Set();
-    for (const pkg of metaPkgs.concat(semPkgs)){
+    for (const pkg of semPkgs.concat(metaPkgs)){
       const sigKey = pkg.cards.map(c => c.name).sort().join("|");
       if (seen.has(sigKey)) continue;
       seen.add(sigKey);
@@ -1503,10 +2183,13 @@
     const diff = _diffList(baseKeys, candKeys);
     const hasGain = st.D != null ? Number(st.D) > 0 : true;
 
+    const baseCtx = _deckCtx(baseKeys);
     const addedMeta = diff.added.map(it => {
       const sc = prior.scoreOf(it.k);
+      const c = _byKey(it.k);
       const usedRate = prior.archetypeCount > 0 ? sc.rate : sc.globalRate;
-      return { k: it.k, name: it.name, delta: it.delta, rate: usedRate, archRate: sc.rate, globalRate: sc.globalRate, count: sc.count, globalCount: sc.globalCount };
+      const isForeignPoke = !!(c && c.c === "P" && !_isCardInDeckLine(c, baseCtx));
+      return { k: it.k, name: it.name, delta: it.delta, rate: usedRate, archRate: sc.rate, globalRate: sc.globalRate, count: sc.count, globalCount: sc.globalCount, isForeignPoke };
     });
 
     const minRate = addedMeta.length ? Math.min(...addedMeta.map(x => x.rate)) : 0;
@@ -1515,6 +2198,8 @@
     const avgGlobal = addedMeta.length ? addedMeta.reduce((s, x) => s + x.globalRate, 0) / addedMeta.length : 0;
     const metaPct = Math.round(avgRate * 100);
     const globalPct = Math.round(avgGlobal * 100);
+    const hasWeakForeignPoke = addedMeta.some(x => x.isForeignPoke && x.rate < 0.25);
+    const archFitOk = prior.archetypeCount === 0 || (prior.archetypeSim >= 0.4 || minRate >= 0.33);
 
     let tag = "neutral";
     let label = "Bez wyraźnego zysku";
@@ -1523,7 +2208,7 @@
       tag = "ostroznie";
       label = "Ostrożnie (niepewny efekt)";
       badgeCls = "labv3-warn";
-    } else if (hasGain && addedMeta.length > 0 && minRate > 0){
+    } else if (hasGain && addedMeta.length > 0 && minRate >= 0.2 && archFitOk && !hasWeakForeignPoke){
       tag = "potwierdzona";
       label = "Potwierdzona (Meta + Gym)";
       badgeCls = "labv3-ok";
@@ -1617,17 +2302,34 @@
 
   function _deckCtx(keys){
     const byName = _qtyByName(keys);
-    let basicCount = 0, smallBasics = 0, energyCount = 0, supCount = 0, searchCount = 0;
-    let gustCount = 0, retreatCount = 0, protectionCount = 0, dmgBoostCount = 0, evoAccelCount = 0;
+    let basicCount = 0, smallBasics = 0, energyCount = 0, specialEnergyCount = 0;
+    let supCount = 0, strongSupCount = 0, weakSupCount = 0;
+    let searchCount = 0, pokeSearchCount = 0, eneSearchCount = 0;
+    let gustCount = 0, retreatCount = 0, protectionCount = 0, dmgBoostCount = 0, evoAccelCount = 0, evoSkipCount = 0;
     let hasStage2 = false, hasEvo = false, hasNonExAttacker = false, hasExAttacker = false;
-    let hasTera = false, hasMega = false;
+    let hasTera = false, hasMega = false, hasAnc = false, hasFut = false;
     let maxToolBoost = 0, maxSupBoost = 0, maxItemBoost = 0, maxHpCut = 0;
     const basicETypes = new Set();
+    const energyByType = new Map();
+    const neededAttackTypes = new Set();
+    const neededAbilityTypes = new Set();
+    const neededEnergyTypes = new Set();
+    const deckEnergyTypes = new Set();
     const deckTypes = new Set();
     const owners = new Set();
     const attackers = [];
     const pingCands = [];
+    const aceKeys = new Set();
+    const evoMap = new Map();
+    const evoG = _evoGraph();
     const starK = (typeof LAB !== "undefined" && LAB && LAB.star) ? LAB.star : null;
+    const starCard = starK ? _byKey(starK) : null;
+    const starLineNames = starCard ? _lineNames(starCard) : new Set();
+    const hasEnergyTurbo = _isEnergyTurboDeck(keys);
+    const ancRe = typeof LAB_ANC !== "undefined" ? LAB_ANC : null;
+    const futRe = typeof LAB_FUT !== "undefined" ? LAB_FUT : null;
+    const copyOwners = new Set();
+    const primaryAtkNeeds = new Set();
 
     for (const [k, qRaw] of Object.entries(keys || {})){
       const q = Number(qRaw) || 0;
@@ -1635,6 +2337,7 @@
       const c = _byKey(k);
       if (!c) continue;
       const { roles, meta } = _classifyCard(c);
+      if (c.ace) aceKeys.add(k);
 
       if (c.c === "P"){
         for (const t of (Array.isArray(c.t) ? c.t : [])) deckTypes.add(t);
@@ -1642,35 +2345,94 @@
         if (own) owners.add(own);
         if (c.tera) hasTera = true;
         if (c.mega) hasMega = true;
+        if (ancRe && ancRe.test(String(c.n || ""))) hasAnc = true;
+        if (futRe && futRe.test(String(c.n || ""))) hasFut = true;
+
+        const copyOwnerHere = _isCopyAttackCard(c);
+        if (copyOwnerHere) copyOwners.add(copyOwnerHere);
+        const atkNeeds = _attackEnergyNeeds(c);
+        for (const t of atkNeeds){ neededAttackTypes.add(t); neededEnergyTypes.add(t); }
+        const abNeeds = _abilityEnergyTypes(c);
+        for (const t of abNeeds){ neededAbilityTypes.add(t); neededEnergyTypes.add(t); }
+        const isSelfKoUtil = _hasSelfKoSupportAbility(c);
+        const isPrimaryAtk = k === starK || starLineNames.has(_canonName(c.n)) ||
+          (!isSelfKoUtil && q >= 2 && (_cardDmg(c) >= 60 || !!copyOwnerHere) && (c.ex || c.mega || c.stage === "Stage 2" || c.stage === "Stage 1" || !copyOwnerHere));
+        if (isPrimaryAtk){
+          const ownHere = _cardOwner(c);
+          const isCopiedTech = copyOwners.size > 0 && !copyOwnerHere &&
+            ([...copyOwners].some(co => co === "*" || (ownHere && co === ownHere)));
+          if (!isCopiedTech || k === starK){
+            for (const t of atkNeeds) primaryAtkNeeds.add(t);
+          }
+        }
+
+        const selfBench = _hasSelfBenchAbility(c);
         if (c.stage === "Basic"){
           basicCount += q;
           if ((c.hp || 0) <= 70) smallBasics += q;
         } else if (c.stage === "Stage 1"){
-          hasEvo = true;
+          if (!selfBench) hasEvo = true;
         } else if (c.stage === "Stage 2"){
-          hasEvo = true;
-          hasStage2 = true;
+          if (!selfBench){ hasEvo = true; hasStage2 = true; }
         }
+
+        if (!selfBench){
+          const rootNm = _lineRootName(c);
+          if (rootNm){
+            let lr = evoMap.get(rootNm);
+            if (!lr){
+              lr = { root: rootNm, basicCount: 0, s1Count: 0, s2Count: 0, s1Name: "", s2Name: "", hasStage1: false, hasStage2: false };
+              evoMap.set(rootNm, lr);
+            }
+            if (c.stage === "Basic") lr.basicCount += q;
+            else if (c.stage === "Stage 1"){ lr.s1Count += q; lr.hasStage1 = true; lr.s1Name = _canonName(c.n); }
+            else if (c.stage === "Stage 2"){
+              lr.s2Count += q; lr.hasStage2 = true; lr.s2Name = _canonName(c.n);
+              if (c.ev && !lr.s1Name) lr.s1Name = _canonName(c.ev);
+            }
+          }
+        }
+
         const dmg = _cardDmg(c);
-        if (dmg > 0){
-          attackers.push({ k, name: c.n || "", dmg, isStar: k === starK, isEx: !!(c.ex || c.mega), stage: c.stage || "" });
-          if (dmg >= 60){
+        const copyOwner = _isCopyAttackCard(c);
+        const isDyn = _isDynamicDamageCard(c);
+        const inStarLine = starLineNames.has(_canonName(c.n));
+        if (dmg > 0 || copyOwner || k === starK){
+          attackers.push({
+            k, name: c.n || "", qty: q, dmg,
+            isStar: k === starK,
+            inStarLine,
+            isEx: !!(c.ex || c.mega),
+            prize: _prizeValue(c),
+            stage: c.stage || "",
+            isCopy: !!copyOwner,
+            copyOwner,
+            isDynamic: isDyn,
+            owner: own
+          });
+          if (dmg >= 60 || copyOwner){
             if (c.ex || c.mega) hasExAttacker = true;
             else hasNonExAttacker = true;
           }
         }
         if (meta.protection) protectionCount += q;
         if (meta.retreatFree || roles.has("switch")) retreatCount += q;
-        if (meta.search) searchCount += q;
+        if (meta.search){ searchCount += q; pokeSearchCount += q; }
         if (roles.has("gust")) gustCount += q;
         if (meta.pingDmg > 0){
-          pingCands.push({ ping: meta.pingDmg, needTypes: _abilityEnergyTypes(c) });
+          pingCands.push({ ping: meta.pingDmg, needTypes: abNeeds });
         }
       } else if (c.c === "E"){
         energyCount += q;
         if (c.basicE){
-          const et = c._etype || (String(c.n || "").match(/Basic (\w+) Energy/i) || [])[1];
-          if (et) basicETypes.add(et);
+          const et = _getBasicEnergyType(c);
+          if (et){
+            basicETypes.add(et);
+            deckEnergyTypes.add(et);
+            energyByType.set(et, (energyByType.get(et) || 0) + q);
+          }
+        } else {
+          specialEnergyCount += q;
         }
         if (meta.protection) protectionCount += q;
         if (meta.dmgBoost > 0){
@@ -1678,11 +2440,21 @@
           maxItemBoost = Math.max(maxItemBoost, meta.dmgBoost);
         }
       } else if (c.c === "T"){
-        if (c.sub === "Supporter") supCount += q;
-        if (meta.search) searchCount += q;
+        if (c.sub === "Supporter"){
+          supCount += q;
+          if (meta.supTier >= 2) strongSupCount += q;
+          else weakSupCount += q;
+        }
+        if (meta.search){
+          searchCount += q;
+          if (meta.searchKind === "pokemon") pokeSearchCount += q;
+          else if (meta.searchKind === "energy") eneSearchCount += q;
+          else if (c.sub === "Item" || c.sub === "Supporter") pokeSearchCount += q;
+        }
         if (roles.has("gust")) gustCount += q;
         if (roles.has("switch") || meta.retreatFree) retreatCount += q;
         if (meta.protection) protectionCount += q;
+        if (meta.evoSkip) evoSkipCount += q;
         if (meta.evoSkip || meta.evoSearch) evoAccelCount += q;
         if (meta.dmgBoost > 0 || meta.hpCut > 0) dmgBoostCount += q;
         if (meta.dmgBoost > 0){
@@ -1694,6 +2466,85 @@
       }
     }
 
+    // Resolve copy-attack effective damage from matching Benched Pokemon in the deck
+    for (const a of attackers){
+      if (a.isCopy && a.dmg === 0){
+        let bestCopy = 0;
+        for (const o of attackers){
+          if (o.k === a.k || o.isCopy) continue;
+          if (a.copyOwner && a.copyOwner !== "*" && o.owner !== a.copyOwner) continue;
+          if (o.dmg > bestCopy) bestCopy = o.dmg;
+        }
+        if (bestCopy > 0) a.dmg = bestCopy;
+      }
+    }
+
+    const evoLines = [];
+    for (const lr of evoMap.values()){
+      if (!lr.hasStage1 && !lr.hasStage2) continue;
+      if (lr.hasStage2 && !lr.s1Name){
+        const s2k = evoG.keyByName.get(lr.s2Name);
+        const s2c = s2k ? _byKey(s2k) : null;
+        if (s2c && s2c.ev) lr.s1Name = _canonName(s2c.ev);
+      }
+      const broken = lr.hasStage2 && lr.s1Count === 0 && evoSkipCount === 0;
+      const slow = (lr.hasStage2 && ((lr.s1Count < 2 && evoSkipCount < 2) || (lr.s1Count + evoSkipCount < 3))) ||
+                   (!lr.hasStage2 && lr.hasStage1 && lr.basicCount < lr.s1Count && lr.basicCount < 3);
+      evoLines.push(Object.assign({}, lr, { broken, slow }));
+    }
+
+    const atkScore = (a) => {
+      let s = 0;
+      if (a.isStar) s += 10000;
+      else if (a.inStarLine && (a.stage === "Stage 2" || a.stage === "Stage 1" || a.isEx)) s += 2000;
+      if (a.qty >= 2) s += 200;
+      if (a.stage === "Stage 2") s += 300;
+      else if (a.stage === "Stage 1") s += 150;
+      if (a.isEx) s += 200;
+      if (a.dmg >= 120) s += 300;
+      else if (a.dmg >= 60) s += 100;
+      else if (!a.isStar && !a.isCopy) s -= 400;
+      return s;
+    };
+    attackers.sort((a, b) => (atkScore(b) - atkScore(a)) || (b.dmg - a.dmg) || (b.qty - a.qty));
+    const mainAtkKey = attackers[0] ? attackers[0].k : null;
+
+    // Re-filter primaryAtkNeeds in case copy-attacker appeared after copied Pokemon in iteration order
+    const reqEnergyForCheck = new Set(neededAbilityTypes);
+    for (const a of attackers){
+      const ac = _byKey(a.k);
+      if (a.isCopy) {
+        if (ac) for (const t of _attackEnergyNeeds(ac)) reqEnergyForCheck.add(t);
+        continue;
+      }
+      const isCopied = copyOwners.size > 0 && [...copyOwners].some(co => co === "*" || (a.owner && co === a.owner));
+      if (isCopied && !a.isStar && !a.inStarLine) continue;
+      if (ac && _hasSelfKoSupportAbility(ac) && a.k !== mainAtkKey && !a.isStar && !a.inStarLine) continue;
+      if (a.isStar || a.inStarLine || (a.qty >= 2 && (a.dmg >= 60 || a.isEx))){
+        if (ac) for (const t of _attackEnergyNeeds(ac)) reqEnergyForCheck.add(t);
+      }
+    }
+    const deadEnergyTypes = [];
+    for (const [et, cnt] of energyByType.entries()){
+      if (cnt > 0 && (neededEnergyTypes.size || deckTypes.size) && !neededEnergyTypes.has(et) && !deckTypes.has(et)){
+        deadEnergyTypes.push(et);
+      }
+    }
+    const missingEnergyTypes = [];
+    for (const et of reqEnergyForCheck){
+      if ((energyByType.get(et) || 0) === 0) missingEnergyTypes.push(et);
+    }
+    const skewedEnergyTypes = [];
+    const primaryTypesForSkew = new Set([...reqEnergyForCheck].filter(t => !neededAbilityTypes.has(t) || primaryAtkNeeds.has(t)));
+    if (primaryTypesForSkew.size >= 2){
+      let maxCnt = 0;
+      for (const et of primaryTypesForSkew) maxCnt = Math.max(maxCnt, energyByType.get(et) || 0);
+      for (const et of primaryTypesForSkew){
+        const cnt = energyByType.get(et) || 0;
+        if (cnt > 0 && cnt <= 1 && maxCnt >= 6) skewedEnergyTypes.push(et);
+      }
+    }
+
     let pingReach = maxHpCut;
     for (const pc of pingCands){
       if (!pc.needTypes.size || [...pc.needTypes].some(t => basicETypes.has(t))){
@@ -1702,7 +2553,7 @@
     }
     const maxBoost = Math.max(maxToolBoost, maxSupBoost, maxItemBoost);
 
-    attackers.sort((a, b) => (b.isStar - a.isStar) || (b.dmg - a.dmg));
+    const senseRaw = _senseMap(keys);
     return {
       byName,
       hasName: (nm) => (byName[_canonName(nm)] || 0) > 0,
@@ -1710,16 +2561,35 @@
       basicCount,
       smallBasics,
       energyCount,
+      specialEnergyCount,
+      energyByType,
       basicEnergyTypes: basicETypes.size,
+      deckEnergyTypes,
+      neededAttackTypes,
+      neededAbilityTypes,
+      neededEnergyTypes,
+      deadEnergyTypes,
+      missingEnergyTypes,
+      skewedEnergyTypes,
+      hasEnergyTurbo,
       deckTypes,
       owners,
+      aceKeys,
+      hasAce: aceKeys.size > 0,
+      starLineNames,
       supCount,
+      strongSupCount,
+      weakSupCount,
       searchCount,
+      pokeSearchCount,
+      eneSearchCount,
       gustCount,
       retreatCount,
       protectionCount,
       dmgBoostCount,
       evoAccelCount,
+      evoSkipCount,
+      evoLines,
       maxBoost,
       pingReach,
       hasStage2,
@@ -1728,7 +2598,10 @@
       hasExAttacker,
       hasTera,
       hasMega,
-      attackers
+      hasAnc,
+      hasFut,
+      attackers,
+      senseIssues: senseRaw
     };
   }
 
@@ -1762,14 +2635,28 @@
     if (brickStats.noBasicPct >= 15 || ctx.basicCount < 7){
       addSym("konsystencja", 3, "low_basics", "Wysokie ryzyko mulliganu", `Brak Basiców w ${brickStats.noBasicPct}% rozdań (${ctx.basicCount} Basiców).`);
     }
-    if (brickStats.noSupPct >= 25 || ctx.supCount < 8){
-      addSym("konsystencja", 3, "low_sup", "Za mało Supporterów / szukania", `Brak Supportera lub szukania T1 w ${brickStats.noSupPct}% rozdań (${ctx.supCount} Supporterów).`);
+    if (ctx.strongSupCount < 6 || brickStats.noSupPct >= 25 || ctx.supCount < 8){
+      const detail = ctx.weakSupCount > 0 && ctx.supCount >= 8
+        ? `Tylko ${ctx.strongSupCount} silnych Supporterów (${ctx.weakSupCount} słabych typu draw-3/heal).`
+        : `Brak Supportera lub szukania T1 w ${brickStats.noSupPct}% rozdań (${ctx.strongSupCount}/${ctx.supCount} mocnych Supporterów).`;
+      addSym("konsystencja", 3, "low_sup", "Za mało mocnych Supporterów / szukania", detail);
     }
     if (brickStats.noEnePct >= 30 || ctx.energyCount < 6){
       addSym("konsystencja", 2, "low_ene", "Ryzyko braku Energii T1", `Brak Energii w ręce startowej w ${brickStats.noEnePct}% rozdań (${ctx.energyCount} Energii).`);
     }
-    if (ctx.searchCount < 5){
-      addSym("konsystencja", 2, "low_search", "Niskie wyszukiwanie Pokémonów", `Tylko ${ctx.searchCount} kart wyszukiwania w talii.`);
+    if (ctx.deadEnergyTypes.length > 0){
+      addSym("konsystencja", 3, "dead_energy", "Martwa Energia niepasującego typu", `Żaden Pokémon w talii nie używa: ${ctx.deadEnergyTypes.join(", ")}.`);
+    }
+    if (ctx.missingEnergyTypes.length > 0 || ctx.skewedEnergyTypes.length > 0){
+      const miss = ctx.missingEnergyTypes.concat(ctx.skewedEnergyTypes.map(t => `${t} (tylko 1)`));
+      addSym("konsystencja", 3, "missing_energy_type", "Brak wymaganego typu Energii", `Ataki/zdolności wymagają więcej Energii typu: ${miss.join(", ")}.`);
+    }
+    if (ctx.energyCount > (ctx.hasEnergyTurbo ? 14 : 12)){
+      addSym("konsystencja", ctx.energyCount >= 15 ? 3 : 2, "bloated_energy", "Nadmiar Energii w talii", `${ctx.energyCount} kart Energii${ctx.hasEnergyTurbo ? "" : " bez silnika turbo/odrzucania Energii"} zabiera sloty na konsystencję.`);
+    }
+    if (ctx.pokeSearchCount < 5){
+      const extra = ctx.eneSearchCount > 0 ? ` (pominięto ${ctx.eneSearchCount}× szukania samej Energii)` : "";
+      addSym("konsystencja", 2, "low_search", "Niskie wyszukiwanie Pokémonów", `Tylko ${ctx.pokeSearchCount} kart wyszukiwania Pokémonów${extra}.`);
     }
     if (nearMisses.length > 0){
       const exList = nearMisses.map(t => `${t.hp} HP (brakuje ${t.gap} dmg)`).join(", ");
@@ -1779,10 +2666,17 @@
     if (ctx.gustCount < 2){
       addSym("gust", 3, "low_gust", "Słaba kontrola celów (gust)", `Tylko ${ctx.gustCount} kart wyciągających Pokémony z Ławki rywala.`);
     }
-    if (ctx.hasStage2 && ctx.evoAccelCount < 4){
-      addSym("ewolucja", 3, "slow_evo", "Wolna linia ewolucji Stage 2", `Tylko ${ctx.evoAccelCount} kart przyspieszających ewolucję lub szukających linii.`);
-    } else if (ctx.hasEvo && ctx.searchCount < 6){
-      addSym("ewolucja", 2, "evo_search", "Ewolucja bez wystarczającego szukania", "Za mało kart wyszukiwania, żeby konsekwentnie trafiać ewolucje.");
+    const brokenLine = ctx.evoLines.find(l => l.broken);
+    const slowLine = ctx.evoLines.find(l => l.slow);
+    if (brokenLine){
+      addSym("ewolucja", 3, "broken_evo", "Rozbita linia ewolucji Stage 2", `${brokenLine.s2Name} (${brokenLine.basicCount}-${brokenLine.s1Count}-${brokenLine.s2Count}) bez Stage 1 i bez przyspieszania ewolucji.`);
+    } else if (slowLine || (ctx.hasStage2 && ctx.evoAccelCount < 4)){
+      const desc = slowLine
+        ? `${slowLine.s2Name || slowLine.s1Name || slowLine.root} (${slowLine.basicCount}-${slowLine.s1Count}-${slowLine.s2Count}), przyspieszenie: ${ctx.evoSkipCount}.`
+        : `Tylko ${ctx.evoAccelCount} kart przyspieszających ewolucję lub szukających linii.`;
+      addSym("ewolucja", 3, "slow_evo", "Wolna linia ewolucji Stage 2", desc);
+    } else if (ctx.hasEvo && ctx.pokeSearchCount < 6){
+      addSym("ewolucja", 2, "evo_search", "Ewolucja bez wystarczającego szukania", "Za mało kart wyszukiwania Pokémonów, żeby konsekwentnie trafiać ewolucje.");
     }
     if (ctx.retreatCount < 2){
       addSym("ochrona", 2, "low_switch", "Mało opcji ucieczki / mobilności", `Tylko ${ctx.retreatCount} kart zamiany Aktywnego lub redukcji odwrotu.`);
@@ -1801,26 +2695,46 @@
     const pkgs = discoverPackages(kMap, { ctx, prior });
     const metaCnt = pkgs.filter(p => p.source === "meta").length;
     const semCnt = pkgs.length - metaCnt;
+    const deadEnergyCopies = ctx.deadEnergyTypes.reduce((s, t) => s + (ctx.energyByType.get(t) || 0), 0);
 
     return {
       cred,
       senseIssues,
       hand: brickStats,
       benchmarks: hpInfo.benchmarks,
+      benchmarksByPrize: hpInfo.benchmarksByPrize,
       thresholds,
       nearMisses,
       mainAttacker: mainAtk,
       bestDmg,
+      evoLines: ctx.evoLines,
+      energyBalance: {
+        total: ctx.energyCount,
+        special: ctx.specialEnergyCount,
+        byType: Object.fromEntries(ctx.energyByType.entries()),
+        neededAttackTypes: [...ctx.neededAttackTypes],
+        neededAbilityTypes: [...ctx.neededAbilityTypes],
+        deadTypes: ctx.deadEnergyTypes,
+        missingTypes: ctx.missingEnergyTypes,
+        skewedTypes: ctx.skewedEnergyTypes,
+        bloated: ctx.energyCount > (ctx.hasEnergyTurbo ? 14 : 12),
+        hasTurbo: ctx.hasEnergyTurbo
+      },
       counts: {
         basics: ctx.basicCount,
         supporters: ctx.supCount,
+        strongSupporters: ctx.strongSupCount,
+        weakSupporters: ctx.weakSupCount,
         search: ctx.searchCount,
+        pokeSearch: ctx.pokeSearchCount,
+        eneSearch: ctx.eneSearchCount,
         energy: ctx.energyCount,
         gust: ctx.gustCount,
         retreat: ctx.retreatCount,
         protection: ctx.protectionCount,
         evoAccel: ctx.evoAccelCount,
-        dmgBoost: ctx.dmgBoostCount
+        dmgBoost: ctx.dmgBoostCount,
+        deadCards: senseIssues.length + deadEnergyCopies
       },
       symptoms,
       targetGroups,
@@ -1909,11 +2823,33 @@
       : discoverPackages(base, { prior, ctx, onlyOk, catOk: catOkFn, markOk: markOkFn });
 
     const candidates = [];
+    const REASON_BOOST = {
+      evo_repair: 8.5,
+      energy_fix: 7.5,
+      arch_core: 3.8,
+      owner: 3.8,
+      tera: 3.2,
+      mega: 3.2,
+      evo_skip: 4.0,
+      dmg_boost: 3.5,
+      strong_draw: 3.4,
+      core_search: 3.0,
+      evo_search: 2.8,
+      role_gust: 3.6,
+      role_switch: 2.4,
+      role_disruption: 1.8,
+      role_recovery: 1.6,
+      cross_energy: 1.8
+    };
     for (const pkg of discovered){
       if (typeof pkg.cond === "function" && !pkg.cond(ctx)) continue;
+      if (!_isPackageCompatibleWithDeck(pkg, ctx, base, prior)) continue;
       const resolved = [];
       let valid = true;
       let hasAce = false;
+      let sumW = 0;
+      let sumArchRate = 0;
+      let cntMissing = 0;
       for (const spec of pkg.cards){
         let k = null;
         for (const [bk, bq] of Object.entries(base)){
@@ -1927,14 +2863,25 @@
         if (onlyOk && _isTodo(k)){ valid = false; break; }
         if (!catOkFn(k) || !markOkFn(c)){ valid = false; break; }
         if (effLocks[k]){ valid = false; break; }
+        // Protect existing ACE SPEC: never propose displacing it with another ACE SPEC
+        if (c.ace && ctx.hasAce && !ctx.hasName(c.n)){ valid = false; break; }
         if (c.ace) hasAce = true;
+        const sc = prior.scoreOf(k);
+        sumW += sc.weight || 0;
+        sumArchRate += sc.rate || 0;
+        cntMissing++;
         resolved.push({ k, name: c.n, qty: Math.max(1, Number(spec.qty) || 1), c });
       }
       if (!valid || !resolved.length) continue;
+      const avgW = cntMissing ? (sumW / cntMissing) : 0;
+      const avgArch = cntMissing ? (sumArchRate / cntMissing) : 0;
       const prefIdx = preferGroups.indexOf(pkg.group);
-      const grpBoost = prefIdx >= 0 ? (10 - prefIdx) : 1;
-      const srcBoost = pkg.source === "meta" ? 0.5 + Math.min(2, (pkg.lift || 1) * 0.15) : 0.2;
-      candidates.push({ pkg, resolved, hasAce, priority: grpBoost + srcBoost });
+      const grpBoost = prefIdx >= 0 ? (10 - prefIdx * 1.1) : 1.5;
+      const isEnergyAdd = resolved.some(r => r.c && r.c.c === "E");
+      const srcBoost = pkg.source === "semantic"
+        ? 3.0 + (REASON_BOOST[pkg.reason] || 1.2) + Math.min(3.5, avgW * 0.6)
+        : 0.5 + avgArch * 3.5 + Math.min(1.0, (pkg.lift || 1) * 0.05) + Math.min(3, avgW * 0.5);
+      candidates.push({ pkg, resolved, hasAce, isEnergyAdd, priority: grpBoost + srcBoost });
     }
 
     if (!candidates.length) return out;
@@ -1947,6 +2894,9 @@
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+
+    const starLineActive = ctx.starLineNames && ctx.starLineNames.size > 0 &&
+      Object.keys(effLocks).some(k => effLocks[k] && _byKey(k) && ctx.starLineNames.has(_canonName(_byKey(k).n)));
 
     const maxTries = Math.max(count * 25, candidates.length * 6);
     for (let attempt = 0; out.length < count && attempt < maxTries; attempt++){
@@ -1973,12 +2923,13 @@
       const removedKeys = [];
       let needRem = addedKeys.length;
 
-      if (entry.hasAce){
+      // Never displace an existing ACE SPEC unless it is flagged dead in senseIssues
+      if (entry.hasAce && !ctx.hasAce){
         for (const [k, q] of Object.entries(v)){
           if (needRem <= 0) break;
           if (q <= 0 || addedSet.has(k) || effLocks[k] || !catOkFn(k)) continue;
           const c = _byKey(k);
-          if (c && c.ace){
+          if (c && c.ace && bad0.has(k)){
             v[k]--;
             if (!v[k]) delete v[k];
             removedKeys.push(k);
@@ -1987,22 +2938,126 @@
         }
       }
 
+      const curTotals = (deckMap) => {
+        let totE = 0, totB = 0;
+        const byET = new Map();
+        for (const [kk, qq] of Object.entries(deckMap)){
+          if (qq <= 0) continue;
+          const cc = _byKey(kk);
+          if (!cc) continue;
+          if (cc.c === "E"){
+            totE += qq;
+            if (cc.basicE){
+              const et = _getBasicEnergyType(cc);
+              if (et) byET.set(et, (byET.get(et) || 0) + qq);
+            }
+          } else if (cc.c === "P" && cc.stage === "Basic"){
+            totB += qq;
+          }
+        }
+        return { totE, totB, byET };
+      };
+
+      const isDeadEnergyKey = (k, c) => {
+        if (!c || !c.basicE) return false;
+        const et = _getBasicEnergyType(c);
+        return !!(et && ctx.deadEnergyTypes.includes(et));
+      };
+
       let innerGuard = 0;
-      while (needRem > 0 && innerGuard++ < 20){
+      while (needRem > 0 && innerGuard++ < 30){
+        const stNow = curTotals(v);
         const poolRem = Object.entries(v)
-          .filter(([k, q]) => q > 0 && !addedSet.has(k) && !effLocks[k] && catOkFn(k))
+          .filter(([k, q]) => {
+            if (q <= 0 || addedSet.has(k) || effLocks[k] || !catOkFn(k)) return false;
+            const c = _byKey(k);
+            if (!c) return false;
+            // Protect existing ACE SPEC (unless dead in senseIssues)
+            if (c.ace && !bad0.has(k)) return false;
+            // Protect star evolution line Pokémon from removal while line lock is active
+            if (starLineActive && c.c === "P" && ctx.starLineNames.has(_canonName(c.n))) return false;
+            // Protect minimum playable copies of needed Basic Energy types
+            if (c.basicE){
+              const et = _getBasicEnergyType(c);
+              if (et && ctx.neededEnergyTypes.has(et) && (stNow.byET.get(et) || 0) <= 2) return false;
+              if (stNow.totE <= 6 && !isDeadEnergyKey(k, c)) return false;
+              if (isDeadEnergyKey(k, c) && stNow.totE <= 5 && ctx.specialEnergyCount < 4) return false;
+            }
+            // Avoid dropping Basics below 7 unless no other option exists
+            if (c.c === "P" && c.stage === "Basic" && stNow.totB <= 7) return false;
+            return true;
+          })
           .map(([k]) => {
             const c = _byKey(k);
             const wt = prior.scoreOf(k).weight || 0;
-            const keepPenalty = (c && c.c === "P" && c.stage === "Basic") ? 0.5 : 0;
-            return { k, score: (1 / (0.2 + wt + keepPenalty)) * (0.65 + rng() * 0.7) };
+            const isDead = bad0.has(k) && c && c.c !== "P";
+            let remScore = 0;
+            if (isDead){
+              // Prioritize dead Trainers & dead Energies from senseIssues first!
+              remScore = c.c === "T" ? 130 : (stNow.totE > 6 ? 120 : 25);
+            } else if (c && c.basicE && (entry.isEnergyAdd || stNow.totE > (ctx.hasEnergyTurbo ? 14 : 12))){
+              const et = _getBasicEnergyType(c);
+              const eCnt = et ? (stNow.byET.get(et) || 0) : 0;
+              const isAddedType = entry.resolved.some(r => r.c && r.c.basicE && _getBasicEnergyType(r.c) === et);
+              if (!isAddedType && ((entry.isEnergyAdd && eCnt >= 5) || (stNow.totE > (ctx.hasEnergyTurbo ? 14 : 12) && eCnt >= 6))){
+                remScore = (entry.isEnergyAdd ? 115 : 88) + Math.min(25, (eCnt - 4) * 3);
+              } else if (eCnt >= 10){
+                remScore = 82 + (eCnt - 10) * 3;
+              } else {
+                remScore = 2 / (0.4 + wt);
+              }
+            } else if (c && c.c === "T"){
+              const tq = _trainerQuality(c);
+              if (tq.weakness >= 20){
+                remScore = 50 + tq.weakness + Math.max(0, 10 - wt * 4);
+              } else if (tq.tier >= 3){
+                remScore = Math.max(0.2, 3 / (0.5 + wt));
+              } else {
+                remScore = (12 + tq.weakness) / (0.3 + wt);
+              }
+            } else if (c && c.basicE){
+              const et = _getBasicEnergyType(c);
+              const eCnt = et ? (stNow.byET.get(et) || 0) : 0;
+              if (eCnt >= 10){
+                remScore = 60 + (eCnt - 10) * 3;
+              } else {
+                remScore = 2 / (0.4 + wt);
+              }
+            } else {
+              const keepPenalty = (c && c.c === "P" && c.stage === "Basic") ? 1.5 : (c && c.c === "P" ? 2.5 : 0.2);
+              remScore = 4 / (0.2 + wt + keepPenalty);
+            }
+            return { k, score: remScore * (0.88 + rng() * 0.24) };
           });
-        if (!poolRem.length) break;
+        if (!poolRem.length){
+          // Fallback without Basic>=7 / totE<=6 guard only if no dead/filler exists
+          const fallback = Object.entries(v)
+            .filter(([k, q]) => {
+              if (q <= 0 || addedSet.has(k) || effLocks[k] || !catOkFn(k)) return false;
+              const c = _byKey(k);
+              if (!c) return false;
+              if (c.ace && !bad0.has(k)) return false;
+              if (starLineActive && c.c === "P" && ctx.starLineNames.has(_canonName(c.n))) return false;
+              if (c.c === "P" && c.stage === "Basic" && stNow.totB <= 1) return false;
+              return true;
+            })
+            .map(([k]) => ({ k, score: 1 / (0.2 + (prior.scoreOf(k).weight || 0)) }));
+          if (!fallback.length) break;
+          fallback.sort((a, b) => b.score - a.score);
+          const pick = fallback[0].k;
+          v[pick]--;
+          if (!v[pick]) delete v[pick];
+          removedKeys.push(pick);
+          needRem--;
+          continue;
+        }
         poolRem.sort((a, b) => b.score - a.score);
-        const pick = poolRem[Math.min(poolRem.length - 1, Math.floor(rng() * Math.min(3, poolRem.length)))].k;
-        v[pick]--;
-        if (!v[pick]) delete v[pick];
-        removedKeys.push(pick);
+        const topPick = poolRem[0].score >= 40
+          ? poolRem[0].k
+          : poolRem[Math.min(poolRem.length - 1, Math.floor(rng() * Math.min(2, poolRem.length)))].k;
+        v[topPick]--;
+        if (!v[topPick]) delete v[topPick];
+        removedKeys.push(topPick);
         needRem--;
       }
 
@@ -2116,6 +3171,7 @@
       if (t.status === "ok") return `<span class="ok">${t.hp}✓</span>`;
       if (t.status === "near") return `<span class="labv3-mid-t">${t.hp} (−${t.gap})</span>`;
       if (t.status === "short") return `<span class="bad">${t.hp} (−${t.gap})</span>`;
+      if (t.status === "dynamic") return `<span class="hint">${t.hp} (zmienne)</span>`;
       return `<span>${t.hp}?</span>`;
     }).join(" · ");
 
@@ -2136,7 +3192,7 @@
       : "";
 
     return `<div class="gres labv3-diag">
-      <div class="labrh"><b>📊 Diagnoza talii (Deck Lab v3)</b><small class="hint">${archLine}</small></div>
+      <div class="labrh"><b>📊 Diagnoza talii (Deck Lab v3.1)</b><small class="hint">${archLine}</small></div>
       <div class="labv3-grid">
         <div class="labv3-stat"><small>Wiarygodność silnika</small><b class="${credCls}">${d.cred.pct}%</b><span>${d.cred.partial ? `częściowych: ${d.cred.partial}` : "pełne: " + d.cred.full}${d.cred.raw ? ` · todo: ${d.cred.raw}` : ""}</span></div>
         <div class="labv3-stat"><small>Brick T1 (B / S / E)</small><b>${d.hand.noBasicPct}% / ${d.hand.noSupPct}% / ${d.hand.noEnePct}%</b><span>brak Basiców / Sup / Energii</span></div>
@@ -2152,6 +3208,7 @@
   const LABV3 = {
     GROUP_PL,
     metaHpBenchmarks,
+    metaHpBenchmarksByPrize,
     discoverMetaPackages,
     discoverSemanticPackages,
     discoverRolePools,
