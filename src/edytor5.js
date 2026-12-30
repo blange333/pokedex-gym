@@ -282,6 +282,20 @@ const CSS = `
 |.desk .praw .sh{max-width:none;max-height:none;overflow:visible;border-radius:14px;border:2px solid var(--cl)}
 |.desk .praw .sh .hd{position:static}
 |.desk .praw .sh:focus-visible{outline:none}
+| .pasm{display:flex;align-items:center;gap:12px;padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:var(--card);color:var(--fg);border-bottom:1px solid var(--soft)}
+| .pasm .kpod{flex:none;width:52px;min-height:73px;padding:0;border:0;border-radius:4px;background:var(--soft);overflow:hidden}
+| .pasm .kpod>div{width:100%;pointer-events:none}
+| .moc{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
+| .moc div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+| .moc .tak{color:var(--okf)}
+| .moc .nie{color:var(--badf)}
+| .moc i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+| .moc i b{display:block;height:100%;background:#1b7139}
+| .moc i.nie b{background:#b3203c}
+| .kduz{width:min(100%,330px);align-self:center;border-radius:4%;overflow:hidden}
+|.desk .praw .pasm{flex-direction:column;align-items:stretch;padding:0;background:none;border:0}
+|.desk .praw .pasm .kpod{width:100%;max-width:290px;align-self:center;border-radius:12px}
+|.desk .praw:has(>.veil:not([hidden])) .kpod{max-width:170px}
 `;
 
 /* ===== widok ===== */
@@ -303,7 +317,13 @@ function view(root, env) {
   /* od 960 px panel stoi z prawej pod obrazkiem karty, od 1240 px z lewej jest też lista */
   const deskQ = matchMedia("(min-width:960px)"), szerM = matchMedia("(min-width:1240px)"), szerQ = { get matches() { return szerM.matches && !SO; } }, desk = () => deskQ.matches;
   let widok = SO ? "klocki" : "zdania"; try { if (localStorage.getItem(WIDOK) === "klocki") widok = "klocki"; } catch (e) {}
-  function uklad() { root.classList.toggle("e5-desk", desk()); uk.classList.toggle("e5-szer", szerQ.matches); if (desk()) { if (veil.parentNode !== praw) praw.replaceChildren(obr, veil); } else if (veil.parentNode !== root) root.append(veil); }
+  /* kreator: podgląd karty i siła, zawsze na widoku (telefon: pasek pod nagłówkiem, komputer: prawa kolumna) */
+  const POD = SO && SO.podglad, kHost = h("div"), mocEl = h("div", { cls: "moc", role: "status" }), pas = POD && h("div", { cls: "pasm" }, btn({ cls: "kpod", "data-ref": "podglad", "aria-label": "Card preview", on: () => { if (!desk()) sheet("Card preview", () => { const e = h("div", { cls: "kduz" }); POD.rysuj(e, cur(SO.c)); return [e, done()]; }); } }, kHost), mocEl);
+  function odswiezPas(v) {
+    POD.rysuj(kHost, v); const m = POD.moc(v), za = m.punkty > m.budzet, l = x => { const s = String(Math.round(x * 10) / 10); return jest_en() ? s : s.replace(".", ","); };
+    mocEl.replaceChildren(h("div", {}, h("span", {}, raw(jest_en() ? `Power ${l(m.punkty)} of ${m.budzet}` : `Siła ${l(m.punkty)} z ${m.budzet}`)), h("span", { cls: za ? "nie" : "tak" }, raw(za ? (jest_en() ? "Over by " : "Mocna o ") + l(m.punkty - m.budzet) : (jest_en() ? "Left: " : "Zostało ") + l(m.budzet - m.punkty)))), h("i", { cls: za ? "nie" : "", "aria-hidden": "true" }, h("b", { style: `width:${Math.min(100, m.punkty / m.budzet * 100)}%` })));
+  }
+  function uklad() { root.classList.toggle("e5-desk", desk()); uk.classList.toggle("e5-szer", szerQ.matches); if (desk()) { if (veil.parentNode !== praw) praw.replaceChildren(...(POD ? [pas] : [obr]), veil); } else { if (veil.parentNode !== root) root.append(veil); if (POD && pas.parentNode !== hdr) hdr.append(pas); } }
   uklad(); for (const q of [deskQ, szerM]) q.addEventListener("change", () => { uklad(); if (widac() && DATA.length) { close(); draw(); } });
   function obrazek(c) { const x = c && env.cards().find(z => z.k === c.k), p = x && (x.prints || [])[0]; obr.hidden = !p; if (p && obr.dataset.k !== c.k) { obr.dataset.k = c.k; obr.style.cssText = typeof bg === "function" ? bg(p, "l") : ""; } if (c) obr.setAttribute("aria-label", c.n); return obr; }
   const $r = ref => root.querySelector(`[data-ref="${ref}"]`);
@@ -590,7 +610,7 @@ function view(root, env) {
   const at = () => { if (SO) return { c: SO.c }; const pm = PR && /^#flow-edit\/p\/(\d+)$/.exec(location.hash); if (pm) return { pr: +pm[1] }; const m = /^#flow-edit\/([\w-]+)(?:\/(\d+))?(\/review)?$/.exec(location.hash); if (!m) return null; const c = BY.get(m[1] + "/" + (m[2] || 0)) || DATA.find(x => x.k === m[1]); return c ? { c, rev: !!m[3] } : { none: env.cards().find(x => x.k === m[1]) }; };
   /* w kreatorze pokazujemy tylko klocki, które gra umie wykonać; zdolność działa jak efekt ataku */
   const licz = (c, v) => (SO && SO.stala ? { ok: v.effects.length > 0 } : SO ? eng.recalc({ ...c, kd: "attack" }, { ...v, kind: "attack", ...(SO.trener ? { effects: v.effects.map(x => (x.target === "own_active" && x.action !== "switch" ? { ...x, target: "this_pokemon" } : x)) } : {}) }) : eng.recalc(c, v)), umie = new Map(), TPLS = kd => (!SO || !eng || SO.stala ? TPL(kd) : TPL(kd).map(([t, L]) => [t, L.filter(([k]) => { const q = JSON.stringify(k); if (!umie.has(q)) { const w = emptyV2({ n: SO.c.n, kd: "attack", src: "" }); addSteps(w, k); umie.set(q, licz(SO.c, w).ok); } return umie.get(q); })]).filter(x => x[1].length));
-  function draw() { const a = at(), y0 = bok.scrollTop, e = document.activeElement, f = e && e.dataset ? e.dataset.ref : null; if (!a) list(); else if (a.pr) propozycja(a.pr); else if (!a.c) { h1.textContent = a.none ? a.none.n : tl("Card not found"); sub.textContent = ""; bar(); app.replaceChildren(h("p", { cls: "empty" }, warn || (a.none ? "This card has no effect text to edit." : "This link doesn't match any card."))); } else if (a.rev) review(a.c); else editor(a.c); if (f && veil.hidden) { const x = $r(f); if (x && !x.disabled) x.focus({ preventScroll: true }); } last = a ? location.hash : ""; if (desk()) { uk.classList.toggle("e5-sama", !a); const pc = a && (a.c || a.pr && prP && prP.p && BY.get(prP.p.karta + "/" + prP.p.efekt)); obrazek(pc || null); if (a && szerQ.matches) { list(bok); bok.scrollTop = y0; } } }
+  function draw() { if (POD) odswiezPas(cur(SO.c)); const a = at(), y0 = bok.scrollTop, e = document.activeElement, f = e && e.dataset ? e.dataset.ref : null; if (!a) list(); else if (a.pr) propozycja(a.pr); else if (!a.c) { h1.textContent = a.none ? a.none.n : tl("Card not found"); sub.textContent = ""; bar(); app.replaceChildren(h("p", { cls: "empty" }, warn || (a.none ? "This card has no effect text to edit." : "This link doesn't match any card."))); } else if (a.rev) review(a.c); else editor(a.c); if (f && veil.hidden) { const x = $r(f); if (x && !x.disabled) x.focus({ preventScroll: true }); } last = a ? location.hash : ""; if (desk()) { uk.classList.toggle("e5-sama", !a); const pc = !SO && a && (a.c || a.pr && prP && prP.p && BY.get(prP.p.karta + "/" + prP.p.efekt)); obrazek(pc || null); if (a && szerQ.matches) { list(bok); bok.scrollTop = y0; } } }
   function nav() { if (!location.hash.startsWith(HASH)) return; close(); const was = last, a = at(); if (!was) ly = scrollY; if (!a || was !== location.hash) { openRow = -1; msg = ""; if (a && a.pr) prP = null; } back.setAttribute("aria-label", tl("Back")); document.title = a && a.c ? a.c.n + tl(" – card editor") : tl("Card editor"); draw(); scrollTo(0, a ? 0 : ly); }
   back.onclick = () => { if (SO) { if ((H[SO.c.id] || []).length && !confirm(tl("Leave without using these blocks?"))) return; close(); SO.koniec(null); return; } const a = at(); if (!a) location.hash = "#flow"; else location.hash = a.c && a.rev ? HASH + "/" + a.c.id : HASH; };
   if (PR) stanPR().then(() => ready).then(() => { if (document.body.classList.contains("ed5-on")) draw(); });

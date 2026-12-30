@@ -19,8 +19,10 @@ export async function przeplyw(fan, c) {
 }
 
 /* Otwiera edytor klocków nad kreatorem. a = atak albo zdolność z karty. Zwraca { v2, epl } albo null, gdy gracz zrezygnował. */
-export function uloz({ karta, a, kd }) {   // kd: attack, ability (raz na turę), passive (cały czas), trainer
+/* podglad: { karta(v2) -> karta z tym działaniem, rysuj(gdzie, karta), moc(karta) } z kreatora; dostaje opis już oczyszczony, a pusty jako null */
+export function uloz({ karta, a, kd, podglad }) {   // kd: attack, ability (raz na turę), passive (cały czas), trainer
   const k = { k: "fan-klocki", n: karta.n || "Fan Card", c: "P", stage: "Basic", hp: 100, t: ["Colorless"], fan: true, ab: [], at: (karta.at || []).map(x => ({ n: x.n, cost: x.cost || [], d: String(x.d || ""), e: "" })), prints: [] }, c = item(k, kd, a);
   let v = null, pominiete = []; if (kd === "passive") v = { ...emptyV2({ n: k.n, kd, src: "" }), rodzaj: "stala", ...(stala(a.v2) ? cl(a.v2) : {}) }; else if (a.v2 && !stala(a.v2)) v = { ...emptyV2({ n: k.n, kd, src: "" }), ...cl(a.v2) }; else { v = emptyV2({ n: k.n, kd, src: "" }); const z = zEfektow(kd === "attack" || kd === "trainer" ? a.klocki : []); v.flip = z.flip; pominiete = z.pominiete; if (z.kroki.length) addSteps(v, z.kroki); }
-  return new Promise(ok => { const el = document.createElement("section"); document.body.append(el); solo(el, { cards: () => [k], solo: { c, v, pominiete, stala: kd === "passive", trener: kd === "trainer", tekst: w => (w.effects.length ? tekstV2(czysty(w), kd, a.d) : ""), koniec: w => { document.body.classList.remove("ed5s-on"); el.remove(); ok(w && { v2: czysty(w.v), epl: w.epl }); } } }); document.body.classList.add("ed5s-on"); });
+  let ost = null; const zDzialaniem = v => { let w = null; try { w = v.effects.length ? czysty(v) : null; ost = w; } catch (e) { w = ost; } return podglad.karta(w); };
+  return new Promise(ok => { const el = document.createElement("section"); document.body.append(el); solo(el, { cards: () => [k], solo: { c, v, pominiete, stala: kd === "passive", trener: kd === "trainer", podglad: podglad && { rysuj: (e, v) => podglad.rysuj(e, zDzialaniem(v)), moc: v => podglad.moc(zDzialaniem(v)) }, tekst: w => (w.effects.length ? tekstV2(czysty(w), kd, a.d) : ""), koniec: w => { document.body.classList.remove("ed5s-on"); el.remove(); ok(w && { v2: czysty(w.v), epl: w.epl }); } } }); document.body.classList.add("ed5s-on"); });
 }
