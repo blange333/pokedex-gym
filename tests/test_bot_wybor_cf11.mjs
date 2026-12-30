@@ -9,7 +9,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 process.env.SITE = process.env.SITE || ROOT;
-const BASE_COMMIT = process.env.BW_BASE_COMMIT || "4e9180f";
+const BASE_COMMIT = process.env.BW_BASE_COMMIT || "b8c0675";
 
 function makeCtx(html, tag, patchScript) {
   const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
@@ -126,9 +126,12 @@ function patchForHooks(src) {
   const ctxBase = makeCtx(baseHtml, "pages-live-base.js");
   await Promise.all([ready(ctxNew), ready(ctxBase)]);
 
-  assert.equal(ev(ctxNew, "BOTW_DEF.bwV"), 0, "BOTW_DEF.bwV musi domyślnie wynosić 0");
+  assert.equal(ev(ctxNew, "BOTW_DEF.bwV"), 1, "BOTW_DEF.bwV musi domyślnie wynosić 1");
+  for (const lvl of ["latwy", "sredni", "normalny", "trudny"]) {
+    assert.equal(ev(ctxNew, `botLvlW("${lvl}").bwV`), 1, `botLvlW("${lvl}").bwV musi wynosić 1`);
+  }
 
-  // 1) Bit-for-bit parity: bwV: 0 vs origin/main (4e9180f) on 6 games
+  // 1) Bit-for-bit parity: explicit bwV: 0 vs origin/main (b8c0675) on 6 games
   const nDecks = ev(ctxNew, "TDECKS.length");
   assert.ok(nDecks >= 2, "Za mało talii TDECKS");
   const parityCases = [
@@ -397,12 +400,12 @@ function patchForHooks(src) {
   // 3) 6 quick games with bwV: 1 (0 JS errors, 0 sqErr)
   const err0 = ctxNew.__errs.length;
   const runCases = [
-    [701, 0, 1, "normalny", { bwV: 1 }],
-    [702, 1, 2 % nDecks, "normalny", { bwV: 1 }],
-    [703, 2 % nDecks, 0, "normalny", { bwV: 1 }],
-    [801, 0, 1, "trudny", { bwV: 1, sqNb: 30, sqR: 1 }],
-    [802, 1, 2 % nDecks, "trudny", { bwV: 1, sqNb: 30, sqR: 1 }],
-    [803, 2 % nDecks, 0, "trudny", { bwV: 1, sqNb: 30, sqR: 1 }]
+    [701, 0, 1, "normalny", {}],
+    [702, 1, 2 % nDecks, "normalny", {}],
+    [703, 2 % nDecks, 0, "normalny", {}],
+    [801, 0, 1, "trudny", { sqNb: 30, sqR: 1 }],
+    [802, 1, 2 % nDecks, "trudny", { sqNb: 30, sqR: 1 }],
+    [803, 2 % nDecks, 0, "trudny", { sqNb: 30, sqR: 1 }]
   ];
   let sqErrTot = 0;
   for (const [seed, ta, tb, lvl, extraW] of runCases) {
@@ -412,7 +415,7 @@ function patchForHooks(src) {
   }
   assert.equal(sqErrTot, 0, `sqErr=${sqErrTot}`);
   assert.equal(ctxNew.__errs.length - err0, 0, `JS errors: ${ctxNew.__errs.slice(err0).join(" | ")}`);
-  console.log("ok  6 partii z bwV:1 (0 błędów JS, 0 sqErr)");
+  console.log("ok  6 partii z domyślnym bwV:1 (0 błędów JS, 0 sqErr)");
   process.exit(0);
 })().catch(e => {
   console.error("FAIL:", e);
