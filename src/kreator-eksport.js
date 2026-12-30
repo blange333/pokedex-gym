@@ -1,6 +1,7 @@
 // Kreator kart: model karty do rysowania i eksport (PNG, WebP, obraz do gry, arkusz A4). Wspólne dla starego i nowego widoku.
 import * as KV from "./karta-widok.js";
 import * as KF from "./kreator-foto.js";
+import { dodaje } from "./kreator-v2.js";
 
 const ACE_SUB = { item: "Item", tool: "Tool", stadium: "Stadium" };
 export function toRenderModel(card, extra = {}) {
@@ -27,7 +28,7 @@ export function toRenderModel(card, extra = {}) {
     rc: Number.isInteger(card.rc) ? card.rc : 1,
     // bez epl: polskie tłumaczenie nie jest na karcie, a przełączałoby ją na czcionkę dla polskich znaków
     ab: (Array.isArray(card.ab) ? card.ab : []).map(({ n, e }) => ({ n, e })),
-    at: (Array.isArray(card.at) ? card.at : []).map(({ epl, ...a }) => /^\d+$/.test(a.d) && (a.klocki || []).some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? { ...a, d: a.d + "+" } : a),
+    at: (Array.isArray(card.at) ? card.at : []).map(({ epl, ...a }) => /^\d+$/.test(a.d) && (a.v2 ? dodaje(a.v2) : (a.klocki || []).some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy")) ? { ...a, d: a.d + "+" } : a),
     portret: card.portret || "",
     ...extra
   };

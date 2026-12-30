@@ -15261,7 +15261,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(p.i===H) return pick(`${((f.c.ab||[])[0]||{}).n||"Zdolność"}: którego Pokémona rywala wyciągnąć? (nic = nie)`,o.bench.map(g=>({f:g,c:g.c})),0,1,sel=>{ if(sel.length) gustIn(p,o,sel[0].f); }); const d=gustPlan(p,o); if(d) gustIn(p,o,d); }
   function gstat(k){ if(LA_IN) return; const G=window.GSTAT||(window.GSTAT={}); G[k]=(G[k]||0)+1; } /* boty 05: licznik do pomiarów */
   function useAbilities(p){ const U=all(p).map(f=>[f,f.used]); useAbilities0(p); for(const [f,u] of U) if(f.used!==u&&f.used!=null) gstat("ab:"+(((f.c.ab||[]).find(a=>a.ty==="Ability")||{}).n||f.c.n)); }
-  function useAbilities0(p){ for(const f of all(p)){ const S=f.c._S; if(!S||f.used===T||!onceOk(p,S)||wtOff(f)||!needInOk(p,S)) continue; if(fxAbBot(p,f,S)) continue; /* cf11 3.4 */
+  function useAbilities0(p){ for(const f of all(p)){ const S=f.c._S; { const pl=f.c.abfx&&fanAbPlan(p,f); if(pl){ if(fanAbWants(p,f)){ lg&&lg(`${esc(p.name)}: zdolność ${nm(f.c)}.`); fanAbGo(p,f,pl); } continue; } } if(!S||f.used===T||!onceOk(p,S)||wtOff(f)||!needInOk(p,S)) continue; if(fxAbBot(p,f,S)) continue; /* cf11 3.4 */
       if(S.groove){ if(grooveOk(p)&&p.hand.length<9){ const b=p.deck.filter(Boolean).sort((x,y)=>cVal(p,y)-cVal(p,x))[0]; if(b&&cVal(p,b)>0){ f.used=T; markOnce(p,S); grooveDo(p,b,esc(p.name)); } } }
       else if(S.chains){ const oo=P[1-p.i], sc=g=>{ const b=bestAtk(g,p,oo); return b?b.x+(b.ko?500:0):0; }, g=chainsTg(p,f).filter(g=>sc(g)>0).sort((x,y)=>sc(y)-sc(x))[0];
         if(g&&p.act&&(p.act===f||sc(g)>sc(p.act)+20)){ f.used=T; markOnce(p,S); chainsDo(p,g,esc(p.name)); } }
@@ -16959,6 +16959,12 @@ function fxChoice(ctx,it,nx){ const {p,c}=ctx, q=it.n.params||{}, opts=it.opts||
       if(A.benchOnly){ const g=benchTg(p,A).filter(g=>hpOf(g)-g.dmg>(A.counters||0)*10+10).sort((x,y)=>(potential(y)+(topAtk(y)&&missing(y,topAtk(y)).tot>0?50:0))-(potential(x)+(topAtk(x)&&missing(x,topAtk(x)).tot>0?50:0)))[0]; return g&&deckHasE(p,A)?{tg:g}:false; }
       return true; }
     return false; }
+  /* Zdolność własnej karty ułożona z klocków (kreator): raz na turę, wykonywana jak efekt ataku. c.abfx = nazwa opisu w FLOWX.saved, c.abv = kroki do oceny bota. */
+  function fanAbPlan(p,f){ const c=f&&f.c; return c&&c.fan&&c.abfx&&f.used!==T&&!wtOff(f)&&P[1-p.i].act?fxPlan(p,c,"attack",c.abfx):null; }
+  function fanAbGo(p,f,pl,done){ const o=P[1-p.i], a={n:f.c.abfx,e:"",base:0}, ctx={p,o,f,def:o.act,c:f.c,a,kind:"attack",name:abNm(f),X:0,h:0,n:0,touched:0,pl,hum:p.i===H,phase:"D"}; window.FLOWX.last=ctx; f.used=T;
+    fxRun(ctx,pl.tree.filter(fxIsD),()=>{}); if(ctx.failed) return done&&done(); ctx.phase="E"; fxRun(ctx,pl.tree.filter(x=>!fxIsD(x)),()=>done&&done()); }
+  function fanAbWants(p,f){ const o=P[1-p.i]; let s=0; for(const x of f.c.abv||[]){ const swoj=["own_player","own_active","this_pokemon"].includes(x.target), n=+x.n||1;
+      s+=x.action==="draw"?(swoj?(p.hand.length<8&&p.deck.length>n+3?2:-2):-2):x.action==="draw_until"?(p.hand.length<n&&p.deck.length>8?2:-1):x.action==="search_deck"?(p.deck.length>5?2:-1):x.action==="move_cards"?(p.discard.length?1:0):x.action==="heal"?(swoj&&(x.target==="own_active"?p.act:f).dmg>=20?2:0):x.action==="status"?(swoj?-3:stOf(o.act).sp||stOf(o.act).poison&&stOf(o.act).burn?0:2):x.action==="lock"?(swoj?-3:2):x.action==="discard"?(swoj||x.target==="own_player"?-2:o.act.att.length?2:0):x.action==="shuffle_into_deck"?(p.hand.length>3?-3:0):x.action==="switch"?(wantSwitch(p,o)?2:-3):x.action==="gust"?(gustPlan(p,o)?3:-3):0; } return s>0; }
   function fxAbGo(p,o,f,bot,done,W){ const pl=fxAbPlan(f); if(!pl) return false; const S=f.c._S||{}, an=abNm(f);
     const ctx={p,o,f,def:null,c:f.c,a:null,kind:"trainer",name:an||nm(f.c),X:0,h:0,n:0,pl,costSkip:false,sel:[],hum:p.i===H,phase:"T",bot:!!bot,abTg:W&&W.tg||null}; window.FLOWX.last=ctx;
     const U=window.FLOWX.used||(window.FLOWX.used={}); U[f.c.k+"|"+an]=(U[f.c.k+"|"+an]||0)+1;
@@ -17548,6 +17554,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     if(bbOk(p)) L.push({k:"buzz",label:`Buzzing Boost (${p.act.c.n}): Energia z talii`}); /* seria 63 */
     if(mgOk(p)) L.push({k:"mysteryG",stad:1,label:`Mystery Garden: odrzuć Energię i dobierz do ${mgN(p)} kart`}); /* seria 39 */
     if(fqOk(p)) L.push({k:"fossilQ",stad:1,label:"Fossil Quarry: do 2 skamielin (Antique) z talii na Ławkę"}); if(stadIs("Academy at Night")&&p.acad!==T&&p.hand.some(Boolean)) L.push({k:"academyS",stad:1,label:"Academy at Night: połóż kartę z ręki na wierzch talii"});
+    for(const f of all(p)) if(f.c.abfx&&fanAbPlan(p,f)) L.push({k:"ability",f,fan:1,label:`Zdolność ${f.c.ab[0].n} – ${W(f)}`}); /* kreator kart */
     for(const f of all(p)){ const S=f.c._S||{}; if(f.used===T||!f.c.ab||!f.c.ab.length||!onceOk(p,S)||wtOff(f)||!needInOk(p,S)) continue; if(S.draw&&!S.draw.cond&&!S.draw.onPlay&&!S.draw.onEvo&&drawOk(p,f,S.draw)&&!(S.draw.cost&&!p.hand.some(Boolean))&&!(S.draw.costE&&eCostI(f,S.draw.costE)<0)&&!(S.draw.self&&f===p.act&&!p.bench.length)||S.search&&!S.search.onPlay&&!S.search.onEvo&&!S.search.coin&&(!S.search.first||p.turns===1)||S.esearch&&!S.search||S.accel&&!S.accel.cond&&(!S.accel.needMega||all(p).some(g=>g.c.mega&&(g.c.t||[]).includes(S.accel.needMega)))&&!S.accel.onPlay&&!S.accel.onEvo&&(!S.accel.benchOnly||benchTg(p,S.accel).length&&deckHasE(p,S.accel))||S.lunar&&lunarOk(p,S)||S.gfin&&gfinL(p,f,S).length||S.bwind&&bwindL(P[1-p.i]).length||S.sslime&&P[1-p.i].act||S.theart&&thOk(f,S)||S.sseek&&p.deck.length||S.lcharge&&lchL(p,f).length||S.dsd&&p.deck.length||S.xheal&&megaG(p)&&all(p).some(g=>g.dmg>0)||S.awings&&f===p.act||S.cinv&&P[1-p.i].bench.length||S.awing&&f===p.act&&awingL(P[1-p.i]).length||S.hswitch&&all(p).length>1&&all(p).some(g=>eCards(g).some(x=>x.basicE))||S.adrena&&!watchOn()&&f.e.some(u=>unitFits(u,S.adrena.type))&&all(p).some(g=>g.dmg>0)||S.lovely&&all(p).some(g=>g.dmg>0)||S.juice&&(!S.juice.ty||f.e.includes(S.juice.ty))&&all(p).some(g=>g.dmg>0)||S.showT&&p.bench.includes(f)||S.skyT&&p.bench.length>0||S.gwing&&o.hand.some(Boolean)||S.whirl&&p.bench.length>0||S.scald&&f===p.act&&!!o.act&&!stOf(o.act).burn||S.skyH&&o.hand.some(Boolean)||S.distF&&f===p.act||S.calm&&f===p.act&&!!o.act&&stOf(o.act).sp!=="asleep"||S.healA&&(S.healA.self?f===p.act&&f.dmg>0:!!p.act&&p.act.dmg>0)||S.curse&&f!==p.act&&!damp()||S.emove&&emoveSrc(p,f,S.emove).some(x=>emoveTo(p,f,S.emove,x.f).length>0)||S.shuri&&f===p.act&&!!shuriE(p,S.shuri)&&all(o).length>0||S.swopp&&o.bench.length&&(opt.pvp||o.i!==opt.human)||S.swapTop&&p.hand.length&&p.deck.length||S.tutor&&!S.tutor.onPlay&&!S.tutor.onEvo&&(!S.tutor.top||p.deck.length>0)&&f.c.ab.some(a=>/search your deck/i.test(a.e||""))&&(!S.tutor.active||f===p.act)&&(!S.tutor.empty||!p.hand.length) /* fix-crobat-nm */||S.dig&&!S.dig.onPlay&&!S.dig.onEvo&&(!S.dig.active||f===p.act)||S.chains&&chainsTg(p,f).length||S.groove&&grooveOk(p)||S.tele&&f===p.act&&p.bench.length) L.push({k:"ability",f,label:`Zdolność ${f.c.ab[0].n} – ${W(f)}`}); }
     if(all(p).length>1) for(const f of all(p)) if(isFos(f.c)&&fosX(f.c).di) L.push({k:"fossil",f,label:`Odrzuć z gry ${W(f)}`}); if(p.act&&!(isFos(p.act.c)&&fosX(p.act.c).ret)&&p.bench.length&&p.ret!==T&&canAct(p.act)&&!RUL.cant("retreat",{tp:p,tf:p.act})&&!(p.act.trap&&p.act.trap.ret===T)&&p.act.e.length>=rcOf(p.act)) for(const f of p.bench) L.push({k:"retreat",f,label:`Wycofaj ${p.act.c.n} (koszt ${rcOf(p.act)}), wejdzie ${W(f)}`});
     if(p.act&&(!firstTurn||(atkL(p.act).some(a=>ft1(a)||fxFirstOk(p,p.act.c,"attack",a.n))||debut(p.act)))&&canAct(p.act)) for(const x of atkInfo(p.act,p,o)) if(x.ok) L.push({k:"attack",ai:x.i,label:`Atak ${x.a.n}${x.a._from?` (z ${x.a._from})`:""} – ${x.xs} obrażeń${x.ko?" (pokona!)":""}`});
@@ -18095,6 +18102,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
         if(!S2.length){ shuffleArr(p.deck,r); return; } pick("Grand Tree: ewoluować dalej w Stage 2? (zaznacz albo pomiń)",S2.map(c=>({c})),0,1,sel=>{ if(sel.length) gtEvo(p,t1.f,sel[0].c,"Ty"); shuffleArr(p.deck,r); }); })); }
     else if(a.k==="fossilQ"){ const n=Math.min(2,benchMax(p)-p.bench.length); pick(`Fossil Quarry: wybierz do ${n} skamielin na Ławkę`,p.deck.filter(isFos).map(c=>({c})),0,n,sel=>fqDo(p,sel.map(x=>x.c),"Ty")); } else if(a.k==="factory"){ p.fact=T; lg&&lg("Ty: Team Rocket's Factory – dobierasz 2 karty."); drawEff(p,{mode:"add",n:2}); }
     else if(a.k==="trainer"){ const c=fromHand(p,a.hi); if(quakeX(p,c)) p.discard.push(c); else if(c.cz) czGraj(p,o,c); else humanTrainer(p,o,c); } /* seria 63: quakeX */
+    else if(a.k==="ability"&&a.fan){ const f=a.f, pl=fanAbPlan(p,f); lg&&lg(`Ty: zdolność ${nm(f.c)}.`); if(pl) fanAbGo(p,f,pl); }
     else if(a.k==="ability"){ const f=a.f, S=f.c._S; f.used=T; markOnce(p,S); lg&&lg(`Ty: zdolność ${nm(f.c)}.`);
       if(fxAbGo(p,o,f)){ /* cf11 3.4: zdolność wykonana przez flow (decyzja = legal() starego toru) */ }
       else if(S.groove) pickOne("Boom Boom Groove: którą kartę z talii wziąć na rękę?",p.deck.filter(Boolean).map(c=>({c})),s1=>grooveDo(p,s1.c,"Ty"));
@@ -35478,7 +35486,7 @@ document.body.classList.add("knt-lok");
   /* Silnik poznaje po zapisie obrażeń, że atak coś dolicza („50+”) albo mnoży („30×”); kreator trzyma samą liczbę. */
   function dmgZapis(a) {
     const K = a.klocki || [], x = K.find(b => b.id === "za_energie" || b.id === "monety_x"), d = String(a.d || "");
-    if (x) return (x.id === "monety_x" ? x.za : x.ile) + "×";
+    if (x) return (x.id === "monety_x" ? x.za : x.ile) + "×"; if (a.v2) return /^\d+$/.test(d) && a.v2.effects.some(q => q.action === "damage" && q.target === "opp_active" && q.op === "+") ? d + "+" : d;
     return /^\d+$/.test(d) && K.some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? d + "+" : d;
   }
   /* Dwa efekty na jednym ataku: wiele wzorców silnika działa tylko na początku tekstu, więc każdy efekt czytamy osobno i łączymy wyniki. */
@@ -35508,7 +35516,8 @@ document.body.classList.add("knt-lok");
       hp: Number(fan.hp) || 70, t: [fan.t || "Colorless"],
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
       r: fan.r ? [{ type: fan.r, value: "-30" }] : [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
-      ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
+      ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "", ...(a.v2 ? { fx: 1 } : {}) })),
+      ...((fan.ab || [])[0] && fan.ab[0].v2 ? { abfx: "§" + (fan.ab[0].n || "Ability"), abv: fan.ab[0].v2.effects.map(({ action, target, n }) => ({ action, target, n })) } : {}),
       at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: dmgZapis(a), e: a.e || "", epl: a.epl || "" })),
       ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
       mega: fan.odmiana === "mega" ? 1 : 0,
@@ -35533,7 +35542,7 @@ document.body.classList.add("knt-lok");
         NAME2C[c.n] = (NAME2C[c.n] || []).filter(x => x && x.k !== c.k);
         NAME2C[c.n].push(c);
       }
-      const ab = (c.ab || []).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
+      const ab = (c.ab || []).filter(a => !a.fx).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
       c._tx = [c.e || "", ab, at].join(" ");
       c._sup = c.c === "P" ? ab : (c.e || "");
       c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
@@ -35557,6 +35566,11 @@ document.body.classList.add("knt-lok");
     else if (!REGISTERED.size && SETS.FAN) delete SETS.FAN;
   }
 
+  /* Działania ułożone z klocków: opis v2 przeliczony na przepływ silnika. Bez niego gra czytałaby tekst karty. */
+  const FAN_FLOW = [];
+  async function fanFlow(fan, c) { try { const M = await import("./src/kreator-klocki.js"), f = await M.przeplyw(fan, c); if (REGISTERED.get(c.k) && REGISTERED.get(c.k).c === c && f) FLOWX.saved.set(c.k, f); } catch (e) { console.warn("własna karta: klocki", e); } }
+  const fanGotowe = async () => { while (FAN_FLOW.length) await FAN_FLOW.shift(); };
+
   function fanDodaj(fan, imgUrl) {
     if (!fan || typeof fan !== "object" || !fan.k) return null;
     const { c, pr, pid } = toEngineCard(fan, imgUrl);
@@ -35572,6 +35586,7 @@ document.body.classList.add("knt-lok");
     const Z = (c.sub === "Item" || c.sub === "Supporter") && (fan.klocki || []).length === 2 ? zdania(c.e) : [];
     if (Z.length === 2) c.cz = Z.map((e, i) => { const x = { ...c, e, czI: 1, k: c.k + "#" + (i + 1), n: i ? c.n + " (2)" : c.n }; delete x.cz; prepFanCard(x, false); return x; });
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
+    if ((fan.at || []).some(a => a.v2) || (fan.ab || []).some(a => a.v2)) FAN_FLOW.push(fanFlow(fan, c));
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return c;
   }
@@ -35584,7 +35599,7 @@ document.body.classList.add("knt-lok");
       const ix = CARDS.findIndex(x => x && x.k === k);
       if (ix >= 0) CARDS.splice(ix, 1);
     }
-    REGISTERED.delete(k);
+    REGISTERED.delete(k); if (rec && typeof FLOWX !== "undefined") FLOWX.saved.delete(k);
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return !!rec;
   }
@@ -35761,7 +35776,7 @@ document.body.classList.add("knt-lok");
         n++;
       }
       if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
-      dorobObrazy(KF, dorob);
+      dorobObrazy(KF, dorob); await fanGotowe();
       return n;
     } catch (e) { return 0; }
   }
@@ -35847,7 +35862,7 @@ document.body.classList.add("knt-lok");
 
   window.FAN_REG = {
     fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie,
-    probaSide, wyprobuj, deckMaFan, initFromIdb,
+    gotowe: fanGotowe, probaSide, wyprobuj, deckMaFan, initFromIdb,
     sync, syncOpis, wlasciciel, syncPobierz, syncZapisz, syncUsun, syncImgWlaczone, syncImgUstaw,
     eksportDoPokoju, wczytajZPokoju, wyczyscZPokoju,
     list: () => [...REGISTERED.values()]

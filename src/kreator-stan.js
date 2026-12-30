@@ -1,6 +1,8 @@
 // Kreator kart: stan bez widoku – szablony, szkic, cofnij/ponów i bezpieczny zapis karty.
 import * as KL from "./klocki.js";
 import * as KF from "./kreator-foto.js";
+import { tekstV2, dodaje, mnozyV2 } from "./kreator-v2.js";
+export { dodaje };
 
 export const DRAFT_KEY = "ptcg-kreator-draft-v1";
 const cl = o => JSON.parse(JSON.stringify(o));
@@ -21,14 +23,14 @@ export function starterTemplate(typ = "pokemon") {
   };
 }
 
-export const mnozy = a => (a.klocki || []).find(b => b.id === "za_energie" || b.id === "monety_x");
+export const mnozy = a => (a.v2 ? mnozyV2(a.v2) : (a.klocki || []).find(b => b.id === "za_energie" || b.id === "monety_x"));
 /* Efekty, które ustawiają albo zwiększają obrażenia: silnik liczy tylko jeden taki na atak. */
 const DMG = ["wiecej_za", "wiecej_gdy", "monety_x", "za_energie"];
 /* Zamiana z Ławką: kolce po ataku znikają po zejściu z Aktywnego, a obrażenia na Ławkę to drugi wybór naraz, którego silnik nie obsłuży. */
 export const gryzaSie = (x, y) => x !== y && (DMG.includes(x) && DMG.includes(y) || ["kolce_atak,zamiana_atak", "lawka,zamiana_atak", "item_prime,zamien_aktywnego"].includes([x, y].sort().join()));
 /* Teksty EN/PL i siła karty wynikają z klocków. */
 export function syncCardFromBlocks(state, catalog) {
-  const texts = KL.renderCardTexts(state, catalog);
+  const texts = KL.renderCardTexts(state, catalog); for (const [L, kd] of [[texts.at, "attack"], [texts.ab, "ability"]]) for (const a of L || []) if (a.v2) { a.klocki = []; a.e = tekstV2(a.v2, kd, a.d); }
   if ((state.typ || "pokemon") === "pokemon") {
     // „za każdą Energię” i rzuty monetą zastępują obrażenia ataku: na karcie jest wtedy np. 60×
     state.at = texts.at.map(a => { const z = mnozy(a), d = String(a.d ?? ""); return z ? { ...a, d: (z.id === "monety_x" ? z.za : z.ile) + "×" } : d.includes("×") ? { ...a, d: d.replace("×", "") } : a; });
@@ -76,7 +78,7 @@ export async function saveCard(card, { image, photoUrl = "", reg = null, db = KF
   try { next.cardImgDataUrl = image ? await image(next) : ""; } catch { next.cardImgDataUrl = ""; }
   await db.saveFanCard(next);
   const zmiana = !!oldK && oldK !== next.k;
-  if (reg) { reg.fanDodaj(next, photoUrl); if (zmiana) reg.fanPodmienWTaliach(oldK, next.k); }
+  if (reg) { reg.fanDodaj(next, photoUrl); if (reg.gotowe) await reg.gotowe(); if (zmiana) reg.fanPodmienWTaliach(oldK, next.k); }
   if (zmiana) { await db.deleteFanCard(oldK).catch(() => {}); if (reg) reg.fanUsun(oldK); }
   if (reg && typeof reg.syncZapisz === "function") (async () => {
     let blob = null; if (next.il && next.il.rodzaj === "zdjecie" && next.il.id) { const rec = await db.loadImage(next.il.id).catch(() => null); blob = (rec && rec.blob) || null; }
@@ -92,8 +94,8 @@ export function powerParts(card, catalog) {
   const map = KL.byId(catalog), L = [], b = (x, p, i) => L.push({ typ: "klocek", id: x.id, v: KL.blockPower(map.get(x.id), x), p, i });
   if ((card.typ || "pokemon") !== "pokemon") { for (const x of card.klocki || []) b(x, "atak", 0); return L; }
   L.push({ typ: "zycie", v: Math.max(0, ((Number(card.hp) || 70) - 60) / 20), p: "zycie" });
-  for (const a of card.ab || []) for (const x of a.klocki || []) b(x, "zdolnosc", 0);
-  (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); });
+  for (const a of card.ab || []) { for (const x of a.klocki || []) b(x, "zdolnosc", 0); if (a.v2) L.push({ typ: "klocek", id: "v2", v: KL.mocV2(a.v2) * 1.6, p: "zdolnosc", i: 0 }); }
+  (card.at || []).forEach((a, i) => { const d = parseInt(a.d, 10) || 0, o = Math.max(1, (a.cost || []).length) * 30; L.push({ typ: "obrazenia", v: Math.max(0, (d - o) / 15) + Math.min(d, o) / 30, p: "atak", i }); for (const x of a.klocki || []) b(x, "atak", i); if (a.v2) L.push({ typ: "klocek", id: "v2", v: KL.mocV2(a.v2), p: "atak", i }); });
   if (card.odmiana === "tera") L.push({ typ: "tera", v: 1, p: "zycie" });
   if (card.r) L.push({ typ: "odpornosc", v: 0.5, p: "slabosc" });
   if (card.rc === 0) L.push({ typ: "wycofanie", v: 0.8, p: "slabosc" }); else if (card.rc >= 3) L.push({ typ: "wycofanie", v: -0.5, p: "slabosc" });

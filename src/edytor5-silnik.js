@@ -8,7 +8,9 @@ const cl = o => JSON.parse(JSON.stringify(o)), same = (a, b) => JSON.stringify(a
 export function forEngine(c, v) {
   if (c.v && same(v, c.v)) return v;
   const g = sentences(v, { d: c.d, kind: c.kd }); if (g.missing.length) return v;
-  const w = cl(v); w.sentences = g.steps.map(plain); w.effects.forEach((x, i) => { x.sentence = Math.max(0, g.groups.findIndex(q => q.includes(i))); }); return w;
+  const w = cl(v), E = w.effects, cz = E[0] && E[0].when; /* wspólny czas trwania wszystkich kroków silnik czyta tylko z góry opisu */
+  if (cz && cz.type === "lasting" && (!w.when || w.when.type === "on_use") && E.every(x => same(x.when, cz))) { w.when = cz; for (const x of E) delete x.when; }
+  w.sentences = g.steps.map(plain); w.effects.forEach((x, i) => { x.sentence = Math.max(0, g.groups.findIndex(q => q.includes(i))); }); return w;
 }
 export function baseFlow(c, card, W = window) {
   if (c.flow) return cl(c.flow);

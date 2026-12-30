@@ -10,7 +10,7 @@
   /* Silnik poznaje po zapisie obrażeń, że atak coś dolicza („50+”) albo mnoży („30×”); kreator trzyma samą liczbę. */
   function dmgZapis(a) {
     const K = a.klocki || [], x = K.find(b => b.id === "za_energie" || b.id === "monety_x"), d = String(a.d || "");
-    if (x) return (x.id === "monety_x" ? x.za : x.ile) + "×";
+    if (x) return (x.id === "monety_x" ? x.za : x.ile) + "×"; if (a.v2) return /^\d+$/.test(d) && a.v2.effects.some(q => q.action === "damage" && q.target === "opp_active" && q.op === "+") ? d + "+" : d;
     return /^\d+$/.test(d) && K.some(b => b.id === "wiecej_za" || b.id === "wiecej_gdy") ? d + "+" : d;
   }
   /* Dwa efekty na jednym ataku: wiele wzorców silnika działa tylko na początku tekstu, więc każdy efekt czytamy osobno i łączymy wyniki. */
@@ -40,7 +40,8 @@
       hp: Number(fan.hp) || 70, t: [fan.t || "Colorless"],
       w: fan.w ? [{ type: fan.w, value: "×2" }] : [],
       r: fan.r ? [{ type: fan.r, value: "-30" }] : [], rc: Number.isInteger(fan.rc) ? fan.rc : 1,
-      ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "" })),
+      ab: (fan.ab || []).map(a => ({ ty: "Ability", n: a.n || "Ability", e: a.e || "", epl: a.epl || "", ...(a.v2 ? { fx: 1 } : {}) })),
+      ...((fan.ab || [])[0] && fan.ab[0].v2 ? { abfx: "§" + (fan.ab[0].n || "Ability"), abv: fan.ab[0].v2.effects.map(({ action, target, n }) => ({ action, target, n })) } : {}),
       at: (fan.at || []).map(a => ({ n: a.n || "Attack", cost: a.cost || [], d: dmgZapis(a), e: a.e || "", epl: a.epl || "" })),
       ex: fan.odmiana === "ex" || fan.odmiana === "tera" || fan.odmiana === "mega" ? 1 : 0,
       mega: fan.odmiana === "mega" ? 1 : 0,
@@ -65,7 +66,7 @@
         NAME2C[c.n] = (NAME2C[c.n] || []).filter(x => x && x.k !== c.k);
         NAME2C[c.n].push(c);
       }
-      const ab = (c.ab || []).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
+      const ab = (c.ab || []).filter(a => !a.fx).map(a => a.e || "").join(" "), at = (c.at || []).map(a => a.e || "").join(" ");
       c._tx = [c.e || "", ab, at].join(" ");
       c._sup = c.c === "P" ? ab : (c.e || "");
       c._S = typeof parseSim === "function" ? (parseSim(c) || {}) : {};
@@ -89,6 +90,11 @@
     else if (!REGISTERED.size && SETS.FAN) delete SETS.FAN;
   }
 
+  /* Działania ułożone z klocków: opis v2 przeliczony na przepływ silnika. Bez niego gra czytałaby tekst karty. */
+  const FAN_FLOW = [];
+  async function fanFlow(fan, c) { try { const M = await import("./src/kreator-klocki.js"), f = await M.przeplyw(fan, c); if (REGISTERED.get(c.k) && REGISTERED.get(c.k).c === c && f) FLOWX.saved.set(c.k, f); } catch (e) { console.warn("własna karta: klocki", e); } }
+  const fanGotowe = async () => { while (FAN_FLOW.length) await FAN_FLOW.shift(); };
+
   function fanDodaj(fan, imgUrl) {
     if (!fan || typeof fan !== "object" || !fan.k) return null;
     const { c, pr, pid } = toEngineCard(fan, imgUrl);
@@ -104,6 +110,7 @@
     const Z = (c.sub === "Item" || c.sub === "Supporter") && (fan.klocki || []).length === 2 ? zdania(c.e) : [];
     if (Z.length === 2) c.cz = Z.map((e, i) => { const x = { ...c, e, czI: 1, k: c.k + "#" + (i + 1), n: i ? c.n + " (2)" : c.n }; delete x.cz; prepFanCard(x, false); return x; });
     REGISTERED.set(c.k, { fan, c, pr, pid, imgUrl: imgUrl || "" });
+    if ((fan.at || []).some(a => a.v2) || (fan.ab || []).some(a => a.v2)) FAN_FLOW.push(fanFlow(fan, c));
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return c;
   }
@@ -116,7 +123,7 @@
       const ix = CARDS.findIndex(x => x && x.k === k);
       if (ix >= 0) CARDS.splice(ix, 1);
     }
-    REGISTERED.delete(k);
+    REGISTERED.delete(k); if (rec && typeof FLOWX !== "undefined") FLOWX.saved.delete(k);
     ensureSet(); if (typeof fanZmiana === "function") fanZmiana();
     return !!rec;
   }
@@ -293,7 +300,7 @@
         n++;
       }
       if (n && typeof renderDeck === "function") { try { renderDeck(); } catch (e) {} }
-      dorobObrazy(KF, dorob);
+      dorobObrazy(KF, dorob); await fanGotowe();
       return n;
     } catch (e) { return 0; }
   }
@@ -379,7 +386,7 @@
 
   window.FAN_REG = {
     fanDodaj, fanUsun, fanPodmienWTaliach, fanSprawdzBrakujace, brakujaceHtml, brakujaceWStarcie,
-    probaSide, wyprobuj, deckMaFan, initFromIdb,
+    gotowe: fanGotowe, probaSide, wyprobuj, deckMaFan, initFromIdb,
     sync, syncOpis, wlasciciel, syncPobierz, syncZapisz, syncUsun, syncImgWlaczone, syncImgUstaw,
     eksportDoPokoju, wczytajZPokoju, wyczyscZPokoju,
     list: () => [...REGISTERED.values()]

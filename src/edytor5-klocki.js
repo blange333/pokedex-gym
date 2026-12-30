@@ -1,6 +1,6 @@
 /* Edytor kart, widok klocków: opis karty jako układanka z kolorowych klocków. Ten sam szkic, panele i sprawdzanie co w widoku zdań (edytor5.js).
    Część czysta (sciezka, drzewo, wstaw) ma testy w Node; reszta rysuje i obsługuje przeciąganie. */
-import { rowsOf, reorder, setGroup, isCost, addSteps, CONDS, SCALES, FILTERS, TPL, ST, NICE, words, ql } from "./edytor5.js";
+import { rowsOf, reorder, setGroup, isCost, addSteps, CONDS, SCALES, FILTERS, NICE, words, ql } from "./edytor5.js";
 const J = JSON.stringify, cl = o => JSON.parse(J(o)), pary = ["reveal", "shuffle_deck"];
 
 /* ===== układ: w których klamrach („jeśli…”) leży krok ===== */
@@ -143,15 +143,15 @@ export function klocki(A) {
       const nag = n.c.t === "do" ? [t("if the step above worked", "jeśli krok wyżej się udał")] : [t("if", "jeśli"), n.c.t === "top" ? P("cond", war(v.condition, v, top), 1) : btn({ cls: "pi kw", "data-ref": `s${rows[0]}.cond`, "aria-haspopup": "dialog", on: e => { e.stopPropagation(); jedna ? openRef(c, `s${rows[0]}.cond`) : A.warunek(c, rows); } }, raw(war(n.c.g, v, m.cond)))];
       return h("div", { cls: "cl ksterowanie" }, h("div", { cls: "cg" }, ...nag), h("div", { cls: "cs" }, ...lista(n.kids, [...pre, n.c], n.at)), h("div", { cls: "cd" })); };
     const lista = (L, pre, at0) => { const o = [slot(at0, pre)]; if (!L.length) o.push(h("p", { cls: "pusto" }, t("Put a block here", "Wstaw tu klocek"))); for (const n of L) { o.push(...(n.c ? [klamra(n, pre)] : wiersz(n))); o.push(slot((n.c ? n.koniec : n.at) + 1, pre)); } return o; };
-    const hat = { attack: ["when this Pokémon uses", "gdy ten Pokémon używa ataku"], ability: ["Ability", "zdolność"], trainer: ["when you play", "gdy zagrywasz"], stadium: ["while in play:", "gdy jest w grze:"], tool: ["while attached:", "gdy jest dołączone:"], energy: ["while attached:", "gdy jest dołączona:"] }[c.kd] || ["when used:", "po użyciu:"];
-    const w = h("div", { cls: "plo", "data-ref": "plotno", role: "group", "aria-label": "Blocks of this card" }, h("div", { cls: "hat ksterowanie" }, t(...hat), h("strong", { lang: "en" }, raw(c.a || c.n)), c.kd === "attack" && c.d && t(`, ${c.d} damage`, `, obrażenia ${c.d}`)), v.requires && !koszt && h("div", { cls: "blk ksterowanie" }, t("only if", "tylko jeśli"), P("req", war(v.requires, v, req), 1)));
+    const hat = { attack: ["when this Pokémon uses", "gdy ten Pokémon używa ataku"], ability: A.solo ? ["once during your turn:", "raz na turę, zdolność:"] : ["Ability", "zdolność"], trainer: ["when you play", "gdy zagrywasz"], stadium: ["while in play:", "gdy jest w grze:"], tool: ["while attached:", "gdy jest dołączone:"], energy: ["while attached:", "gdy jest dołączona:"] }[c.kd] || ["when used:", "po użyciu:"];
+    const w = h("div", { cls: "plo", "data-ref": "plotno", role: "group", "aria-label": "Blocks of this card" }, h("div", { cls: "hat ksterowanie" }, t(...hat), h("strong", { lang: "en" }, raw(c.a || c.n)), c.kd === "attack" && c.d && t(`(${c.d} damage)`, `(obrażenia ${c.d})`)), v.requires && !koszt && h("div", { cls: "blk ksterowanie" }, t("only if", "tylko jeśli"), P("req", war(v.requires, v, req), 1)));
     if (v.flip) w.append(h("div", { cls: "blk ksterowanie", style: "margin-top:4px" }, t("flip", "rzuć"), P("flip", Number.isInteger(v.flip.n) ? String(v.flip.n) : v.flip.n === "until_tails" ? s("until tails", "aż do reszki") : s("some", "kilkoma")), v.flip.n === 1 ? t("coin", "monetą") : t("coins", "monetami")));
     w.append(...lista(drzewo(v), [], 0)); return w;
   }
 
   /* ===== paleta ===== */
   function wzory(c, v) {
-    const L = []; for (const [, X] of TPL(c.kd)) for (const [kroki] of X) { const x = { ...kroki[0][1], action: kroki[0][0] }; L.push({ k: kategoria(x), x, kroki }); }
+    const L = []; for (const [, X] of A.TPL(c.kd)) for (const [kroki] of X) { const x = { ...kroki[0][1], action: kroki[0][0] }; L.push({ k: kategoria(x), x, kroki }); }
     const w = A.wybrany(), R = rowsOf(v), cel1 = w >= 0 ? w : R.length - 1, x = R[cel1] && v.effects[R[cel1][0]], S = (n, id, ok, go, na) => L.push({ k: "sterowanie", n, id, ok, go, na });
     S(s("flip a coin", "rzuć monetą"), "moneta", !v.flip, () => A.moneta(c)); S(s("if …", "jeśli …"), "jesli", R.length > 0 && (w >= 0 ? !x.condition : !v.condition), () => (w >= 0 ? openRef(c, `s${R[w][0]}.cond`) : openRef(c, "cond")), at => openRef(c, `s${R[at][0]}.cond`));
     S(s("if the step above worked", "jeśli krok wyżej się udał"), "udalo", R.length > 1 && cel1 > 0 && !(isCost(v) && cel1 === 1) && !Number.isInteger(x.if_succeeded), () => A.udalo(c, cel1), at => at > 0 && A.udalo(c, at));
@@ -190,6 +190,10 @@ export function klocki(A) {
     const L = lot; lot = null; L.d.remove(); if (L.kosz) L.kosz.remove(); L.plo.querySelectorAll(".e5-na,.e5-nad,.e5-leci").forEach(e => e.classList.remove("e5-na", "e5-nad", "e5-leci")); if (!ok || !L.cel) return;
     if (L.cel.kosz) A.usun(L.z); else if (L.cel.row != null) L.na(L.cel.row); else if (L.kroki) A.dodaj(A.karta(), L.kroki, L.cel); else A.przenies(L.z, L.cel.at, L.cel.p);
   }
-  return { plotno, paleta };
+  /* całe działanie jednym polskim opisem (na kartach napisy są po angielsku, opis pomaga dziecku) */
+  function poPolsku(c, v) { return A.poPl(() => { const slowa = L => L.map(e => e.textContent).join(" ").replace(/\s+/g, " ").replace(/ ([,:.])/g, "$1").trim(), Z = x => x[0].toUpperCase() + x.slice(1) + ".", g = A.kroki(c, v), ma = new Map(); g.steps.forEach((z, p) => { if (g.groups[p].length) ma.set(g.groups[p][0], g.idx[p]); });
+    const lista = L => L.map(n => (n.c ? (n.c.t === "do" ? "Jeśli krok wyżej się udał: " : "Jeśli " + war(n.c.t === "top" ? v.condition : n.c.g, v).replace(/^./, m => m.toLowerCase()) + ": ") + lista(n.kids).replace(/^./, m => m.toLowerCase()) : Z(slowa(tresc(v.effects[ma.get(n.i) ?? n.i], ma.get(n.i) ?? n.i, v, new Set(), obraz))))).join(" ");
+    return [c.kd === "ability" && "Raz w swojej turze możesz użyć tej zdolności.", v.flip && Z(v.flip.n === "until_tails" ? "rzucaj monetą aż do reszki" : v.flip.n === 1 ? "rzuć monetą" : `rzuć ${v.flip.n} monetami`), lista(drzewo(v))].filter(Boolean).join(" "); }); }
+  return { plotno, paleta, poPolsku };
 }
 export { addSteps };
