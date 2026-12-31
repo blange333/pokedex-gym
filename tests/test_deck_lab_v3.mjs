@@ -697,4 +697,143 @@ check("v3.1: self-KO utility Ability off-type Pokemon does not trigger missing o
   eq(koMuts.some((m) => (m.keys["ko-ep"] || 0) > 0), false, "No mutant should inject Basic Psychic Energy for self-KO utility Ability");
 });
 
+
+/* ==================== 4. Deck Lab v3.2: hierarchia cięć, plan Energii, deficyty najpierw, T1 play, linie, zero nazw ==================== */
+function buildV32World(names) {
+  // names: { kit, lord, tech, foreignKit, foreignLord, bigDraw, tinyDraw, seeker, gust, gel, rope } — fikcyjne nazwy; kod src/ nie zna żadnej z nich.
+  const cards = {
+    kit:   { k: "kit",   n: names.kit,   c: "P", stage: "Basic",   hp: 70,  t: ["Fire"], _dmg: 20, at: [{ n: "Spark", cost: ["Fire"], d: "20" }], _atks: [{ need: { Fire: 1 } }] },
+    lord:  { k: "lord",  n: names.lord,  c: "P", stage: "Stage 1", hp: 300, ex: true, t: ["Fire"], ev: names.kit, _dmg: 220, at: [{ n: "Blaze", cost: ["Fire", "Fire", "Colorless"], d: "220" }], _atks: [{ need: { Fire: 2 } }] },
+    tech:  { k: "tech",  n: names.tech,  c: "P", stage: "Basic",   hp: 60,  t: ["Colorless"], _dmg: 10, at: [{ n: "Poke", cost: ["Colorless"], d: "10" }], _atks: [] },
+    fkit:  { k: "fkit",  n: names.foreignKit,  c: "P", stage: "Basic",   hp: 70,  t: ["Water"], _dmg: 20, at: [{ n: "Splash", cost: ["Water"], d: "20" }], _atks: [{ need: { Water: 1 } }] },
+    flord: { k: "flord", n: names.foreignLord, c: "P", stage: "Stage 1", hp: 200, t: ["Water"], ev: names.foreignKit, _dmg: 120, at: [{ n: "Tide", cost: ["Water", "Water"], d: "120" }], _atks: [{ need: { Water: 2 } }] },
+    big:   { k: "big",   n: names.bigDraw,  c: "T", sub: "Supporter", e: "Shuffle your hand into your deck. Then, draw 6 cards." },
+    tiny:  { k: "tiny",  n: names.tinyDraw, c: "T", sub: "Supporter", e: "Draw 2 cards." },
+    seek:  { k: "seek",  n: names.seeker,   c: "T", sub: "Item", e: "Search your deck for a Pokémon, reveal it, and put it into your hand.", _roles: ["searchP"] },
+    gust:  { k: "gust",  n: names.gust,     c: "T", sub: "Supporter", e: "Switch in 1 of your opponent's Benched Pokémon to the Active Spot." },
+    rope:  { k: "rope",  n: names.rope,     c: "T", sub: "Item", e: "Switch your Active Pokémon with 1 of your Benched Pokémon." },
+    efire: { k: "efire", n: "Basic Fire Energy",  c: "E", basicE: true, _etype: "Fire" },
+    ewat:  { k: "ewat",  n: "Basic Water Energy", c: "E", basicE: true, _etype: "Water" },
+  };
+  for (let i = 1; i <= 8; i++) cards["gel" + i] = { k: "gel" + i, n: `${names.gel} ${i}`, c: "T", sub: "Item", e: "Heal 10 damage." };
+  const base = { kit: 4, lord: 3, tech: 4, big: 1, tiny: 4, seek: 1, efire: 2, ewat: 12 };
+  for (let i = 1; i <= 7; i++) base["gel" + i] = 4;
+  base.gel8 = 1;
+  const tot = Object.values(base).reduce((a, b) => a + b, 0);
+  eq(tot, 60, `v3.2 world base must be 60, got ${tot}`);
+  const metaDecks = [
+    { id: "w1", name: "W1", lists: 200, list: [[4, names.kit], [3, names.lord], [4, names.bigDraw], [4, names.seeker], [3, names.gust], [8, "Fire Energy"]] },
+    { id: "w2", name: "W2", lists: 150, list: [[4, names.kit], [4, names.lord], [3, names.bigDraw], [3, names.seeker], [2, names.rope], [3, names.foreignKit], [2, names.foreignLord], [8, "Fire Energy"]] },
+    { id: "w3", name: "W3", lists: 100, list: [[4, names.foreignKit], [4, names.foreignLord], [4, names.bigDraw], [10, "Water Energy"]] },
+  ];
+  const sb = makeSandbox({
+    BYKEY: cards,
+    META_DATA: { decks: metaDecks, use: {} },
+    TDECKS: metaDecks,
+    LAB: { eff: { todo: {}, czesciowo: {} }, locks: {}, onlyOk: true, softLockTodo: true, star: "lord", noMarks: new Set() },
+  });
+  sb.LABV3.setT36([]);
+  return { cards, base, sb, V: sb.LABV3, names };
+}
+
+const V32_WORLDS = [
+  { kit: "Cinderkit", lord: "Cinderlord ex", tech: "Pebblet", foreignKit: "Glacikit", foreignLord: "Glacilord", bigDraw: "Mega Shuffle", tinyDraw: "Mild Whisper", seeker: "Pocket Seeker", gust: "Hook Tag", rope: "Pull Rope", gel: "Soothe Gel" },
+  // fikcyjna rotacja 2029: wszystkie nazwy inne — te same niezmienniki muszą zachodzić bez zmiany kodu
+  { kit: "Zephyrling", lord: "Zephyrion ex", tech: "Quillbud", foreignKit: "Mossling", foreignLord: "Mossarch", bigDraw: "Grand Reshuffle", tinyDraw: "Faint Chatter", seeker: "Beacon Finder", gust: "Lasso Call", rope: "Slip Charm", gel: "Dewdrop Balm" },
+];
+
+for (const [wi, names] of V32_WORLDS.entries()) {
+  const tag = wi === 0 ? "synthetic 2026-like" : "fictional 2029 rotation";
+  check(`v3.2 (${tag}): energy plan — diagnosis flags short star type, never cuts total Energy below budget, dead type swaps stay energy-neutral`, () => {
+    const W = buildV32World(names);
+    const d = W.V.diagnoseDeck(W.base);
+    ok(d.energyBalance.skewedTypes.includes("Fire") || d.energyBalance.missingTypes.includes("Fire"), `star attacker type (Fire) must be flagged as short: ${JSON.stringify(d.energyBalance)}`);
+    ok(d.energyBalance.deadTypes.includes("Water"), "Water must be diagnosed as dead type");
+    const muts = W.V.packageMutants(W.base, {}, 12, { preferGroups: d.targetGroups });
+    ok(muts.length >= 3, `expected >=3 mutants, got ${muts.length}`);
+    const eTot = (keys) => Object.entries(keys).reduce((s, [k, q]) => s + (W.cards[k].c === "E" ? q : 0), 0);
+    const baseE = eTot(W.base);
+    for (const m of muts) {
+      ok(eTot(m.keys) >= baseE, `mutant ${m.pkgName} cut Energy below base budget (${eTot(m.keys)} < ${baseE})`);
+      ok((m.keys.efire || 0) >= Math.min(W.base.efire, 3) || (m.keys.efire || 0) >= W.base.efire, "Fire (star attacker type) must not drop");
+    }
+  });
+
+  check(`v3.2 (${tag}): hard cut hierarchy — core engine (Basics, star line, only search, strong draw) is never cut while weak fillers remain`, () => {
+    const W = buildV32World(names);
+    const d = W.V.diagnoseDeck(W.base);
+    const muts = W.V.packageMutants(W.base, {}, 14, { preferGroups: d.targetGroups });
+    const core = ["kit", "lord", "tech", "seek", "big"];
+    for (const m of muts) {
+      for (const k of core) ok((m.keys[k] || 0) >= W.base[k], `mutant ${m.pkgName} cut core card ${k}: ${m.keys[k] || 0} < ${W.base[k]}`);
+      const removed = Object.keys(W.base).filter((k) => (m.keys[k] || 0) < W.base[k]);
+      for (const k of removed) {
+        ok(/^gel\d$/.test(k) || k === "tiny" || k === "ewat", `only weak fillers / weak draw / dead Energy may be cut, got ${k} (${m.pkgName})`);
+      }
+    }
+  });
+
+  check(`v3.2 (${tag}): deficit-first ranking — #1 fixes the most critical deficit, #2 fixes a diagnosed deficit, playDelta never worse than -1pp`, () => {
+    const W = buildV32World(names);
+    const d = W.V.diagnoseDeck(W.base);
+    const muts = W.V.packageMutants(W.base, {}, 10, { preferGroups: d.targetGroups });
+    ok(muts.length >= 2, "need at least 2 mutants");
+    const order = muts[0].deficitOrder;
+    ok(Array.isArray(order) && order.length >= 3, `deficitOrder missing: ${JSON.stringify(order)}`);
+    ok(["missing_energy_type", "broken_evo", "slow_evo", "low_basics"].includes(order[0]), `most critical deficit should be structural, got ${order[0]}`);
+    ok(muts[0].fixes.includes(order[0]), `#1 (${muts[0].pkgName}) must fix the top deficit ${order[0]}, fixes=${JSON.stringify(muts[0].fixes)}`);
+    ok(muts[0].fixes.length >= 1 && muts[1].fixes.length >= 1, "#1 and #2 must both fix a diagnosed deficit");
+    const sympt = new Set(d.symptoms.map((x) => x.code));
+    for (const f of muts[1].fixes) ok(sympt.has(f), `#2 claims to fix undiagnosed deficit ${f}`);
+    for (const m of muts) {
+      ok(Number.isFinite(m.defScore) && Number.isFinite(m.playDelta), "defScore/playDelta must be numbers");
+      ok(m.playDelta >= -1.0, `mutant ${m.pkgName} worsens T1 play by ${m.playDelta}`);
+    }
+  });
+
+  check(`v3.2 (${tag}): zero foreign Pokemon lines and intact evolution lines in every suggestion`, () => {
+    const W = buildV32World(names);
+    const d = W.V.diagnoseDeck(W.base);
+    const muts = W.V.packageMutants(W.base, {}, 16, { preferGroups: d.targetGroups });
+    for (const m of muts) {
+      eq(m.keys.fkit || 0, 0, `foreign Basic injected by ${m.pkgName}`);
+      eq(m.keys.flord || 0, 0, `foreign Stage 1 injected by ${m.pkgName}`);
+      ok((m.keys.kit || 0) >= Math.min(W.base.kit, Math.ceil((m.keys.lord || 0) / 2)), `evolution line broken by ${m.pkgName}: kit=${m.keys.kit} lord=${m.keys.lord}`);
+    }
+  });
+
+  check(`v3.2 (${tag}): explainSwap names the deficit a swap addresses`, () => {
+    const W = buildV32World(names);
+    const d = W.V.diagnoseDeck(W.base);
+    const muts = W.V.packageMutants(W.base, {}, 6, { preferGroups: d.targetGroups });
+    const ex = W.V.explainSwap(W.base, muts[0].keys, { D: 0.03, se: 0.01, fixes: muts[0].fixes, pkgName: muts[0].pkgName });
+    ok(ex.text.includes("adresuje deficyt"), `explainSwap text should mention addressed deficit: ${ex.text}`);
+  });
+}
+
+check("v3.2: static zero-hardcoding — no exact card-name string literal from data/cards.json in 12-deck-lab.js, 12c-deck-lab-ab.js, 12d-deck-lab-v3.js", () => {
+  const names = new Set(realCardsData.map((c) => c.n));
+  const SRC_12C = fs.readFileSync(path.join(ROOT, "src/js/12c-deck-lab-ab.js"), "utf8");
+  for (const [file, src] of [["12-deck-lab.js", SRC_12], ["12c-deck-lab-ab.js", SRC_12C], ["12d-deck-lab-v3.js", SRC_12D]]) {
+    const hits = new Set();
+    for (const m of src.matchAll(/"([^"\\\n]{3,60})"|'([^'\\\n]{3,60})'|`([^`\\\n$]{3,60})`/g)) {
+      const lit = m[1] || m[2] || m[3];
+      if (names.has(lit)) hits.add(lit);
+    }
+    eq(hits.size, 0, `${file} contains card-name literals: ${[...hits].join(", ")}`);
+    for (const tok of ["Rare Candy", "Boss's Orders", "Ultra Ball", "Dusknoir", "Kadabra"]) {
+      eq(src.includes(tok), false, `${file} mentions forbidden card name ${tok}`);
+    }
+  }
+});
+
+check("v3.2: Lab search wiring — package share grows with severe deficits, fix-addressing swaps get a screening prior, v3.2 markers present", () => {
+  ok(SRC_12.includes("labPri"), "12-deck-lab.js must use labPri screening prior");
+  ok(SRC_12.includes("hot?0.45:0.28") || SRC_12.includes("hot ? 0.45 : 0.28"), "labMutants must raise package share for severe deficits");
+  ok(SRC_12.includes("fixes:best.fixes"), "accepted swaps must carry fixes for explainSwap");
+  for (const marker of ["_energyPlan", "_rankByDeficit", "_t1PlayExact", "_lineSafe", "_deficitGain", "_buildSymptoms"]) {
+    ok(SRC_12D.includes(marker), `12d must define ${marker}`);
+  }
+});
+
 console.log(`test_deck_lab_v3: OK (${passed} checks, ${assertions} assertions)`);

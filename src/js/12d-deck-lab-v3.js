@@ -36,6 +36,8 @@
   let _hpPrizeStamp = "";
   let _evoGraphCache = null;
   let _evoGraphStamp = "";
+  let _classMemo = new WeakMap();
+  let _tqMemo = new WeakMap();
 
   function _invalidateCaches(){
     _corpusCache = null;
@@ -50,6 +52,8 @@
     _hpPrizeStamp = "";
     _evoGraphCache = null;
     _evoGraphStamp = "";
+    _classMemo = new WeakMap();
+    _tqMemo = new WeakMap();
   }
 
   /* ---------- pomocnicze ---------- */
@@ -388,6 +392,12 @@
   }
 
   function _trainerQuality(c){
+    if (!c || c.c !== "T") return _trainerQualityRaw(c);
+    let r = _tqMemo.get(c);
+    if (!r){ r = _trainerQualityRaw(c); _tqMemo.set(c, r); }
+    return r;
+  }
+  function _trainerQualityRaw(c){
     if (!c || c.c !== "T") return { tier: 2, weakness: 0, kind: "other", drawN: 0, isRefresh: false, searchKind: null };
     const tx = _cardText(c);
     const S = c._S || {};
@@ -499,9 +509,10 @@
         });
         if (!inDeckLine){
           pkgAllExistingLines = false;
-          if (isMeta){
+          if (true){ // v3.2: obce Pokémony blokowane także w pakietach semantycznych (nie tylko z mety)
             // Foreign evolution line or foreign owner Pokemon is strictly blocked!
             if (isEvoLine || pkgHasEvoOfThis) return false;
+            if (!isMeta) return false; // v3.2: pakiety semantyczne nigdy nie wprowadzają nowego Pokémona spoza talii
             if (own && !ctx.owners.has(own)) return false;
             // Foreign standalone Basic Pokemon: require archetype backing AND energy compatibility!
             const sc = prior ? prior.scoreOf(k) : { rate: 0, inArchetype: false };
@@ -509,9 +520,8 @@
             const abT = _abilityEnergyTypes(c);
             const eneCompat = (!needT.size || [...needT].some(t => ctx.deckEnergyTypes.has(t) || ctx.deckTypes.has(t))) &&
                               (!abT.size || [...abT].some(t => ctx.deckEnergyTypes.has(t) || ctx.deckTypes.has(t)));
-            const isAttacker = !!(c.ex || c.mega || _cardDmg(c) >= 100);
             if (!prior || prior.archetypeCount === 0) return false;
-            if (!sc.inArchetype || sc.rate < (isAttacker ? 0.33 : 0.25)) return false;
+            if (!sc.inArchetype || sc.rate < 0.6) return false; // v3.2: nowy Pokémon spoza talii tylko, gdy jest w większości list archetypu
             if (!eneCompat && !abT.size) return false;
             hasForeignEvoOrOwner = true;
           }
@@ -722,7 +732,17 @@
     return `${noM}|${onlyOk}|${_hashStr(effTodo)}`;
   }
 
+  let _stampMemo = null;
   function _catalogStamp(){
+    const nowT = Date.now();
+    const refC = (typeof CARDS !== "undefined") ? CARDS : null;
+    const refB = (typeof BYKEY !== "undefined") ? BYKEY : null;
+    if (_stampMemo && nowT - _stampMemo.t < 150 && _stampMemo.c === refC && _stampMemo.b === refB && _stampMemo.n === (refC && refC.length)) return _stampMemo.v;
+    const v = _catalogStampRaw();
+    _stampMemo = { t: nowT, c: refC, b: refB, n: refC && refC.length, v };
+    return v;
+  }
+  function _catalogStampRaw(){
     const cards = _allCatalogCards();
     let acc = "";
     for (let i = 0; i < cards.length; i += Math.max(1, Math.floor(cards.length / 12))){
@@ -926,6 +946,12 @@
 
   /* ---------- semantyczna klasyfikacja pojedynczej karty (ZERO nazw kart) ---------- */
   function _classifyCard(c){
+    if (!c || typeof c !== "object") return _classifyCardRaw(c);
+    let r = _classMemo.get(c);
+    if (!r){ r = _classifyCardRaw(c); _classMemo.set(c, r); }
+    return r;
+  }
+  function _classifyCardRaw(c){
     const roles = new Set();
     const meta = {
       dmgBoost: 0,
@@ -2237,6 +2263,28 @@
   }
 
   /* ---------- B. Diagnoza talii bazowej (100% semantyczna) ---------- */
+  // v3.2: dokładne (hipergeometryczne, bez losowania) P(ręka startowa 7 kart ma Basica i Supportera/Item-szukanie) — T1 "play%".
+  function _t1PlayExact(keys){
+    let N = 0, nB = 0, nS = 0;
+    for (const [k, qRaw] of Object.entries(keys || {})){
+      const q = Math.floor(Number(qRaw) || 0);
+      if (q <= 0) continue;
+      N += q;
+      const c = _byKey(k);
+      if (!c) continue;
+      if (c.c === "P" && c.stage === "Basic") nB += q;
+      else if (c.c === "T" && (c.sub === "Supporter" || (c.sub === "Item" && _classifyCard(c).meta.search))) nS += q;
+    }
+    if (N < 7) return 0;
+    const none = (m) => {
+      if (N - m < 7) return 0;
+      let p = 1;
+      for (let i = 0; i < 7; i++) p *= (N - m - i) / (N - i);
+      return p;
+    };
+    return 100 * (1 - none(nB) - none(nS) + none(nB + nS));
+  }
+
   function _handBrickStats(keys, runs){
     const nDeals = Math.max(100, Math.floor(Number(runs) || 800));
     const arr = [];
@@ -2545,6 +2593,25 @@
       }
     }
 
+    // v3.2: typ Energii wymagany przez atakującego z linii gwiazdy, ale z kopią < 3 przy dużej puli innej Energii (np. martwej) = deficyt typu.
+    {
+      const starNeeds = new Set();
+      for (const a of attackers){
+        if (!(a.isStar || a.inStarLine) || a.isCopy) continue;
+        const ac = _byKey(a.k);
+        if (ac) for (const t of _attackEnergyNeeds(ac)) starNeeds.add(t);
+      }
+      if (starNeeds.size){
+        let inNeeds = 0;
+        for (const t of starNeeds) inNeeds += energyByType.get(t) || 0;
+        const other = energyCount - inNeeds;
+        for (const t of starNeeds){
+          const cnt = energyByType.get(t) || 0;
+          if (cnt > 0 && cnt < 3 && other >= 4 && !skewedEnergyTypes.includes(t) && !missingEnergyTypes.includes(t)) skewedEnergyTypes.push(t);
+        }
+      }
+    }
+
     let pingReach = maxHpCut;
     for (const pc of pingCands){
       if (!pc.needTypes.size || [...pc.needTypes].some(t => basicETypes.has(t))){
@@ -2605,50 +2672,32 @@
     };
   }
 
-  function diagnoseDeck(keys){
-    const kMap = keys || {};
-    const cred = (typeof labCredibility === "function")
-      ? labCredibility(kMap)
-      : { total: _total(kMap), full: _total(kMap), partial: 0, raw: 0, pct: 100, grade: "high", issues: [] };
-    const senseRaw = _senseMap(kMap);
-    const senseIssues = [...senseRaw.entries()].map(([k, why]) => ({ k, name: _cardName(k), why }));
-
-    const hc = (typeof labHandCompare === "function") ? labHandCompare(kMap, kMap, 800) : null;
-    const brickStats = _handBrickStats(kMap, 800);
-    if (hc && hc.a){
-      brickStats.noBasicPct = hc.a.mulliganPct;
-      brickStats.avgBasics = hc.a.avgBasics;
-    }
-
-    const ctx = _deckCtx(kMap);
-    const hpInfo = _hpAnalysis(ctx);
-    const mainAtk = hpInfo.mainAtk;
-    const bestDmg = hpInfo.bestDmg;
-    const thresholds = hpInfo.thresholds;
-    const nearMisses = hpInfo.nearMisses;
-
+  /* v3.2: objawy talii liczone z kontekstu (ctx) — wspólne dla diagnozy i oceny kandydatów (brickStats opcjonalne). */
+  function _buildSymptoms(ctx, hpInfo, brickStats){
     const symptoms = [];
+    const mainAtk = hpInfo.mainAtk, bestDmg = hpInfo.bestDmg, nearMisses = hpInfo.nearMisses;
+    const bs = brickStats || { noBasicPct: 0, noSupPct: 0, noEnePct: 0 };
     const addSym = (group, severity, code, title, detail) => {
       symptoms.push({ group, severity, code, title, detail });
     };
 
-    if (brickStats.noBasicPct >= 15 || ctx.basicCount < 7){
-      addSym("konsystencja", 3, "low_basics", "Wysokie ryzyko mulliganu", `Brak Basiców w ${brickStats.noBasicPct}% rozdań (${ctx.basicCount} Basiców).`);
+    if (bs.noBasicPct >= 15 || ctx.basicCount < 7){
+      addSym("konsystencja", 3, "low_basics", "Wysokie ryzyko mulliganu", `Brak Basiców w ${bs.noBasicPct}% rozdań (${ctx.basicCount} Basiców).`);
     }
-    if (ctx.strongSupCount < 6 || brickStats.noSupPct >= 25 || ctx.supCount < 8){
+    if (ctx.strongSupCount < 6 || bs.noSupPct >= 25 || ctx.supCount < 8){
       const detail = ctx.weakSupCount > 0 && ctx.supCount >= 8
         ? `Tylko ${ctx.strongSupCount} silnych Supporterów (${ctx.weakSupCount} słabych typu draw-3/heal).`
-        : `Brak Supportera lub szukania T1 w ${brickStats.noSupPct}% rozdań (${ctx.strongSupCount}/${ctx.supCount} mocnych Supporterów).`;
+        : `Brak Supportera lub szukania T1 w ${bs.noSupPct}% rozdań (${ctx.strongSupCount}/${ctx.supCount} mocnych Supporterów).`;
       addSym("konsystencja", 3, "low_sup", "Za mało mocnych Supporterów / szukania", detail);
     }
-    if (brickStats.noEnePct >= 30 || ctx.energyCount < 6){
-      addSym("konsystencja", 2, "low_ene", "Ryzyko braku Energii T1", `Brak Energii w ręce startowej w ${brickStats.noEnePct}% rozdań (${ctx.energyCount} Energii).`);
+    if (bs.noEnePct >= 30 || ctx.energyCount < 6){
+      addSym("konsystencja", 2, "low_ene", "Ryzyko braku Energii T1", `Brak Energii w ręce startowej w ${bs.noEnePct}% rozdań (${ctx.energyCount} Energii).`);
     }
     if (ctx.deadEnergyTypes.length > 0){
       addSym("konsystencja", 3, "dead_energy", "Martwa Energia niepasującego typu", `Żaden Pokémon w talii nie używa: ${ctx.deadEnergyTypes.join(", ")}.`);
     }
     if (ctx.missingEnergyTypes.length > 0 || ctx.skewedEnergyTypes.length > 0){
-      const miss = ctx.missingEnergyTypes.concat(ctx.skewedEnergyTypes.map(t => `${t} (tylko 1)`));
+      const miss = ctx.missingEnergyTypes.concat(ctx.skewedEnergyTypes.map(t => `${t} (za mało kopii)`));
       addSym("konsystencja", 3, "missing_energy_type", "Brak wymaganego typu Energii", `Ataki/zdolności wymagają więcej Energii typu: ${miss.join(", ")}.`);
     }
     if (ctx.energyCount > (ctx.hasEnergyTurbo ? 14 : 12)){
@@ -2685,6 +2734,32 @@
       addSym("ochrona", 1, "low_protect", "Brak ochrony Ławki", "Brak kart ochrony Ławki, zwiększenia HP lub kontroli obrażeń przy małych Basicach.");
     }
 
+    return symptoms;
+  }
+
+  function diagnoseDeck(keys){
+    const kMap = keys || {};
+    const cred = (typeof labCredibility === "function")
+      ? labCredibility(kMap)
+      : { total: _total(kMap), full: _total(kMap), partial: 0, raw: 0, pct: 100, grade: "high", issues: [] };
+    const senseRaw = _senseMap(kMap);
+    const senseIssues = [...senseRaw.entries()].map(([k, why]) => ({ k, name: _cardName(k), why }));
+
+    const hc = (typeof labHandCompare === "function") ? labHandCompare(kMap, kMap, 800) : null;
+    const brickStats = _handBrickStats(kMap, 800);
+    if (hc && hc.a){
+      brickStats.noBasicPct = hc.a.mulliganPct;
+      brickStats.avgBasics = hc.a.avgBasics;
+    }
+
+    const ctx = _deckCtx(kMap);
+    const hpInfo = _hpAnalysis(ctx);
+    const mainAtk = hpInfo.mainAtk;
+    const bestDmg = hpInfo.bestDmg;
+    const thresholds = hpInfo.thresholds;
+    const nearMisses = hpInfo.nearMisses;
+
+    const symptoms = _buildSymptoms(ctx, hpInfo, brickStats);
     symptoms.sort((a, b) => b.severity - a.severity);
     const targetGroups = [];
     for (const s of symptoms){
@@ -2794,6 +2869,152 @@
   }
 
   /* ---------- C. Mutacje pakietowe (dynamicznie odkrywane PMI/Lift + semantyka CARDS) ---------- */
+  /* ---------- v3.2: plan Energii, bezpieczne cięcia, postęp deficytów ---------- */
+  function _energyStats(deckMap){
+    let totE = 0, totB = 0;
+    const byET = new Map();
+    for (const [kk, qq] of Object.entries(deckMap || {})){
+      if (qq <= 0) continue;
+      const cc = _byKey(kk);
+      if (!cc) continue;
+      if (cc.c === "E"){
+        totE += qq;
+        if (cc.basicE){
+          const et = _getBasicEnergyType(cc);
+          if (et) byET.set(et, (byET.get(et) || 0) + qq);
+        }
+      } else if (cc.c === "P" && cc.stage === "Basic"){
+        totB += qq;
+      }
+    }
+    return { totE, totB, byET };
+  }
+
+  // Budżet Energii wyliczany z kosztów ataków głównych atakujących (bez nazw kart): dolny próg całości i minimum kopii każdego wymaganego typu.
+  function _energyPlan(ctx){
+    const minByType = new Map();
+    let maxCost = 1;
+    for (const a of (ctx.attackers || [])){
+      if (a.isCopy) continue;
+      const prim = a.isStar || a.inStarLine || (a.qty >= 2 && (a.dmg >= 60 || a.isEx));
+      if (!prim) continue;
+      const c = _byKey(a.k);
+      if (!c || !Array.isArray(c.at)) continue;
+      let best = null, bd = -1;
+      for (const at of c.at){
+        const d = parseInt(String(at && at.d || "0"), 10) || 0;
+        if (at && Array.isArray(at.cost) && d > bd){ bd = d; best = at; }
+      }
+      if (!best) continue;
+      maxCost = Math.max(maxCost, best.cost.length);
+      const cnt = {};
+      for (const t of best.cost){ if (t && t !== "Colorless") cnt[t] = (cnt[t] || 0) + 1; }
+      for (const [t, n] of Object.entries(cnt)) minByType.set(t, Math.max(minByType.get(t) || 0, 3 + 2 * (n - 1)));
+    }
+    for (const t of (ctx.neededAbilityTypes || [])) if (!minByType.has(t)) minByType.set(t, 2);
+    const floor = Math.max(8, Math.min(11, 4 + 2 * maxCost));
+    const ceil = ctx.hasEnergyTurbo ? 14 : 12;
+    return { floor, ceil, minByType, maxCost };
+  }
+
+  function _preEvoCount(byName, c){
+    return c && c.ev ? (byName[_canonName(c.ev)] || 0) : 0;
+  }
+
+  // Linie ewolucyjne: żadna ewolucja nie traci poprzednika (ani nie schodzi poniżej połowy jej kopii), o ile baza nie była już zepsuta.
+  function _lineSafe(baseByName, vKeys){
+    const vBy = _qtyByName(vKeys);
+    for (const [nm, q] of Object.entries(vBy)){
+      if (q <= 0) continue;
+      const k = _evoGraph().keyByName.get(nm);
+      const c = k ? _byKey(k) : null;
+      if (!c || c.c !== "P" || !c.ev) continue;
+      const preB = baseByName[_canonName(c.ev)] || 0;
+      if (preB <= 0) continue;
+      const preV = vBy[_canonName(c.ev)] || 0;
+      if (preV < Math.min(preB, Math.ceil(q / 2))) return false;
+    }
+    return true;
+  }
+
+  function _symptomProgress(code, b, a){
+    const clip = (x) => Math.max(0, Math.min(1, x));
+    const deadCopies = (x) => (x.deadEnergyTypes || []).reduce((s, t) => s + (x.energyByType.get(t) || 0), 0);
+    switch (code){
+      case "low_basics": return clip((a.basicCount - b.basicCount) / Math.max(1, 7 - b.basicCount));
+      case "low_sup": return clip(((a.strongSupCount - b.strongSupCount) + 0.25 * (a.supCount - b.supCount)) / Math.max(1, 6 - b.strongSupCount));
+      case "low_ene": return clip((a.energyCount - b.energyCount) / Math.max(1, 6 - b.energyCount));
+      case "dead_energy": return clip((deadCopies(b) - deadCopies(a)) / Math.max(1, deadCopies(b)));
+      case "missing_energy_type": {
+        // typy potrzebne atakującemu z linii gwiazdy ważą podwójnie (bez nich talia w ogóle nie atakuje)
+        const star = new Set();
+        for (const at of (b.attackers || [])){
+          if (!(at.isStar || at.inStarLine) || at.isCopy) continue;
+          const ac = _byKey(at.k);
+          if (ac) for (const t of _attackEnergyNeeds(ac)) star.add(t);
+        }
+        const wOf = (t) => star.has(t) ? 2 : 1;
+        const tb = b.missingEnergyTypes.concat(b.skewedEnergyTypes);
+        const stillA = new Set(a.missingEnergyTypes.concat(a.skewedEnergyTypes));
+        let tot = 0, fixed = 0;
+        for (const t of tb){ tot += wOf(t); if (!stillA.has(t)) fixed += wOf(t); }
+        return clip(fixed / Math.max(1, tot));
+      }
+      case "bloated_energy": return clip((b.energyCount - a.energyCount) / Math.max(1, b.energyCount - (b.hasEnergyTurbo ? 14 : 12)));
+      case "low_search": return clip((a.pokeSearchCount - b.pokeSearchCount) / Math.max(1, 5 - b.pokeSearchCount));
+      case "hp_gap": return clip((a.dmgBoostCount - b.dmgBoostCount) / 2);
+      case "low_gust": return clip((a.gustCount - b.gustCount) / Math.max(1, 2 - b.gustCount));
+      case "broken_evo":
+      case "slow_evo": {
+        // strukturalna kompletność linii (Stage 1 względem Stage 2; Basic względem Stage 1) ważniejsza niż samo szukanie ewolucji
+        const struct = (x) => {
+          let sc = 0;
+          for (const l of x.evoLines){
+            sc += l.hasStage2
+              ? Math.min(1, (l.s1Count + Math.min(x.evoSkipCount, 1)) / Math.max(2, l.s2Count))
+              : Math.min(1, l.basicCount / Math.max(1, Math.min(l.s1Count, 3)));
+          }
+          return x.evoLines.length ? sc / x.evoLines.length : 1;
+        };
+        const sb = struct(b), sa = struct(a);
+        const structGain = (sa - sb) / Math.max(0.15, 1 - sb);
+        return clip(structGain + 0.15 * Math.max(0, a.evoAccelCount - b.evoAccelCount));
+      }
+      case "evo_search": return clip((a.pokeSearchCount - b.pokeSearchCount) / Math.max(1, 6 - b.pokeSearchCount));
+      case "low_switch": return clip((a.retreatCount - b.retreatCount) / Math.max(1, 2 - b.retreatCount));
+      case "low_protect": return clip(a.protectionCount - b.protectionCount);
+      default: return 0;
+    }
+  }
+
+  // Zysk kandydata względem deficytów z diagnozy (ważone ciężarem i kolejnością) + kary za nowe objawy.
+  // Waga krytyczności deficytu (v3.2): to, co uniemożliwia grę (brak typu Energii atakującego, rozbita linia, mulligan), idzie przed kosmetyką.
+  const DEFICIT_CRIT = {
+    missing_energy_type: 6, broken_evo: 7, slow_evo: 6, low_basics: 5, low_ene: 4, low_sup: 4,
+    dead_energy: 3.5, low_gust: 3, low_search: 3, hp_gap: 3, bloated_energy: 1, low_switch: 2, evo_search: 2, low_protect: 1
+  };
+  function _critOf(s){ return DEFICIT_CRIT[s.code] != null ? DEFICIT_CRIT[s.code] : s.severity; }
+
+  function _deficitGain(bCtx, bSyms, aCtx, aSyms){
+    const order = bSyms.map((s, i) => ({ s, i })).sort((x, y) => (_critOf(y.s) - _critOf(x.s)) || (x.i - y.i)).map(x => x.s);
+    const after = new Map(aSyms.map(s => [s.code, s]));
+    let score = 0;
+    const fixes = [];
+    const prog = {};
+    order.forEach((s, i) => {
+      const w = _critOf(s) * 3 + (order.length - i) * 0.6;
+      // linie ewolucyjne oceniamy strukturalnie (Stage 1 > samo szukanie), więc zniknięcie objawu nie daje automatycznie pełnych punktów
+      const structural = s.code === "broken_evo" || s.code === "slow_evo";
+      const p = structural ? _symptomProgress(s.code, bCtx, aCtx) : (after.has(s.code) ? Math.min(0.8, _symptomProgress(s.code, bCtx, aCtx)) : 1);
+      prog[s.code] = p;
+      if (p >= 0.5) fixes.push(s.code);
+      score += w * p;
+    });
+    const baseCodes = new Set(bSyms.map(s => s.code));
+    for (const s of aSyms) if (!baseCodes.has(s.code)) score -= _critOf(s) * 4;
+    return { score, fixes, prog, order: order.map(s => s.code) };
+  }
+
   function packageMutants(keys, locks, n, opts){
     const count = Math.max(0, Math.floor(Number(n) || 0));
     if (!count) return [];
@@ -2812,6 +3033,37 @@
     const bad0 = _senseMap(base);
     const out = [];
     const seen = new Set([_sig(base)]);
+
+    // v3.2: plan Energii, cele ochronne i diagnoza bazy (do twardej hierarchii cięć i rankingu wg deficytów)
+    const plan = _energyPlan(ctx);
+    const baseE = _energyStats(base);
+    const baseByName = _qtyByName(base);
+    const baseSyms = _buildSymptoms(ctx, _hpAnalysis(ctx), null);
+    const basePlay = _t1PlayExact(base);
+    const guardMin = {
+      gust: Math.min(ctx.gustCount, 2),
+      pokeSearch: Math.min(ctx.pokeSearchCount, 5),
+      strongSup: Math.min(ctx.strongSupCount, 6),
+      retreat: Math.min(ctx.retreatCount, 2),
+      evoAccel: ctx.hasStage2 ? Math.min(ctx.evoAccelCount, 4) : 0,
+      basics: Math.min(ctx.basicCount, 7),
+      // v3.2: pomiary Gym pokazują, że cięcie Energii prawie zawsze szkodzi — tniemy ją tylko znacznie ponad budżet (nie poniżej 15, z turbo 16)
+      energy: Math.min(ctx.energyCount, Math.max(plan.floor, ctx.hasEnergyTurbo ? 16 : 15))
+    };
+    // Czy po zamianie talia nie traci krytycznych ról / minimum Energii / spójności linii (nie pogarsza istniejących deficytów)?
+    const cutSafe = (vt) => {
+      const st = _energyStats(vt);
+      if (st.totE < guardMin.energy) return false;
+      for (const [t, minN] of plan.minByType){
+        if ((st.byET.get(t) || 0) < Math.min(baseE.byET.get(t) || 0, minN)) return false;
+      }
+      if (st.totB < guardMin.basics) return false;
+      if (!_lineSafe(baseByName, vt)) return false;
+      const x = _deckCtx(vt);
+      if (x.gustCount < guardMin.gust || x.pokeSearchCount < guardMin.pokeSearch || x.strongSupCount < guardMin.strongSup) return false;
+      if (x.retreatCount < guardMin.retreat || x.evoAccelCount < guardMin.evoAccel) return false;
+      return true;
+    };
 
     const removable = Object.entries(base)
       .filter(([k, q]) => q > 0 && !effLocks[k] && catOkFn(k))
@@ -2898,8 +3150,10 @@
     const starLineActive = ctx.starLineNames && ctx.starLineNames.size > 0 &&
       Object.keys(effLocks).some(k => effLocks[k] && _byKey(k) && ctx.starLineNames.has(_canonName(_byKey(k).n)));
 
-    const maxTries = Math.max(count * 25, candidates.length * 6);
-    for (let attempt = 0; out.length < count && attempt < maxTries; attempt++){
+    const gatherN = Math.max(count * 3, 24, Math.min(candidates.length, 80)); // v3.2: każdy pakiet dostaje szansę (ranking wg deficytów wybiera z całej puli)
+    const maxTries = Math.max(gatherN * 8, candidates.length * 6, 200);
+    const firstPass = Math.min(candidates.length, 160);
+    for (let attempt = 0; (attempt < firstPass || out.length < gatherN) && attempt < maxTries; attempt++){
       const entry = candidates[attempt % candidates.length];
       const v = Object.assign({}, base);
       const addedKeys = [];
@@ -2938,128 +3192,78 @@
         }
       }
 
-      const curTotals = (deckMap) => {
-        let totE = 0, totB = 0;
-        const byET = new Map();
-        for (const [kk, qq] of Object.entries(deckMap)){
-          if (qq <= 0) continue;
-          const cc = _byKey(kk);
-          if (!cc) continue;
-          if (cc.c === "E"){
-            totE += qq;
-            if (cc.basicE){
-              const et = _getBasicEnergyType(cc);
-              if (et) byET.set(et, (byET.get(et) || 0) + qq);
-            }
-          } else if (cc.c === "P" && cc.stage === "Basic"){
-            totB += qq;
+      // v3.2: twarda hierarchia cięć — (0) martwe karty z senseIssues, (1) słabe Trenerzy (1-ofy, nadmiar draw-3/heal),
+      // (2) Energia ponad budżet (lub martwy typ), (3) tech/reszta. Wszystko pod strażnikiem (cutSafe).
+      const jit = attempt < candidates.length ? 0.02 : 0.4;
+      const cutScore = (k, stNow) => {
+        const c = _byKey(k);
+        if (!c) return -1;
+        const wt = prior.scoreOf(k).weight || 0;
+        if (bad0.has(k) && c.c !== "P") return 1000 + (c.c === "T" ? 20 : 0);
+        if (c.c === "E"){
+          const et = c.basicE ? _getBasicEnergyType(c) : null;
+          const eCnt = et ? (stNow.byET.get(et) || 0) : 0;
+          const addedType = et && entry.resolved.some(r => r.c && r.c.basicE && _getBasicEnergyType(r.c) === et);
+          if (c.basicE){
+            if (et && ctx.deadEnergyTypes.includes(et) && !addedType) return 900 + eCnt;
+            // dokładanie Energii przy talii już ponad budżetem: zamiana typ za typ (nadmiarowy typ schodzi przed słabymi Trenerami)
+            if (entry.isEnergyAdd && !addedType && eCnt >= 5 && eCnt > (plan.minByType.get(et) || 0) + 1) return (stNow.totE >= plan.ceil ? 870 : 560) + eCnt;
+            if (stNow.totE > plan.ceil && !addedType && eCnt > Math.max(plan.minByType.get(et) || 0, 3)) return 600 + eCnt;
+            return -1;
           }
+          return stNow.totE > plan.ceil ? 450 : -1;
         }
-        return { totE, totB, byET };
-      };
-
-      const isDeadEnergyKey = (k, c) => {
-        if (!c || !c.basicE) return false;
-        const et = _getBasicEnergyType(c);
-        return !!(et && ctx.deadEnergyTypes.includes(et));
+        if (c.c === "T"){
+          const tq = _trainerQuality(c);
+          if (tq.weakness >= 20) return 800 + tq.weakness + (c.sub === "Supporter" ? 4 : 0) + Math.max(0, 6 - wt * 3);
+          if (tq.tier >= 3) return 40 / (0.5 + wt);
+          return 250 + Math.min(40, (12 + tq.weakness) / (0.3 + wt));
+        }
+        if (c.c === "P"){
+          const keepPenalty = c.stage === "Basic" ? 1.5 : 2.5;
+          return 100 + 40 / (0.5 + wt + keepPenalty) + ((baseByName[_canonName(c.n)] || 0) === 1 ? 6 : 0);
+        }
+        return 5;
       };
 
       let innerGuard = 0;
+      let cutFail = false;
       while (needRem > 0 && innerGuard++ < 30){
-        const stNow = curTotals(v);
-        const poolRem = Object.entries(v)
-          .filter(([k, q]) => {
-            if (q <= 0 || addedSet.has(k) || effLocks[k] || !catOkFn(k)) return false;
-            const c = _byKey(k);
-            if (!c) return false;
-            // Protect existing ACE SPEC (unless dead in senseIssues)
-            if (c.ace && !bad0.has(k)) return false;
-            // Protect star evolution line Pokémon from removal while line lock is active
-            if (starLineActive && c.c === "P" && ctx.starLineNames.has(_canonName(c.n))) return false;
-            // Protect minimum playable copies of needed Basic Energy types
-            if (c.basicE){
-              const et = _getBasicEnergyType(c);
-              if (et && ctx.neededEnergyTypes.has(et) && (stNow.byET.get(et) || 0) <= 2) return false;
-              if (stNow.totE <= 6 && !isDeadEnergyKey(k, c)) return false;
-              if (isDeadEnergyKey(k, c) && stNow.totE <= 5 && ctx.specialEnergyCount < 4) return false;
-            }
-            // Avoid dropping Basics below 7 unless no other option exists
-            if (c.c === "P" && c.stage === "Basic" && stNow.totB <= 7) return false;
-            return true;
-          })
-          .map(([k]) => {
-            const c = _byKey(k);
-            const wt = prior.scoreOf(k).weight || 0;
-            const isDead = bad0.has(k) && c && c.c !== "P";
-            let remScore = 0;
-            if (isDead){
-              // Prioritize dead Trainers & dead Energies from senseIssues first!
-              remScore = c.c === "T" ? 130 : (stNow.totE > 6 ? 120 : 25);
-            } else if (c && c.basicE && (entry.isEnergyAdd || stNow.totE > (ctx.hasEnergyTurbo ? 14 : 12))){
-              const et = _getBasicEnergyType(c);
-              const eCnt = et ? (stNow.byET.get(et) || 0) : 0;
-              const isAddedType = entry.resolved.some(r => r.c && r.c.basicE && _getBasicEnergyType(r.c) === et);
-              if (!isAddedType && ((entry.isEnergyAdd && eCnt >= 5) || (stNow.totE > (ctx.hasEnergyTurbo ? 14 : 12) && eCnt >= 6))){
-                remScore = (entry.isEnergyAdd ? 115 : 88) + Math.min(25, (eCnt - 4) * 3);
-              } else if (eCnt >= 10){
-                remScore = 82 + (eCnt - 10) * 3;
-              } else {
-                remScore = 2 / (0.4 + wt);
-              }
-            } else if (c && c.c === "T"){
-              const tq = _trainerQuality(c);
-              if (tq.weakness >= 20){
-                remScore = 50 + tq.weakness + Math.max(0, 10 - wt * 4);
-              } else if (tq.tier >= 3){
-                remScore = Math.max(0.2, 3 / (0.5 + wt));
-              } else {
-                remScore = (12 + tq.weakness) / (0.3 + wt);
-              }
-            } else if (c && c.basicE){
-              const et = _getBasicEnergyType(c);
-              const eCnt = et ? (stNow.byET.get(et) || 0) : 0;
-              if (eCnt >= 10){
-                remScore = 60 + (eCnt - 10) * 3;
-              } else {
-                remScore = 2 / (0.4 + wt);
-              }
-            } else {
-              const keepPenalty = (c && c.c === "P" && c.stage === "Basic") ? 1.5 : (c && c.c === "P" ? 2.5 : 0.2);
-              remScore = 4 / (0.2 + wt + keepPenalty);
-            }
-            return { k, score: remScore * (0.88 + rng() * 0.24) };
-          });
-        if (!poolRem.length){
-          // Fallback without Basic>=7 / totE<=6 guard only if no dead/filler exists
-          const fallback = Object.entries(v)
-            .filter(([k, q]) => {
-              if (q <= 0 || addedSet.has(k) || effLocks[k] || !catOkFn(k)) return false;
-              const c = _byKey(k);
-              if (!c) return false;
-              if (c.ace && !bad0.has(k)) return false;
-              if (starLineActive && c.c === "P" && ctx.starLineNames.has(_canonName(c.n))) return false;
-              if (c.c === "P" && c.stage === "Basic" && stNow.totB <= 1) return false;
-              return true;
-            })
-            .map(([k]) => ({ k, score: 1 / (0.2 + (prior.scoreOf(k).weight || 0)) }));
-          if (!fallback.length) break;
-          fallback.sort((a, b) => b.score - a.score);
-          const pick = fallback[0].k;
-          v[pick]--;
-          if (!v[pick]) delete v[pick];
-          removedKeys.push(pick);
-          needRem--;
-          continue;
+        const stNow = _energyStats(v);
+        const curPlay = _t1PlayExact(v);
+        const ranked = [];
+        for (const [k, q] of Object.entries(v)){
+          if (q <= 0 || addedSet.has(k) || effLocks[k] || !catOkFn(k)) continue;
+          const c = _byKey(k);
+          if (!c) continue;
+          if (c.ace && !bad0.has(k)) continue;
+          if (starLineActive && c.c === "P" && ctx.starLineNames.has(_canonName(c.n))) continue;
+          let sc = cutScore(k, stNow);
+          if (sc < 0) continue;
+          if (c.c === "T" || c.c === "P"){
+            // v3.2: nie tnij ról, od których zależy T1 (Supporter / szukanie / Basic), jeśli jest co ciąć bez utraty grywalności ręki
+            const vt = Object.assign({}, v);
+            vt[k]--;
+            if (!vt[k]) delete vt[k];
+            sc -= 60 * Math.max(0, curPlay - _t1PlayExact(vt));
+          }
+          ranked.push({ k, score: sc * (1 - jit / 2 + rng() * jit) });
         }
-        poolRem.sort((a, b) => b.score - a.score);
-        const topPick = poolRem[0].score >= 40
-          ? poolRem[0].k
-          : poolRem[Math.min(poolRem.length - 1, Math.floor(rng() * Math.min(2, poolRem.length)))].k;
-        v[topPick]--;
-        if (!v[topPick]) delete v[topPick];
-        removedKeys.push(topPick);
+        ranked.sort((x, y) => y.score - x.score);
+        let chosen = null;
+        for (const r of ranked){
+          const vt = Object.assign({}, v);
+          vt[r.k]--;
+          if (!vt[r.k]) delete vt[r.k];
+          if (cutSafe(vt)){ chosen = r.k; break; }
+        }
+        if (!chosen){ cutFail = true; break; }
+        v[chosen]--;
+        if (!v[chosen]) delete v[chosen];
+        removedKeys.push(chosen);
         needRem--;
       }
+      if (cutFail) continue;
 
       if (removedKeys.length !== addedKeys.length) continue;
       const sig = _sig(v);
@@ -3081,6 +3285,18 @@
         continue;
       }
 
+      // v3.2: odrzuć zamiany tworzące nowy poważny objaw (np. brak Energii, gustu, rozbita linia) i policz zysk wg deficytów
+      const aCtx = _deckCtx(v);
+      const aSyms = _buildSymptoms(aCtx, _hpAnalysis(aCtx), null);
+      const baseCodes = new Set(baseSyms.map(x => x.code));
+      const famOf = (cd) => (cd === "broken_evo" || cd === "slow_evo" || cd === "evo_search") ? "evo" : cd;
+      const baseFam = new Set(baseSyms.map(x => famOf(x.code)));
+      if (aSyms.some(x => !baseCodes.has(x.code) && !baseFam.has(famOf(x.code)) && _critOf(x) >= 3)) continue;
+      const gain = _deficitGain(ctx, baseSyms, aCtx, aSyms);
+      if (!cutSafe(v)) continue;
+      const playDelta = _t1PlayExact(v) - basePlay;
+      if (playDelta < -1.0) continue; // zamiana nie może pogarszać grywalności ręki otwierającej
+
       seen.add(sig);
       const ch = addedKeys.map((a, idx) => [removedKeys[idx], a]);
       out.push({
@@ -3092,13 +3308,51 @@
         group: entry.pkg.group,
         source: entry.pkg.source,
         lift: entry.pkg.lift,
-        support: entry.pkg.support
+        support: entry.pkg.support,
+        priority: entry.priority,
+        defScore: +gain.score.toFixed(2),
+        fixes: gain.fixes,
+        deficitOrder: gain.order,
+        playDelta: +playDelta.toFixed(2),
+        rankScore: gain.score * 2 + entry.priority * 0.35 + playDelta * 1.2
       });
     }
-    return out;
+    return _rankByDeficit(out, count);
+  }
+
+  // v3.2: ranking wg deficytów — #1 i #2 naprawiają najważniejsze deficyty z diagnozy (jeśli któryś kandydat to potrafi),
+  // reszta wg zysku + dotychczasowego priorytetu (meta/semantyka).
+  function _rankByDeficit(list, count){
+    const arr = list.slice().sort((a, b) => (b.rankScore - a.rankScore) || String(a.sig).localeCompare(String(b.sig)));
+    if (arr.length <= 1) return arr.slice(0, count);
+    const order = arr[0].deficitOrder || [];
+    const head = [];
+    const used = new Set();
+    for (const code of order){
+      if (head.length >= 2) break;
+      let best = null;
+      for (const c of arr){
+        if (used.has(c.sig) || !(c.fixes || []).includes(code)) continue;
+        if (!best || c.rankScore > best.rankScore) best = c;
+      }
+      if (best){ head.push(best); used.add(best.sig); }
+    }
+    if (head.length === 1){
+      const code = order.find(cd => (head[0].fixes || []).includes(cd));
+      const second = arr.find(c => !used.has(c.sig) && (c.fixes || []).includes(code));
+      if (second){ head.push(second); used.add(second.sig); }
+    }
+    const rest = arr.filter(c => !used.has(c.sig));
+    return head.concat(rest).slice(0, count);
   }
 
   /* ---------- E. Czytelne wyjaśnienie rekomendacji ---------- */
+  const SYMPTOM_PL = {
+    low_basics: "ryzyko mulliganu", low_sup: "za mało mocnych Supporterów", low_ene: "brak Energii T1", dead_energy: "martwa Energia",
+    missing_energy_type: "brakujący typ Energii", bloated_energy: "nadmiar Energii", low_search: "niskie wyszukiwanie",
+    hp_gap: "progi obrażeń", low_gust: "brak gustu", broken_evo: "rozbita linia ewolucji", slow_evo: "wolna linia ewolucji",
+    evo_search: "szukanie ewolucji", low_switch: "mobilność", low_protect: "ochrona Ławki"
+  };
   function explainSwap(baseKeys, candKeys, stats){
     const st = stats || {};
     const prior = st.prior || metaPrior(baseKeys);
@@ -3142,6 +3396,10 @@
 
     if (st.pkgName){
       parts.push(`pakiet: ${st.pkgName}`);
+    }
+    if (Array.isArray(st.fixes) && st.fixes.length){
+      const names = st.fixes.map(cd => SYMPTOM_PL[cd] || cd).slice(0, 3);
+      parts.push(`adresuje deficyt: ${names.join(", ")}`);
     }
     const diff = _diffList(baseKeys, candKeys);
     const removedTodo = diff.removed.some(it => _isTodo(it.k));
