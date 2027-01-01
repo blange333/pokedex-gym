@@ -1,11 +1,11 @@
-const BOTW_DEF={hmS:2,rtE:1,skA:0,skD:0,gcV:1,imV:0,tpV:1,mcN:0,mcD:0,mlV:0,laMl:1000,mcK:0,emV:1,emThr:0.01,bmV:1,bmThr:0.02,plAt:0,plB:0,plTg:0,sGust:12,sSalv:9,sSearch:6,sDraw:1,sAccel:4,sESearch:5,sSwitch:6,sMin:0.5,swRatio:1.3,retMax:9,atLine:60,atStep:30,atAct:25,atMiss:10,iDrawHand:8,bOther:8,atKO:0,atDoom:0,retDoom:0,bExLate:0,mSup:0,mGust:0,mRet:0,mItem:0,mAtk:0,mE:0,laPz:300,laHp:60,laE:12,laEvo:15,laNoAct:200,laHand:3,laTh:150,laThP:60,laTho:0.5,tgV:1,tgEvo:60,tgEng:40,tgE:15,mSpread:0,pmV:1,laMap:100,bsV:1,bsMin:150,ngV:1,ngMin:140,bSpr:0,bSprOther:2,bSprHp:70,skV:1,sSeek:10,hkV:1,dcV:1,zkV:1,sk2V:1,sqV:0,sqK:4,sqN:120,sqTop:8,sqL:6,sqM:0.01,sqZ:1.5,sqD:3,sqB:4,sqC:9,sqK2:3,sqE:4,sqR:3,sqKb:3,sqNb:330,sqW:0.5,sqZb:0.9,sqTR:5,sqLam:0.5,sqLA:0,sqFix:0,sqStrat:0,sqReplan:0,sqAtk:0,evV:1,vnV:0,bwV:1,polV:3}; /* la*: ocena pozycji w myśleniu do przodu (look 3) */
+const BOTW_DEF={hmS:2,rtE:1,skA:0,skD:0,gcV:1,imV:0,tpV:1,mcN:0,mcD:0,mlV:0,laMl:1000,mcK:0,emV:1,emThr:0.01,bmV:1,bmThr:0.02,plAt:0,plB:0,plTg:0,sGust:12,sSalv:9,sSearch:6,sDraw:1,sAccel:4,sESearch:5,sSwitch:6,sMin:0.5,swRatio:1.3,retMax:9,atLine:60,atStep:30,atAct:25,atMiss:10,iDrawHand:8,bOther:8,atKO:0,atDoom:0,retDoom:0,bExLate:0,mSup:0,mGust:0,mRet:0,mItem:0,mAtk:0,mE:0,laPz:300,laHp:60,laE:12,laEvo:15,laNoAct:200,laHand:3,laTh:150,laThP:60,laTho:0.5,tgV:1,tgEvo:60,tgEng:40,tgE:15,mSpread:0,pmV:1,laMap:100,bsV:1,bsMin:150,ngV:1,ngMin:140,bSpr:0,bSprOther:2,bSprHp:70,skV:1,sSeek:10,hkV:1,dcV:1,zkV:1,sk2V:1,sqV:0,sqK:4,sqN:120,sqTop:8,sqL:6,sqM:0.01,sqZ:1.5,sqD:3,sqB:4,sqC:9,sqK2:3,sqE:4,sqR:3,sqKb:3,sqNb:330,sqW:0.5,sqZb:0.9,sqTR:5,sqLam:0.5,sqLA:0,sqFix:0,sqStrat:0,sqReplan:0,sqAtk:0,evV:1,vnV:0,bwV:1,polV:3,vfV:1,hdV:1}; /* la*: ocena pozycji w myśleniu do przodu (look 3) */
 /* Paczka 3C: Policy Net (zgodny 1:1 z train_pol.py forward_q) */
 const POL_BK={ab:0,sup:1,evo:2,item:3,en:4,ret:5,atk:6,oth:7}, POL_ZERO_NUM=new Float64Array(7);
 function polEmbVec(ck){ const M=typeof POL_NET!=="undefined"?POL_NET:null; if(!M||!ck||ck.length!==M.n_ck) return null;
   const E=M.E, nC=M.n_ck, Wc=M.Wc, sWc=M.sWc, bc=M.bc, mu=M.mu_c, sd=M.sd_c, out=new Float64Array(E);
   for(let j=0;j<E;j++){ let acc=0, off=j*nC; for(let i=0;i<nC;i++) acc+=Wc[off+i]*(((+ck[i]||0)-mu[i])/sd[i]); const v=acc*sWc+bc[j]; out[j]=v>0?v:0; }
   return out; }
-function polStatePrep(s){ const M=POL_NET, HS=M.HS, H2=M.H2, nS=M.n_s, Ws=M.Ws, sWs=M.sWs, bs=M.bs, mu=M.mu_s, sd=M.sd_s, hs=new Float64Array(HS);
+function polStatePrep(s){ const M=POL_NET, HS=M.HS, H2=M.H2, nS=Math.min(M.n_s,86), Ws=M.Ws, sWs=M.sWs, bs=M.bs, mu=M.mu_s, sd=M.sd_s, hs=new Float64Array(HS);
   for(let j=0;j<HS;j++){ let acc=0, off=j*nS; for(let i=0;i<nS;i++) acc+=Ws[off+i]*((s[i]-mu[i])/sd[i]); const v=acc*sWs+bs[j]; hs[j]=v>0?v:0; }
   const W2=M.W2, sW2=M.sW2, b2=M.b2, row=HS*3, p2s=new Float64Array(H2), W2eff=new Float64Array(H2*HS);
   for(let j=0;j<H2;j++){ const off=j*row; let acc=0; for(let k=0;k<HS;k++){ const hk=hs[k]; acc+=W2[off+k]*hk; W2eff[j*HS+k]=sW2*(W2[off+HS+k]+W2[off+2*HS+k]*hk); } p2s[j]=b2[j]+sW2*acc; }
@@ -692,6 +692,24 @@ function healBoth(p,n){ for(const q of [p,P[1-p.i]]) for(const g of all(q)) if(g
   function seekDeck(p){ if(p._skd==null) p._skd=[p.deck,p.hand,p.discard,p.prizes].flat().concat(all(p).map(f=>f.c)).some(c=>c&&c.c==="P"&&(c._atks||[]).some(a=>atkFx(a).seek)); return p._skd; }
   function sk2On(p){ return p.W.sk2V&&!(p.oo&&p.oo.sk2); }
   function imZero(p,f,a){ const o=P[1-p.i]; if(!o||!o.act||!(a.base>0)) return false; let x=1; try{ x=dmgOf(f,a,o.act,p,o); if(x>0&&o.act.c.ab&&!wtOff(o.act)&&(f.c.ex||f.c.mega)&&o.act.c.ab.some(z=>/^Prevent all damage done to this Pokémon by attacks from your opponent\x27s Pokémon ex/i.test(z.e||""))) x=0; }catch(e){} return x<=0; } /* E6: imV */
+  /* ===== hdV: trudne archetypy – pełne wykorzystanie tury (tylko struktura karty i stanu, zero nazw kart) ===== */
+  const hdOn=p=>!!(p&&p.W&&p.W.hdV);
+  const hdOwnOk=(c,f)=>!(typeof c._owner==="string"&&c._owner&&!f.c.n.startsWith(c._owner+" "));
+  function hdTry(f,add,rem,fn){ const a0=f.att,e0=f.e; f.att=a0.filter(x=>x!==rem).concat(add?[add]:[]); f.e=f.att.flatMap(x=>provOn(x,f.c)); try{ return fn(); } finally{ f.att=a0; f.e=e0; } } /* stan po dołożeniu/zdjęciu karty Energii, bez śladu */
+  function hdGain(p,f,c){ /* ile daje karta Energii c na f: 0 = nie przybliża żadnego opłacalnego ataku */
+    if(!f||!c||c.c!=="E"||!hdOwnOk(c,f)) return 0; const o=P[1-p.i]; let best=0;
+    for(const a of atks(f)){ const n0=eNeed(f,a); if(n0<=0||!skPay(p,f,a)) continue; const n1=hdTry(f,c,null,()=>eNeed(f,a)); if(n1>=n0) continue;
+      let x=0; try{ x=o&&o.act?dmgOf(f,a,o.act,p,o)||0:0; }catch(e){} best=Math.max(best,100+Math.min(300,Math.max(x,aPot(a,p)||0))*0.5+(n1===0?120:0)-n1*30+(f===p.act?40:0)+(li(p,f.c)>=0?20:0)); }
+    return best; }
+  function hdAttach(p){ /* cel wybrany przez bota nie może przyjąć żadnej Energii z ręki – nie marnuj przyłączenia */
+    const E=[...new Set(p.hand.filter(c=>c&&c.c==="E"))]; if(!E.length) return null; const ok=f=>f&&f.noAtt!==T&&!RUL.cant("energy_attach",{tp:p,tf:f}); let b=null,bv=0;
+    for(const f of all(p)) if(ok(f)) for(const c of E){ const v=hdGain(p,f,c); if(v>bv){ bv=v; b={f,c}; } }
+    if(!b&&ok(p.act)&&p.bench.length&&p.ret!==T){ const o=P[1-p.i], n=bestAtk(p.act,p,o); if(!(n&&n.x>0)&&rcOf(p.act)>p.act.e.length&&p.bench.some(g=>(bestAtk(g,p,o)||{x:0}).x>0)){ const c=E.find(x=>hdOwnOk(x,p.act)); if(c) b={f:p.act,c}; } } /* odblokuj wycofanie */
+    if(!b){ const c=E.find(x=>x.basicE); if(c&&all(p).some(g=>atkL(g).some(a=>{ const fx=atkFx(a); return fx.bolt&&!fx.boltSelf&&!fx.boltMax; }))){ const f=p.bench.filter(ok).sort((x,y)=>potential(y)-potential(x))[0]||(ok(p.act)?p.act:null); if(f) b={f,c}; } } /* paliwo ataku liczącego Energie w grze */
+    if(!b) return null; p.hand.splice(p.hand.indexOf(b.c),1); b.f.att.push(b.c); b.f.e=b.f.att.flatMap(x=>provOn(x,b.f.c)); return b.f; }
+  const hdLoses=c=>/shuffles? (?:your|their) hand|discards? (?:your|their) hand|your hand (?:into|on the bottom)/i.test(c&&c.e||""); /* Supporter, po którym ręka przepada */
+  function hdPrep(p,o){ for(const st of [()=>evolveAll(p,p.turns===1),()=>attachEnergy(p),()=>playTools(p),()=>playStadium(p,o)]){ if(OVER||!p.act||!o.act) break; st(); } }
+  function hdAgain(p,o){ for(const st of [()=>useAbilities(p),()=>playItems(p,o),()=>benchUp(p),()=>evolveAll(p,p.turns===1),()=>attachEnergy(p),()=>useAbilities(p),()=>playTools(p),()=>retreat(p,o)]){ if(OVER||!p.act||!o.act) break; st(); } } /* drugi przebieg: nowy Aktywny i dobrane karty mogą jeszcze coś dać */
   function attacker(p){ // na kogo dokładać Energię: najsilniejszy Pokémon z linii gwiazdy, potem Aktywny
     let best=null,bv=-1; for(const f of all(p)){ const a=topAtk(f,p); if(!a) continue; if(sk2On(p)&&deadAtk(p,f)) continue; const m=missing(f,a); if(!m.miss.length&&m.tot<=0) continue; const v=(p.W.skA&&atkFx(a).seek?p.W.skA:potential(f))+(li(p,f.c)>=0?p.W.atLine+li(p,f.c)*p.W.atStep:0)+(f===p.act?p.W.atAct:0)-m.tot*p.W.atMiss+botX(p,f,a)+(p.W.plAt&&p.S&&p.S.PLAN&&p.S.PLAN.at[f.c.n]?p.W.plAt*p.S.PLAN.at[f.c.n]:0)-(p.W.imV&&imZero(p,f,a)?p.W.imV:0); if(v>bv){bv=v;best=f;} } return best; }
   const aPot=(a,p)=>{ const fx=atkFx(a); return fx.seek&&p&&p.W.skA?p.W.skA:fx.perHand?fx.perHand*6:fx.perOH?fx.perOH*5:fx.perEAll?fx.perEAll*4:fx.copy?150:fx.salvo?fx.salvo.n*fx.salvo.d:fx.tt?50:fx.koCond?150:fx.koSix?100:fx.hack?15:fx.memLock?20:a.eff; };
@@ -1064,7 +1082,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
     if(laS){ best=p.LA.sup==="-"?null:p.hand.find(c=>c&&c.sub==="Supporter"&&c.n===p.LA.sup&&(!firstTurn||c._S.firstOK||fxFirstOk(p,c))&&trOk(p,c))||null; bv=1e9; } /* look 2 */
 /* @endif */
     if(LA_REC&&(LA_REC.sup==null||LA_REC.sup==="-")) LA_REC.sup=best&&bv>p.W.sMin?best.n:"-";
-    if(!best||bv<=p.W.sMin&&!p.czF) return; if(best.trfx){ fanTrBot(p,best); benchUp(p); return; } if(best.cz){ czBot(p,o,best,()=>playSupporter(p,o,firstTurn)); benchUp(p); return; } const c=best, S=c._S; if(S.amarys){ p.amaT=T; p.amaN=S.amarys; } /* seria 113 */ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); p.sup=T; p.supN=c.n; if(/^Team Rocket's/.test(c.n)) p.trT=T; if(/^Xerosic/.test(c.n)) p.xer=T; lg&&lg(`${esc(p.name)}: Supporter ${nm(c)}.`); if(quakeX(p,c)) return; /* seria 63 */
+    if(!best||bv<=p.W.sMin&&!p.czF) return; if(best.trfx){ fanTrBot(p,best); benchUp(p); return; } if(hdOn(p)&&!best.cz&&hdLoses(best)){ hdPrep(p,o); if(OVER||!p.act||!o.act||!p.hand.includes(best)) return; } if(best.cz){ czBot(p,o,best,()=>playSupporter(p,o,firstTurn)); benchUp(p); return; } const c=best, S=c._S; if(S.amarys){ p.amaT=T; p.amaN=S.amarys; } /* seria 113 */ p.hand.splice(p.hand.indexOf(c),1); p.discard.push(c); p.sup=T; p.supN=c.n; if(/^Team Rocket's/.test(c.n)) p.trT=T; if(/^Xerosic/.test(c.n)) p.xer=T; lg&&lg(`${esc(p.name)}: Supporter ${nm(c)}.`); if(quakeX(p,c)) return; /* seria 63 */
 /* @if cf11 */
     if(fxTrainer(p,o,c,0)){ if(!(window.FLOWX.last&&window.FLOWX.last.noBenchUp)) benchUp(p); return; } /* cf11 3.6bot: gust bez benchUp jak stary tor */ /* 4C */ if(CF41.id(c)){ cf41Run({p,o,c,hum:false,costSkip:false,kind:"trainer",name:nm(c)},{k:CF41.id(c),i:0},()=>{}); benchUp(p); return; } /* 41 */
 /* @else */
@@ -1105,7 +1123,7 @@ if(D.emma){ const L=P[1-p.i].hand.filter(c=>c&&c.c==="P"); lg&&lg(`… w ręce r
       return [Math.max(0,hpOf(f)-f.dmg),f.c._prizes||1,rc,f.att.length,(f.c.ab||[]).length?1:0,st===0?1:0,st===1?1:0,st===2?1:0,mx,br,f===p.act?1:0,pl[f.c.n]||0]; };
     const base=a3F(p,o).concat(a3F(o,p)), td=tc(d); let best=null, bv=p.W.emThr;
     for(const c of all(p)){ if(c===d||c.noAtt===T) continue; const v=gbrP(EN_GBR,base.concat(tc(c),td,[T])); if(v>bv){ bv=v; best=c; } } return best; } /* A3: model Energii */
-  function attachEnergy(p){ if(p.att===T) return; { const a=attacker(p), ta=a&&topAtk(a); if(!(p.oo&&p.oo.e)&&(!ta||missing(a,ta).tot===0)) for(const g of all(p)){ const Ad=g.c._S&&g.c._S.adrena; if(!Ad||g.e.some(u=>unitFits(u,Ad.type))) continue; const x=p.hand.find(y=>y&&y.basicE&&provOn(y,g.c).some(u=>unitFits(u,Ad.type))); if(!x) continue; p.hand.splice(p.hand.indexOf(x),1); g.att.push(x); g.e=g.att.flatMap(y=>provOn(y,g.c)); p.att=T; lg&&lg(`${esc(p.name)}: ${nm(x)} do ${nm(g.c)}.`); return; } } /* boty 05: Adrena-Brain */ const L=all(p); let f=(p.LA&&p.LA.e!=null&&L[p.LA.e])||(p.oo&&p.oo.e&&L.length>1?L[Math.floor(r()*L.length)]:attacker(p)||p.act); if(p.W.emV&&f&&!(p.LA&&p.LA.e!=null)&&!(p.oo&&p.oo.e)&&p.hand.some(c=>c&&c.c==="E")){ const q=emPick(p,f); if(q) f=q; } if(p.W.rtE&&p.act&&!(p.LA&&p.LA.e!=null)&&!(p.oo&&p.oo.e)&&p.ret!==T&&p.bench.length&&p.act.noAtt!==T){ const o=P[1-p.i]; let now=null; try{ now=bestAtk(p.act,p,o); }catch(e){} if(!now||!(now.x>0)){ let rc=99; try{ rc=rcOf(p.act); }catch(e){} const ready=p.bench.some(g=>{ let a=null; try{ a=bestAtk(g,p,o); }catch(e){} return a&&a.x>0; }); if(ready&&rc-p.act.e.length===1&&!p.hand.some(c=>c&&switchCard(c))) f=p.act; } } /* E8: rtE */ if(!f||f.noAtt===T) return; if(LA_REC) LA_REC.e=L.indexOf(f); /* look */ if(attachFrom(p,p.hand,f,null)){ p.att=T; const c=f.att[f.att.length-1]; lg&&lg(`${esc(p.name)}: ${nm(c)} do ${nm(f.c)}.`); gnawFx(p,f); if(!all(p).includes(f)) return;
+  function attachEnergy(p){ if(p.att===T) return; { const a=attacker(p), ta=a&&topAtk(a); if(!(p.oo&&p.oo.e)&&(!ta||missing(a,ta).tot===0)) for(const g of all(p)){ const Ad=g.c._S&&g.c._S.adrena; if(!Ad||g.e.some(u=>unitFits(u,Ad.type))) continue; const x=p.hand.find(y=>y&&y.basicE&&provOn(y,g.c).some(u=>unitFits(u,Ad.type))); if(!x) continue; p.hand.splice(p.hand.indexOf(x),1); g.att.push(x); g.e=g.att.flatMap(y=>provOn(y,g.c)); p.att=T; lg&&lg(`${esc(p.name)}: ${nm(x)} do ${nm(g.c)}.`); return; } } /* boty 05: Adrena-Brain */ const L=all(p); let f=(p.LA&&p.LA.e!=null&&L[p.LA.e])||(p.oo&&p.oo.e&&L.length>1?L[Math.floor(r()*L.length)]:attacker(p)||p.act); if(p.W.emV&&f&&!(p.LA&&p.LA.e!=null)&&!(p.oo&&p.oo.e)&&p.hand.some(c=>c&&c.c==="E")){ const q=emPick(p,f); if(q) f=q; } if(p.W.rtE&&p.act&&!(p.LA&&p.LA.e!=null)&&!(p.oo&&p.oo.e)&&p.ret!==T&&p.bench.length&&p.act.noAtt!==T){ const o=P[1-p.i]; let now=null; try{ now=bestAtk(p.act,p,o); }catch(e){} if(!now||!(now.x>0)){ let rc=99; try{ rc=rcOf(p.act); }catch(e){} const ready=p.bench.some(g=>{ let a=null; try{ a=bestAtk(g,p,o); }catch(e){} return a&&a.x>0; }); if(ready&&rc-p.act.e.length===1&&!p.hand.some(c=>c&&switchCard(c))) f=p.act; } } /* E8: rtE */ if(!f||f.noAtt===T) return; if(LA_REC) LA_REC.e=L.indexOf(f); /* look */ if(attachFrom(p,p.hand,f,null)||hdOn(p)&&(f=hdAttach(p))){ p.att=T; const c=f.att[f.att.length-1]; lg&&lg(`${esc(p.name)}: ${nm(c)} do ${nm(f.c)}.`); gnawFx(p,f); if(!all(p).includes(f)) return;
       const S=c&&!c.basicE&&c._S; if(S){ if(S.search&&/onto your Bench/i.test(c.e||"")) telep(p,c,f,false); else if(S.search){ fetchP(p,S.search); benchUp(p); } else if(S.draw&&!S.draw.cond) drawEff(p,S.draw); } } }
 /* @if fix_fossil */
 /* @if fix_fossil2 */
@@ -3230,22 +3248,50 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
     const mapW=Math.max(130,g("laMap")), pm=mapW*(laKoN(me,op.prizes.length)-laKoN(op,me.prizes.length));
     const th=thr(me.act,op.act,me,op), tho=thr(op.act,me.act,op,me);
     return pm+g("laPz")*(me.taken-op.taken)+side2(me,op)-side2(op,me)+th-g("laTho")*tho; }
-  function valFeat(pi){ const me=P[pi], op=P[1-pi];
+  /* vfV=2 (Filar 2 Krok 2A): 86 cech bazowych [0..85] bez zmian + 11 cech strukturalnych per strona (me: [86..96], op: [97..107]) = 108; zero nazw kart */
+  function valFeat(pi,ver){ const me=P[pi], op=P[1-pi], v2=(ver!=null?ver:((me.W&&me.W.vfV===2)||(op.W&&op.W.vfV===2)?2:1))===2;
+    const extra=[];
     const sideF=(q,o)=>{ const M=all(q), rm=roleMapOf(q), ac=q.act, hand=q.hand.filter(Boolean);
       let aHp=0,aHf=0,aPz=0,aRc=0,aAtt=0,aSt=0,aDmg=0,aKO=0,aU0=0;
       if(ac){ const mh=Math.max(1,hpOf(ac)); aHp=Math.max(0,mh-ac.dmg)/350; aHf=Math.max(0,mh-ac.dmg)/mh; aPz=(ac.c._prizes||1)/3; aRc=rcOf(ac)/4; aAtt=ac.att.length/5; aSt=(ac.c.stage==="Stage 2"?2:ac.c.stage==="Stage 1"?1:0)/2;
         const ba=bestAtk(ac,q,o); if(ba){ aDmg=Math.min(1.5,(ba.x||0)/300); aKO=ba.ko?1:0; aU0=sqAtkUseful(ac,ba.a)?1:0; } }
       let totHp=0,totE=0,rdy=0,nr1=0,maxBP=0,mp=0,emp=0,s1=0,s2=0,piv=0,och=0; const eng=new Set();
+      let bEnCnt=0,bEnSum=0,bDmgCnt=0,bMaxAtk=0;
       for(const f of M){ const mh=Math.max(1,hpOf(f)), hl=Math.max(0,mh-f.dmg), pz=f.c._prizes||1, ck=cechyKarty(f.c);
         totHp+=hl; totE+=f.att.length; if(pz>1) mp++; if(f.c.stage==="Stage 1") s1++; if(f.c.stage==="Stage 2") s2++;
         const ba=bestAtk(f,q,o), ta=topAtk(f,q), em=ta?eNeed(f,ta):9;
         if(ba&&(ba.x>0||sqAtkUseful(f,ba.a))) rdy++; else if(em===1) nr1++;
-        if(f!==ac){ maxBP=Math.max(maxBP,potential(f)); if(pz>1&&f.att.length===0&&!(ck[21]||ck[22]||ck[23]||ck[28])) emp++; }
+        if(f!==ac){ maxBP=Math.max(maxBP,potential(f)); if(pz>1&&f.att.length===0&&!(ck[21]||ck[22]||ck[23]||ck[28])) emp++;
+          if(v2){ if(f.att.length>0) bEnCnt++; bEnSum+=f.att.length; if(f.dmg>0) bDmgCnt++; if(ba&&ba.x>bMaxAtk) bMaxAtk=ba.x; } }
         if(ck[21]||ck[22]||ck[23]||ck[28]||ck[29]) eng.add(f.c.n);
         if(ck[28]||(f.c.stage==="Basic"&&rcOf(f)===0)) piv=1;
         if(ck[24]||ck[25]||ck[26]) och=1; }
-      let hNap=0,hSil=0,hEn=0,hSup=0;
-      for(const c of hand){ if(c.c==="E") hEn++; if(c.sub==="Supporter") hSup++; const rr=rm[c.n]; if(rr){ if(rr.r.includes("napastnik")) hNap++; if(rr.r.includes("silnik")) hSil++; } }
+      let hNap=0,hSil=0,hEn=0,hSup=0,hGust=0,hSearch=0,hRecSw=0;
+      for(const c of hand){ if(c.c==="E") hEn++; if(c.sub==="Supporter") hSup++; const rr=rm[c.n]; if(rr){ if(rr.r.includes("napastnik")) hNap++; if(rr.r.includes("silnik")) hSil++; }
+        if(v2){ const ck=cechyKarty(c); if(ck[42]) hGust++; if(ck[35]||ck[36]||ck[38]) hSearch++; if(ck[41]||ck[44]||(c._S&&c._S.candy)) hRecSw++; } }
+      if(v2){
+        /* 11 cech v2 per strona (me: 86..96, op: 97..107):
+           0 aSp     - dowolny stan specjalny na aktywnym (silnik trzyma w ac.st.{sp,poison,burn})
+           1 aLock   - trap / rest (noAtk) / noItem (lub ocean/gaze), zsumowane /2 do [0,1]
+           2 aShield - aktywna ochrona/redukcja obrażeń na następną turę (ac.shield / ac.guard), [0,1]
+           3 bEnCnt  - Pokémony na ławce z >=1 Energią (/5, clamp 1.5)
+           4 bEnSum  - suma Energii na ławce (/8, clamp 1.5)
+           5 bDmgCnt - zranione Pokémony na ławce (/5, clamp 1.5)
+           6 b2Dmg   - max obrażenia najlepszego ataku z ławki (/300, clamp 1.5)
+           7 hGust   - karty gust w ręce (cecha trGust, /2, clamp 1)
+           8 hSearch - karty search/ball/energy-search/tutor w ręce (trSzukajP/trSzukajE/trTutor, /3, clamp 1)
+           9 hRecSw  - karty switch/recovery/candy w ręce (trSwitch/trOdzysk/_S.candy, /3, clamp 1)
+          10 pzRisk  - końcówka nagród: +0.5 jeśli q<=2 nagrody, +0.5 jeśli rywal<=2 nagrody i q ma multi-prizer na stole */
+        const st=ac&&ac.st, aSp=st&&(st.sp||st.poison||st.burn)?1:0;
+        const trp=ac&&ac.trap&&(ac.trap.ret===T||ac.trap.ret===T+1)?1:0;
+        const nAk=(ac&&ac.rest>=0&&(ac.rest===T||ac.rest===T-1||ac.rest===T-2))||(q.restP>=0&&(q.restP===T||q.restP===T-2))?1:0;
+        const nIt=(q.noItem===T||q.noItem===T+1||ocean(q)||gaze(q))?1:0;
+        const aLock=Math.min(1,(trp+nAk+nIt)/2);
+        const aSh=ac&&ac.shield&&ac.shield.T>=T?(ac.shield.kind==="all"?1:0.7):0;
+        const aGd=ac&&ac.guard&&ac.guard.T>=T&&ac.guard.n>0?Math.min(1,ac.guard.n/100):0;
+        const aShield=Math.min(1,Math.max(aSh,aGd));
+        const pzRisk=(q.prizes.length<=2?0.5:0)+(o.prizes.length<=2&&mp>0?0.5:0);
+        extra.push(aSp,aLock,aShield,Math.min(1.5,bEnCnt/5),Math.min(1.5,bEnSum/8),Math.min(1.5,bDmgCnt/5),Math.min(1.5,bMaxAtk/300),Math.min(1,hGust/2),Math.min(1,hSearch/3),Math.min(1,hRecSw/3),pzRisk); }
       const dq=dcQ(q), dFuel=dq?q.discard.filter(c=>dcFit(dq,c)).length:0, dBasE=q.discard.filter(c=>c&&c.basicE).length;
       const thKO=ac&&o.act&&threat(o,ac)>=hpOf(ac)-ac.dmg?1:0;
       return [q.prizes.length/6,q.taken/6,laKoN(q,o.prizes.length)/6,q.deck.length/60,q.deck.length<=4?1:0,Math.min(1.5,hand.length/10),q.bench.length/5,Math.min(1.5,q.discard.length/30),
@@ -3253,8 +3299,10 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
         Math.min(1.5,totHp/1000),Math.min(1.5,totE/10),Math.min(1.5,rdy/3),Math.min(1.5,nr1/3),Math.min(1.5,maxBP/300),Math.min(1.5,mp/4),Math.min(1.5,emp/3),Math.min(1.5,s1/3),Math.min(1.5,s2/3),Math.min(1.5,eng.size/4),piv,och,
         Math.min(1.5,hNap/3),Math.min(1.5,hSil/4),Math.min(1.5,hEn/4),Math.min(1.5,hSup/3),Math.min(1.5,dFuel/6),Math.min(1.5,dBasE/6),
         q.sup===T?1:0,q.att===T?1:0,q.ret===T?1:0,thKO]; };
-    return [Math.min(1.5,T/20),T===1?1:0,T<=3?1:0,STAD?1:0,STAD&&STAD.p===me?1:0,(me.taken-op.taken)/6].concat(sideF(me,op),sideF(op,me)); }
-  function valNetEval(pi){ const M=VAL_NET; if(!M) return 0.5; const x=valFeat(pi), n0=x.length, n1=M.b1.length, n2=M.b2.length;
+    const base=[Math.min(1.5,T/20),T===1?1:0,T<=3?1:0,STAD?1:0,STAD&&STAD.p===me?1:0,(me.taken-op.taken)/6].concat(sideF(me,op),sideF(op,me));
+    return v2?base.concat(extra):base; }
+  function valNetEval(pi){ const M=VAL_NET; if(!M) return 0.5;
+    const n1=M.b1.length, n2=M.b2.length, n0=M.n_in||Math.floor(M.W1.length/n1), x=valFeat(pi,n0===108?2:1);
     const h1=new Float64Array(n1);
     for(let j=0;j<n1;j++){ let acc=M.b1[j], off=j*n0; for(let i=0;i<n0;i++) acc+=x[i]*M.W1[off+i]; h1[j]=acc>0?acc*M.s1:0; }
     let z=M.b3;
@@ -3406,7 +3454,7 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
               } } } finally{ ACTR=a0; H=null; } } catch(e){} laLoad(S1); H=null; LA_IN=1; }
         if(vars&&vars.length>1) for(const v of vars) out.push(usePol?{key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null,_pol:[pMeta[0],[pMeta[1],pMeta[2],pMeta[3],pMeta[4],pMeta[5],pMeta[6],1],pMeta[7],pMeta[8],v.vc||v.c||null]}:{key:key+"#"+v.j,pr,bk,i:out.length,nm:v.n,_f:a.f||null});
         else out.push(usePol?{key,pr,bk,i:out.length,_f:a.f||null,_pol:[pMeta[0],[pMeta[1],pMeta[2],pMeta[3],pMeta[4],pMeta[5],pMeta[6],0],pMeta[7],pMeta[8],null]}:{key,pr,bk,i:out.length,_f:a.f||null}); }
-      if(usePol&&out.length){ const st=polStatePrep(valFeat(pi)), lPass=W.polV===2&&d0===1?polLogit(st,8,POL_ZERO_NUM,null,null,null):0; let mx=lPass;
+      if(usePol&&out.length){ const st=polStatePrep(valFeat(pi,1)), lPass=W.polV===2&&d0===1?polLogit(st,8,POL_ZERO_NUM,null,null,null):0; let mx=lPass;
         for(const it of out){ const q=it._pol; it._pl=polLogit(st,q[0],q[1],polCardEmb(q[2]),polCardEmb(q[3]),polCardEmb(q[4])); if(it._pl>mx) mx=it._pl; }
         if(W.polV===3){ for(const it of out) it.pr=it._pl; out=sqStratPick(out,curP,cap,1); }
         else { out.sort((x,y)=>y._pl-x._pl||x.i-y.i);
@@ -3500,9 +3548,9 @@ function discE(o,d,card){ const i=card?d.att.indexOf(card):-1; if(i<0) return nu
 /* @endif */
       ()=>evolveAll(p,p.turns===1),()=>useAbilities(p),()=>attachEnergy(p),()=>playTools(p),()=>evolveAll(p,p.turns===1)]){ if(OVER||!p.act||!o.act) break; st(); }
 /* @if !cf11 */
-    if(!firstTurn&&!OVER&&p.act&&o.act){ retreat(p,o); itemGust(p,o); if(!p.oo.atk) dumpHand(p,o); buffUp(p,o); seekPrep(p,o); if(!p.oo.atk&&!yeetPlay(p,o)) attack(p,o); } else if(firstTurn&&!OVER&&p.act&&o.act&&(atkL(p.act).some(ft1)||debut(p.act))) attack(p,o); /* seria 57; 59: ft1 */ p.oo=null; p.hand.push(...aceH); }
+    if(!firstTurn&&!OVER&&p.act&&o.act){ retreat(p,o); if(hdOn(p)&&!OVER&&p.act&&o.act) hdAgain(p,o); if(!hdOn(p)||!OVER&&p.act&&o.act) itemGust(p,o); if(!p.oo.atk) dumpHand(p,o); buffUp(p,o); seekPrep(p,o); if(!p.oo.atk&&!yeetPlay(p,o)) attack(p,o); } else if(firstTurn&&!OVER&&p.act&&o.act&&(atkL(p.act).some(ft1)||debut(p.act))) attack(p,o); /* seria 57; 59: ft1 */ p.oo=null; p.hand.push(...aceH); }
 /* @else */
-    if(!firstTurn&&!OVER&&p.act&&o.act){ retreat(p,o); itemGust(p,o); if(!p.oo.atk) dumpHand(p,o); buffUp(p,o); seekPrep(p,o); if(!p.oo.atk&&!yeetPlay(p,o)) attack(p,o); } else if(firstTurn&&!OVER&&p.act&&o.act&&(atkL(p.act).some(a=>ft1(a)||fxFirstOk(p,p.act.c,"attack",a.n))||debut(p.act))) attack(p,o); /* seria 57; 59: ft1 */ p.oo=null; p.hand.push(...aceH); }
+    if(!firstTurn&&!OVER&&p.act&&o.act){ retreat(p,o); if(hdOn(p)&&!OVER&&p.act&&o.act) hdAgain(p,o); if(!hdOn(p)||!OVER&&p.act&&o.act) itemGust(p,o); if(!p.oo.atk) dumpHand(p,o); buffUp(p,o); seekPrep(p,o); if(!p.oo.atk&&!yeetPlay(p,o)) attack(p,o); } else if(firstTurn&&!OVER&&p.act&&o.act&&(atkL(p.act).some(a=>ft1(a)||fxFirstOk(p,p.act.c,"attack",a.n))||debut(p.act))) attack(p,o); /* seria 57; 59: ft1 */ p.oo=null; p.hand.push(...aceH); }
 /* @endif */
   function endTurn(){ if(OVER) return; if(checkWin()) return; { const q=P[cur], h=q.hand.filter(Boolean); if(q.amaT===T&&h.length>=(q.amaN||5)){ q.discard.push(...h); q.hand.length=0; lg&&lg(`${esc(q.name)}: Amarys – ${h.length} kart w ręce na koniec tury, cała ręka na kupkę odrzuconych.`); } } /* seria 113 */ for(const q of P) benchTrim(q); for(const g of all(P[cur])) if(g.tool&&g.tool.n==="Technical Machine: Fluorite"){ P[cur].discard.push(g.tool); lg&&lg(`… ${nm(g.tool)} z ${nm(g.c)} odrzucony na koniec tury.`); g.tool=null; } /* boty 07 */
     { const q=P[cur]; const A=q.act; if(A&&A.tool&&toolFx(A.tool).pglass){ const m=topAtk(A)?missing(A,topAtk(A)).miss:[]; let i=q.discard.findIndex(x=>x&&x.basicE&&m.includes(x._etype)); if(i<0) i=q.discard.findIndex(x=>x&&x.basicE); if(i>=0){ const c=q.discard.splice(i,1)[0]; A.att.push(c); A.e=A.att.flatMap(x=>provOn(x,A.c)); lg&&lg(`${nm(A.tool)}: ${nm(c)} z kupki odrzuconych do ${nm(A.c)}.`); } }
@@ -4380,7 +4428,7 @@ if(S.search){ const go=()=>deckPick(S.search.combE?x=>pOk(S.search)(x)||x.basicE
 /* @if bot_worker */
     planRec:on=>{ PLrec=on?[]:null; }, planGet:()=>PLrec, planSet:l=>{ PLin=l&&l.length?{l,i:0,bad:false}:null; }, planSt:()=>({n:PLn,b:PLb}),
 /* @endif */
-    sqSt:()=>SQ_ST, sqCands:(pi,cap,d)=>{ const S0=laSnap(); try{ return sqCands(S0,pi,[],((seed|0)^Math.imul(T+1,0x9E3779B1))|0,P[pi],cap,d); } finally{ laLoad(S0); } }, valFeat:i=>valFeat(i), laEval:i=>laEval(i), akcjeLegalne:i=>akcjeLegalne(i), wykonaj:a=>wykonaj(a), stanGry:w=>stanGry(w), claudeView:(i)=>claudeView(i), stadium:()=>STAD?{c:STAD.c,c2:STAD.c2,o:P.indexOf(STAD.p)}:null, setStad:(c,i)=>{ STAD=c?{c,p:P[i||0]}:null; }, /* seria 76: testy */ benchMax:i=>benchMax(P[i])};
+    sqSt:()=>SQ_ST, sqCands:(pi,cap,d)=>{ const S0=laSnap(); try{ return sqCands(S0,pi,[],((seed|0)^Math.imul(T+1,0x9E3779B1))|0,P[pi],cap,d); } finally{ laLoad(S0); } }, valFeat:(i,v)=>valFeat(i,v), laEval:i=>laEval(i), akcjeLegalne:i=>akcjeLegalne(i), wykonaj:a=>wykonaj(a), stanGry:w=>stanGry(w), claudeView:(i)=>claudeView(i), stadium:()=>STAD?{c:STAD.c,c2:STAD.c2,o:P.indexOf(STAD.p)}:null, setStad:(c,i)=>{ STAD=c?{c,p:P[i||0]}:null; }, /* seria 76: testy */ benchMax:i=>benchMax(P[i])};
   /* R1 stan gry jako dane (v:1). widok = 0/1 (ukrywa rękę rywala tego gracza) albo null (pełny). Czyste: bez r(), lg() i zmian stanu. */
   function stanGry(widok){
     const kar=c=>c?{n:c.n,k:c.k,c:c.c,r:(c.c==="P"?c.stage:c.sub)||null}:null;
