@@ -58,7 +58,7 @@ function labSelfBench(c,mega){ return Array.isArray(c&&c.ab)&&c.ab.some(a=>{ con
 function labSense(keys){ const P=[], names=new Set(), typesP=new Set(), need=new Set(); let tera=0,mega=0,anc=0,fut=0;
   for(const [k,q] of Object.entries(keys)){ if(q<=0) continue; const c=BYKEY[k]; if(!c) continue; names.add(c.n);
     if(c.c==="P"){ P.push(c); (c.t||[]).forEach(t=>typesP.add(t)); for(const a of c._atks||[]) for(const t of Object.keys(a.need||{})) need.add(t); for(const ab of c.ab||[]) for(const m of String(ab&&ab.e||"").matchAll(/\{([GRWLPFDMN])\}/g)) if(LAB_TY[m[1]]) need.add(LAB_TY[m[1]]); if(c.tera) tera=1; if(c.mega) mega=1; if(LAB_ANC.test(c.n)) anc=1; if(LAB_FUT.test(c.n)) fut=1; } }
-  const candy=names.has("Rare Candy"), bad=new Map();
+  let candy=false; for(const [k,q] of Object.entries(keys)){ const c=q>0&&BYKEY[k]; if(c&&c._S&&c._S.candy){ candy=true; break; } } const bad=new Map(); /* v3.2: karta przyspieszająca ewolucję rozpoznawana po efekcie (_S.candy), nie po nazwie */
   for(const [k,q] of Object.entries(keys)){ if(q<=0) continue; const c=BYKEY[k], r=c&&labReq(c); if(!r) continue; let why="";
     if(r.own&&!r.own.some(o=>P.some(p=>p.n.startsWith(o+" ")))) why=`w talii nie ma Pokémonów ${r.own.join(" ani ")}`;
     else if(r.ty&&!r.ty.some(t=>typesP.has(t))) why=`w talii nie ma Pokémonów typu ${r.ty.join(" ani ")}`;
@@ -97,7 +97,7 @@ function labMutants(keys,n,tabu,st){ const B=LAB_BOLD[LAB.bold]||LAB_BOLD[2], po
   if(!Object.keys(keys).some(k=>!effLocks[k]&&labCatOk(k))||!pool.length) return out;
   if(typeof LABV3!=="undefined"&&LABV3.packageMutants&&n>=4){
     const diag=LABV3.diagnoseDeck?LABV3.diagnoseDeck(keys):null;
-    const pkgN=Math.max(1,Math.round(n*0.28));
+    const hot=!!(diag&&diag.symptoms&&diag.symptoms.some(x=>x.severity>=3)); const pkgN=Math.max(1,Math.round(n*(hot?0.45:0.28)));
     for(const m of LABV3.packageMutants(keys,effLocks,pkgN,{tabu,onlyOk:LAB.onlyOk||LAB.softLockTodo,catOk:labCatOk,markOk:labMarkOk,preferGroups:diag?diag.targetGroups:[],senseRej:st})){
       if(out.length>=pkgN||seen.has(m.sig)||tabu.has(m.sig)) continue;
       seen.add(m.sig); out.push(m); } }
@@ -124,7 +124,7 @@ const labOut=R=>R.games>=R.budget||(R.deadline&&Date.now()>R.deadline);
 const labMean=(a,n)=>{ n=Math.min(n,a?a.length:0); let s=0; for(let j=0;j<n;j++) s+=a[j]; return n?s/n:null; };
 /* ---------- Deck Lab: szukanie lepszej wersji talii ---------- */
 const labSpec=keys=>({keys,star:LAB.star,atk:LAB.atk||null});
-const labEntry=(keys,ch,meta)=>Object.assign({keys,ch:ch||[],sig:labSig(keys),spec:labSpec(keys),res:{}},meta?{pkg:meta.pkg||null,pkgName:meta.pkgName||null,group:meta.group||null}:{});
+const labEntry=(keys,ch,meta)=>Object.assign({keys,ch:ch||[],sig:labSig(keys),spec:labSpec(keys),res:{}},meta?{pkg:meta.pkg||null,pkgName:meta.pkgName||null,group:meta.group||null,fixes:meta.fixes||null}:{});
 const labMk=(e,q)=>({a:e.spec,b:q.spec});
 function labScore(e,opps,n){ let s=0; for(const o of opps) s+=o.w*labMean(e.res[o.k],n); return s; }
 function labDiff(v,b,opps,n){ let D=0, V=0; for(const o of opps){ const a=v.res[o.k], c=b.res[o.k]; let s=0, s2=0; for(let j=0;j<n;j++){ const d=a[j]-c[j]; s+=d; s2+=d*d; } const m=s/n, va=Math.max(0,s2/n-m*m)/Math.max(1,n-1); D+=o.w*m; V+=o.w*o.w*va; } return {D,se:Math.sqrt(V)}; }
@@ -133,6 +133,7 @@ function labWeights(O,S0,base){ const pop=i=>Math.max(1,parseInt(TDECKS[i].lists
   let tot=0; O.forEach((o,i)=>{ o.w=LAB.goal==="min"?Math.pow(1.05-labMean(base.res[S0[i].k],LAB_SEL),3):pop(o.k); tot+=o.w; }); O.forEach((o,i)=>{ o.w/=tot||1; S0[i].w=o.w; }); }
 function labMakeRun(oppIdx,budgetIdx){ const opps=oppIdx.filter(i=>TDECKS[i]).map(i=>({k:i,o:i,name:TDECKS[i].name,spec:{td:i},w:1}));
   return {typ:"lab",opps,start:labEntry({...LAB.base}),budget:LAB_BUDGET[budgetIdx].g,stale:4+2*budgetIdx,games:0,round:0,checked:0,acc:[],top:[],phase:"Start",name:LAB.name,star:LAB.star,atk:LAB.atk,goal:LAB.goal,t0:performance.now()}; }
+const labPri=c=>(c.fixes&&c.fixes.length&&c.d)?0.5*(c.d.se||0):0; // v3.2: zamiany naprawiające deficyt z diagnozy dostają łagodny priorytet przy przesiewie (prior, nie dowód)
 function* labSearch(R){ const O=R.opps, S0=labBlk(O,0); let base=R.start, stale=0;
   R.phase="Gram wersję wyjściową"; R.rep=S0; yield* labNeed([base],S0,LAB_SEL,labMk); if(R.stop){ R.phase="Zatrzymano"; R.done=true; return; }
   labWeights(O,S0,base); R.startScore=labScore(base,S0,LAB_SEL); R.cur=base; R.curScore=R.startScore;
@@ -141,20 +142,20 @@ function* labSearch(R){ const O=R.opps, S0=labBlk(O,0); let base=R.start, stale=
     R.checked+=cands.length; let alive=cands;
     for(const st of LAB_STAGES){ R.phase=`Runda ${R.round}: ${alive.length} ${alive.length===1?"wersja":"wersje"} × ${st.n} partii z każdym rywalem`;
       yield* labNeed(alive,S0,st.n,labMk); if(R.stop) break;
-      for(const c of alive) c.d=labDiff(c,base,S0,st.n); alive.sort((a,b)=>b.d.D-a.d.D); alive=alive.slice(0,st.keep);
+      for(const c of alive) c.d=labDiff(c,base,S0,st.n); alive.sort((a,b)=>(b.d.D+labPri(b))-(a.d.D+labPri(a))); alive=alive.slice(0,st.keep);
       R.top=alive.map(c=>({ch:c.ch,D:c.d.D,se:c.d.se,n:st.n})); if(alive[0].d.D<-0.02&&st.n>=64) break; }
     if(R.stop) break; const best=alive[0];
     if(best&&best.res[S0[0].k].length>=LAB_SEL&&best.d.D>0){ // potwierdzenie na świeżych partiach (bez tego Lab dopasowuje talię do przypadkowych ziaren)
       const C=labBlk(O,R.round); R.phase=`Runda ${R.round}: potwierdzam najlepszą zmianę na ${LAB_CONF} nowych partiach z każdym rywalem`;
       yield* labNeed([base,best],C,LAB_CONF,labMk); if(R.stop) break; const d=labDiff(best,base,C,LAB_CONF);
       R.top=[{ch:best.ch,D:d.D,se:d.se,n:LAB_CONF}];
-      if(d.D>2*d.se&&d.D>0.005){ R.acc.push({ch:best.ch,D:d.D,se:d.se,round:R.round,pkg:best.pkg||null,pkgName:best.pkgName||null,group:best.group||null}); base=best; R.cur=best; R.curScore+=d.D; stale=0; tabu.clear(); continue; } }
+      if(d.D>2*d.se&&d.D>0.005){ R.acc.push({ch:best.ch,D:d.D,se:d.se,round:R.round,pkg:best.pkg||null,pkgName:best.pkgName||null,group:best.group||null,fixes:best.fixes||null}); base=best; R.cur=best; R.curScore+=d.D; stale=0; tabu.clear(); continue; } }
     stale++; for(const c of cands) tabu.add(c.sig); }
   if(!R.stop&&R.acc.length){ const F=labBlk(O,999); R.phase="Sprawdzam wynik na zupełnie nowych partiach"; yield* labNeed([R.start,R.cur],F,LAB_LAST,labMk);
     if(!R.stop){ R.rep=F; R.repN=LAB_LAST; R.startScore=labScore(R.start,F,LAB_LAST); R.curScore=labScore(R.cur,F,LAB_LAST); } }
   R.phase=R.stop?"Zatrzymano":R.note?"Koniec":labOut(R)?"Koniec – wykorzystano czas":"Koniec – kolejne zmiany już nic nie dają"; R.top=[]; R.done=true; }
 function labSum(R){ if(R.typ==="taktyki") return imitSum(R); if(R.typ==="karta") return labTcSum(R); if(R.typ==="bot") return botSum(R); if(R.typ==="poziomy") return botLvlSum(R); const S={typ:"lab",phase:R.phase,done:!!R.done,games:R.games,budget:R.budget,round:R.round,checked:R.checked,startScore:R.startScore,curScore:R.curScore,note:R.note||"",err:R.err||"",
-  acc:R.acc.map(a=>({ch:a.ch,D:a.D,se:a.se,pkg:a.pkg||null,pkgName:a.pkgName||null,group:a.group||null})),top:(R.top||[]).slice(0,3),sense:R.sense||null,ms:R.ms||0,name:R.name,star:R.star,atk:R.atk,goal:R.goal,baseKeys:R.start?R.start.keys:null,keys:R.cur?R.cur.keys:null,softLockTodo:!!LAB.softLockTodo,
+  acc:R.acc.map(a=>({ch:a.ch,D:a.D,se:a.se,pkg:a.pkg||null,pkgName:a.pkgName||null,group:a.group||null,fixes:a.fixes||null})),top:(R.top||[]).slice(0,3),sense:R.sense||null,ms:R.ms||0,name:R.name,star:R.star,atk:R.atk,goal:R.goal,baseKeys:R.start?R.start.keys:null,keys:R.cur?R.cur.keys:null,softLockTodo:!!LAB.softLockTodo,
   repN:R.repN||LAB_SEL,opps:R.opps.map((o,i)=>{ const k=R.rep?R.rep[i].k:o.k; return {name:o.name,a:labMean(R.start.res[k],LAB_LAST),b:R.cur?labMean(R.cur.res[k],LAB_LAST):null}; })}; return S; }
 /* ---------- trening bota: wagi strojone grą samego ze sobą (nowe wagi kontra obecne, każda para talii z mety w obie strony) ---------- */
 const BOTW_SPACE={sGust:[0,20,2],sSalv:[0,15,1.5],sSearch:[0,12,1],sDraw:[0.3,2,0.15],sAccel:[0,10,1],sESearch:[0,10,1],sSwitch:[0,12,1],sMin:[0,4,0.5],swRatio:[1,2.5,0.15],retMax:[0,5,1],atLine:[0,150,15],atStep:[0,80,10],atAct:[0,80,10],atMiss:[0,30,3],iDrawHand:[4,12,1],bOther:[0,8,1],atKO:[0,200,20],atDoom:[0,100,10],retDoom:[0,1,1],bExLate:[0,3,1],laPz:[100,600,50],laHp:[0,150,15],laE:[0,40,4],laEvo:[0,60,8],laNoAct:[0,400,50],laHand:[0,10,1],laTh:[0,400,40],laThP:[0,150,15],laTho:[0,1.5,0.15],tgEvo:[0,150,15],tgEng:[0,120,10],tgE:[0,40,5],laMap:[0,300,25],bsMin:[100,300,25],ngMin:[100,250,15],sqK:[1,8,1],sqN:[0,300,20],sqTop:[1,12,1]}; /* la*: look 3 */
@@ -399,7 +400,7 @@ function labRunHtml(S,o){ if(!S) return ""; o=o||{};
         if(cur&&typeof LABV3!=="undefined"&&LABV3.explainSwap){
           const nx={...cur};
           for(const [r,x] of (a.ch||[])){ if(nx[r]>0){ nx[r]--; if(!nx[r]) delete nx[r]; } nx[x]=(nx[x]||0)+1; }
-          const ex=LABV3.explainSwap(cur,nx,{D:a.D,se:a.se,prior,pkgName:a.pkgName,group:a.group,softLocked:S.softLockTodo});
+          const ex=LABV3.explainSwap(cur,nx,{D:a.D,se:a.se,prior,pkgName:a.pkgName,group:a.group,fixes:a.fixes,softLocked:S.softLockTodo});
           extra=` <span class="labv3-badge ${esc(ex.badgeCls)}">${esc(ex.label)}</span>`
             +(ex.biasWarn&&ex.biasWarn.bias?`<div class="labv3-bwarn">⚠ ${esc(ex.biasWarn.message)}</div>`:"")
             +`<span class="labv3-why">${esc(ex.text)}</span>`;
