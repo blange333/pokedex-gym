@@ -233,7 +233,7 @@ async function main() {
         const muts = LABV3.packageMutants(cur, sl.locks, 12, { prior: pr, onlyOk: true, catOk: labCatOk, markOk: labMarkOk, preferGroups: dg.targetGroups });
         const ch = muts.find(m => !used.has(m.pkg)) || muts[0]; if (!ch) break; used.add(ch.pkg);
         const df = labDiffList(cur, ch.keys);
-        seq.push({ group: ch.group, pkg: ch.pkgName, rem: df.removed.map(x => [x.delta, x.name]), add: df.added.map(x => [x.delta, x.name]), symptomsBefore: dg.symptoms.map(s => s.code) });
+        seq.push({ group: ch.group, pkg: ch.pkgName, rem: df.removed.map(x => [x.delta, x.name]), add: df.added.map(x => [x.delta, x.name]), symptomsBefore: dg.symptoms.map(s => s.code), defScore: ch.defScore, fixes: ch.fixes, playDelta: ch.playDelta, stop: ch.stop || null });
         cur = ch.keys;
       }
       const diagA = LABV3.diagnoseDeck(cur);
@@ -256,6 +256,42 @@ async function main() {
     };
   `, ctx);
 
+  const udf = arg("userdeck", "");
+  if (udf) {
+    // tryb diagnozy talii użytkownika (tylko odczyt eksportu partii): top-N kolejnych sugestii + diagnoza przed/po, bez nazw kart w kodzie
+    const ex = JSON.parse(fs.readFileSync(udf, "utf8"));
+    ctx.__UD = { noconf: argv.includes("--noconf"), id: ex.talia_gracza || "user", list: (ex.talia_gracza_lista || []).map((x) => [x.k, x.ile]), steps: STEPS };
+    const r = vm.runInContext(`(function(){
+      const keys = {}; for (const [k,q] of __UD.list) if (BYKEY[k]) keys[k] = (keys[k]||0) + q;
+      const tot = Object.values(keys).reduce((a,b)=>a+b,0);
+      let star = null, bh = -1; for (const k of Object.keys(keys)) { const c = BYKEY[k]; if (c && c.c==="P" && (c.ex||c.mega) && (c.hp||0) > bh) { bh = c.hp||0; star = k; } }
+      LAB.base = { ...keys }; LAB.name = __UD.id; LAB.onlyOk = true; LAB.softLockTodo = true; LAB.bold = 2;
+      LAB.cats = new Set(LAB_CATS.map(x => x[0])); LAB.noMarks = new Set(); LAB.star = star; LAB.locks = {}; labLockLine(); const dl = { ...LAB.locks };
+      const fx = (keysX) => { const o = {}; for (const [k,q] of Object.entries(keysX)) o[k] = q; return o; };
+      const diag = (kk) => { const d = LABV3.diagnoseDeck(kk); return { symptoms: d.symptoms.map(s => s.code), play: d.hand.playablePct, energy: d.counts.energy, accel: d.counts, verdict: LABV3.balanceVerdict(kk, dl) }; };
+      const out = { total: tot, star: star && BYKEY[star].n, before: diag(keys), steps: [] };
+      let cur = { ...keys };
+      for (let i = 0; i < __UD.steps; i++) {
+        const dg = LABV3.diagnoseDeck(cur); const sl = LABV3.softLockTodo(cur, dl); const pr = LABV3.metaPrior(cur);
+        const muts = LABV3.packageMutants(cur, sl.locks, 12, { confidence: !__UD.noconf, prior: pr, onlyOk: true, catOk: labCatOk, markOk: labMarkOk, preferGroups: dg.targetGroups });
+        const ch = muts[0]; if (!ch) { out.stop = { at: i + 1, balanced: !!muts.balanced, threshold: muts.threshold }; break; }
+        const df = labDiffList(cur, ch.keys);
+        out.steps.push({ group: ch.group, def: ch.defScore, fixes: ch.fixes, rem: df.removed.map(x => [x.delta, x.name]), add: df.added.map(x => [x.delta, x.name]), sym: dg.symptoms.map(s => s.code) });
+        cur = ch.keys;
+      }
+      out.after = diag(cur); out.afterKeys = cur; out.beforeKeys = keys;
+      return out;
+    })()`, ctx);
+    console.log(JSON.stringify({ total: r.total, star: r.star, before: r.before, stop: r.stop || null, steps: r.steps, after: r.after }, null, 1));
+    if (!argv.includes("--skip-sim")) {
+      const tdx = tdecks.filter((d) => OPPS.includes(d.i)); const totL = tdx.reduce((s, d) => s + d.lists, 0) || 1;
+      const ow = tdx.map((d) => ({ oi: d.i, name: d.name, w: d.lists / totL }));
+      const sim = await runPool([{ id: "ub", spec: { name: "ub", keys: r.beforeKeys } }, { id: "ua", spec: { name: "ua", keys: r.afterKeys } }]);
+      const st = stats(sim.get("ub"), sim.get("ua"), ow);
+      console.log("SIM userdeck:", st.before + "% -> " + st.after + "% (" + st.deltaPp + " pp ±" + st.se95pp + ")");
+    }
+    return;
+  }
   const reports = [];
   for (const cfg of cfgs) {
     const ref = t36.find((d) => d.id === cfg.refId); if (!ref) throw new Error("brak ref " + cfg.refId);
@@ -263,7 +299,7 @@ async function main() {
     const r = vm.runInContext("globalThis.__analyze(__CFG, __REF, __STEPS)", ctx);
     reports.push(r);
     console.log(`[${r.id}] play ${r.playBefore}->${r.playAfter} addCore ${r.addCore}/${r.addTot} remWeak ${r.remWeak}/${r.remTot} foreign=${r.foreign} aceDropped=${r.aceDropped} newBroken=${r.newBroken.length}`);
-    for (const s of r.steps) console.log(`   ${s.group}: -[${s.rem.map((x) => x.join("x ")).join(", ")}] +[${s.add.map((x) => x.join("x ")).join(", ")}]`);
+    for (const s of r.steps) console.log(`   ${s.group} def=${s.defScore} fx=${(s.fixes||[]).join("+")} sym=${s.symptomsBefore.join("+")}: -[${s.rem.map((x) => x.join("x ")).join(", ")}] +[${s.add.map((x) => x.join("x ")).join(", ")}]`);
   }
 
   const K = parseInt(arg("cands", "0"), 10) || 0;

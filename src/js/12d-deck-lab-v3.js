@@ -465,6 +465,12 @@
     return false;
   }
 
+  // v3.3: atak skaluje się liczbą dołączonych/odrzuconych Energii (Basic-ex Turbo) — wtedy talia potrzebuje akceleracji Energii, nie tylko jej ilości.
+  function _hasEnergyScaling(c){
+    if (!c || !Array.isArray(c.at)) return false;
+    return c.at.some(a => /for each .{0,40}Energy (?:attached|you discard)|for each .{0,30}Energy card/i.test(String(a && a.e || "")));
+  }
+
   function _isCardInDeckLine(c, ctx){
     if (!c || c.c !== "P") return false;
     const ln = _lineNames(c);
@@ -951,6 +957,8 @@
     if (!r){ r = _classifyCardRaw(c); _classMemo.set(c, r); }
     return r;
   }
+  // v3.3: akceleracja Energii = dokładanie/przenoszenie Energii poza normalnym dołożeniem (z talii, odrzuconych, ręki lub między Pokémonami); sam „search Basic Energy do ręki” się nie liczy.
+  const ENERGY_ACCEL_RE = /(?:attach|move)\b[^.]{0,90}Energy[^.]{0,140}?(?:from (?:your|1 of your) (?:discard pile|deck|hand|Pok[eé]mon)|to (?:1 of )?your (?:Benched )?Pok[eé]mon|to (?:that|this|another) Pok[eé]mon|onto)/i;
   function _classifyCardRaw(c){
     const roles = new Set();
     const meta = {
@@ -969,6 +977,7 @@
       weakness: 0,
       evoSkip: false,
       evoSearch: false,
+      energyAccel: false,
       protection: false,
       retreatFree: false,
       teraSynergy: false,
@@ -989,6 +998,8 @@
     }
 
     if (c.c === "P"){
+      // v3.3: akceleracja Energii z Umiejętności (tekst samych zdolności, bez ataków)
+      if (Array.isArray(c.ab) && c.ab.some(a => ENERGY_ACCEL_RE.test(String(a && a.e || "")))) meta.energyAccel = true;
       if (/have no Retreat Cost|Retreat Cost.*(?:is )?(?:\{C\}+|\d+) less/i.test(tx)){
         meta.retreatFree = true;
         roles.add("switch");
@@ -1042,6 +1053,7 @@
 
     const sk = _searchKind(c);
     const { drawN, isRefresh } = _drawInfo(c);
+    if (ENERGY_ACCEL_RE.test(tx)) meta.energyAccel = true;
     const tq = _trainerQuality(c);
     meta.searchKind = sk;
     meta.drawN = drawN;
@@ -1369,7 +1381,8 @@
       evoSearch: [],
       dmgBoost: [],
       protection: [],
-      crossEnergy: []
+      crossEnergy: [],
+      energyAccel: []
     };
 
     const bestByName = new Map();
@@ -1395,6 +1408,7 @@
       if (meta.evoSearch) pools.evoSearch.push(base);
       if (meta.dmgBoost > 0 || meta.hpCut > 0) pools.dmgBoost.push(base);
       if (meta.protection) pools.protection.push(base);
+      if (meta.energyAccel && c.c === "T") pools.energyAccel.push(base);
       if (c.c === "P"){
         const abTypes = _abilityEnergyTypes(c);
         const ownTypes = new Set(Array.isArray(c.t) ? c.t : []);
@@ -1774,6 +1788,22 @@
             );
           }
         }
+      }
+    }
+
+    // (0a2) v3.3: akceleracja Energii dla talii z atakiem skalowanym Energią (archetyp turbo) — 2 najlepsze karty z puli efektów, wg wagi w mecie.
+    if (ctx.turboAttack && ctx.energyAccelCount < 4){
+      const accel = pools.energyAccel
+        .filter(x => _cardReqCompat(x.c, ctx) && ctx.qtyName(x.name) < (x.c.ace ? 1 : 4) && !(x.c.sub === "Supporter" && _trainerQuality(x.c).weakness >= 20))
+        .sort(byWeight);
+      for (const a of accel.slice(0, 3)){
+        pushPkg(
+          "energy_accel",
+          "konsystencja",
+          a.name,
+          [{ name: a.name, k: a.k, c: a.c, qty: a.c.ace ? 1 : Math.min(2, 4 - ctx.qtyName(a.name)) }],
+          (dCtx) => dCtx.turboAttack && dCtx.energyAccelCount < 6 && dCtx.qtyName(a.name) < (a.c.ace ? 1 : 4)
+        );
       }
     }
 
@@ -2353,7 +2383,7 @@
     let basicCount = 0, smallBasics = 0, energyCount = 0, specialEnergyCount = 0;
     let supCount = 0, strongSupCount = 0, weakSupCount = 0;
     let searchCount = 0, pokeSearchCount = 0, eneSearchCount = 0;
-    let gustCount = 0, retreatCount = 0, protectionCount = 0, dmgBoostCount = 0, evoAccelCount = 0, evoSkipCount = 0;
+    let gustCount = 0, retreatCount = 0, protectionCount = 0, dmgBoostCount = 0, evoAccelCount = 0, evoSkipCount = 0, energyAccelCount = 0;
     let hasStage2 = false, hasEvo = false, hasNonExAttacker = false, hasExAttacker = false;
     let hasTera = false, hasMega = false, hasAnc = false, hasFut = false;
     let maxToolBoost = 0, maxSupBoost = 0, maxItemBoost = 0, maxHpCut = 0;
@@ -2464,6 +2494,7 @@
           }
         }
         if (meta.protection) protectionCount += q;
+        if (meta.energyAccel) energyAccelCount += q;
         if (meta.retreatFree || roles.has("switch")) retreatCount += q;
         if (meta.search){ searchCount += q; pokeSearchCount += q; }
         if (roles.has("gust")) gustCount += q;
@@ -2504,6 +2535,7 @@
         if (meta.protection) protectionCount += q;
         if (meta.evoSkip) evoSkipCount += q;
         if (meta.evoSkip || meta.evoSearch) evoAccelCount += q;
+        if (meta.energyAccel) energyAccelCount += q;
         if (meta.dmgBoost > 0 || meta.hpCut > 0) dmgBoostCount += q;
         if (meta.dmgBoost > 0){
           if (c.sub === "Tool") maxToolBoost = Math.max(maxToolBoost, meta.dmgBoost);
@@ -2656,6 +2688,8 @@
       dmgBoostCount,
       evoAccelCount,
       evoSkipCount,
+      energyAccelCount,
+      turboAttack: attackers.some(a => (a.isStar || a.inStarLine || (a.qty >= 2 && a.isEx)) && _hasEnergyScaling(_byKey(a.k))),
       evoLines,
       maxBoost,
       pingReach,
@@ -2702,6 +2736,9 @@
     }
     if (ctx.energyCount > (ctx.hasEnergyTurbo ? 14 : 12)){
       addSym("konsystencja", ctx.energyCount >= 15 ? 3 : 2, "bloated_energy", "Nadmiar Energii w talii", `${ctx.energyCount} kart Energii${ctx.hasEnergyTurbo ? "" : " bez silnika turbo/odrzucania Energii"} zabiera sloty na konsystencję.`);
+    }
+    if (ctx.turboAttack && ctx.energyAccelCount < 4){
+      addSym("konsystencja", 3, "low_accel", "Za mało akceleracji Energii (archetyp turbo)", `Atak głównego Pokémona skaluje się Energią, a w talii jest tylko ${ctx.energyAccelCount} kart przyspieszających Energię (dokładanie/przenoszenie) przy ${ctx.energyCount} Energii.`);
     }
     if (ctx.pokeSearchCount < 5){
       const extra = ctx.eneSearchCount > 0 ? ` (pominięto ${ctx.eneSearchCount}× szukania samej Energii)` : "";
@@ -2961,6 +2998,7 @@
         return clip(fixed / Math.max(1, tot));
       }
       case "bloated_energy": return clip((b.energyCount - a.energyCount) / Math.max(1, b.energyCount - (b.hasEnergyTurbo ? 14 : 12)));
+      case "low_accel": return clip((a.energyAccelCount - b.energyAccelCount) / Math.max(1, 4 - b.energyAccelCount));
       case "low_search": return clip((a.pokeSearchCount - b.pokeSearchCount) / Math.max(1, 5 - b.pokeSearchCount));
       case "hp_gap": return clip((a.dmgBoostCount - b.dmgBoostCount) / 2);
       case "low_gust": return clip((a.gustCount - b.gustCount) / Math.max(1, 2 - b.gustCount));
@@ -2990,7 +3028,7 @@
   // Zysk kandydata względem deficytów z diagnozy (ważone ciężarem i kolejnością) + kary za nowe objawy.
   // Waga krytyczności deficytu (v3.2): to, co uniemożliwia grę (brak typu Energii atakującego, rozbita linia, mulligan), idzie przed kosmetyką.
   const DEFICIT_CRIT = {
-    missing_energy_type: 6, broken_evo: 7, slow_evo: 6, low_basics: 5, low_ene: 4, low_sup: 4,
+    missing_energy_type: 6, low_accel: 5.5, broken_evo: 7, slow_evo: 6, low_basics: 5, low_ene: 4, low_sup: 4,
     dead_energy: 3.5, low_gust: 3, low_search: 3, hp_gap: 3, bloated_energy: 1, low_switch: 2, evo_search: 2, low_protect: 1
   };
   function _critOf(s){ return DEFICIT_CRIT[s.code] != null ? DEFICIT_CRIT[s.code] : s.severity; }
@@ -3048,7 +3086,8 @@
       evoAccel: ctx.hasStage2 ? Math.min(ctx.evoAccelCount, 4) : 0,
       basics: Math.min(ctx.basicCount, 7),
       // v3.2: pomiary Gym pokazują, że cięcie Energii prawie zawsze szkodzi — tniemy ją tylko znacznie ponad budżet (nie poniżej 15, z turbo 16)
-      energy: Math.min(ctx.energyCount, Math.max(plan.floor, ctx.hasEnergyTurbo ? 16 : 15))
+      // v3.3: talia turbo (atak skalowany Energią) nie traci więcej niż 2 kart Energii łącznie — wycięcie martwego typu ma być zamianą na Energię potrzebnego typu, nie na Trenera
+      energy: Math.min(ctx.energyCount, Math.max(plan.floor, ctx.hasEnergyTurbo ? 16 : 15, ctx.turboAttack ? ctx.energyCount - 2 : 0))
     };
     // Czy po zamianie talia nie traci krytycznych ról / minimum Energii / spójności linii (nie pogarsza istniejących deficytów)?
     const cutSafe = (vt) => {
@@ -3078,6 +3117,7 @@
     const REASON_BOOST = {
       evo_repair: 8.5,
       energy_fix: 7.5,
+      energy_accel: 8.0,
       arch_core: 3.8,
       owner: 3.8,
       tera: 3.2,
@@ -3133,7 +3173,7 @@
       const srcBoost = pkg.source === "semantic"
         ? 3.0 + (REASON_BOOST[pkg.reason] || 1.2) + Math.min(3.5, avgW * 0.6)
         : 0.5 + avgArch * 3.5 + Math.min(1.0, (pkg.lift || 1) * 0.05) + Math.min(3, avgW * 0.5);
-      candidates.push({ pkg, resolved, hasAce, isEnergyAdd, priority: grpBoost + srcBoost });
+      candidates.push({ pkg, resolved, hasAce, isEnergyAdd, priority: grpBoost + srcBoost, archScore: avgArch + 0.12 * avgW });
     }
 
     if (!candidates.length) return out;
@@ -3199,8 +3239,11 @@
         const c = _byKey(k);
         if (!c) return -1;
         const wt = prior.scoreOf(k).weight || 0;
+        if (ctx.turboAttack && c.c === "E" && !entry.isEnergyAdd) return -1; // v3.3: Energia w talii turbo (atak skalowany Energią) zostaje, chyba że jest zamianą typ-za-typ
         if (bad0.has(k) && c.c !== "P") return 1000 + (c.c === "T" ? 20 : 0);
         if (c.c === "E"){
+          // v3.3: atak skalowany Energią — każda dołączona Energia liczy się do obrażeń, więc Energię wolno tylko zamieniać na inną Energię (typ za typ), nigdy na Trenera
+          if (ctx.turboAttack && !entry.isEnergyAdd) return -1;
           const et = c.basicE ? _getBasicEnergyType(c) : null;
           const eCnt = et ? (stNow.byET.get(et) || 0) : 0;
           const addedType = et && entry.resolved.some(r => r.c && r.c.basicE && _getBasicEnergyType(r.c) === et);
@@ -3310,6 +3353,7 @@
         lift: entry.pkg.lift,
         support: entry.pkg.support,
         priority: entry.priority,
+        archScore: +entry.archScore.toFixed(3),
         defScore: +gain.score.toFixed(2),
         fixes: gain.fixes,
         deficitOrder: gain.order,
@@ -3317,13 +3361,42 @@
         rankScore: gain.score * 2 + entry.priority * 0.35 + playDelta * 1.2
       });
     }
-    return _rankByDeficit(out, count);
+    const ranked = _rankByDeficit(out, count);
+    if (o.confidence === false) return ranked;
+    // v3.3: próg pewności — bez poważnych deficytów („krytycznych”, waga >= 6) wymagamy wyraźnie większego zysku; marginalne zamiany nie są proponowane.
+    const thr = _confidenceThreshold(baseSyms);
+    const kept = ranked.filter(m => m.defScore >= thr && ((m.fixes || []).length > 0 || thr < CONF_MIN_GAIN_BALANCED));
+    kept.balanced = kept.length === 0 && ranked.length > 0;
+    kept.threshold = thr;
+    return kept;
+  }
+
+  // v3.3: próg opłacalności zmiany (wg wagi deficytu `defScore`). Talia z krytycznym deficytem (brak typu Energii, rozbita linia, brak akceleracji…) dostaje próg niski; talia „prawie zbalansowana” wysoki.
+  const CONF_MIN_GAIN = 6, CONF_MIN_GAIN_BALANCED = 10;
+  function _confidenceThreshold(baseSyms){
+    return (baseSyms || []).some(s => s.code !== "low_basics" && _critOf(s) >= 5.5) ? CONF_MIN_GAIN : CONF_MIN_GAIN_BALANCED;
+  }
+
+  // Werdykt „talia zbalansowana”: żadna zmiana z pakietów nie przekracza progu pewności (wynik z cache po sygnaturze).
+  const _balanceCache = new Map();
+  function balanceVerdict(keys, locks){
+    const sig = _sig(keys) + "|" + _catalogStamp();
+    if (_balanceCache.has(sig)) return _balanceCache.get(sig);
+    let r = { balanced: false, bestGain: 0, threshold: CONF_MIN_GAIN };
+    try {
+      const m = packageMutants(keys, locks || {}, 3, {});
+      const all = packageMutants(keys, locks || {}, 3, { confidence: false });
+      r = { balanced: !!m.balanced || (all.length === 0), bestGain: all.length ? all[0].defScore : 0, threshold: m.threshold != null ? m.threshold : CONF_MIN_GAIN };
+    } catch (e) {}
+    if (_balanceCache.size > 40) _balanceCache.clear();
+    _balanceCache.set(sig, r);
+    return r;
   }
 
   // v3.2: ranking wg deficytów — #1 i #2 naprawiają najważniejsze deficyty z diagnozy (jeśli któryś kandydat to potrafi),
   // reszta wg zysku + dotychczasowego priorytetu (meta/semantyka).
   function _rankByDeficit(list, count){
-    const arr = list.slice().sort((a, b) => (b.rankScore - a.rankScore) || String(a.sig).localeCompare(String(b.sig)));
+    const arr = list.slice().sort((a, b) => ((b.rankScore + 8 * (b.archScore || 0)) - (a.rankScore + 8 * (a.archScore || 0))) || String(a.sig).localeCompare(String(b.sig)));
     if (arr.length <= 1) return arr.slice(0, count);
     const order = arr[0].deficitOrder || [];
     const head = [];
@@ -3331,15 +3404,19 @@
     for (const code of order){
       if (head.length >= 2) break;
       let best = null;
-      for (const c of arr){
-        if (used.has(c.sig) || !(c.fixes || []).includes(code)) continue;
-        if (!best || c.rankScore > best.rankScore) best = c;
+      const pool = arr.filter(c => !used.has(c.sig) && (c.fixes || []).includes(code));
+      // v3.3: kilku kandydatów naprawia ten sam deficyt (wynik w 12% najlepszego) → wygrywa ten z kartami rdzenia archetypu (wg mety), o ile nie szkodzi T1
+      const top = pool.reduce((m, c) => Math.max(m, c.rankScore), -Infinity);
+      for (const c of pool){
+        if (c.rankScore < top - Math.abs(top) * 0.3 || (c.playDelta != null && c.playDelta < -0.5)) continue;
+        if (!best || (c.archScore || 0) > (best.archScore || 0) + 0.02 || (Math.abs((c.archScore || 0) - (best.archScore || 0)) <= 0.02 && c.rankScore > best.rankScore)) best = c;
       }
+      if (!best && pool.length) best = pool.slice().sort((x, y) => y.rankScore - x.rankScore)[0];
       if (best){ head.push(best); used.add(best.sig); }
     }
     if (head.length === 1){
       const code = order.find(cd => (head[0].fixes || []).includes(cd));
-      const second = arr.find(c => !used.has(c.sig) && (c.fixes || []).includes(code));
+      const second = arr.filter(c => !used.has(c.sig) && (c.fixes || []).includes(code)).sort((x, y) => (y.rankScore + 30 * (y.archScore || 0)) - (x.rankScore + 30 * (x.archScore || 0)))[0];
       if (second){ head.push(second); used.add(second.sig); }
     }
     const rest = arr.filter(c => !used.has(c.sig));
@@ -3348,7 +3425,7 @@
 
   /* ---------- E. Czytelne wyjaśnienie rekomendacji ---------- */
   const SYMPTOM_PL = {
-    low_basics: "ryzyko mulliganu", low_sup: "za mało mocnych Supporterów", low_ene: "brak Energii T1", dead_energy: "martwa Energia",
+    low_basics: "ryzyko mulliganu", low_accel: "za mało akceleracji Energii", low_sup: "za mało mocnych Supporterów", low_ene: "brak Energii T1", dead_energy: "martwa Energia",
     missing_energy_type: "brakujący typ Energii", bloated_energy: "nadmiar Energii", low_search: "niskie wyszukiwanie",
     hp_gap: "progi obrażeń", low_gust: "brak gustu", broken_evo: "rozbita linia ewolucji", slow_evo: "wolna linia ewolucji",
     evo_search: "szukanie ewolucji", low_switch: "mobilność", low_protect: "ochrona Ławki"
@@ -3445,12 +3522,18 @@
 
     const synHtml = `<p class="hint" style="font-size:12px;margin:6px 0 0">Wykryte synergie z mety: <b>${d.synergies.total}</b> pakietów (${d.synergies.meta} PMI + ${d.synergies.semantic} semantyka)</p>`;
 
+    let balHtml = "";
+    try {
+      const bv = balanceVerdict(keys, sl && sl.locks ? sl.locks : {});
+      if (bv.balanced) balHtml = `<p class="hint labv3-bal" style="font-size:12.5px;margin:6px 0 0">✅ Talia wygląda na zbalansowaną — Deck Lab nie widzi zmian o wystarczającym zysku (próg pewności ${bv.threshold}); lepiej jej nie ruszać bez testu na Gym.</p>`;
+    } catch (e) {}
+
     const slHtml = sl && sl.message
       ? `<p class="labv3-sl">🛡 ${_esc(sl.message)}</p>`
       : "";
 
     return `<div class="gres labv3-diag">
-      <div class="labrh"><b>📊 Diagnoza talii (Deck Lab v3.1)</b><small class="hint">${archLine}</small></div>
+      <div class="labrh"><b>📊 Diagnoza talii (Deck Lab v3.3)</b><small class="hint">${archLine}</small></div>
       <div class="labv3-grid">
         <div class="labv3-stat"><small>Wiarygodność silnika</small><b class="${credCls}">${d.cred.pct}%</b><span>${d.cred.partial ? `częściowych: ${d.cred.partial}` : "pełne: " + d.cred.full}${d.cred.raw ? ` · todo: ${d.cred.raw}` : ""}</span></div>
         <div class="labv3-stat"><small>Brick T1 (B / S / E)</small><b>${d.hand.noBasicPct}% / ${d.hand.noSupPct}% / ${d.hand.noEnePct}%</b><span>brak Basiców / Sup / Energii</span></div>
@@ -3459,6 +3542,7 @@
       </div>
       ${synHtml}
       ${symHtml}
+      ${balHtml}
       ${slHtml}
     </div>`;
   }
@@ -3476,6 +3560,7 @@
     diagnoseDeck,
     diagnoseHtml,
     packageMutants,
+    balanceVerdict,
     softLockTodo,
     explainSwap,
     isTodo: _isTodo,
